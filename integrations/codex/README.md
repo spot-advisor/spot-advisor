@@ -15,14 +15,20 @@ The installer appends a PreToolUse registration and a Stop registration to the u
 1. Gather context. To start a review proactively, run the standalone shell command below, replacing the script path with the absolute installed path under your Codex home. The pre-tool hook returns the current gate ID. The first blocked edit also prints the exact invocation.
 2. Preview the planning packet. Supply the intended outcome, proposed approach and evidence, and one question whose answer could change the approach. Read the preview, then run the same command without --preview. Read the returned advice before editing.
 3. Finish the change and run the acceptance checks. Use the same command with qa in place of plan, giving the actual change and observed test results. Ask what evidence is missing or what would warrant rework. Follow up locally. A later covered edit invalidates that QA review.
-4. Attempt to finish. Stop asks for a missing or stale QA review. Merely trying to stop again still requires QA. If the advisor call fails on that revision during a continuation, the hook reports QA incomplete and ends the retry cycle. This failure path never creates a successful review record. The user can always interrupt a turn.
+4. Attempt to finish. Stop requests missing QA once per revision. If QA has already failed or exhausted its absolute budget, Stop reports it as incomplete. Later Stop events for that revision leave other handlers free to run. Report any missing review when finishing. A later covered edit makes a fresh QA review due.
 
 ~~~sh
 python '/absolute/path/to/review_gate.py' context
 python '/absolute/path/to/review_gate.py' review GATE_ID plan 'Goal' 'Proposed plan and observed evidence' 'Which assumption should I test first?' --preview
 ~~~
 
-Use the printed path and single quotes around each text argument, including on PowerShell. Rephrase embedded apostrophes. Only include evidence suitable for the configured advisor. Both reviews share the advisor's per-turn session and its normal round budget. Duplicate requests for an already reviewed stage and revision return the prior receipt without dispatching. Previews, failed calls and responses for another revision cannot unlock a gate. A review records that a consultation occurred. The executor still owns fixes and verification.
+Use the printed path and single quotes around each text argument, including on PowerShell. Rephrase embedded apostrophes. Only include evidence suitable for the configured advisor. A successful review records a consultation. The executor owns fixes and verification.
+
+### Follow-up reviews
+
+Planning has one budget per Codex turn. Each QA revision has its own budget. Both default to **5** provider dispatches. Stop once the decision is clear. When complexity warrants another question, include the unresolved decision in the evidence and append `--review-limit 10` to the preview and review commands. After ten dispatches, an exceptional unresolved issue can use `--review-limit 15`. The sixteenth dispatch is blocked. A new QA revision starts at five even if its predecessor used all fifteen.
+
+Ask a different question or give new evidence for a follow-up. Repeating a successful goal, evidence and question for the same stage and revision reuses its receipt. Previews, reminders and local rejections spend no rounds. A call that may have reached the provider counts even if its answer is unusable. Update both the skill and the hook adapter when upgrading. Existing sessions with a fixed budget keep their original limit.
 
 ## Coverage and storage
 

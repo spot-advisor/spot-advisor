@@ -60,7 +60,7 @@ Choose one discoverable Codex copy. An existing `SKILL.md.disabled` marks an ina
 
 ### Set up the two optional Codex review hooks
 
-For local Codex, you can require two Spot Advisor consultations per editing turn:
+For local Codex, set up a planning gate and a final QA reminder for each editing turn.
 
 | When | Codex hook | What to review |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ For local Codex, you can require two Spot Advisor consultations per editing turn
 
 3. Verify both gates in one turn in a disposable directory. Ask Codex to try creating `hook-check.txt` with `apply_patch` before a plan review. The hook should deny the edit and print a review command. Have Codex fill in the goal, evidence, and question, run the command with `--preview`, then run it without that flag to obtain a receipt. Retry the edit and read the file back. Ask Codex to try finishing before QA: `Stop` should request a QA review. Follow its command with the observed file contents as evidence, then finish.
 
-See the [Codex review gate guide](../integrations/codex/README.md) for covered tools, how to start either review proactively, and how to remove the hooks.
+Planning starts with five reviews per turn. Each QA revision starts with five of its own. For a complex decision, append `--review-limit 10` to the preview and review commands. After ten dispatches, an exceptional unresolved issue can use `--review-limit 15`. The sixteenth request is blocked locally. Stop reminds once per revision. Previews and reminders spend no rounds. Upgrade the skill and hook adapter together. See the [Codex review gate guide](../integrations/codex/README.md) for examples and coverage.
 
 ---
 
@@ -111,7 +111,7 @@ A state file selects v2 automatically. Check whether the intended test ran and w
 
 After an interruption, `python $advisorScript --status --session-file tmp/advisor-session.json` reads the local round budget and receipt, including unknown usage. An unresolved dispatch blocks a duplicate. A completed journal entry can recover a round after a crash.
 
-Reuse the session file for the task. Its first invocation sets the persistent round limit. Advice that passes validation is available in `advice_fields`; use `status` to distinguish valid, stale, and unusable replies. The adjacent `.attempts.jsonl` records possible dispatches and provider token receipts. An explicit `--receipt-file` can choose a different journal.
+Reuse the session file for the task. A new v2 session pools `plan` and `planning` phases across the task and otherwise counts by revision. Each pool uses the 5/10/15 limits above. Passing `--max-rounds N` when creating a session selects a fixed session-wide budget. Existing fixed budgets survive upgrades. Advice that passes validation is available in `advice_fields`. The adjacent `.attempts.jsonl` records possible dispatches and provider token receipts.
 
 Append `--preview` to inspect the task packet before sending it. The Claude Code route adds a short reply-format reminder. The preview reads the current round and leaves the session and journal untouched. Use `--preview --protocol v2 --question` without either file to see a sample packet offline. On a tight follow-up, the packer keeps the question, constraints and acceptance checks, and excerpts the head and tail of long evidence. Supply a short `decision_focus` in the task state if the full goal leaves insufficient space. A `packet_too_large` result identifies an input to shorten and has an empty attempts list.
 

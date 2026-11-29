@@ -10,18 +10,25 @@ import pytest
 
 ADAPTER = Path(__file__).resolve().parents[1] / "integrations/codex"
 FAKE = """
-import argparse, json
+import argparse, json, uuid, sys
 p = argparse.ArgumentParser()
 for name in ('state-file', 'session-file', 'trigger', 'question'):
     p.add_argument('--' + name)
 p.add_argument('--preview', action='store_true')
+p.add_argument('--review-limit', type=int)
 a = p.parse_args()
 state = json.load(open(a.state_file, encoding='utf-8'))
-if a.preview or a.question == 'fail?':
+if a.question in ('terminal?', 'soft?'):
+    print(json.dumps({'status':'budget_exhausted', 'attempts':[],
+                      'next_review_limit':10 if a.question == 'soft?' else None}))
+    sys.exit(1)
+elif a.preview or a.question == 'fail?':
     print(json.dumps({'status': 'preview' if a.preview else 'invalid_advice'}))
 else:
-    print(json.dumps(dict(state, status='ok', consultation_id='r', advice='Verify the actual artifact',
-        advice_fields={'verify':'check'}, attempts=[{'status':'ok','dispatch_possible':True,'consultation_id':'r'}])))
+    receipt = uuid.uuid4().hex
+    print(json.dumps(dict(state, status='ok', consultation_id=receipt, advice='Verify the actual artifact',
+        max_rounds=a.review_limit or 5, advice_fields={'verify':'check'},
+        attempts=[{'status':'ok','dispatch_possible':True,'consultation_id':receipt}])))
 """
 
 
@@ -75,22 +82,35 @@ def test_review_lifecycle(home):
     assert pre(command="rg -n 'pattern' src") == {}
     assert pre(command="pwd; run-unknown")["hookSpecificOutput"]["permissionDecision"] == "deny"
     assert pre(command=f"python '{home.as_posix()}' review {key} plan 'g' 'e' 'q?'") == {}
+    assert pre(command=f"python '{home.as_posix()}' review {key} plan 'g' 'e' 'q?' --review-limit 10 --preview") == {}
     assert consult(home, key, "plan", "--preview").returncode == 0
     assert pre(tool="apply_patch")["hookSpecificOutput"]["permissionDecision"] == "deny"
     assert consult(home, key, "plan", question="fail?").returncode != 0
     assert pre(tool="apply_patch")["hookSpecificOutput"]["permissionDecision"] == "deny"
-    assert consult(home, key, "plan").returncode == 0
+    first = json.loads(consult(home, key, "plan").stdout)
+    second = json.loads(consult(home, key, "plan", "--review-limit", "10", question="Another risk?").stdout)
+    assert second["max_rounds"] == 10 and second["consultation_id"] != first["consultation_id"]
+    assert json.loads(consult(home, key, "plan").stdout)["consultation_id"] == first["consultation_id"]
     assert pre(tool="apply_patch") == {}
+    assert consult(home, key, "qa", question="soft?").returncode != 0
     assert stop()["decision"] == "block"
     assert consult(home, key, "qa", "--preview").returncode == 0
-    assert stop(continued=True)["decision"] == "block"
+    assert stop(continued=True) == stop() == {}
     assert consult(home, key, "qa", question="fail?").returncode != 0
-    assert "incomplete" in stop(continued=True)["stopReason"]
-    assert consult(home, key, "qa").returncode == 0
+    assert stop(continued=True) == {}
+    first = json.loads(consult(home, key, "qa").stdout)
+    second = json.loads(consult(home, key, "qa", question="Other coverage?").stdout)
+    assert second["consultation_id"] != first["consultation_id"]
+    assert json.loads(consult(home, key, "qa").stdout)["status"] == "already_reviewed"
+    assert pre(command="Get-Content -Raw 'example.txt'") == {}
     assert stop(continued=True) == {}
     assert pre(command="Set-Content reviewed.txt change") == {}
     assert stop()["decision"] == "block"  # A later edit invalidates earlier QA.
-    assert consult(home, key, "qa").returncode == 0
+    assert json.loads(consult(home, key, "qa").stdout)["consultation_id"] != first["consultation_id"]
     assert stop() == {}
+    assert pre(tool="apply_patch") == {}
+    assert consult(home, key, "qa", "--preview", question="terminal?").returncode != 0
+    assert "incomplete" in stop()["systemMessage"]
+    assert stop(continued=True) == {}
     assert pre(tool="apply_patch", turn="another")["hookSpecificOutput"]["permissionDecision"] == "deny"
     assert stop(turn="another")["decision"] == "block"

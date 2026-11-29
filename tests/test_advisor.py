@@ -464,6 +464,61 @@ def test_v2_checks_reply_and_revision_without_retry(monkeypatch, capsys, tmp_pat
     assert "Keep signatures" in packet and "disk test failed" in packet
 
 
+def test_review_tiers_are_separate_for_planning_and_each_revision(monkeypatch, capsys, tmp_path):
+    state_file, session = tmp_path / "task.json", tmp_path / "session.json"
+    calls = []
+    monkeypatch.setattr(ask_expert, "read_codex_credentials", lambda: ("tok", "acct"))
+
+    def send(req, timeout):
+        calls.append(req)
+        return _codex_sse("Verdict: Continue.\nDo: Check the boundary.\nVerify: Count calls.\nRisk: Extra call.",
+                          {"input_tokens": 10, "output_tokens": 5})
+
+    monkeypatch.setattr(ask_expert, "urlopen", send)
+
+    def review(phase, revision, *flags):
+        state_file.write_text(json.dumps(dict(task_id="task", goal="Check budgets", constraints=["Local test"],
+            acceptance=["Count calls"], evidence=["Transport is recorded"], phase=phase, revision=revision)))
+        monkeypatch.setattr(sys, "argv", ["advisor", "--state-file", str(state_file), "--session-file", str(session),
+                            "--transport", "codex", "--question", "Which boundary?", *flags])
+        ask_expert.main()
+        return json.loads(capsys.readouterr().out)
+
+    # A changed planning revision still uses the same task-wide planning allowance.
+    for n in range(1, 6):
+        result = review("planning", str(n))
+        assert (result["status"], result["review_round"], result["max_rounds"]) == ("ok", n, 5)
+    assert review("plan", "6")["next_review_limit"] == 10
+    assert review("plan", "6", "--review-limit", "15")["status"] == "unavailable"
+    assert len(calls) == 5
+    before = session.read_bytes()
+    assert review("plan", "6", "--review-limit", "10", "--preview")["remaining_rounds"] == 5
+    assert session.read_bytes() == before
+    for tier in (10, 15):
+        for n in range(tier - 4, tier + 1):
+            result = review("plan", "6", *(["--review-limit", str(tier)] if n == tier - 4 else []))
+            assert (result["status"], result["review_round"], result["max_rounds"]) == ("ok", n, tier)
+        denied = review("plan", "7")
+        assert denied["status"] == "budget_exhausted" and denied["attempts"] == [] and len(calls) == tier
+        assert denied.get("next_review_limit") == (15 if tier == 10 else None)
+
+    for n in range(1, 16):
+        flags = ["--review-limit", str(n + 4)] if n in (6, 11) else []
+        result = review("qa", "v1", *flags)
+        assert (result["status"], result["review_round"]) == ("ok", n)
+        if n == 5:
+            assert review("qa", "v1")["next_review_limit"] == 10 and len(calls) == 20
+            fresh = review("qa", "v2")
+            assert (fresh["review_round"], fresh["remaining_rounds"]) == (1, 4)
+            assert review("qa", "v1")["remaining_rounds"] == 0 and len(calls) == 21
+    assert review("qa", "v1", "--review-limit", "15")["status"] == "budget_exhausted"
+    assert len(calls) == 31
+    result = review("qa", "v3")
+    assert (result["max_rounds"], result["remaining_rounds"], result["round"]) == (5, 4, 32)
+    assert review("qa", "v1")["remaining_rounds"] == review("plan", "8")["remaining_rounds"] == 0
+    assert len(calls) == 32
+
+
 def test_delta_pack_keeps_constraints_and_bounds_evidence():
     state = {"goal": "Task", "phase": "Verifier", "constraints": ["Keep API"],
              "acceptance": ["Run tests"], "evidence": ["Observed: " + "x" * 4000],
@@ -551,7 +606,7 @@ def test_interrupted_dispatch_is_never_repeated(monkeypatch, tmp_path, capsys, f
     status = json.loads(capsys.readouterr().out)
     assert before == {p: p.read_bytes() for p in tmp_path.iterdir()}
     assert status["provider_receipt"] is finished
-    assert status["remaining_rounds"] == 2 and status["dispatch_possible"]
+    assert status["remaining_rounds"] == ask_expert.DEFAULT_MAX_ROUNDS - 1 and status["dispatch_possible"]
     monkeypatch.setattr(sys, "argv", ["advisor", "--session-file", str(session), "--question", "Retry?"])
     assert ask_expert.main() == 1
     result = json.loads(capsys.readouterr().out)
