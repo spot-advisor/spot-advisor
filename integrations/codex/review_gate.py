@@ -19,6 +19,7 @@ LITERAL = r"(?!-)(?:[\w./:\\-]+|'(?!-)[^'\u2018\u2019\u201a\u201b\r\n]+')"
 READ = re.compile(
     r"(?:pwd|Get-Location|git (?:status(?: --short(?: --branch)?| -sb)?|diff(?: --stat| --check| --name-only)?|branch --show-current)"
     rf"|(?:ls|dir|Get-ChildItem|Get-Content|cat|Test-Path|Get-FileHash)(?: (?:-LiteralPath |-Path )?{LITERAL})?"
+    rf"|Get-Content -Raw (?:-LiteralPath |-Path )?{LITERAL}"
     rf"|rg --files(?: {LITERAL})?"
     rf"|rg (?:-(?:n|l|i|F|w|ni|in) )?(?:-- )?(?!-){LITERAL}(?: (?!-){LITERAL})*)", re.I
 )
@@ -31,6 +32,11 @@ def db():
     con.execute("""CREATE TABLE IF NOT EXISTS tasks (
         id TEXT PRIMARY KEY, edits INTEGER NOT NULL DEFAULT 0, plan TEXT,
         qa TEXT, qa_revision INTEGER, qa_failure_revision INTEGER)""")
+    con.execute("""CREATE TABLE IF NOT EXISTS reviews (
+        task TEXT, revision TEXT, fingerprint TEXT, receipt TEXT NOT NULL,
+        PRIMARY KEY(task, revision, fingerprint))""")
+    con.execute("""CREATE TABLE IF NOT EXISTS reminders (
+        task TEXT, edits INTEGER, PRIMARY KEY(task, edits))""")
     return con
 
 
@@ -87,7 +93,8 @@ def handle(data):
                     return block(event, f"Current gate ID: {task}. Use " + example(task, "plan"))
                 # An exact standalone invocation allows review without opening a generic shell path.
                 invocation = (re.escape(prefix) + " review " + task
-                              + r" (?:plan|qa)(?: '[^'\u2018\u2019\u201a\u201b\r\n]+'){3}(?: --preview)?")
+                              + r" (?:plan|qa)(?: '[^'\u2018\u2019\u201a\u201b\r\n]+'){3}"
+                              + r"(?: --preview| --review-limit (?:5|10|15))*")
                 if re.fullmatch(invocation, command):
                     return {}
             if not row["plan"]:
@@ -101,27 +108,46 @@ def handle(data):
             return {}
         reason = ("Spot Advisor final QA review required. Supply the actual changes, verification results "
                   "and remaining question. Preview with --preview, then repeat without it. "
+                  "This is the only reminder for this revision. Report any missing review as incomplete. "
                   + example(task, "qa"))
-        if row["qa_failure_revision"] == row["edits"] and data.get("stop_hook_active"):
-            message = "Spot Advisor final QA incomplete: consultation failed on the current revision."
-            return {"continue": False, "stopReason": message, "systemMessage": message}
-        return block(event, reason)
+        first = con.execute("INSERT OR IGNORE INTO reminders VALUES (?,?)", (task, row["edits"])).rowcount
+        if not first:
+            return {}
+        if row["qa_failure_revision"] != row["edits"]:
+            return block(event, reason)
+        return {"systemMessage": "Spot Advisor final QA incomplete for this revision. Report the missing review."}
 
 
 def review(args):
     if not re.fullmatch(KEY, args.task):
         raise ValueError("Use the gate ID from the hook.")
     with db() as con:
-        row = con.execute("SELECT * FROM tasks WHERE id=?", (args.task,)).fetchone()
-    if not row:
-        raise ValueError("Unknown gate ID. Request the current context from Codex.")
-    edits = row["edits"]
-    stage = args.stage
-    if row[stage] and (stage == "plan" or row["qa_revision"] == edits):
-        return {"status": "already_reviewed", "consultation_id": row[stage]}
-    revision = f"{stage}-{edits}"
+        if not con.execute("SELECT 1 FROM tasks WHERE id=?", (args.task,)).fetchone():
+            raise ValueError("Unknown gate ID. Request the current context from Codex.")
     task_dir = ROOT / "sessions" / args.task
     task_dir.mkdir(parents=True, exist_ok=True)
+    if args.preview:
+        return review_packet(args, task_dir)
+    # Serialize the cache lookup through receipt publication for this task only.
+    # SQLite releases this process lock even if the adapter is interrupted.
+    with sqlite3.connect(task_dir / "review.lock", timeout=0) as guard:
+        try:
+            guard.execute("BEGIN IMMEDIATE")
+        except sqlite3.OperationalError as exc:
+            raise ValueError("Another review is in progress for this task.") from exc
+        return review_packet(args, task_dir)
+
+
+def review_packet(args, task_dir):
+    stage = args.stage
+    fingerprint = hashlib.sha256(json.dumps([args.goal, args.evidence, args.question]).encode()).hexdigest()
+    with db() as con:
+        edits = con.execute("SELECT edits FROM tasks WHERE id=?", (args.task,)).fetchone()["edits"]
+        revision = "plan-0" if stage == "plan" else f"qa-{edits}"
+        cached = con.execute("SELECT receipt FROM reviews WHERE task=? AND revision=? AND fingerprint=?",
+                             (args.task, revision, fingerprint)).fetchone()
+        if cached:
+            return {"status": "already_reviewed", "revision": revision, "consultation_id": cached["receipt"]}
     state = {"task_id": args.task, "phase": stage, "revision": revision, "goal": args.goal,
              "constraints": ["Use the supplied evidence."], "acceptance": ["Return a checkable next action."],
              "evidence": [args.evidence]}
@@ -134,16 +160,26 @@ def review(args):
         cmd = [sys.executable, advisor, "--state-file", f.name,
                "--session-file", str(task_dir / "session.json"), "--trigger", "manual",
                "--question", args.question]
+        if args.review_limit is not None:
+            cmd.extend(["--review-limit", str(args.review_limit)])
         result = subprocess.run(cmd + (["--preview"] if args.preview else []),
                                 capture_output=True, text=True, encoding="utf-8")
+        budget_exhausted = False
+        next_limit = None
         try:
             if result.returncode:
+                try:
+                    failure = json.loads(result.stdout)
+                    budget_exhausted = failure.get("status") == "budget_exhausted"
+                    next_limit = failure.get("next_review_limit")
+                except (ValueError, AttributeError):
+                    pass
                 raise ValueError((result.stdout or result.stderr).strip())
             reply = json.loads(result.stdout)
             if not args.preview:
                 validate_receipt(reply, args.task, revision)
         except ValueError:
-            if stage == "qa" and not args.preview:
+            if stage == "qa" and not next_limit and (not args.preview or budget_exhausted):
                 with db() as con:
                     con.execute("UPDATE tasks SET qa_failure_revision=? WHERE id=? AND edits=?",
                                 (edits, args.task, edits))
@@ -154,14 +190,17 @@ def review(args):
         return reply
     receipt = reply["consultation_id"]
     with db() as con:
+        con.execute("BEGIN IMMEDIATE")
         if stage == "plan":
             update = "UPDATE tasks SET plan=? WHERE id=? AND edits=?"
         else:
             update = "UPDATE tasks SET qa=?, qa_revision=edits WHERE id=? AND edits=?"
         if not con.execute(update, (receipt, args.task, edits)).rowcount:
             raise ValueError("Edits occurred during review. Review the current revision.")
+        con.execute("INSERT OR IGNORE INTO reviews VALUES (?,?,?,?)", (args.task, revision, fingerprint, receipt))
     return {"status": "ok", "stage": stage, "revision": revision,
-            "consultation_id": receipt, "advice": reply["advice"]}
+            "consultation_id": receipt, "advice": reply["advice"],
+            **{k: reply[k] for k in ("review_round", "max_rounds", "remaining_rounds") if k in reply}}
 
 
 def validate_receipt(reply, task, revision):
@@ -197,6 +236,7 @@ def main():
     for name in ("goal", "evidence", "question"):
         p.add_argument(name)
     p.add_argument("--preview", action="store_true")
+    p.add_argument("--review-limit", type=int, choices=(5, 10, 15))
     args = parser.parse_args()
     if args.command == "context":
         parser.exit(1, "No active Codex pre-tool hook intercepted this command. Check hook trust.\n")

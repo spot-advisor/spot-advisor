@@ -33,7 +33,8 @@ MAX_DELTA_CONTEXT_CHARS = 350
 MAX_DELTA_PACKET_CHARS = 1_000
 MAX_EVIDENCE_CHARS = 1_200
 MAX_VISIBLE_ADVICE_CHARS = 1_200
-DEFAULT_MAX_ROUNDS = 3
+DEFAULT_MAX_ROUNDS = 5
+REVIEW_LIMITS = (DEFAULT_MAX_ROUNDS, 10, 15)
 MAX_IMAGES = 8
 MAX_IMAGE_BYTES = 10_000_000
 MAX_TOTAL_IMAGE_BYTES = 20_000_000
@@ -319,7 +320,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--session-file", type=Path,
                         help="Optional JSON file to track round budget and compact delta context across turns.")
     parser.add_argument("--max-rounds", type=int,
-                        help="Round limit when creating a session (default: 3).")
+                        help=f"Set an explicit session-wide round limit (default: {DEFAULT_MAX_ROUNDS} per v2 revision).")
+    parser.add_argument("--review-limit", type=int, choices=REVIEW_LIMITS,
+                        help="Allow additional planning or revision reviews for a complex task.")
     parser.add_argument("--stop-after-tokens", type=int,
                         help="Persist a session threshold that stops additional rounds once reached.")
     args = parser.parse_args()
@@ -355,7 +358,7 @@ def load_session(path: Path | None, max_rounds: int) -> dict:
             raise ValueError("Session state must be a JSON object.")
     except (OSError, ValueError) as exc:
         raise RuntimeError(f"Unable to read advisor session file {path}: {exc}") from exc
-    return {
+    session = {
         "task_id": data.get("task_id"),
         "round": int(data.get("round", 0)),
         "max_rounds": int(data.get("max_rounds", max_rounds)),
@@ -367,6 +370,15 @@ def load_session(path: Path | None, max_rounds: int) -> dict:
         "pending": data.get("pending"),
         "journal": data.get("journal"),
     }
+    if "review_counts" in data:
+        counts, limits, key = data["review_counts"], data.get("review_limits"), data.get("review_key")
+        if (not isinstance(key, str) or not isinstance(counts, dict) or not isinstance(limits, dict)
+                or any(type(n) is not int or not 0 <= n <= REVIEW_LIMITS[-1] for n in counts.values())
+                or any(type(n) is not int or n not in REVIEW_LIMITS for n in limits.values())
+                or sum(counts.values()) != session["round"]):
+            raise ValueError("Invalid review budget in advisor session.")
+        session.update(review_counts=counts, review_limits=limits, review_key=key)
+    return session
 
 
 def save_session(path: Path | None, state: dict) -> None:
@@ -654,6 +666,10 @@ class Consultation:
     def dispatch(self) -> None:
         assert self.active is not None
         self.session["round"] = self.round
+        if "review_counts" in self.session:
+            counts = self.session["review_counts"]
+            key = self.session["review_key"]
+            counts[key] = counts.get(key, 0) + 1
         self.session["unknown_usage_rounds"] += 1
         self.session["pending"] = self.active["attempt_id"]
         if self.receipt_file is not None:
@@ -1323,6 +1339,12 @@ def session_summary(session: dict) -> dict:
     }
     if session.get("stop_after_tokens") is not None:
         summary["stop_after_tokens"] = session["stop_after_tokens"]
+    if "review_counts" in session:
+        key = session["review_key"]
+        spent = session["review_counts"].get(key, 0)
+        limit = min(session["review_limits"].get(key, DEFAULT_MAX_ROUNDS), REVIEW_LIMITS[-1])
+        summary.update(review_key=key, review_round=spent, max_rounds=limit,
+                       remaining_rounds=max(0, limit - spent))
     if session["unknown_usage_rounds"]:
         summary["cumulative_tokens"] = {"input_tokens": None, "output_tokens": None}
         summary["known_cumulative_tokens"] = known
@@ -1372,11 +1394,52 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
         raise ValueError("Advisor session has invalid round counts.")
     if args.max_rounds is not None and args.max_rounds != session["max_rounds"]:
         raise ValueError("The advisor session already has a fixed round limit.")
-    if args.protocol == "v2" and session["max_rounds"] > DEFAULT_MAX_ROUNDS:
-        raise ValueError("Protocol v2 supports at most three advisory rounds per task.")
-    if session["round"] >= session["max_rounds"]:
-        summary = session_summary(session)
-        return {"status": "budget_exhausted", "error": "Advisor round budget exhausted.",
+    if session["max_rounds"] > REVIEW_LIMITS[-1]:
+        raise ValueError(f"Advisor supports at most {REVIEW_LIMITS[-1]} advisory rounds per budget.")
+    task = None
+    if args.protocol == "v2":
+        if getattr(args, "state_file", None) is not None:
+            task = read_task_state(args.state_file)
+        else:
+            task = {
+                "task_id": "preview-example", "revision": "example",
+                "goal": "Evaluate one proposed next action.",
+                "phase": "Offline preview with no task state.",
+                "constraints": ["The executor owns edits and verification."],
+                "acceptance": ["Give one action and a local check."],
+                "evidence": [],
+            }
+        if session["task_id"] not in (None, task["task_id"]):
+            raise ValueError("This session belongs to a different task.")
+        session["task_id"] = task["task_id"]
+        if args.max_rounds is None and (args.session_file is None or not args.session_file.exists()):
+            session.update(review_counts={}, review_limits={})
+    requested_review_limit = getattr(args, "review_limit", None)
+    if "review_counts" in session:
+        if task is None:
+            raise ValueError("Supply v2 task state when resuming a revision-scoped session.")
+        if args.max_rounds is not None:
+            raise ValueError("--max-rounds is a session-wide limit selected when creating the session.")
+        key = ("plan" if task["phase"].strip().casefold() in ("plan", "planning")
+               else "revision:" + task["revision"])
+        session["review_key"] = key
+        if requested_review_limit is not None:
+            if requested_review_limit not in REVIEW_LIMITS:
+                raise ValueError(f"Review limits must be one of {REVIEW_LIMITS}.")
+            if requested_review_limit == 15 and session["review_counts"].get(key, 0) < 10:
+                raise ValueError("The exceptional 15-round allowance opens after ten rounds in this budget.")
+            session["review_limits"][key] = max(requested_review_limit,
+                                                 session["review_limits"].get(key, DEFAULT_MAX_ROUNDS))
+    elif requested_review_limit is not None:
+        raise ValueError("--review-limit requires a v2 session using per-revision budgets. Existing fixed limits are preserved.")
+    summary = session_summary(session)
+    if summary["remaining_rounds"] == 0:
+        error = "Advisor round budget exhausted."
+        if "review_counts" in session and summary["max_rounds"] < REVIEW_LIMITS[-1]:
+            next_limit = next(n for n in REVIEW_LIMITS if n > summary["max_rounds"])
+            summary["next_review_limit"] = next_limit
+            error += f" If further review is useful, repeat with --review-limit {next_limit}."
+        return {"status": "budget_exhausted", "error": error, "attempts": [],
                 "total_input_tokens": summary["cumulative_tokens"]["input_tokens"],
                 "total_output_tokens": summary["cumulative_tokens"]["output_tokens"], **summary}
 
@@ -1399,26 +1462,10 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
             return {"status": "budget_exhausted", "error": reason, "attempts": [],
                     **session_summary(session)}
 
-    task = None
-    if args.protocol == "v2":
-        if args.state_file is not None:
-            task = read_task_state(args.state_file)
-        else:
-            task = {
-                "task_id": "preview-example", "revision": "example",
-                "goal": "Evaluate one proposed next action.",
-                "phase": "Offline preview with no task state.",
-                "constraints": ["The executor owns edits and verification."],
-                "acceptance": ["Give one action and a local check."],
-                "evidence": [],
-            }
     instruction = ADVISOR_INSTRUCTION
     args.image_parts, images = prepare_images(args.image, args.image_detail)
     args.audio_parts, audio = prepare_audio(getattr(args, "audio", []))
     if task is not None:
-        if session["task_id"] not in (None, task["task_id"]):
-            raise ValueError("This session belongs to a different task.")
-        session["task_id"] = task["task_id"]
         handoff_file = getattr(args, "handoff_file", None)
         if handoff_file is None:
             packet = v2_packet(args, task, session, packet)

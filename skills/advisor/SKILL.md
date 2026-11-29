@@ -22,7 +22,9 @@ You own the files, tools, edits, and validation. Use `scripts/ask_expert.py` for
 python <advisor-skill>/scripts/ask_expert.py --state-file tmp/advisor-state.json --session-file tmp/advisor-session.json --trigger two_failed_checks --question "Which observed failure should I address first?"
 ```
 
-Use the same session file for a task (default three rounds). For a code excerpt or log, use `--snippet PATH:FIRST-LAST`, `--diff`, or `--error-tail PATH`. Add `--preview` to inspect the exact packet and size locally before sending it. If a follow-up returns `packet_too_large`, put a short, faithful restatement of the goal in the state's optional `decision_focus`. Preserve the constraints, acceptance checks and full goal in the state. A local rejection spends zero rounds.
+Use the same session file for a task. In new v2 sessions, set phase to `plan` or `planning` for the task's planning budget. Each QA revision has its own budget. Both start at five possible dispatches. Stop when local evidence settles the question. For complex work, state the unresolved decision and use `--review-limit 10`. After ten, an exceptional unresolved decision can use `--review-limit 15`. Fifteen is the absolute ceiling per budget. Existing fixed-budget sessions retain their limit.
+
+For a code excerpt or log, use `--snippet PATH:FIRST-LAST`, `--diff`, or `--error-tail PATH`. Add `--preview` to inspect the exact packet and size locally before sending it. If a follow-up returns `packet_too_large`, put a short, faithful restatement of the goal in the state's optional `decision_focus`. Preserve the constraints, acceptance checks and full goal in the state. A local rejection spends zero rounds.
 
 `--transport auto` prefers configured Codex text, then the gateway, then Claude Code. It can switch routes when the prior route was unavailable before generation. A completed response with missing usage remains usable. Claude consultations run outside the project directory.
 
