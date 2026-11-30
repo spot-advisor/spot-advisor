@@ -1,0 +1,12 @@
+{
+  "url": "https://docs.python.org/3/library/fractions.html",
+  "http_status": 200,
+  "body_sha256": "232eb1661eddcd998cba4e5d7b63b4dde1bd058df6ff3566d87c8db43f69df27",
+  "answer": "limit_denominator",
+  "success": true,
+  "attempts": [
+    "d549052904a44e4c9306a80a543b1d97",
+    "8b5cff389bb3463f8469e048049f2d6f"
+  ],
+  "scored": false
+}

@@ -1,0 +1,200 @@
+[
+  {
+    "family": "cmake-presets",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-presets.7.html",
+    "sha256": "ba96f3d93c468402e6ef5b470ead7c85a5002fe27ad9d9c0293db23d0f978dcd",
+    "chunks": 71
+  },
+  {
+    "family": "css-gaps",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/column-gap",
+    "sha256": "4b36d5b2bde548f9ed9cc3d47dc543d53f087edddbc2842a6a47b924b465b0db",
+    "chunks": 38
+  },
+  {
+    "family": "curl-retry",
+    "url": "https://curl.se/docs/manpage.html",
+    "sha256": "e83a269e678fe82415599929e1b8d3ae5b2bcd3b6b4ad67ec3bed87f05e420d3",
+    "chunks": 346
+  },
+  {
+    "family": "django-commit",
+    "url": "https://docs.djangoproject.com/en/5.2/topics/db/transactions/",
+    "sha256": "04f415eb4ebddd42044d26db53d4cc08cc5dbc64c412fc91fb839fc75d243964",
+    "chunks": 35
+  },
+  {
+    "family": "docker-ignore",
+    "url": "https://docs.docker.com/build/concepts/context/",
+    "sha256": "f2af0d6cc74940e2fb11d68a6ebc22b54c4b63df2a349e0313337f5d7174b253",
+    "chunks": 31
+  },
+  {
+    "family": "ffmpeg-map",
+    "url": "https://ffmpeg.org/ffmpeg.html",
+    "sha256": "da545596656090fff27d3aa2deb3e7a9465cacdb74ccedf01a2202f8cadd2fe3",
+    "chunks": 159
+  },
+  {
+    "family": "flask-config",
+    "url": "https://flask.palletsprojects.com/en/stable/config/",
+    "sha256": "2779fecd47dcbd20fd9ec38be71830343e6a118eb0e4137a14b9726d9d45775d",
+    "chunks": 32
+  },
+  {
+    "family": "git-bisect",
+    "url": "https://git-scm.com/docs/git-bisect",
+    "sha256": "ea269ab0775844a005d557610fa737611e535ecae7c9422417fffd27e7bde5e1",
+    "chunks": 23
+  },
+  {
+    "family": "go-mod",
+    "url": "https://go.dev/ref/mod",
+    "sha256": "76800e4390a4eee6fadd8778cacc668cf8cd2aaadb210ebf8c41fc9ed89d0a6e",
+    "chunks": 232
+  },
+  {
+    "family": "http-retry-after",
+    "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+    "sha256": "d431760660ea44e130f6e919dab216df2d0b3a490567a98089267523368fe1e5",
+    "chunks": 543
+  },
+  {
+    "family": "jq-slurp",
+    "url": "https://jqlang.org/manual/",
+    "sha256": "20fac47d9ce06dee1f5fa40490ab6de81d4b306d7bccbe193f653766145f5f6a",
+    "chunks": 134
+  },
+  {
+    "family": "k8s-jobs",
+    "url": "https://kubernetes.io/docs/concepts/workloads/controllers/job/",
+    "sha256": "2a78d418ccf232340af2f9403048b97f26ed13530d2ff5701b64b1b209f695e5",
+    "chunks": 104
+  },
+  {
+    "family": "make-secondary",
+    "url": "https://www.gnu.org/software/make/manual/html_node/Special-Targets.html",
+    "sha256": "4d36c3d4835e8850325624691710910840875f9fffe295af725761c9393483dd",
+    "chunks": 11
+  },
+  {
+    "family": "nginx-etag",
+    "url": "https://nginx.org/en/docs/http/ngx_http_core_module.html",
+    "sha256": "7b9eb00d68421c60a971b96c46e8ffc67168f6e61052975a2ee241938080622e",
+    "chunks": 79
+  },
+  {
+    "family": "node-fs",
+    "url": "https://nodejs.org/api/fs.html",
+    "sha256": "afb1da5d37f5fd9b73d6cd9b6fc19c802d0f2708af1e43bb75e7da58e7780481",
+    "chunks": 317
+  },
+  {
+    "family": "numpy-nans",
+    "url": "https://numpy.org/doc/stable/reference/generated/numpy.nanmean.html",
+    "sha256": "e41ebd3519a7079dda29c5538c0bc7a2de31f46df8a1aa488ad40a64d05b9c89",
+    "chunks": 6
+  },
+  {
+    "family": "openssl-dates",
+    "url": "https://docs.openssl.org/3.5/man1/openssl-x509/",
+    "sha256": "47659ebd2721f96e469dbb558e230e3197467af99a4217a7cac13da4a86cd653",
+    "chunks": 33
+  },
+  {
+    "family": "pandas-merge",
+    "url": "https://pandas.pydata.org/docs/reference/api/pandas.merge.html",
+    "sha256": "21eaf459543244d8f48a2544bd787c234d14c8be598b318b6e18d42dbcf47735",
+    "chunks": 10
+  },
+  {
+    "family": "pep-editable",
+    "url": "https://peps.python.org/pep-0660/",
+    "sha256": "051c4bb9988230a1403a2fddcbbfcb5349c7104a99e325d13351c2a0fb3ba856",
+    "chunks": 18
+  },
+  {
+    "family": "pilot-python-toml",
+    "url": "https://docs.python.org/3.11/library/tomllib.html",
+    "sha256": "37be0a51b13a56a912550fdcfa16dd8fd3b4a489f16c9aabb7b3acce449d327a",
+    "chunks": 5
+  },
+  {
+    "family": "postgres-savepoint",
+    "url": "https://www.postgresql.org/docs/current/sql-savepoint.html",
+    "sha256": "ff1b1705608cbfeb11bab77ae9d973b700ce1bd2942eedf414086064f3ac1688",
+    "chunks": 5
+  },
+  {
+    "family": "pytest-cache",
+    "url": "https://docs.pytest.org/en/stable/how-to/cache.html",
+    "sha256": "23aee073825f7431c6eba2a2fc80811f802d32ae53acb23638aa769242974ac4",
+    "chunks": 15
+  },
+  {
+    "family": "python-decimal",
+    "url": "https://docs.python.org/3/library/decimal.html",
+    "sha256": "59cf0d4dccfe4387956cbd5f273171a3502d023a383b0a2feb44b92a879b2383",
+    "chunks": 87
+  },
+  {
+    "family": "python-pathlib",
+    "url": "https://docs.python.org/3/library/pathlib.html",
+    "sha256": "9310d7060d2e8cfc84b8fca140fe6d3a1e7368dfd3b1cca18b4e9d74d2590ce6",
+    "chunks": 72
+  },
+  {
+    "family": "python-zoneinfo",
+    "url": "https://docs.python.org/3/library/zoneinfo.html",
+    "sha256": "dd8fbcaddbd882ab13a87a6848bd1057ae480a514a8ffcc40144ba5501e74883",
+    "chunks": 19
+  },
+  {
+    "family": "redis-scan",
+    "url": "https://redis.io/docs/latest/commands/scan/",
+    "sha256": "ac80722b5e088b9cdf50d2d2eae0584039a6a43957784fd21a5a8e33d19ddd59",
+    "chunks": 221
+  },
+  {
+    "family": "ruby-enum",
+    "url": "https://docs.ruby-lang.org/en/master/Enumerable.html",
+    "sha256": "3e84b725870a63c8e0091795f23aedcaa1af19e8e0718a2666ce52a192f73738",
+    "chunks": 128
+  },
+  {
+    "family": "rust-cargo",
+    "url": "https://doc.rust-lang.org/cargo/reference/environment-variables.html",
+    "sha256": "a3642df3c56b1f0756726cd835e5d57fecbbdb28af472ab28e846a22e1294ceb",
+    "chunks": 29
+  },
+  {
+    "family": "sphinx-config",
+    "url": "https://www.sphinx-doc.org/en/master/usage/configuration.html",
+    "sha256": "93373f284ee448fcda0afdd60eb3717fa8fb4b0133260f5dc1212d624f635b7d",
+    "chunks": 128
+  },
+  {
+    "family": "sqlite-timeout",
+    "url": "https://www.sqlite.org/c3ref/busy_timeout.html",
+    "sha256": "751a6ae8d5a18975af74dbf88f08ce99e0af11e21ba52be879ee11824025d1d1",
+    "chunks": 2
+  },
+  {
+    "family": "systemd-timer",
+    "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html",
+    "sha256": "393ec35e3e58013ac7b9356ef850dbbfbe8be8eaeb4b0e1fe76d7e54908b5caa",
+    "chunks": 22
+  },
+  {
+    "family": "yaml-fold",
+    "url": "https://yaml.org/spec/1.2.2/",
+    "sha256": "2fe1bf40792df22ef8b8a5972a34c48e639969222e0bbae605aa9bb2ca85e9ab",
+    "chunks": 160
+  },
+  {
+    "family": "zlib-dictionary",
+    "url": "https://zlib.net/manual.html",
+    "sha256": "67d327911df9491328c92fa792e65742e68db8124e4d8b6240771e100922b215",
+    "chunks": 111
+  }
+]

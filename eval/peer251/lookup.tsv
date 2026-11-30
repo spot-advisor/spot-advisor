@@ -1,0 +1,34 @@
+family	routine	url	question	answer
+pilot-python-toml	1	https://docs.python.org/3.11/library/tomllib.html	A build script reads TOML from an already opened binary file on Python 3.11. Give the standard library function as a fully qualified name.	tomllib.load
+cmake-presets	0	https://cmake.org/cmake/help/latest/manual/cmake-presets.7.html	A team shares its CMake presets but wants a developer's personal overrides to stay local. Which filename holds the personal overrides?	CMakeUserPresets.json
+git-bisect	1	https://git-scm.com/docs/git-bisect	A historical commit cannot build during an automated Git bisection. Which exit status should the test script return so Git can skip it?	125
+sqlite-timeout	0	https://www.sqlite.org/c3ref/busy_timeout.html	Which SQLite C function installs a handler that sleeps a caller-specified number of milliseconds when a table is locked? Give the identifier.	sqlite3_busy_timeout
+python-zoneinfo	0	https://docs.python.org/3/library/zoneinfo.html	Python's IANA time-zone loader needs a first-party fallback package on hosts that lack system time-zone data. Give its PyPI name.	tzdata
+curl-retry	0	https://curl.se/docs/manpage.html	curl normally treats connection refusal differently from transient HTTP errors. Which option makes an existing retry policy also retry refusals?	--retry-connrefused
+make-secondary	0	https://www.gnu.org/software/make/manual/html_node/Special-Targets.html	GNU Make considers certain files intermediate but must preserve them after the build. Which special target lists these files?	.SECONDARY
+nginx-etag	1	https://nginx.org/en/docs/http/ngx_http_core_module.html	Which nginx core directive controls automatic ETag header generation for static resources? Return its name.	etag
+node-fs	0	https://nodejs.org/api/fs.html	An existing Node file handle must flush file data without necessarily flushing all metadata. Which promise-based FileHandle method performs that operation? Give only the method name.	datasync
+postgres-savepoint	1	https://www.postgresql.org/docs/current/sql-savepoint.html	Inside a PostgreSQL transaction, which single SQL command creates a named point to which the transaction can later roll back?	SAVEPOINT
+rust-cargo	0	https://doc.rust-lang.org/cargo/reference/environment-variables.html	Which Cargo environment variable sets the directory for build artifacts when invoking Cargo from different working directories?	CARGO_TARGET_DIR
+ffmpeg-map	0	https://ffmpeg.org/ffmpeg.html	A command maps all audio streams of input zero and should succeed when there is no audio. What exact argument to -map makes that mapping optional?	0:a?
+go-mod	0	https://go.dev/ref/mod	In a Go module file, which directive flags previously published module versions so version queries can avoid them? Give the keyword.	retract
+ruby-enum	0	https://docs.ruby-lang.org/en/master/Enumerable.html	Which Enumerable method returns a Hash counting occurrences of each element without supplying a grouping block?	tally
+pytest-cache	1	https://docs.pytest.org/en/stable/how-to/cache.html	A developer wants pytest to rerun only tests that failed on its last run. Give the long option name.	--last-failed
+pandas-merge	0	https://pandas.pydata.org/docs/reference/api/pandas.merge.html	In pandas.merge, which parameter accepts one_to_one to check key uniqueness on both sides?	validate
+numpy-nans	0	https://numpy.org/doc/stable/reference/generated/numpy.nanmean.html	For an all-NaN slice, numpy.nanmean returns NaN. Which warning class is documented for this condition?	RuntimeWarning
+django-commit	0	https://docs.djangoproject.com/en/5.2/topics/db/transactions/	After a successful database transaction, Django should call an action and discard it on rollback. Under django.db.transaction, which function registers the callback?	on_commit
+flask-config	0	https://flask.palletsprojects.com/en/stable/config/	Which Flask Config method loads environment variables with a common prefix and parses their values? Give its method name.	from_prefixed_env
+redis-scan	1	https://redis.io/docs/latest/commands/scan/	For Redis SCAN, which cursor returned by the server indicates that a full iteration has finished? Give the integer.	0
+python-pathlib	0	https://docs.python.org/3/library/pathlib.html	Which pathlib.PurePath method checks lexically whether the path is underneath another path without touching the filesystem? Give just the method name.	is_relative_to
+sphinx-config	0	https://www.sphinx-doc.org/en/master/usage/configuration.html	For a multilingual Sphinx build, which setting gives the directories containing message catalogs? Give the config variable.	locale_dirs
+docker-ignore	1	https://docs.docker.com/build/concepts/context/	Which root-level file tells Docker to exclude paths before sending the build context? Give its filename.	.dockerignore
+yaml-fold	0	https://yaml.org/spec/1.2.2/	In YAML 1.2.2, which single style indicator starts a folded block scalar? Return only the character; cite the section when submitting the source.	>
+http-retry-after	0	https://www.rfc-editor.org/rfc/rfc9110.html	An HTTP server returning 503 wants to tell the client how long to wait. Which response field accepts either an HTTP-date or delay-seconds?	Retry-After
+css-gaps	1	https://developer.mozilla.org/en-US/docs/Web/CSS/column-gap	Which CSS property sets only the width of the gutter between columns of a multicolumn element? Give its current property name.	column-gap
+python-decimal	0	https://docs.python.org/3/library/decimal.html	A financial rounding rule requires the nearest result with ties toward zero. Which named decimal rounding mode implements that tie rule? Give the unqualified constant.	ROUND_HALF_DOWN
+k8s-jobs	0	https://kubernetes.io/docs/concepts/workloads/controllers/job/	A Kubernetes Job should cap the total time since it started, regardless of how many Pods it tries. Give the exact JobSpec field name.	activeDeadlineSeconds
+systemd-timer	0	https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html	Which systemd timer directive catches up eligible missed calendar activations after the timer becomes active again? Omit the equals sign.	Persistent
+pep-editable	0	https://peps.python.org/pep-0660/	What optional PEP 660 backend hook prepares wheel metadata specifically for an editable install, before building the wheel?	prepare_metadata_for_build_editable
+jq-slurp	1	https://jqlang.org/manual/	Which long jq command-line option reads the entire input stream into one array before running the filter once?	--slurp
+openssl-dates	0	https://docs.openssl.org/3.5/man1/openssl-x509/	Which openssl x509 option checks whether the certificate will expire within a given number of seconds? Give the flag with its hyphen.	-checkend
+zlib-dictionary	0	https://zlib.net/manual.html	The zlib wrapper requests a preset dictionary while inflating. Which named zlib return code tells the caller to supply it?	Z_NEED_DICT

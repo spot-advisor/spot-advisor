@@ -10,11 +10,11 @@ For version 2.4, use the [install, rollback and first consultation walkthrough](
 
 ## Quick install with the Skills CLI
 
-From your project directory, use the Skills CLI to select a host and install the 2.5.0-dev.4 prerelease.
+From your project directory, use the Skills CLI to select a host and install the 2.5.1-rc.1 prerelease.
 
-<code>npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.5.0-dev.4 --skill advisor</code>
+<code>npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.5.1-rc.1 --skill advisor</code>
 
-The release also has a standalone `advisor.zip` and its SHA-256 checksum. Extract the `advisor` folder into the host's skills directory. To install the optional Codex hooks, use the source checkout at the same tag. For the stable version, substitute `v2.4.0` in the install command. [Prerelease downloads](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.5.0-dev.4) · [Stable release](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.4.0)
+The release also has a standalone `advisor.zip` and its SHA-256 checksum. Extract the `advisor` folder into the host's skills directory. To install the optional Codex hooks, use the source checkout at the same tag. For the stable version, substitute `v2.4.0` in the install command. [Prerelease downloads](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.5.1-rc.1) · [Stable release](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.4.0)
 
 Use <code>--list</code> to inspect the repository's available skills first. The command installs the skill named <code>advisor</code>; the manual host-specific methods below remain available if you prefer to copy the files yourself.
 
@@ -62,7 +62,7 @@ Choose one discoverable Codex copy. An existing `SKILL.md.disabled` marks an ina
 
 ### Set up the two optional Codex review hooks
 
-For fewer interruptions in 2.5.0-dev.4, select the quiet `deep` profile. The executor can finish verified routine work locally, consult at a material fork, and continue after an ordinary provider failure. A caller-classified critical action requires an affirmative review on its current evidence.
+For fewer interruptions in 2.5.1-rc.1, select the quiet `deep` profile. The executor can finish verified routine work locally, consult at a material fork, and continue after an ordinary provider failure. A caller-classified critical action requires an affirmative review on its current evidence.
 
 1. Install the advisor skill above and configure a [working text transport](#3-transport-setup---transport). From the root of a checkout containing the [hook installer](../integrations/codex/install.py), run:
 

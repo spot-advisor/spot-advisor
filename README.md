@@ -16,11 +16,13 @@
   <a href="#research-and-paper">Research and paper</a>
 </p>
 
-Spot Advisor is a skill for coding agents. It guides your coding agent to prepare a compact, reviewable question for a frontier model when a real decision remains. The advisor returns a recommendation and a way to check it; your coding agent keeps control of the edits and local verification.
+When a coding agent keeps searching the same terms, another model call only helps if it changes the next action. Spot Advisor lets the agent send one compact question to a frontier model, then execute and verify the suggested step itself.
 
-**2.5.0-dev.4 prerelease.** When two searches leave the same evidence gap, the executor can ask for a better query, source or tool and verify the result. For fewer review interruptions, select `--review-profile deep`. It starts with five calls per pool. For lower-cost consultations, separately select `--routing tiered` to send lookups to Terra, conflicting evidence to Sol and critical decisions to Astra. Both settings are opt-in. [Prerelease and download](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.5.0-dev.4) · [Profile comparison](docs/plans/spot-advisor-2.5-balanced-defaults.md) · [Stable v2.4.0](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.4.0)
+**2.5.1 release candidate.** You can now compare Luna Max alone, Spot, Oracle, PAL and Second Opinion through the same local gateway and verify the model, reasoning effort, raw frontier tokens and USD for each call. The release includes a cited-lookup pilot and an upstream repair control. The 64-family comparison has its own release gates. [Measured results](eval/results/peer251/README.md) · [Study plan](docs/plans/spot-advisor-2.5.1-benchmark.md) · [Release notes](docs/release-2.5.1-rc.1.md)
 
-Install the prerelease with <code>npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.5.0-dev.4 --skill advisor</code>. Run the installed caller with `--doctor` to check its version. [Offline preview](#try-it-offline) · [Terminal demo](demo/README.md)
+When two searches leave the same gap, ask for a better query, source or action and verify the result. Select `--review-profile deep` for five calls per pool with explicit extensions to ten and fifteen. Select `--routing tiered` for Terra on lookups, Sol on conflicting evidence and Astra on critical decisions. [Profile results](docs/plans/spot-advisor-2.5-balanced-defaults.md) · [Stable v2.4.0](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.4.0)
+
+Install the prerelease with <code>npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.5.1-rc.1 --skill advisor</code>. Run the installed caller with `--doctor` to check its version. [Offline preview](#try-it-offline) · [Terminal demo](demo/README.md)
 
 ![A visual replay of the recorded Spot Advisor demo: reproduce a bug, preview a packet, ask once, apply a small fix, and verify it. This is not a live screen recording.](demo/spot-advisor-demo.gif)
 
@@ -50,7 +52,7 @@ The skill does not inspect your repository on its own. Your coding agent selects
 With Git and Python installed, clone the repository and run the preview. If you already have the checkout, run the last line from its root.
 
 ~~~sh
-git clone --depth 1 --branch v2.5.0-dev.4 https://github.com/spot-advisor/spot-advisor.git
+git clone --depth 1 --branch v2.5.1-rc.1 https://github.com/spot-advisor/spot-advisor.git
 cd spot-advisor
 python skills/advisor/scripts/ask_expert.py --preview --protocol v2 --question "A config test expects False but gets the default. The code uses overrides.get(name) or defaults[name]. What should I change and how should I check it?"
 ~~~

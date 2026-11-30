@@ -1,0 +1,46 @@
+# Matched advisor evaluation
+
+The [registration](../../docs/plans/spot-advisor-2.5.1-benchmark.md) specifies the target design. The [measured release evidence](../results/peer251/README.md) reports its current disposition.
+
+Use Python 3.11+, Git, Docker and the local Subroute gateway on port 4000. Replaying a published report uses the Python standard library and spends zero model tokens.
+
+```sh
+python -B -m eval.peer251.report
+python -B -m pytest -q -p no:cacheprovider tests/test_peer251.py
+```
+
+## Real clients
+
+Install the Oracle package in the ignored study directory. Clone the named sources to the matching subdirectories of `eval/runs/peer251/` and check out their registered revisions. The clients check revisions before running. The pilot uses the installed Claude Code CLI for the second-opinion skill.
+
+| Directory | Upstream and revision |
+| --- | --- |
+| `oracle` | [Oracle v0.23.1](https://github.com/steipete/oracle/tree/0a064e7b604df933f84e64f0b5a69f1b178dee78/skills/oracle-advisor) |
+| `pal` | [PAL MCP chat](https://github.com/BeehiveInnovations/pal-mcp-server/tree/7afc7c1cc96e23992c8f105f960132c657883bb1) |
+| `second-opinion` | [Second Opinion](https://github.com/jensvanbellen/second-opinion/tree/d73fea96a33821bfc75e097d832eeb421057545c) |
+| `more-itertools` | [Upstream regression used for the active repair control](https://github.com/more-itertools/more-itertools/commit/71e070b35d8c136484e91189719c2a4eccd36fc3) |
+
+```sh
+npm install --ignore-scripts --no-audit --no-fund --prefix eval/runs/peer251/vendor @steipete/oracle@0.23.1
+uv venv --python 3.13 eval/runs/peer251/pal-venv
+```
+
+Install `mcp>=1.19,<2` and PAL's own `requirements.txt` in the PAL environment. Install the MCP client library in the driving Python environment for live PAL calls. Put each peer's home and session data outside the participant checkout. The harness writes only to its ignored run directory. Its local bridge forwards generations to Subroute, adds a per-attempt receipt tag, bounds output, and reserves the applicable USD amount in SQLite. The gateway's native terminal callback records provider model, effort, ID, cap and token counts. Missing evidence retains its reservation.
+
+## Sources, graders and pilots
+
+Use the pinned [SWE-bench Pro source](https://github.com/scaleapi/SWE-bench_Pro-os/tree/66f92766bba642462d4bbe5479e83f91f9211862). The custody directory and hidden graders must stay outside the executor's workspace. Download source snapshots before grading and keep their raw bytes. Each source has an official URL and a digest. A later fetch of a changing documentation page may need the archived snapshot to match.
+
+```sh
+python -B -m eval.peer251.sources --manifest eval/runs/peer251/source-manifest.json
+python -B -m eval.peer251.controls --output eval/runs/peer251/controls-lookup
+python -B -m eval.peer251.episode --pilot lookup --arm solo --folder eval/runs/peer251/replay-lookup-solo
+python -B -m eval.peer251.repair_canary controls
+python -B -m eval.peer251.repair_canary spot
+```
+
+The compulsory-consultation repair control runs the same upstream bug and grader with each client. Use `solo`, `spot`, `oracle`, `pal`, `second-opinion`, `history`, `spot-tiered` or `oracle-tiered`. The pinned Python Docker image and public repository sources are required. The terminal log reader expects the local container name `subroute-gateway-1`. Do not use a public service or change model family to work around a failed peer preflight.
+
+For the formal study, `register.py` records the two split commitments, source bytes, upstream verifier trees and container digests. `study.py run-family` requires the exact registration's controls, forecast and Advisor authorization. `study.py seal-main` freezes the 144 primary episode grades, artifacts, costs and paired scores before the confirmation file can be used. The paired scorer accepts the normalized primary roster, episodes, receipt ledger and blind-grade directory as separate inputs. See the registration for thresholds, budget buckets and failure treatment.
+
+The authorization JSON carries the registration SHA-256, the Advisor verdict and provider receipt, the relative `evidence_dir`, SHA-256 digests for its `controls.json` and `pilot.json` under `controls`, and the forecast reproduced by `report.py`. Collection verifies each source control, the named upstream repair results on both patches, and the projected spend from pilot receipts.

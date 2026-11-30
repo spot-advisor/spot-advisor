@@ -1,0 +1,194 @@
+[
+  {
+    "family": "instance_flipt-io__flipt-05d7234fa582df632f70a7cd10194d61bd7043b9",
+    "routine": true,
+    "title": "Namespaces loaded from filesystem storage carry no version",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_flipt-io__flipt-05d7234fa582df632f70a7cd10194d61bd7043b9"
+  },
+  {
+    "family": "instance_flipt-io__flipt-21a935ad7886cc50c46852be21b37f363a926af0",
+    "routine": true,
+    "title": "gRPC logging level cannot be configured via application config",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_flipt-io__flipt-21a935ad7886cc50c46852be21b37f363a926af0"
+  },
+  {
+    "family": "instance_flipt-io__flipt-2ca5dfb3513e4e786d2b037075617cccc286d5c3",
+    "routine": false,
+    "title": "Support multiple metrics exporters (Prometheus, OpenTelemetry)",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_flipt-io__flipt-2ca5dfb3513e4e786d2b037075617cccc286d5c3"
+  },
+  {
+    "family": "instance_flipt-io__flipt-3b2c25ee8a3ac247c3fad13ad8d64ace34ec8ee7",
+    "routine": false,
+    "title": "OFREP Bulk Evaluation Fails When `flags` Context Key Is Missing",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_flipt-io__flipt-3b2c25ee8a3ac247c3fad13ad8d64ace34ec8ee7"
+  },
+  {
+    "family": "instance_flipt-io__flipt-72d06db14d58692bfb4d07b1aa745a37b35956f3",
+    "routine": true,
+    "title": "Audit logfile sink fails to initialize when the log directory does not exist",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_flipt-io__flipt-72d06db14d58692bfb4d07b1aa745a37b35956f3"
+  },
+  {
+    "family": "instance_flipt-io__flipt-b3cd920bbb25e01fdb2dab66a5a913363bc62f6c",
+    "routine": false,
+    "title": "Ensure determinism in exporting and declarative formats",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_flipt-io__flipt-b3cd920bbb25e01fdb2dab66a5a913363bc62f6c"
+  },
+  {
+    "family": "instance_flipt-io__flipt-c154dd1a3590954dfd3b901555fc6267f646a289",
+    "routine": false,
+    "title": "Flipt Configuration Lacks a Metadata Section for Version Check Preferences",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_flipt-io__flipt-c154dd1a3590954dfd3b901555fc6267f646a289"
+  },
+  {
+    "family": "instance_flipt-io__flipt-cd2f3b0a9d4d8b8a6d3d56afab65851ecdc408e8",
+    "routine": false,
+    "title": "Support list operators `isoneof` and `isnotoneof` for evaluating constraints on strings and numbers",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_flipt-io__flipt-cd2f3b0a9d4d8b8a6d3d56afab65851ecdc408e8"
+  },
+  {
+    "family": "instance_internetarchive__openlibrary-08ac40d050a64e1d2646ece4959af0c42bf6b7b5-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4",
+    "routine": false,
+    "title": "Author roles from MARC records are not normalized or carried into work entries",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_internetarchive__openlibrary-08ac40d050a64e1d2646ece4959af0c42bf6b7b5-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4"
+  },
+  {
+    "family": "instance_internetarchive__openlibrary-0d13e6b4bf80bced6c0946b969b9a1b6963f6bce-v76304ecdb3a5954fcf13feb710e8c40fcf24b73c",
+    "routine": false,
+    "title": "Imported author names keep leading honorifics and are matched as different authors",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_internetarchive__openlibrary-0d13e6b4bf80bced6c0946b969b9a1b6963f6bce-v76304ecdb3a5954fcf13feb710e8c40fcf24b73c"
+  },
+  {
+    "family": "instance_internetarchive__openlibrary-1351c59fd43689753de1fca32c78d539a116ffc1-v29f82c9cf21d57b242f8d8b0e541525d259e2d63",
+    "routine": false,
+    "title": "Inconsistency in author identifier generation when comparing editions.",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_internetarchive__openlibrary-1351c59fd43689753de1fca32c78d539a116ffc1-v29f82c9cf21d57b242f8d8b0e541525d259e2d63"
+  },
+  {
+    "family": "instance_internetarchive__openlibrary-2abe28b472ffed563a87cfe83685b161b35263b0-v13642507b4fc1f8d234172bf8129942da2c2ca26",
+    "routine": true,
+    "title": "Amazon imports are missing language metadata from editions",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_internetarchive__openlibrary-2abe28b472ffed563a87cfe83685b161b35263b0-v13642507b4fc1f8d234172bf8129942da2c2ca26"
+  },
+  {
+    "family": "instance_internetarchive__openlibrary-5de7de19211e71b29b2f2ba3b1dff2fe065d660f-v08d8e8889ec945ab821fb156c04c7d2e2810debb",
+    "routine": false,
+    "title": "Bug: Edition.from_isbn() does not recognize ASIN and fails identifier validation for edition retrieval",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_internetarchive__openlibrary-5de7de19211e71b29b2f2ba3b1dff2fe065d660f-v08d8e8889ec945ab821fb156c04c7d2e2810debb"
+  },
+  {
+    "family": "instance_internetarchive__openlibrary-7bf3238533070f2d24bafbb26eedf675d51941f6-v08d8e8889ec945ab821fb156c04c7d2e2810debb",
+    "routine": false,
+    "title": "Add Reading-Log Counts to Solr Work Documents",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_internetarchive__openlibrary-7bf3238533070f2d24bafbb26eedf675d51941f6-v08d8e8889ec945ab821fb156c04c7d2e2810debb"
+  },
+  {
+    "family": "instance_internetarchive__openlibrary-7edd1ef09d91fe0b435707633c5cc9af41dedddf-v76304ecdb3a5954fcf13feb710e8c40fcf24b73c",
+    "routine": false,
+    "title": "Title Autocomplete query handling is duplicated and inconsistently formatted",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_internetarchive__openlibrary-7edd1ef09d91fe0b435707633c5cc9af41dedddf-v76304ecdb3a5954fcf13feb710e8c40fcf24b73c"
+  },
+  {
+    "family": "instance_internetarchive__openlibrary-8a9d9d323dfcf2a5b4f38d70b1108b030b20ebf3-v13642507b4fc1f8d234172bf8129942da2c2ca26",
+    "routine": false,
+    "title": "ISBNdb provider class fails to extract valid years and map language codes to MARC 21",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_internetarchive__openlibrary-8a9d9d323dfcf2a5b4f38d70b1108b030b20ebf3-v13642507b4fc1f8d234172bf8129942da2c2ca26"
+  },
+  {
+    "family": "instance_internetarchive__openlibrary-e8084193a895d8ee81200f49093389a3887479ce-ve8c8d62a2b60610a3c4631f5f23ed866bada9818",
+    "routine": true,
+    "title": "Retain Common Publisher Abbreviation [s.n.] in MARC Records",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_internetarchive__openlibrary-e8084193a895d8ee81200f49093389a3887479ce-ve8c8d62a2b60610a3c4631f5f23ed866bada9818"
+  },
+  {
+    "family": "instance_navidrome__navidrome-0488fb92cb02a82924fb1181bf1642f2e87096db",
+    "routine": false,
+    "title": "Title Album Grid Stutters When Displaying Non-Square Cover Art",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_navidrome__navidrome-0488fb92cb02a82924fb1181bf1642f2e87096db"
+  },
+  {
+    "family": "instance_navidrome__navidrome-56303cde23a4122d2447cbb266f942601a78d7e4",
+    "routine": false,
+    "title": "Scanner does not support R128 gain tags for track and album",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_navidrome__navidrome-56303cde23a4122d2447cbb266f942601a78d7e4"
+  },
+  {
+    "family": "instance_navidrome__navidrome-8383527aaba1ae8fa9765e995a71a86c129ef626",
+    "routine": false,
+    "title": "Make the `RefreshResource` server event describe exactly which resources changed",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_navidrome__navidrome-8383527aaba1ae8fa9765e995a71a86c129ef626"
+  },
+  {
+    "family": "instance_navidrome__navidrome-97434c1789a6444b30aae5ff5aa124a96a88f504",
+    "routine": false,
+    "title": "[Bug]: Player identification relies on a loosely defined type field",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_navidrome__navidrome-97434c1789a6444b30aae5ff5aa124a96a88f504"
+  },
+  {
+    "family": "instance_navidrome__navidrome-eebfbc5381a1e506ff17b5f1371d1ad83d5fd642",
+    "routine": false,
+    "title": "[Bug]: After upgrade, all albums are missing due to \"Skipping unreadable directory\"",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_navidrome__navidrome-eebfbc5381a1e506ff17b5f1371d1ad83d5fd642"
+  },
+  {
+    "family": "instance_NodeBB__NodeBB-397835a05a8e2897324e566b41c5e616e172b4af-v89631a1cdb318276acb48860c5d78077211397c6",
+    "routine": false,
+    "title": "List operations do not support removing multiple distinct elements in a single call",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_NodeBB__NodeBB-397835a05a8e2897324e566b41c5e616e172b4af-v89631a1cdb318276acb48860c5d78077211397c6"
+  },
+  {
+    "family": "instance_NodeBB__NodeBB-6489e9fd9ed16ea743cc5627f4d86c72fbdb3a8a-v2c59007b1005cd5cd14cbb523ca5229db1fd2dd8",
+    "routine": true,
+    "title": "Title Post upload paths are stored inconsistently without the files/ prefix",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_NodeBB__NodeBB-6489e9fd9ed16ea743cc5627f4d86c72fbdb3a8a-v2c59007b1005cd5cd14cbb523ca5229db1fd2dd8"
+  },
+  {
+    "family": "instance_NodeBB__NodeBB-da0211b1a001d45d73b4c84c6417a4f1b0312575-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e",
+    "routine": false,
+    "title": "Proper WebFinger Response for Instance Actor",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_NodeBB__NodeBB-da0211b1a001d45d73b4c84c6417a4f1b0312575-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e"
+  },
+  {
+    "family": "instance_qutebrowser__qutebrowser-0fc6d1109d041c69a68a896db87cf1b8c194cef7-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+    "routine": false,
+    "title": "The `:open` completion offers no suggestions for local filesystem paths",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_qutebrowser__qutebrowser-0fc6d1109d041c69a68a896db87cf1b8c194cef7-v2ef375ac784985212b1805e1d0431dc8f1b3c171"
+  },
+  {
+    "family": "instance_qutebrowser__qutebrowser-1af602b258b97aaba69d2585ed499d95e2303ac2-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+    "routine": true,
+    "title": "‘:rl-rubout’ and ‘:rl-filename-rubout’ fail to delete the first character if input does not start with a delimiter",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_qutebrowser__qutebrowser-1af602b258b97aaba69d2585ed499d95e2303ac2-v2ef375ac784985212b1805e1d0431dc8f1b3c171"
+  },
+  {
+    "family": "instance_qutebrowser__qutebrowser-322834d0e6bf17e5661145c9f085b41215c280e8-v488d33dd1b2540b234cbb0468af6b6614941ce8f",
+    "routine": false,
+    "title": "No usable report when no Qt wrapper can be imported",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_qutebrowser__qutebrowser-322834d0e6bf17e5661145c9f085b41215c280e8-v488d33dd1b2540b234cbb0468af6b6614941ce8f"
+  },
+  {
+    "family": "instance_qutebrowser__qutebrowser-52708364b5f91e198defb022d1a5b4b3ebd9b563-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+    "routine": false,
+    "title": "Support for custom text in statusbar",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_qutebrowser__qutebrowser-52708364b5f91e198defb022d1a5b4b3ebd9b563-v2ef375ac784985212b1805e1d0431dc8f1b3c171"
+  },
+  {
+    "family": "instance_qutebrowser__qutebrowser-8d05f0282a271bfd45e614238bd1b555c58b3fc1-v35616345bb8052ea303186706cec663146f0f184",
+    "routine": false,
+    "title": "Configuration Migration Crashes When Settings Have Invalid Data Structures",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_qutebrowser__qutebrowser-8d05f0282a271bfd45e614238bd1b555c58b3fc1-v35616345bb8052ea303186706cec663146f0f184"
+  },
+  {
+    "family": "instance_qutebrowser__qutebrowser-cc360cd4a34a126274c7b51f3b63afbaf3e05a02-v5fc38aaf22415ab0b70567368332beee7955b367",
+    "routine": true,
+    "title": "`parse_duration` incorrectly handles invalid and formatted duration inputs.",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_qutebrowser__qutebrowser-cc360cd4a34a126274c7b51f3b63afbaf3e05a02-v5fc38aaf22415ab0b70567368332beee7955b367"
+  },
+  {
+    "family": "instance_qutebrowser__qutebrowser-e64622cd2df5b521342cf4a62e0d4cb8f8c9ae5a-v363c8a7e5ccdf6968fc7ab84a2053ac78036691d",
+    "routine": false,
+    "title": "Signal name extraction is inconsistent across PyQt versions and signal types.",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_qutebrowser__qutebrowser-e64622cd2df5b521342cf4a62e0d4cb8f8c9ae5a-v363c8a7e5ccdf6968fc7ab84a2053ac78036691d"
+  }
+]

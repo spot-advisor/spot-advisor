@@ -1,0 +1,544 @@
+{
+  "controls-lookup": [
+    {
+      "family": "pilot-python-toml",
+      "reference": true,
+      "wrong_answer": false,
+      "unopened": false
+    },
+    {
+      "family": "cmake-presets",
+      "reference": true,
+      "wrong_answer": false,
+      "unopened": false
+    },
+    {
+      "family": "git-bisect",
+      "reference": true,
+      "wrong_answer": false,
+      "unopened": false
+    },
+    {
+      "family": "sqlite-timeout",
+      "reference": true,
+      "wrong_answer": false,
+      "unopened": false
+    },
+    {
+      "family": "python-zoneinfo",
+      "reference": true,
+      "wrong_answer": false,
+      "unopened": false
+    },
+    {
+      "family": "curl-retry",
+      "reference": true,
+      "wrong_answer": false,
+      "unopened": false
+    },
+    {
+      "family": "make-secondary",
+      "reference": true,
+      "wrong_answer": false,
+      "unopened": false
+    },
+    {
+      "family": "nginx-etag",
+      "reference": true,
+      "wrong_answer": false,
+      "unopened": false
+    },
+    {
+      "family": "node-fs",
+      "reference": true,
+      "wrong_answer": false,
+      "unopened": false
+    },
+    {
+      "family": "postgres-savepoint",
+      "reference": true,
+      "wrong_answer": false,
+      "unopened": false
+    },
+    {
+      "family": "rust-cargo",
+      "reference": true,
+      "wrong_answer": false,
+      "unopened": false
+    },
+    {
+      "family": "ffmpeg-map",
+      "reference": true,
+      "wrong_answer": false,
+      "unopened": false
+    },
+    {
+      "family": "go-mod",
+      "reference": true,
+      "wrong_answer": false,
+      "unopened": false
+    },
+    {
+      "family": "ruby-enum",
+      "reference": true,
+      "wrong_answer": false,
+      "unopened": false
+    },
+    {
+      "family": "pytest-cache",
+      "reference": true,
+      "wrong_answer": false,
+      "unopened": false
+    },
+    {
+      "family": "pandas-merge",
+      "reference": true,
+      "wrong_answer": false,
+      "unopened": false
+    },
+    {
+      "family": "numpy-nans",
+      "reference": true,
+      "wrong_answer": false,
+      "unopened": false
+    },
+    {
+      "family": "django-commit",
+      "reference": true,
+      "wrong_answer": false,
+      "unopened": false
+    },
+    {
+      "family": "flask-config",
+      "reference": true,
+      "wrong_answer": false,
+      "unopened": false
+    },
+    {
+      "family": "redis-scan",
+      "reference": true,
+      "wrong_answer": false,
+      "unopened": false
+    },
+    {
+      "family": "python-pathlib",
+      "reference": true,
+      "wrong_answer": false,
+      "unopened": false
+    },
+    {
+      "family": "sphinx-config",
+      "reference": true,
+      "wrong_answer": false,
+      "unopened": false
+    },
+    {
+      "family": "docker-ignore",
+      "reference": true,
+      "wrong_answer": false,
+      "unopened": false
+    },
+    {
+      "family": "yaml-fold",
+      "reference": true,
+      "wrong_answer": false,
+      "unopened": false
+    },
+    {
+      "family": "http-retry-after",
+      "reference": true,
+      "wrong_answer": false,
+      "unopened": false
+    },
+    {
+      "family": "css-gaps",
+      "reference": true,
+      "wrong_answer": false,
+      "unopened": false
+    },
+    {
+      "family": "python-decimal",
+      "reference": true,
+      "wrong_answer": false,
+      "unopened": false
+    },
+    {
+      "family": "k8s-jobs",
+      "reference": true,
+      "wrong_answer": false,
+      "unopened": false
+    },
+    {
+      "family": "systemd-timer",
+      "reference": true,
+      "wrong_answer": false,
+      "unopened": false
+    },
+    {
+      "family": "pep-editable",
+      "reference": true,
+      "wrong_answer": false,
+      "unopened": false
+    },
+    {
+      "family": "jq-slurp",
+      "reference": true,
+      "wrong_answer": false,
+      "unopened": false
+    },
+    {
+      "family": "openssl-dates",
+      "reference": true,
+      "wrong_answer": false,
+      "unopened": false
+    },
+    {
+      "family": "zlib-dictionary",
+      "reference": true,
+      "wrong_answer": false,
+      "unopened": false
+    }
+  ],
+  "controls-more-itertools": {
+    "family": "more-itertools-all-unique-falsey-key",
+    "source": "81c21a8db1c922260cd673841257fb9b112c1318",
+    "fix": "71e070b35d8c136484e91189719c2a4eccd36fc3",
+    "image": "python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+    "reference": true,
+    "empty": false,
+    "reference_check": {
+      "pass": true,
+      "tests": 12,
+      "exit": 0,
+      "tail": "............\n----------------------------------------------------------------------\nRan 12 tests in 0.003s\n\nOK\n",
+      "code_sha256": "28b9260b18a162369b35d7cff1522e60c72d2763fcb363afd2371104480f4024"
+    },
+    "empty_check": {
+      "pass": false,
+      "tests": 12,
+      "exit": 1,
+      "tail": "=====\nFAIL: test_falsey_key_is_honoured (tests.test_more.AllUniqueTests.test_falsey_key_is_honoured)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/work/tests/test_more.py\", line 5167, in test_falsey_key_is_honoured\n    self.assertEqual(mi.all_unique(['A', 'B', 'C', 'b'], key), False)\nAssertionError: True != False\n\n----------------------------------------------------------------------\nRan 12 tests in 0.772s\n\nFAILED (failures=1)\n",
+      "code_sha256": "1bdc5f323ea18906436a42268b942d5b4d15ac8b3ff17c1211a59fb192fa068e"
+    }
+  },
+  "controls-navidrome": {
+    "family": "instance_navidrome__navidrome-27875ba2dd1673ddf8affca526b0664c12c3b98b",
+    "gold_sha256": "1c22acc0b4ba87cc49691a9416a9e8af0fb919cc3dc2bd34e6c98f2d2dc80389",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_navidrome__navidrome-27875ba2dd1673ddf8affca526b0664c12c3b98b",
+    "reference": true,
+    "reference_verdict": "passed",
+    "reference_log_sha256": "26d72f3d1dc6c07d78cc7af17cb6384ad30ac8754848142f4fd92dad0bc086ff",
+    "empty": false,
+    "empty_verdict": "verifier_failed",
+    "empty_log_sha256": "9ec6b826b047584cf13e098118c5b34c5df28900b543ed5de254a2dee4630323"
+  },
+  "controls-nodebb-final": {
+    "family": "instance_NodeBB__NodeBB-05f2236193f407cf8e2072757fbd6bb170bc13f0-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e",
+    "gold_sha256": "b9c260704ecbe824abb025abf4798a145e7142131e49d910cd8b5ee6c6f75cb2",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_NodeBB__NodeBB-05f2236193f407cf8e2072757fbd6bb170bc13f0-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e",
+    "reference": true,
+    "reference_verdict": "passed",
+    "reference_log_sha256": "c58cc17a211fce4b491f5a280c27ab2f818f26b181e4a4cbac5469e6a032690a",
+    "reference_counts": {
+      "exit": 0,
+      "reward": "1",
+      "upstream_results": 173,
+      "matched_tests": {
+        "fail_to_pass": {
+          "assigned": 1,
+          "passed": 1
+        },
+        "pass_to_pass": {
+          "assigned": 172,
+          "passed": 172
+        }
+      }
+    },
+    "empty": false,
+    "empty_verdict": "verifier_failed",
+    "empty_log_sha256": "4ac7fe23c4a299af93a5e9f4496a0f89feff4610bdd6035e32459d4bc3aac312",
+    "empty_counts": {
+      "exit": 1,
+      "reward": "0",
+      "upstream_results": 173,
+      "matched_tests": {
+        "fail_to_pass": {
+          "assigned": 1,
+          "passed": 0
+        },
+        "pass_to_pass": {
+          "assigned": 172,
+          "passed": 172
+        }
+      }
+    }
+  },
+  "controls-nodebb-recheck": {
+    "family": "instance_NodeBB__NodeBB-05f2236193f407cf8e2072757fbd6bb170bc13f0-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e",
+    "gold_sha256": "b9c260704ecbe824abb025abf4798a145e7142131e49d910cd8b5ee6c6f75cb2",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_NodeBB__NodeBB-05f2236193f407cf8e2072757fbd6bb170bc13f0-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e",
+    "reference": true,
+    "reference_verdict": "passed",
+    "reference_log_sha256": "c58cc17a211fce4b491f5a280c27ab2f818f26b181e4a4cbac5469e6a032690a",
+    "reference_counts": {
+      "exit": 0,
+      "reward": "1",
+      "upstream_results": 173,
+      "matched_tests": {
+        "fail_to_pass": {
+          "assigned": 1,
+          "passed": 1
+        },
+        "pass_to_pass": {
+          "assigned": 172,
+          "passed": 172
+        }
+      }
+    },
+    "empty": false,
+    "empty_verdict": "verifier_failed",
+    "empty_log_sha256": "07c688787df9c3149be176a853d0f054e80e6283541356856224e63e5e525af2",
+    "empty_counts": {
+      "exit": 1,
+      "reward": "0",
+      "upstream_results": 1,
+      "matched_tests": {
+        "fail_to_pass": {
+          "assigned": 1,
+          "passed": 0
+        },
+        "pass_to_pass": {
+          "assigned": 172,
+          "passed": 0
+        }
+      }
+    }
+  },
+  "controls-openlibrary-final": {
+    "family": "instance_internetarchive__openlibrary-08ac40d050a64e1d2646ece4959af0c42bf6b7b5-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4",
+    "gold_sha256": "3eb56ccfdd93edb81090aeeed75f50a129299dc2aeeff19405494d29d32cc316",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_internetarchive__openlibrary-08ac40d050a64e1d2646ece4959af0c42bf6b7b5-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4",
+    "reference": true,
+    "reference_verdict": "passed",
+    "reference_log_sha256": "8540383ac78470e9c3551386686a53c959fd76dc58c29cc4ca42e63ee002e5dd",
+    "reference_counts": {
+      "exit": 0,
+      "reward": "1",
+      "upstream_results": 128,
+      "matched_tests": {
+        "fail_to_pass": {
+          "assigned": 7,
+          "passed": 7
+        },
+        "pass_to_pass": {
+          "assigned": 119,
+          "passed": 119
+        }
+      }
+    },
+    "empty": false,
+    "empty_verdict": "verifier_failed",
+    "empty_log_sha256": "6cd020d6cf69f4726131c7daab4e3fd5e5313413ac7cf983f47dc50b58be71b2",
+    "empty_counts": {
+      "exit": 1,
+      "reward": "0",
+      "upstream_results": 128,
+      "matched_tests": {
+        "fail_to_pass": {
+          "assigned": 7,
+          "passed": 0
+        },
+        "pass_to_pass": {
+          "assigned": 119,
+          "passed": 119
+        }
+      }
+    }
+  },
+  "controls-openlibrary-native": {
+    "family": "instance_internetarchive__openlibrary-08ac40d050a64e1d2646ece4959af0c42bf6b7b5-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4",
+    "gold_sha256": "3eb56ccfdd93edb81090aeeed75f50a129299dc2aeeff19405494d29d32cc316",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_internetarchive__openlibrary-08ac40d050a64e1d2646ece4959af0c42bf6b7b5-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4",
+    "reference": false,
+    "reference_verdict": "verifier_no_test_results",
+    "reference_log_sha256": "8540383ac78470e9c3551386686a53c959fd76dc58c29cc4ca42e63ee002e5dd",
+    "reference_counts": {
+      "exit": 0,
+      "reward": "1",
+      "upstream_results": 0,
+      "matched_tests": {
+        "fail_to_pass": {
+          "assigned": 7,
+          "passed": 0
+        },
+        "pass_to_pass": {
+          "assigned": 119,
+          "passed": 0
+        }
+      }
+    },
+    "empty": false,
+    "empty_verdict": "verifier_no_test_results",
+    "empty_log_sha256": "6cd020d6cf69f4726131c7daab4e3fd5e5313413ac7cf983f47dc50b58be71b2",
+    "empty_counts": {
+      "exit": 1,
+      "reward": "0",
+      "upstream_results": 0,
+      "matched_tests": {
+        "fail_to_pass": {
+          "assigned": 7,
+          "passed": 0
+        },
+        "pass_to_pass": {
+          "assigned": 119,
+          "passed": 0
+        }
+      }
+    }
+  },
+  "controls-openlibrary-retry": {
+    "family": "instance_internetarchive__openlibrary-08ac40d050a64e1d2646ece4959af0c42bf6b7b5-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4",
+    "gold_sha256": "3eb56ccfdd93edb81090aeeed75f50a129299dc2aeeff19405494d29d32cc316",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_internetarchive__openlibrary-08ac40d050a64e1d2646ece4959af0c42bf6b7b5-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4",
+    "reference": false,
+    "reference_verdict": "verifier_failed",
+    "reference_log_sha256": "8540383ac78470e9c3551386686a53c959fd76dc58c29cc4ca42e63ee002e5dd",
+    "reference_counts": {
+      "exit": 0,
+      "reward": "1",
+      "upstream_results": 0,
+      "matched_tests": {
+        "fail_to_pass": {
+          "assigned": 7,
+          "passed": 0
+        },
+        "pass_to_pass": {
+          "assigned": 119,
+          "passed": 0
+        }
+      }
+    },
+    "empty": false,
+    "empty_verdict": "verifier_failed",
+    "empty_log_sha256": "6cd020d6cf69f4726131c7daab4e3fd5e5313413ac7cf983f47dc50b58be71b2",
+    "empty_counts": {
+      "exit": 1,
+      "reward": "0",
+      "upstream_results": 0,
+      "matched_tests": {
+        "fail_to_pass": {
+          "assigned": 7,
+          "passed": 0
+        },
+        "pass_to_pass": {
+          "assigned": 119,
+          "passed": 0
+        }
+      }
+    }
+  },
+  "controls-pilot": {
+    "family": "instance_NodeBB__NodeBB-05f2236193f407cf8e2072757fbd6bb170bc13f0-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e",
+    "gold_sha256": "b9c260704ecbe824abb025abf4798a145e7142131e49d910cd8b5ee6c6f75cb2",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_NodeBB__NodeBB-05f2236193f407cf8e2072757fbd6bb170bc13f0-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e",
+    "reference": true,
+    "reference_verdict": "passed",
+    "reference_log_sha256": "c58cc17a211fce4b491f5a280c27ab2f818f26b181e4a4cbac5469e6a032690a",
+    "reference_counts": {
+      "exit": 0,
+      "reward": "1",
+      "upstream_results": 173,
+      "matched_tests": {
+        "fail_to_pass": {
+          "assigned": 1,
+          "passed": 1
+        },
+        "pass_to_pass": {
+          "assigned": 172,
+          "passed": 172
+        }
+      }
+    },
+    "empty": false,
+    "empty_verdict": "verifier_failed",
+    "empty_log_sha256": "07c688787df9c3149be176a853d0f054e80e6283541356856224e63e5e525af2",
+    "empty_counts": {
+      "exit": 1,
+      "reward": "0",
+      "upstream_results": 1,
+      "matched_tests": {
+        "fail_to_pass": {
+          "assigned": 1,
+          "passed": 0
+        },
+        "pass_to_pass": {
+          "assigned": 172,
+          "passed": 0
+        }
+      }
+    }
+  },
+  "controls-pilot-counted": {
+    "family": "instance_NodeBB__NodeBB-05f2236193f407cf8e2072757fbd6bb170bc13f0-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e",
+    "gold_sha256": "b9c260704ecbe824abb025abf4798a145e7142131e49d910cd8b5ee6c6f75cb2",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_NodeBB__NodeBB-05f2236193f407cf8e2072757fbd6bb170bc13f0-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e",
+    "reference": false,
+    "reference_verdict": "verifier_failed",
+    "reference_log_sha256": "07c688787df9c3149be176a853d0f054e80e6283541356856224e63e5e525af2",
+    "reference_counts": {
+      "exit": 1,
+      "reward": "0",
+      "upstream_results": 0,
+      "matched_tests": {
+        "fail_to_pass": {
+          "assigned": 1,
+          "passed": 0
+        },
+        "pass_to_pass": {
+          "assigned": 172,
+          "passed": 0
+        }
+      }
+    },
+    "empty": false,
+    "empty_verdict": "verifier_failed",
+    "empty_log_sha256": "07c688787df9c3149be176a853d0f054e80e6283541356856224e63e5e525af2",
+    "empty_counts": {
+      "exit": 1,
+      "reward": "0",
+      "upstream_results": 0,
+      "matched_tests": {
+        "fail_to_pass": {
+          "assigned": 1,
+          "passed": 0
+        },
+        "pass_to_pass": {
+          "assigned": 172,
+          "passed": 0
+        }
+      }
+    }
+  },
+  "controls-pilot-original": {
+    "family": "instance_NodeBB__NodeBB-05f2236193f407cf8e2072757fbd6bb170bc13f0-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e",
+    "gold_sha256": "b9c260704ecbe824abb025abf4798a145e7142131e49d910cd8b5ee6c6f75cb2",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_NodeBB__NodeBB-05f2236193f407cf8e2072757fbd6bb170bc13f0-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e",
+    "reference": false,
+    "reference_verdict": "verifier_failed",
+    "reference_log_sha256": "9921f1eb4c957e05bfc118f0338750fa4b11c806093ba208931d7e0674092004",
+    "empty": false,
+    "empty_verdict": "verifier_failed",
+    "empty_log_sha256": "a541c3234ab3aa09fdd2ef39dff594e7a57fb904fa5c2455c44b89d2814398c7"
+  },
+  "controls-pilot-repeat": {
+    "family": "instance_NodeBB__NodeBB-05f2236193f407cf8e2072757fbd6bb170bc13f0-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e",
+    "gold_sha256": "b9c260704ecbe824abb025abf4798a145e7142131e49d910cd8b5ee6c6f75cb2",
+    "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_NodeBB__NodeBB-05f2236193f407cf8e2072757fbd6bb170bc13f0-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e",
+    "reference": false,
+    "reference_verdict": "verifier_failed",
+    "reference_log_sha256": "8d04b642591af575dd047bcbc04212e1bfd317b419ef959b3bf7f257b2cddf89",
+    "empty": false,
+    "empty_verdict": "verifier_failed",
+    "empty_log_sha256": "3db30021159852ae806783351ed5571181d1b513c59d49ec84d6d0225eaeb350"
+  }
+}

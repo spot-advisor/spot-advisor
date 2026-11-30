@@ -5,6 +5,7 @@ from __future__ import annotations
 import subprocess
 from math import ceil
 from pathlib import Path
+from uuid import uuid4
 
 
 class SandboxError(RuntimeError):
@@ -23,20 +24,26 @@ def checked(result: subprocess.CompletedProcess) -> str:
 
 
 class Sandbox:
-    def __init__(self, image: str, *, network: str = "none"):
+    def __init__(self, image: str, *, network: str = "none", startup_timeout: float = 60):
         self.image = image
         self.network = network
+        self.startup_timeout = startup_timeout
         self.container = None
         self.root = "/work"
         self.base_commit = None
 
     def __enter__(self):
-        self.container = checked(docker(
-            "run", "--detach", "--rm", "--pull=never", "--platform=linux/amd64",
-            "--network", self.network, "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
-            "--pids-limit", "256", "--label", "spot-advisor.eval=true",
-            "--entrypoint", "/bin/sh", self.image, "-c", "sleep 7200", timeout=60,
-        ))
+        name = "spot-eval-" + uuid4().hex
+        try:
+            self.container = checked(docker(
+                "run", "--name", name, "--detach", "--rm", "--pull=never", "--platform=linux/amd64",
+                "--network", self.network, "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
+                "--pids-limit", "256", "--label", "spot-advisor.eval=true",
+                "--entrypoint", "/bin/sh", self.image, "-c", "sleep 7200", timeout=self.startup_timeout,
+            ))
+        except subprocess.TimeoutExpired:
+            docker("rm", "--force", name, timeout=60)
+            raise
         return self
 
     def __exit__(self, *_):

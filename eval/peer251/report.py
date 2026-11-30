@@ -1,0 +1,268 @@
+"""Export redacted pilot evidence and replay USD and raw advisor token totals from provider receipts."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+from .clients import VENDOR
+from .controls import repair_controls_pass
+from .meter import ROOT, SCALE, Ledger, charge
+from .register import sha
+from .study import pilot_forecast
+from .meter import BUCKETS
+
+ARCHIVE = ROOT / "eval/results/peer251"
+
+
+def write(file, obj):
+    file.write_bytes(
+        (json.dumps(obj, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode()
+    )
+
+
+def totals(attempts):
+    paid = advisor_paid = advisor_tokens = executor_tokens = held = 0
+    known = 0
+    for row in attempts:
+        receipt = row["receipt"]
+        if not receipt:
+            held += row["reserved_nano_usd"]
+            continue
+        amount = charge(receipt["model"], receipt["usage"])
+        if amount != row["settled_nano_usd"]:
+            raise ValueError(
+                "Stored settlement does not reproduce from the frozen rate card"
+            )
+        paid += amount
+        known += 1
+        raw = receipt["usage"]["total_tokens"]
+        if receipt["model"] == "gpt-6-luna":
+            executor_tokens += raw
+        else:
+            advisor_tokens += raw
+            advisor_paid += amount
+    return {
+        "dispatches": len(attempts),
+        "known_receipts": known,
+        "unknown_receipts": len(attempts) - known,
+        "known_usd": paid / SCALE,
+        "open_reservations_usd": held / SCALE,
+        "known_executor_tokens": executor_tokens,
+        "known_advisor_tokens": advisor_tokens,
+        "known_advisor_usd": advisor_paid / SCALE,
+    }
+
+
+def replay(archive):
+    data = json.loads((archive / "pilot.json").read_bytes())
+    all_rows = data["attempts"]
+    ids = [r["id"] for r in all_rows]
+    provider = [r["receipt"]["provider_id"] for r in all_rows if r["receipt"]]
+    if len(ids) != len(set(ids)) or len(provider) != len(set(provider)):
+        raise ValueError("Duplicate dispatch or provider receipt")
+    by_id = {r["id"]: r for r in all_rows}
+    summary = []
+    cells = []
+    seen = set()
+    for e in data["episodes"]:
+        if seen.intersection(e["attempts"]):
+            raise ValueError("Dispatch reused across episodes")
+        seen.update(e["attempts"])
+        rows = [by_id[tag] for tag in e["attempts"]]
+        if {r["client"].split("/")[0] for r in rows} != {e["run"]}:
+            raise ValueError("Episode ledger incomplete or belongs to a different run")
+        expected = {r["id"] for r in all_rows if r["client"].split("/")[0] == e["run"]}
+        if set(e["attempts"]) != expected:
+            raise ValueError("Episode omitted a dispatch")
+        amount = totals(rows)
+        summary.append(
+            {
+                k: e[k]
+                for k in (
+                    "run",
+                    "family",
+                    "domain",
+                    "arm",
+                    "observed_grade",
+                    "grade_qualified",
+                    "opportunities",
+                    "first_action",
+                    "elapsed_seconds",
+                )
+            }
+            | amount
+        )
+        if (
+            e["run"].startswith("native-")
+            and e["grade_qualified"]
+            and amount["unknown_receipts"] == 0
+        ):
+            cells.append(
+                {
+                    "domain": e["domain"],
+                    "arm": e["arm"],
+                    "usd": amount["known_usd"],
+                    "complete_receipts": True,
+                }
+            )
+    canaries = []
+    for c in data.get("repair_canaries", []):
+        rows = [by_id[t] for t in c["attempts"]]
+        if not rows or any(
+            r["client"].split("/")[0] != "active-canary-" + c["arm"] for r in rows
+        ):
+            raise ValueError("Canary dispatch mismatch")
+        if {
+            r["id"]
+            for r in all_rows
+            if r["client"].split("/")[0] == "active-canary-" + c["arm"]
+        } != set(c["attempts"]):
+            raise ValueError("Canary omitted a dispatch")
+        canaries.append(
+            {k: c[k] for k in ("family", "arm", "success", "tests", "elapsed_seconds")}
+            | totals(rows)
+        )
+    return {
+        "all_pilot_instrumentation": totals(all_rows),
+        "episodes": summary,
+        "repair_canaries": canaries,
+        "forecast": pilot_forecast(cells, BUCKETS),
+        "formal_assigned": data["formal_assigned"],
+        "formal_scored": data["formal_scored"],
+    }
+
+
+def export(run, archive):
+    archive.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for r in Ledger(run / "ledger.db").rows():
+        receipt = json.loads(r["receipt"]) if r["receipt"] else None
+        if receipt:
+            u = receipt["usage"]
+            receipt["usage"] = {
+                k: u[k]
+                for k in (
+                    "input_tokens",
+                    "input_tokens_details",
+                    "output_tokens",
+                    "output_tokens_details",
+                    "total_tokens",
+                )
+            }
+        rows.append(
+            {
+                "id": r["id"],
+                "bucket": r["bucket"],
+                "client": r["client"],
+                "requested_model": r["model"],
+                "requested_effort": r["effort"],
+                "reserved_nano_usd": r["hold"],
+                "settled_nano_usd": r["paid"],
+                "receipt": receipt,
+            }
+        )
+    controls = {}
+    for path in sorted(run.glob("controls-*/controls.json")):
+        controls[path.parent.name] = json.loads(path.read_bytes())
+    sources = controls.get("controls-lookup", [])
+    good_source = bool(sources) and all(
+        x["reference"] and not x["wrong_answer"] and not x["unopened"] for x in sources
+    )
+    repairs = controls.get("controls-pilot", {})
+    good_repair = repair_controls_pass(repairs)
+    episodes = []
+    for f in sorted(run.glob("*/episode.json")):
+        e = json.loads(f.read_bytes())
+        e["observed_grade"] = e.pop("success")
+        e["grade_qualified"] = good_source if e["domain"] == "lookup" else good_repair
+        e["run"] = f.parent.name
+        grade = json.loads((f.parent / "grade.json").read_bytes())
+        if (
+            e["output_sha256"] != grade["output_sha256"]
+            or sha((f.parent / "grade.json").read_bytes()) != e["grade_sha256"]
+        ):
+            raise ValueError("Saved pilot grade does not match its hash")
+        if e["domain"] == "repair":
+            graded = f.parent
+            if (f.parent / "regrade/grade.json").exists():
+                graded = f.parent / "regrade"
+                revised = json.loads((graded / "grade.json").read_bytes())
+                if (
+                    revised["family"] != e["family"]
+                    or revised["output_sha256"] != e["output_sha256"]
+                ):
+                    raise ValueError("Regrade covers a different pilot artifact")
+                e["original_verdict"] = e["verdict"]
+                e["regrade_sha256"] = sha((graded / "grade.json").read_bytes())
+                e["observed_grade"] = revised["success"] and e["elapsed_seconds"] <= 900
+                e["verdict"] = revised["verdict"]
+            counts = graded / "verifier-counts.json"
+            if counts.exists():
+                e["verifier_counts"] = json.loads(counts.read_bytes())
+            e["grade_qualified"] = good_repair and (
+                e["verdict"] == "patch_rejected"
+                or (
+                    e["verdict"] in {"passed", "verifier_failed"}
+                    and e.get("verifier_counts", {}).get("upstream_results", 0) > 0
+                )
+            )
+        trace = (
+            json.loads((f.parent / "actions.json").read_bytes())
+            if (f.parent / "actions.json").exists()
+            else []
+        )
+        # Public trace keeps the actual actions and proof hashes. Source/repo content stays in the local snapshot.
+        e["action_trace"] = [
+            {
+                "action": x["action"].get("action"),
+                "arguments_sha256": sha(
+                    json.dumps(x["action"], sort_keys=True, ensure_ascii=False).encode()
+                ),
+                "observation_sha256": sha(
+                    json.dumps(
+                        x["observation"], sort_keys=True, ensure_ascii=False
+                    ).encode()
+                ),
+            }
+            for x in trace
+        ]
+        e.pop("blind_grade", None)
+        episodes.append(e)
+    write(archive / "controls.json", controls)
+    # Formal rows are obtained from a separate authorized collection ledger; this pilot export cannot promote them.
+    canaries = [
+        json.loads(p.read_bytes())
+        for p in sorted(run.glob("active-canary-*/canary.json"))
+    ]
+    write(
+        archive / "pilot.json",
+        {
+            "rate_card": "eval/tier25/rates.json",
+            "formal_assigned": 0,
+            "formal_scored": 0,
+            "attempts": rows,
+            "episodes": episodes,
+            "repair_canaries": canaries,
+        },
+    )
+    write(archive / "summary.json", replay(archive))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--export", action="store_true")
+    parser.add_argument("--run", type=Path, default=VENDOR)
+    parser.add_argument("--archive", type=Path, default=ARCHIVE)
+    args = parser.parse_args()
+    if args.export:
+        export(args.run, args.archive)
+    result = replay(args.archive)
+    if result != json.loads((args.archive / "summary.json").read_bytes()):
+        raise ValueError("Published summary differs from replay")
+    print(json.dumps(result["all_pilot_instrumentation"], indent=2))
+
+
+if __name__ == "__main__":
+    main()
