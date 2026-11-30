@@ -24,7 +24,7 @@ For the one verified repair, the Astra 6.2 High advisor alone cost **$0.008624 w
 
 ## 中文说明
 
-当 Luna 连续搜索仍找不到能回答问题的来源时，Spot 可以给出下一条查询词、来源或操作，由 Luna 自己执行并核实。本版本沿用 deep 的 5 → 10 → 15 显式扩展和按决策重要性选择 Terra、Sol、Astra 的路由。比较工具统一使用 Luna Max，主对照统一使用 Astra High。费用表按实际提供方回执计算美元等价成本，计入缓存和推理 token。
+当 Luna 连续搜索仍找不到能回答问题的来源时，Spot 可以给出下一条查询词、来源或操作，由 Luna 自己执行并核实。后续的 2.5.1-rc.2 候选版使用 Terra，并支持 deep 的 5 → 10 → 15 显式扩展。比较工具统一使用 Luna Max，主对照统一使用 Astra High。费用表按实际提供方回执计算美元等价成本，计入缓存和推理 token。
 
 一次常规文档查询中，Luna 单独执行、搭配 Spot、搭配 Oracle 都完成了任务，后两组均未触发 frontier。另一个试验让各工具参与修复同一个有上游回归测试的真实问题。这个候选版公开具体任务的收益和代价；正式排名取决于主实验和独立确认集的质量、成本门槛。[对照结果与原始证据](../eval/results/peer251/README.md)
 
