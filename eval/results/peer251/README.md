@@ -44,6 +44,8 @@ Every arm ran Luna Max twice on the same more-itertools regression. Each advisor
 
 On this repair, fixed-Astra Spot cost 33.6% less in total USD than fixed-Astra Oracle and used 53 more raw frontier tokens. Luna alone passed at the lowest cost. Model output is priced differently from input, so the ordering by raw tokens differs from the ordering by USD. All eight arms passed one repair each. [Replayable cost totals](summary.json)
 
+The Astra 6.2 High receipts show 373 input and 141 output tokens for Spot, and 164 input and 297 output tokens for Oracle. Oracle's output includes 128 reasoning tokens. Both had zero cache usage. At the 2026-11-30 standard rates of $8 per million uncached input and $40 per million output tokens, these calls cost $0.008624 and $0.013192 in advisor USD. [Rate card](../../tier25/rates.json) · [Provider receipts](pilot.json)
+
 ## Independent checks
 
 The source grader accepted a reference answer and rejected both a wrong answer and an unopened citation on 33 official pages, including the disjoint pilot. A separate unscored Luna Max run selected Python's fractions documentation, fetched it live and returned `limit_denominator`. The repair grader for the more-itertools canary accepted the published fix and rejected its parent under the same 12 upstream tests. [Grader controls](controls.json) · [Live navigation receipt](web-smoke.json)
