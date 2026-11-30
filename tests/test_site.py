@@ -49,12 +49,26 @@ def test_formal_benchmark_opens_the_page(page):
     assert costs["arms"]["spot_advisor"]["tasks_with_consultation"] == 17
 
 
+@pytest.mark.parametrize("page", ["index.html", "zh-CN/index.html"])
+def test_prerelease_install_links_match_the_packaged_version(page):
+    skill = (SITE.parent / "skills/advisor/SKILL.md").read_text(encoding="utf-8")
+    version = next(line.split('"')[1] for line in skill.splitlines() if line.startswith("  version:"))
+    source = (SITE / page).read_text(encoding="utf-8")
+    repo = "https://github.com/spot-advisor/spot-advisor"
+    assert f'href="{repo}/releases/tag/v{version}"' in source
+    assert f'--branch v{version} {repo}.git' in source
+    for host in ("codex", "claude-code"):
+        assert f"npx skills add {repo}/tree/v{version} --skill advisor --agent {host}" in source
+    assert f'href="{repo}/releases/tag/v2.4.0"' in source
+
+
 def test_download_contains_only_the_installable_skill(tmp_path):
     archive = tmp_path / "advisor.zip"
     runpy.run_path(str(SITE / "build.py"))["write_skill_zip"](archive)
     with ZipFile(archive) as package:
         assert set(package.namelist()) == {
             "advisor/SKILL.md", "advisor/agents/openai.yaml", "advisor/scripts/ask_expert.py",
+            "advisor/examples/registered-action.md", "advisor/examples/search-decision.md",
         }
         for member in package.namelist():
             source = SITE.parent / "skills" / member

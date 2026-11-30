@@ -2,7 +2,7 @@
   <img src="docs/assets/spot-advisor-hero.zh-CN.webp" alt="Spot Advisor：一份精简的证据材料交给前沿顾问，返回可执行的下一步和验证方法。" width="900">
 </p>
 
-<h1 align="center">Spot Advisor 2.4</h1>
+<h1 align="center">Spot Advisor</h1>
 
 <p align="center"><strong>按需调用前沿判断，然后继续手头的工作。</strong></p>
 
@@ -18,9 +18,9 @@
 
 Spot Advisor 是面向编程智能体的技能。它会引导当前智能体整理一份精简、可检查的问题材料，在确有判断分岔时向前沿模型咨询。顾问根据材料给出建议和验证方法；修改代码、运行本地检查仍由当前智能体负责。
 
-2.4 支持按范围提交文本、图表图片和原始 PCM WAV 语音。运行已安装脚本的 `--doctor` 可查看实际版本和后端配置。[首次使用指南](docs/first-consultation-24.md) · [发布验收记录](docs/release-2.4.md)
+**2.5.0-dev.4 预发布版。** 连续两次搜索仍缺同一项证据时，执行模型可以请顾问挑选下一组关键词、来源或工具，再自行验证结果。想减少评审打断，可选 `--review-profile deep`，每个评审批次从五次调用起步。想控制模型成本，可另外开启 `--routing tiered`，普通检索交给 Terra，证据冲突交给 Sol，关键决策交给 Astra。两项配置均需显式启用。[预发布说明与下载](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.5.0-dev.4) · [配置对照实测](docs/plans/spot-advisor-2.5-balanced-defaults.md) · [稳定版 v2.4.0](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.4.0)
 
-**安装：**<code>npx skills add spot-advisor/spot-advisor --skill advisor</code> · **先试用：**[离线预览](#离线试一试) · **完整走一遍：**[终端演示](demo/README.md)
+运行 <code>npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.5.0-dev.4 --skill advisor</code> 安装预发布版。用已安装脚本的 `--doctor` 查看实际版本。[离线预览](#离线试一试) · [终端演示](demo/README.md)
 
 ![Spot Advisor 一次已记录演示的视觉回放：复现问题、预览材料、咨询一次、应用小改动并验证。此图不是实时屏幕录像。](demo/spot-advisor-demo.zh-CN.gif)
 
@@ -50,7 +50,7 @@ flowchart TB
 装好 Git 和 Python 后，克隆仓库并运行预览。如果已经克隆过，在仓库根目录运行最后一行即可。
 
 ~~~sh
-git clone https://github.com/spot-advisor/spot-advisor.git
+git clone --depth 1 --branch v2.5.0-dev.4 https://github.com/spot-advisor/spot-advisor.git
 cd spot-advisor
 python skills/advisor/scripts/ask_expert.py --preview --protocol v2 --question "配置测试期望得到 False，却读到了默认值。代码使用 overrides.get(name) or defaults[name]。该怎么改，怎么验证？"
 ~~~
@@ -112,6 +112,8 @@ python skills/advisor/scripts/ask_expert.py --preview --protocol v2 --question "
 - **限制说清楚：**分别报告任务质量、耗时、前沿模型 Token、总 Token 和可计价成本，并保留缺失回执。
 
 [市场定位与成熟度](docs/market-position.md) · [官方网站](https://spot-advisor.github.io/)
+
+报告问题时，请附上 `--doctor` 显示的版本、使用的宿主、返回状态和最短的脱敏复现步骤。[项目问题反馈](https://github.com/stancsz/spot-advisor/issues)
 
 ## 研究与论文
 

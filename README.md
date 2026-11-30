@@ -2,7 +2,7 @@
   <img src="docs/assets/spot-advisor-hero.webp" alt="Spot Advisor: one focused turn, then back to the work. A compact evidence packet goes to a frontier advisor and returns as a next action with a check." width="900">
 </p>
 
-<h1 align="center">Spot Advisor 2.4</h1>
+<h1 align="center">Spot Advisor</h1>
 
 <p align="center"><strong>Frontier judgment on demand. Then back to the work.</strong></p>
 
@@ -18,9 +18,9 @@
 
 Spot Advisor is a skill for coding agents. It guides your coding agent to prepare a compact, reviewable question for a frontier model when a real decision remains. The advisor returns a recommendation and a way to check it; your coding agent keeps control of the edits and local verification.
 
-Version 2.4 supports scoped text, chart images, and original PCM WAV speech through the documented backends. Run the installed caller with `--doctor` to see its version and configuration. [First consultation on either host](docs/first-consultation-24.md) · [Release evidence](docs/release-2.4.md)
+**2.5.0-dev.4 prerelease.** When two searches leave the same evidence gap, the executor can ask for a better query, source or tool and verify the result. For fewer review interruptions, select `--review-profile deep`. It starts with five calls per pool. For lower-cost consultations, separately select `--routing tiered` to send lookups to Terra, conflicting evidence to Sol and critical decisions to Astra. Both settings are opt-in. [Prerelease and download](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.5.0-dev.4) · [Profile comparison](docs/plans/spot-advisor-2.5-balanced-defaults.md) · [Stable v2.4.0](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.4.0)
 
-**Install:** <code>npx skills add spot-advisor/spot-advisor --skill advisor</code> · **Try first:** [offline preview](#try-it-offline) · **Walk through the full example:** [terminal demo](demo/README.md)
+Install the prerelease with <code>npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.5.0-dev.4 --skill advisor</code>. Run the installed caller with `--doctor` to check its version. [Offline preview](#try-it-offline) · [Terminal demo](demo/README.md)
 
 ![A visual replay of the recorded Spot Advisor demo: reproduce a bug, preview a packet, ask once, apply a small fix, and verify it. This is not a live screen recording.](demo/spot-advisor-demo.gif)
 
@@ -50,7 +50,7 @@ The skill does not inspect your repository on its own. Your coding agent selects
 With Git and Python installed, clone the repository and run the preview. If you already have the checkout, run the last line from its root.
 
 ~~~sh
-git clone https://github.com/spot-advisor/spot-advisor.git
+git clone --depth 1 --branch v2.5.0-dev.4 https://github.com/spot-advisor/spot-advisor.git
 cd spot-advisor
 python skills/advisor/scripts/ask_expert.py --preview --protocol v2 --question "A config test expects False but gets the default. The code uses overrides.get(name) or defaults[name]. What should I change and how should I check it?"
 ~~~
@@ -112,6 +112,8 @@ Astra completed grading sooner on all 36 issues both workflows passed. The study
 - **Honest limits:** separate task quality, time, frontier tokens, total tokens, and priceable cost; keep missing receipts visible.
 
 [Market position and maturity](docs/market-position.md) · [Official site](https://spot-advisor.github.io/)
+
+To report a problem, include the version from `--doctor`, the host, the returned status and the shortest redacted reproduction. [Project issue tracker](https://github.com/stancsz/spot-advisor/issues)
 
 ## Research and paper
 

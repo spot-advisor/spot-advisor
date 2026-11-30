@@ -20,6 +20,8 @@ if (navigator.clipboard?.writeText) {
     button.hidden = false;
     button.addEventListener("click", async () => {
       const command = document.getElementById(button.dataset.copy);
+      // Keep the controls below a wrapped row still while the feedback label is shown.
+      button.style.minWidth = button.getBoundingClientRect().width + "px";
       try {
         await navigator.clipboard.writeText(command.textContent);
         button.textContent = chinese ? "已复制" : "Copied";
@@ -37,6 +39,7 @@ if (navigator.clipboard?.writeText) {
     });
     button.addEventListener("blur", () => {
       button.textContent = label;
+      button.style.minWidth = "";
       status.textContent = "";
     });
   }

@@ -6,7 +6,7 @@ from math import fsum
 from pathlib import Path
 import shutil
 import sys
-from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+from zipfile import ZipFile, ZipInfo
 
 
 SITE = Path(__file__).resolve().parent
@@ -69,15 +69,20 @@ def repair_comparison() -> dict:
 
 
 def write_skill_zip(destination: Path) -> None:
-    # Ship only the skill. A fixed timestamp and LF text keep downloads reproducible.
+    # Stored entries, fixed metadata and LF text give Windows and Pages identical bytes.
     skill = ROOT / "skills/advisor"
     with ZipFile(destination, "w") as archive:
-        for name in ("SKILL.md", "agents/openai.yaml", "scripts/ask_expert.py"):
+        for name in (
+            "SKILL.md",
+            "agents/openai.yaml",
+            "examples/registered-action.md",
+            "examples/search-decision.md",
+            "scripts/ask_expert.py",
+        ):
             member = ZipInfo(f"advisor/{name}")
             member.create_system = 3
             member.external_attr = 0o100644 << 16
-            archive.writestr(member, (skill / name).read_text(encoding="utf-8").encode(),
-                             compress_type=ZIP_DEFLATED)
+            archive.writestr(member, (skill / name).read_text(encoding="utf-8").encode())
 
 
 def scorecard() -> dict:
