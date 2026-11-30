@@ -1,0 +1,19 @@
+{
+  "shipping_cli": {
+    "exit": 0,
+    "passed": 82,
+    "failed_tests": []
+  },
+  "blanket_deep": {
+    "exit": 1,
+    "passed": 76,
+    "failed_tests": [
+      "tests/test_advisor.py::test_tiered_trust_pins_and_quiet",
+      "tests/test_advisor.py::test_tier_changes_share_budget_and_do_not_extend_early",
+      "tests/test_advisor.py::test_review_tiers_are_separate_for_planning_and_each_revision",
+      "tests/test_advisor.py::test_cli_reopen_after_process_death_does_not_send_again",
+      "tests/test_advisor.py::test_scoped_screenshot_preserves_protocol_and_checks_image_bytes[False]",
+      "tests/test_advisor.py::test_scoped_screenshot_preserves_protocol_and_checks_image_bytes[True]"
+    ]
+  }
+}

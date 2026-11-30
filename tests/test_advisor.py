@@ -120,6 +120,47 @@ def test_single_deadline_no_late_dispatch_or_duplicate(monkeypatch, capsys, tmp_
     assert requests.count("completions") == int(stage == "generation")
 
 
+@pytest.mark.parametrize("change", ["catalog", "quote", "image"])
+def test_profile_cache_requires_matching_scoped_inputs(monkeypatch, capsys, tmp_path, change):
+    import hashlib
+    Image = pytest.importorskip("PIL.Image")
+    state, handoff, intent = (tmp_path / name for name in ("state.json", "handoff.json", "intent.txt"))
+    intent.write_text("Read the approved index.")
+    action = {"id": "open", "label": "Approved index", "tool": "get_index", "arguments": {"edition": 1}}
+    task = dict(task_id="same-task", phase="decision", revision="r", goal="Read index.", constraints=[], evidence=[],
+                acceptance=["Verify stamp."], intent_sources={"user": "intent.txt"}, action_catalog=[action])
+    spec = dict(phase="decision", revision="r", quotes=[{"source": "user", "first": 1, "last": 1}],
+                checks=["Compared index dates."], evidence=["The approved edition is available."])
+    img = tmp_path / "index.png"
+    Image.new("RGB", (8, 8), "red").save(img)
+    argv = ["advisor", "--review-profile", "deep", "--transport", "codex", "--state-file", str(state),
+            "--session-file", str(tmp_path / "session.json"), "--handoff-file", str(handoff),
+            "--question", "Which index?", "--image", str(img)]
+    monkeypatch.setattr(sys, "argv", argv)
+    calls = []
+    def send(args, messages):
+        calls.append(args.model)
+        return {"model": args.model, "advice": "Verdict: ACTION.\nDo: open\nVerify: Read stamp.\nRisk: none"}
+    monkeypatch.setattr(ask_expert, "consult_codex", send)
+    def run():
+        spec["image_sha256"] = [hashlib.sha256(img.read_bytes()).hexdigest()]
+        state.write_text(json.dumps(task))
+        handoff.write_text(json.dumps(spec))
+        assert ask_expert.main() == 0
+        return json.loads(capsys.readouterr().out)
+    original = run()
+    assert run()["original_attempt_id"] == original["attempts"][0]["attempt_id"]
+    if change == "catalog":
+        action["arguments"]["edition"] = 2
+    elif change == "quote":
+        intent.write_text("Read the newly signed index.")
+    else:
+        Image.new("RGB", (8, 8), "blue").save(img)
+    new = run()
+    assert len(calls) == 2 and new["consultation_id"] != original["consultation_id"]
+    assert new["advice_fields"]["action"]["arguments"] == action["arguments"]
+
+
 def test_tiered_trust_pins_and_quiet(monkeypatch, tmp_path, capsys):
     monkeypatch.delenv("CODEX_ADVISOR_MODEL", raising=False)
     monkeypatch.delenv("NORTHSTAR_ADVISOR_MODEL", raising=False)

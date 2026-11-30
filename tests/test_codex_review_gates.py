@@ -165,3 +165,19 @@ print(json.dumps(dict(status='ok', disposition='reviewed', task_id='other' if ev
     assert json.loads(review("signed").stdout)["disposition"] == "hold_critical"
     assert json.loads(review("signed", "Publish the signed build", "--user-resolved").stdout)["disposition"] == "reviewed"
     assert write() == {}
+
+
+def test_fresh_default_and_explicit_profile_change_keep_active_turn(tmp_path):
+    home = tmp_path / "codex"
+    source = ADAPTER.parents[1] / "skills/advisor/scripts/ask_expert.py"
+    cmd = [sys.executable, str(ADAPTER / "install.py"), "--codex-home", str(home), "--advisor", str(source)]
+    subprocess.run(cmd, check=True)
+    script = home / "hooks/spot_advisor/review_gate.py"
+    assert not json.loads(script.with_name("settings.json").read_text()).get("review_profile")
+    assert event(script, "PreToolUse", command="Set-Content work first")["hookSpecificOutput"]["permissionDecision"] == "deny"
+    subprocess.run([*cmd, "--review-profile", "deep", "--routing", "tiered"], check=True)
+    subprocess.run(cmd, check=True)
+    config = json.loads(script.with_name("settings.json").read_text())
+    assert config["review_profile"] == "deep" and config["routing"] == "tiered"
+    assert event(script, "PreToolUse", command="Set-Content work resume")["hookSpecificOutput"]["permissionDecision"] == "deny"
+    assert event(script, "PreToolUse", command="Set-Content work new", turn="fresh") == {}

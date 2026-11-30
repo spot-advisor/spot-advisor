@@ -1,4 +1,5 @@
 """Check the original CLI contract and the counterfactual blanket default against the same frozen tests."""
+import argparse
 import json
 from pathlib import Path
 import re
@@ -7,7 +8,7 @@ import subprocess
 import sys
 import tempfile
 
-from run import ADVISOR, BASE, REPORT, ROOT
+from run import ADVISOR, BASE, ROOT
 
 
 def check(force_profile):
@@ -33,6 +34,10 @@ def check(force_profile):
 
 
 if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--out", type=Path, required=True)
+    output = p.parse_args().out
+    output.mkdir(parents=True, exist_ok=False)
     findings = {policy: check(force) for policy, force in (("shipping_cli", False), ("blanket_deep", True))}
-    (REPORT / "cli-compatibility.json").write_text(json.dumps(findings, indent=2) + "\n", encoding="utf-8")
+    (output / "cli-compatibility.json").write_text(json.dumps(findings, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(findings))

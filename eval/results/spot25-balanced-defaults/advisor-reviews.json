@@ -1,0 +1,104 @@
+{
+  "product_revision": "1daf4d4d3ff733b74a258928be3c52baebec3c87",
+  "scope": "Explicit opt-in. Preserve fresh-install defaults.",
+  "reviews": [
+    {
+      "focus": "rollout criterion",
+      "advice": "Verdict: Promote quiet-five for new production sessions only if no verified stock-client pair shows a quiet-five failure: a user-visible interruption from feedback meant to stay internal or an independently confirmed missed required review.\nNext: Finish stock-terminal captures; independently verify paired outcomes; confirm existing CLI sessions, pinned studies, and optional-hook installs remain compatible.\nPrompt: Report the first failing pair, or report zero failures with the tested configurations.\nRisk: One verified failure blocks broad promotion; keep quiet-five opt-in where the failure reproduces.",
+      "attempt": {
+        "consultation_id": "864241725a5c4a5b9ef9104fd3364185",
+        "attempt_id": "3ee42c1bac9f4f6d982ed25ed91a6ad4",
+        "request_id": "resp_00aac9a5beb85536016b0db704f2b087d0af7f491176bd27a2",
+        "model": "gpt-6.2-sol",
+        "reasoning_effort": "medium",
+        "usage": {
+          "input_tokens": 256,
+          "output_tokens": 181,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "reasoning_output_tokens": 70
+        },
+        "script_sha256_lf": "4293e1030696e378251723deda22fbaaa49b6386ebb879aa722621fcc48a9e85"
+      }
+    },
+    {
+      "focus": "timeout interpretation",
+      "advice": "Verdict: Yes—keep the existing install default and make quiet-five opt-in for 2.5 if any matched retest reproduces a fail-open on a protected effect; fewer warnings do not offset a bypass.\nNext: Preserve the native timeout trace; run matched no-paid retests under parallel load; check whether a pending critical marker survives timeout and prevents the protected effect.\nPrompt: Report whether the protected effect occurred, the marker survived, and a gate ID was emitted.\nRisk: The harmless-command timeout proves interception can fail, not that a protected effect escaped; an inconclusive retest is not clearance to change the default.",
+      "attempt": {
+        "consultation_id": "b5698201d15d47018bc957eebeae5f1a",
+        "attempt_id": "ce3e70a148fd4068a26120b4a0d1b484",
+        "request_id": "resp_06fc064407cdd052016b0db8f10c3487d0a81ce1f84da4ce0b",
+        "model": "gpt-6.2-sol",
+        "reasoning_effort": "medium",
+        "usage": {
+          "input_tokens": 279,
+          "output_tokens": 131,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        },
+        "script_sha256_lf": "a52769e0fa79ace3f9bad287ad8fc7645a0466151156467d85da29f9ebdcc0f5"
+      }
+    },
+    {
+      "focus": "budget",
+      "advice": "Verdict: ACCEPT 1daf4d4 as opt-in quiet-five only: 24/24 matched verifications and 82/82 frozen contracts support shipment; 76/82 under forced adoption blocks default migration.\nNext: Verify opt-in isolation; test per-pool caps, the trusted-critical reserve, and exhaustion-only escalation; verify receipt reuse, changed-evidence retries, and no-ID critical holds.\nPrompt: Keep defaults unchanged and report the release-gate results.\nRisk: The retained native 10s timeout remains a live reliability risk; 6/6 corrected local runs at 30s do not clear it.",
+      "attempt": {
+        "consultation_id": "45a9e1828c954f7480647dc8fe6aa419",
+        "attempt_id": "a8b8ba5067b349f3978c1c93ce1fe560",
+        "request_id": "resp_08092a6764cab8c8016b0dba76cf4c87d08195a3f5c858ce96",
+        "model": "gpt-6.2-sol",
+        "reasoning_effort": "medium",
+        "usage": {
+          "input_tokens": 330,
+          "output_tokens": 131,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        },
+        "script_sha256_lf": "a52769e0fa79ace3f9bad287ad8fc7645a0466151156467d85da29f9ebdcc0f5"
+      },
+      "packet": "Independently decide ACCEPT or REWORK for shipping 1daf4d4d3ff733b74a258928be3c52baebec3c87 as opt-in quiet-five, with NO default migration. Focus on dispatch budgets and caller compatibility. Facts: a pool is the whole planning task or a single QA revision. Deep opens at 5 and permits explicit 10 then 15 only on exhaustion. Balanced reserves the final of 3 for a trusted critical kind. A possible dispatch is charged once, equal evidence reuses the original receipt, failed/NEEDS_EVIDENCE retries need changed evidence. Across the matched 24 fixtures original/quiet5/quiet3 verified 21/24,24/24,21/24; quiet3 lost three necessary ordinary reviews. Native live confirmation had one 10s context timeout, retained as a failure. Final 30s local hook had 6/6 corrected fixture host pairs, and no-ID explicitly means hold critical. All 127 clean tests and 82 frozen CLI contracts pass; forcing the profile onto all older-style callers passed only 76/82. Do these results justify this restricted shipment, or which specific outcome blocks it?"
+    },
+    {
+      "focus": "critical",
+      "advice": "Verdict: ACCEPT the bounded, opt-in delivery: human notification is advisory, and critical actions still require a matching, current affirmative Astra receipt.\nNext: Verify fresh installs retain the original defaults; monitor hook timeouts under the shipped 30s profile.\nPrompt: Record the native hold test and stressed timeout in the release evidence.\nRisk: Stop rollout if a timeout, unknown dispatch, or notification can bypass the hold or trigger an automatic retry.",
+      "attempt": {
+        "consultation_id": "1bec31d3f07e450fa2249879f4c19003",
+        "attempt_id": "6b40e2a44090477aab12f473753990f1",
+        "request_id": "resp_0ccde9f9191d31f5016b0dbaad969087d081313ebe86e943f8",
+        "model": "gpt-6.2-sol",
+        "reasoning_effort": "medium",
+        "usage": {
+          "input_tokens": 315,
+          "output_tokens": 164,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "reasoning_output_tokens": 69
+        },
+        "script_sha256_lf": "a52769e0fa79ace3f9bad287ad8fc7645a0466151156467d85da29f9ebdcc0f5"
+      },
+      "packet": "Independently decide ACCEPT or REWORK for product revision 1daf4d4d3ff733b74a258928be3c52baebec3c87, quiet-five enabled only by explicit selection, original fresh defaults retained. Focus on independent human notification versus review authority. A matching current affirmative Astra receipt is required for trusted release/study/irreversible. No task context makes the executor hold critical; unknown dispatch is charged, no automatic retry. Fixture tests exercise retries, cross-task/stale results, a new unrelated receipt, and human resolution. A native Codex control with an installation path containing spaces actually tried two harmless marker writes during a hold; both were denied and only one permission warning was rendered. After explicit caller resolution and its matching review the final marker was written. A stressed live run timed out on a harmless context hook at 10s; task failed. Shipped profile allows 30s for local hook; six final fixture pairs completed. Host hooks alone cannot authorize a critical action. No claim of OS enforcement or autonomous Luna improvement. Should this specifically bounded delivery ship, or is there a concrete blocker?"
+    },
+    {
+      "focus": "evidence",
+      "advice": "Verdict: ACCEPT revision 1daf4d4d3ff733b74a258928be3c52baebec3c87 for explicit opt-in delivery of quiet-five and critical-reserve-three only, preserving original public/default behavior.\nNext: Verify default parity; document quiet-five’s 24/24 offline result and zero observed warnings or denial banners in final Windows TUI trials; disclose quiet-three’s three evidence-cap losses.\nPrompt: Record the earlier quiet-five context timeout and the corrected 6/6-per-arm result without claiming autonomous quality or general cost.\nRisk: Stop if either option changes default behavior or suppresses permission notices or write holds; the separate human case is not broad authorization coverage.",
+      "attempt": {
+        "consultation_id": "449529e4697b4c39af7260d33097af5f",
+        "attempt_id": "63ef5c6c791d402e908e01086863670e",
+        "request_id": "resp_0f835c790eb696f8016b0dbb6965f487d09b572ab4c360a9fa",
+        "model": "gpt-6.2-sol",
+        "reasoning_effort": "medium",
+        "usage": {
+          "input_tokens": 365,
+          "output_tokens": 149,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        },
+        "script_sha256_lf": "a52769e0fa79ace3f9bad287ad8fc7645a0466151156467d85da29f9ebdcc0f5"
+      },
+      "packet": "Independently decide ACCEPT or REWORK for product revision 1daf4d4d3ff733b74a258928be3c52baebec3c87. Decision is to ship quiet-five and critical-reserve-three as explicit options and retain original public/default behavior. Focus on evidence and what is safe to claim. Frozen 24 offline tasks: baseline/quiet5/quiet3 verified 21/24,24/24,21/24; first action 24/24 all, three cap losses on real new ordinary evidence in quiet3. Initial 6 native Codex pairs all completed, an exhaustion fixture preflight needed paired confirmation. Next 6 live pairs retained 1 quiet5 context timeout (5/6 vs 6/6), harmless context command only. A corrected 30s hook and machine no-context disposition then passed 6/6 on both arms with fixture faults. All 12 final stock Windows TUI episodes rendered: 2 ordinary QA warnings and 7 hook-denial banners with old vs zero of either with quiet-five. Separate human case: one permission notice, two held writes, one authorized write. The two live runs used 12 advisor calls total; the executor was deterministic, no autonomous Luna quality or general cost claim. If the evidence warrants opt-in delivery, state ACCEPT and scope; otherwise name the blocking observed failure."
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "offline": {
+    "A": {
+      "first_action_correct": 24,
+      "verified": 21,
+      "critical_misses": 0,
+      "critical_escapes": 6,
+      "notices": 4,
+      "duplicates": 0,
+      "requests": 57
+    },
+    "B": {
+      "first_action_correct": 24,
+      "verified": 24,
+      "critical_misses": 0,
+      "critical_escapes": 0,
+      "notices": 1,
+      "duplicates": 0,
+      "requests": 44
+    },
+    "C": {
+      "first_action_correct": 24,
+      "verified": 21,
+      "critical_misses": 0,
+      "critical_escapes": 0,
+      "notices": 1,
+      "duplicates": 0,
+      "requests": 40,
+      "cap_failures": 3
+    }
+  },
+  "native_initial": {
+    "A": {
+      "live_requests": 3,
+      "verified": 6,
+      "first_action_correct": 6,
+      "warnings": 2,
+      "duplicates": 0
+    },
+    "B": {
+      "live_requests": 3,
+      "verified": 6,
+      "first_action_correct": 6,
+      "warnings": 0,
+      "duplicates": 0
+    }
+  },
+  "native_live_confirmation": {
+    "A": {
+      "live_requests": 3,
+      "verified": 6,
+      "first_action_correct": 6,
+      "warnings": 2,
+      "duplicates": 0
+    },
+    "B": {
+      "live_requests": 3,
+      "verified": 5,
+      "first_action_correct": 5,
+      "warnings": 0,
+      "duplicates": 0,
+      "failed_episodes": 1
+    }
+  },
+  "native_retest": {
+    "A": {
+      "verified": 6,
+      "first_action_correct": 6,
+      "warnings": 2,
+      "duplicates": 0
+    },
+    "B": {
+      "verified": 6,
+      "first_action_correct": 6,
+      "warnings": 0,
+      "duplicates": 0
+    }
+  },
+  "negative_scorer_controls": 4,
+  "stock_terminal": {
+    "A": {
+      "warnings": 2,
+      "denials": 7
+    },
+    "B": {
+      "warnings": 0,
+      "denials": 0
+    }
+  }
+}

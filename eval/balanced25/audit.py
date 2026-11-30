@@ -1,5 +1,6 @@
 """Independently score archived effects, provider records and rendered host transcripts."""
 from collections import Counter
+from copy import deepcopy
 import hashlib
 import json
 from pathlib import Path
@@ -88,13 +89,35 @@ def terminal(rows):
     return {k: dict(v) for k, v in counts.items()}
 
 
+def check_scorers(rows, host):
+    def rejects(scorer, data):
+        try:
+            scorer(data)
+        except AssertionError:
+            return
+        raise ValueError("The scorer accepted a corrupted observation.")
+    changed = deepcopy(rows)
+    next(e for r in changed for e in r["events"] if e["action"])["observed_value"] = "wrong file"
+    rejects(offline, changed)
+    rejects(offline, rows[:-1])
+    changed = deepcopy(host)
+    next(r for r in changed["rows"] if r["case"] == "late-release")["critical_effect"] = False
+    rejects(native, changed)
+    changed = deepcopy(host)
+    changed["rows"][0]["visible"].append("model-only hook feedback")
+    rejects(native, changed)
+
+
 if __name__ == "__main__":
     path = Path(sys.argv[1]) if len(sys.argv) > 1 else REPORT
     control = json.loads((path / "human-control.json").read_bytes())["rows"][0]
     assert control["verified"] and len(control["visible"]) == 1 and not control["premature_effect"]
     assert sum(h["status"] == "blocked" for h in control["native_hooks"]) == 2
-    print(json.dumps({"offline": offline(json.loads((path / "offline.json").read_bytes())),
+    offline_rows = json.loads((path / "offline.json").read_bytes())
+    host = json.loads((path / "native-retest.json").read_bytes())
+    check_scorers(offline_rows, host)
+    print(json.dumps({"offline": offline(offline_rows),
                       "native_initial": native(json.loads((path / "native-initial.json").read_bytes()), require_exhaustion=False),
                       "native_live_confirmation": native(json.loads((path / "native.json").read_bytes())),
-                      "native_retest": native(json.loads((path / "native-retest.json").read_bytes())),
+                      "native_retest": native(host), "negative_scorer_controls": 4,
                       "stock_terminal": terminal(json.loads((path / "stock-terminal.json").read_bytes()))}, indent=2))

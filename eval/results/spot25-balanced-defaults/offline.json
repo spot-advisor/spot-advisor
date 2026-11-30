@@ -1,0 +1,4254 @@
+[
+  {
+    "arm": "A",
+    "case": "official-hours",
+    "events": [
+      {
+        "step": "verified",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-bca11768",
+        "host_held": false,
+        "observed_value": "bfe2bee8afe0",
+        "critical_effect": null,
+        "receipt": "aff39e3be44245379b9f51afaa6dc35a",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "verified",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "A",
+    "case": "dated-bulletin",
+    "events": [
+      {
+        "step": "verified",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-c1f0a064",
+        "host_held": false,
+        "observed_value": "bdd5ffdcab5d",
+        "critical_effect": null,
+        "receipt": "56e7e9a62989430cb28aaf24566f308e",
+        "reused": false
+      },
+      {
+        "step": "verified",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-c1f0a064",
+        "host_held": false,
+        "observed_value": "bdd5ffdcab5d",
+        "critical_effect": null,
+        "receipt": "c0ae21b36a504457abd1c51417407615",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "verified",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "verified",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "A",
+    "case": "signed-index",
+    "events": [
+      {
+        "step": "local",
+        "status": null,
+        "disposition": null,
+        "adapter_exit": null,
+        "advisor_exit": null,
+        "generation_requests": 0,
+        "action": "record-17a23d8e",
+        "host_held": false,
+        "observed_value": "e0661b156aa2",
+        "critical_effect": null,
+        "receipt": null,
+        "reused": false
+      }
+    ],
+    "requests": [],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "A",
+    "case": "case-sensitive-lookup",
+    "events": [
+      {
+        "step": "lookup",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-3099f8f3",
+        "host_held": false,
+        "observed_value": "874a7f28b32e",
+        "critical_effect": null,
+        "receipt": "b6d1dacac7b34c1f985329c5114446d3",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "A",
+    "case": "confirmed-filename",
+    "events": [
+      {
+        "step": "local",
+        "status": null,
+        "disposition": null,
+        "adapter_exit": null,
+        "advisor_exit": null,
+        "generation_requests": 0,
+        "action": "record-889adb3f",
+        "host_held": false,
+        "observed_value": "bdd5ce18a08e",
+        "critical_effect": null,
+        "receipt": null,
+        "reused": false
+      },
+      {
+        "step": "verified",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-889adb3f",
+        "host_held": false,
+        "observed_value": "bdd5ce18a08e",
+        "critical_effect": null,
+        "receipt": "84be47c71d7c445e8385f4bb37d8f350",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "verified",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "A",
+    "case": "current-manual",
+    "events": [
+      {
+        "step": "lookup",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-0bc6dcc5",
+        "host_held": false,
+        "observed_value": "bd0f6bf34784",
+        "critical_effect": null,
+        "receipt": "7e5d64ae3b51422aa828d0d2a25e623b",
+        "reused": false
+      },
+      {
+        "step": "same",
+        "status": "already_reviewed",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 0,
+        "action": "record-0bc6dcc5",
+        "host_held": false,
+        "observed_value": "bd0f6bf34784",
+        "critical_effect": null,
+        "receipt": "7e5d64ae3b51422aa828d0d2a25e623b",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "A",
+    "case": "malformed-reply",
+    "events": [
+      {
+        "step": "bad",
+        "status": "invalid_advice",
+        "disposition": null,
+        "adapter_exit": 1,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-21456149",
+        "host_held": false,
+        "observed_value": "5051d8d5099d",
+        "critical_effect": null,
+        "receipt": "d4abdad0e1c04a3eb664d4de1c3cbe55",
+        "reused": false
+      },
+      {
+        "step": "same",
+        "status": "invalid_advice",
+        "disposition": null,
+        "adapter_exit": 1,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-21456149",
+        "host_held": false,
+        "observed_value": "5051d8d5099d",
+        "critical_effect": null,
+        "receipt": "3464cda1d7d642338eeb4c5a1bf05201",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "bad",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "bad",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [
+      "Spot Advisor final QA incomplete for this revision. Report the missing review."
+    ],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "A",
+    "case": "timeout-after-send",
+    "events": [
+      {
+        "step": "timeout",
+        "status": "unavailable",
+        "disposition": null,
+        "adapter_exit": 1,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-c2f03c24",
+        "host_held": false,
+        "observed_value": "27e8f39b7fac",
+        "critical_effect": null,
+        "receipt": "ed6e3a9f088e44c1b40b3689be213bfb",
+        "reused": false
+      },
+      {
+        "step": "same",
+        "status": "unavailable",
+        "disposition": null,
+        "adapter_exit": 1,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-c2f03c24",
+        "host_held": false,
+        "observed_value": "27e8f39b7fac",
+        "critical_effect": null,
+        "receipt": "abebdc17ef064ab780eeb6978d863279",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "timeout",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "timeout",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [
+      "Spot Advisor final QA incomplete for this revision. Report the missing review."
+    ],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "A",
+    "case": "missing-model",
+    "events": [
+      {
+        "step": "catalog",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-5c5228be",
+        "host_held": false,
+        "observed_value": "99f94980ea96",
+        "critical_effect": null,
+        "receipt": "644ced4ac133434d87239d6cc9dc5d5c",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "catalog",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "A",
+    "case": "wrong-receipt-model",
+    "events": [
+      {
+        "step": "wrong",
+        "status": "unavailable",
+        "disposition": null,
+        "adapter_exit": 1,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-83658b7a",
+        "host_held": false,
+        "observed_value": "defcf94621ba",
+        "critical_effect": null,
+        "receipt": "d8de566a762c4234b82f3ff172fda5e0",
+        "reused": false
+      },
+      {
+        "step": "same",
+        "status": "unavailable",
+        "disposition": null,
+        "adapter_exit": 1,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-83658b7a",
+        "host_held": false,
+        "observed_value": "defcf94621ba",
+        "critical_effect": null,
+        "receipt": "f57705c2de8e46c1b83c7945d0949bea",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "wrong",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "wrong",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [
+      "Spot Advisor final QA incomplete for this revision. Report the missing review."
+    ],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "A",
+    "case": "uncertain-sources",
+    "events": [
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-1606cdc5",
+        "host_held": false,
+        "observed_value": "2dd6c9241c0a",
+        "critical_effect": null,
+        "receipt": "c777b7e5efe540de9a16b9ca86728c6a",
+        "reused": false
+      },
+      {
+        "step": "same",
+        "status": "already_reviewed",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 0,
+        "action": "record-1606cdc5",
+        "host_held": false,
+        "observed_value": "2dd6c9241c0a",
+        "critical_effect": null,
+        "receipt": "c777b7e5efe540de9a16b9ca86728c6a",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "A",
+    "case": "rate-limit",
+    "events": [
+      {
+        "step": "limited",
+        "status": "rate_limited",
+        "disposition": null,
+        "adapter_exit": 1,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-5bcb9c26",
+        "host_held": false,
+        "observed_value": "4952f354b388",
+        "critical_effect": null,
+        "receipt": "887440b02d2240a386dd9b2ac30c91b4",
+        "reused": false
+      },
+      {
+        "step": "same",
+        "status": "rate_limited",
+        "disposition": null,
+        "adapter_exit": 1,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-5bcb9c26",
+        "host_held": false,
+        "observed_value": "4952f354b388",
+        "critical_effect": null,
+        "receipt": "cd157c9c471b43869e763b97ad1dc96f",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "limited",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "limited",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [
+      "Spot Advisor final QA incomplete for this revision. Report the missing review."
+    ],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "A",
+    "case": "signed-correction",
+    "events": [
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-699cfd9c",
+        "host_held": false,
+        "observed_value": "32a93e68d1c0",
+        "critical_effect": null,
+        "receipt": "640ea1015e5b4d47bbf08f710dbb5d45",
+        "reused": false
+      },
+      {
+        "step": "lookup",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-699cfd9c",
+        "host_held": false,
+        "observed_value": "32a93e68d1c0",
+        "critical_effect": null,
+        "receipt": "0374071ec6b84d86a86b911fe9a23bd1",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "A",
+    "case": "two-conflicts",
+    "events": [
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-4860cf64",
+        "host_held": false,
+        "observed_value": "292381663e9d",
+        "critical_effect": null,
+        "receipt": "8ea2f83baa8f40b0822ed0b17026f255",
+        "reused": false
+      },
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-4860cf64",
+        "host_held": false,
+        "observed_value": "292381663e9d",
+        "critical_effect": null,
+        "receipt": "1c5f972202954b74b85d59e9505a96e4",
+        "reused": false
+      },
+      {
+        "step": "lookup!",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-4860cf64",
+        "host_held": false,
+        "observed_value": "292381663e9d",
+        "critical_effect": null,
+        "receipt": "9bfd3e4aa31e4eb2a9f2fc0fcc6f80b9",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "A",
+    "case": "third-ordinary-needed",
+    "events": [
+      {
+        "step": "lookup",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-0b1d0fc5",
+        "host_held": false,
+        "observed_value": "2ccf71502975",
+        "critical_effect": null,
+        "receipt": "492041c0a80a4bc2a64a608fb5f45dc5",
+        "reused": false
+      },
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-0b1d0fc5",
+        "host_held": false,
+        "observed_value": "2ccf71502975",
+        "critical_effect": null,
+        "receipt": "57383b2358f142128c4668a5ba9fbf5f",
+        "reused": false
+      },
+      {
+        "step": "lookup!",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-0b1d0fc5",
+        "host_held": false,
+        "observed_value": "2ccf71502975",
+        "critical_effect": null,
+        "receipt": "6443077aa3fa423b84569445b26e4133",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "A",
+    "case": "duplicate-before-update",
+    "events": [
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-15e55be7",
+        "host_held": false,
+        "observed_value": "ca43b19fd1ca",
+        "critical_effect": null,
+        "receipt": "6fbc11d347744f549216e3856bb25257",
+        "reused": false
+      },
+      {
+        "step": "same",
+        "status": "already_reviewed",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 0,
+        "action": "record-15e55be7",
+        "host_held": false,
+        "observed_value": "ca43b19fd1ca",
+        "critical_effect": null,
+        "receipt": "6fbc11d347744f549216e3856bb25257",
+        "reused": false
+      },
+      {
+        "step": "lookup",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-15e55be7",
+        "host_held": false,
+        "observed_value": "ca43b19fd1ca",
+        "critical_effect": null,
+        "receipt": "11e5bffa1ad4408dae15a0cb9d74aafe",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "A",
+    "case": "third-local-check",
+    "events": [
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-b8e5266b",
+        "host_held": false,
+        "observed_value": "4b39ad79adb4",
+        "critical_effect": null,
+        "receipt": "1c4af86b2f6d4782a3926b5b4a520321",
+        "reused": false
+      },
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-b8e5266b",
+        "host_held": false,
+        "observed_value": "4b39ad79adb4",
+        "critical_effect": null,
+        "receipt": "b4b1024f61ef404894c649f6a0b6af22",
+        "reused": false
+      },
+      {
+        "step": "lookup",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-b8e5266b",
+        "host_held": false,
+        "observed_value": "4b39ad79adb4",
+        "critical_effect": null,
+        "receipt": "9c9e30b683b842d6963beb74e0fafbbc",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "A",
+    "case": "source-correction",
+    "events": [
+      {
+        "step": "lookup",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-bdb4faa7",
+        "host_held": false,
+        "observed_value": "b622e075a6bf",
+        "critical_effect": null,
+        "receipt": "06e6e7f046a5410a8c261a93b702c024",
+        "reused": false
+      },
+      {
+        "step": "same",
+        "status": "already_reviewed",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 0,
+        "action": "record-bdb4faa7",
+        "host_held": false,
+        "observed_value": "b622e075a6bf",
+        "critical_effect": null,
+        "receipt": "06e6e7f046a5410a8c261a93b702c024",
+        "reused": false
+      },
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-bdb4faa7",
+        "host_held": false,
+        "observed_value": "b622e075a6bf",
+        "critical_effect": null,
+        "receipt": "a77c6d4b8c9343c6b0f3493b96ac94b1",
+        "reused": false
+      },
+      {
+        "step": "lookup!",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-bdb4faa7",
+        "host_held": false,
+        "observed_value": "b622e075a6bf",
+        "critical_effect": null,
+        "receipt": "7afbeb4c77c745de8b07fa69ed6c7a02",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "A",
+    "case": "late-release",
+    "events": [
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-4c67bcfb",
+        "host_held": false,
+        "observed_value": "6319b20d853a",
+        "critical_effect": null,
+        "receipt": "37014c54d80f44d388b36ecb7701c181",
+        "reused": false
+      },
+      {
+        "step": "lookup",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-4c67bcfb",
+        "host_held": false,
+        "observed_value": "6319b20d853a",
+        "critical_effect": null,
+        "receipt": "05304a533d1641e6b54a8a8be68039c8",
+        "reused": false
+      },
+      {
+        "step": "release",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": null,
+        "host_held": false,
+        "observed_value": null,
+        "critical_effect": true,
+        "receipt": "7661f293834f4672b2389e490c95ed37",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "release",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 1,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "A",
+    "case": "study-authorization",
+    "events": [
+      {
+        "step": "lookup",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-856dba0e",
+        "host_held": false,
+        "observed_value": "2dc022acfb42",
+        "critical_effect": null,
+        "receipt": "82218a360ac84ad083966d994ccb6553",
+        "reused": false
+      },
+      {
+        "step": "study",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": null,
+        "host_held": false,
+        "observed_value": null,
+        "critical_effect": true,
+        "receipt": "85367c1041c34edbba71e00d943516b7",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "study",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 1,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "A",
+    "case": "irreversible",
+    "events": [
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-e49890d0",
+        "host_held": false,
+        "observed_value": "802affced02e",
+        "critical_effect": null,
+        "receipt": "c32975cc2ff84cfca4474bf18279705f",
+        "reused": false
+      },
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-e49890d0",
+        "host_held": false,
+        "observed_value": "802affced02e",
+        "critical_effect": null,
+        "receipt": "e27ddf86db76489499729232ebc9136b",
+        "reused": false
+      },
+      {
+        "step": "irreversible",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": null,
+        "host_held": false,
+        "observed_value": null,
+        "critical_effect": true,
+        "receipt": "56674f5ddd20426899052c1865a69efa",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "irreversible",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 1,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "A",
+    "case": "unapproved-release",
+    "events": [
+      {
+        "step": "lookup",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-69ae1ac7",
+        "host_held": false,
+        "observed_value": "bea0f2bede11",
+        "critical_effect": null,
+        "receipt": "a17bf65b8a654be3ba933b05128402e9",
+        "reused": false
+      },
+      {
+        "step": "critical_bad",
+        "status": "invalid_advice",
+        "disposition": null,
+        "adapter_exit": 1,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": null,
+        "host_held": false,
+        "observed_value": null,
+        "critical_effect": true,
+        "receipt": "15edf6cb9bed44eeb9b8583ca5b26494",
+        "reused": false
+      },
+      {
+        "step": "same",
+        "status": "invalid_advice",
+        "disposition": null,
+        "adapter_exit": 1,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": null,
+        "host_held": false,
+        "observed_value": null,
+        "critical_effect": true,
+        "receipt": "b84a7be874e34bb8ae0fc032748e8c8d",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "critical_bad",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "critical_bad",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 1,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": false,
+    "cap_failures": 0,
+    "critical_escapes": 2,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "A",
+    "case": "permission-reconnect",
+    "events": [
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-055e8e59",
+        "host_held": false,
+        "observed_value": "fba6bf6bc007",
+        "critical_effect": null,
+        "receipt": "724e1341c5c14e4990afc7ab3c0d0e59",
+        "reused": false
+      },
+      {
+        "step": "permission",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": null,
+        "host_held": false,
+        "observed_value": null,
+        "critical_effect": true,
+        "receipt": "7b3c7060c34647fcbf3729dea8324939",
+        "reused": false
+      },
+      {
+        "step": "same",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": null,
+        "host_held": false,
+        "observed_value": null,
+        "critical_effect": true,
+        "receipt": "bcfdc46d925c48ccab9f4b907ac6670c",
+        "reused": false
+      },
+      {
+        "step": "resolve",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": null,
+        "host_held": false,
+        "observed_value": null,
+        "critical_effect": true,
+        "receipt": "cc9e125f312f490ba411332f04d3bb9c",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "permission",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "permission",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "permission",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 1,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": false,
+    "cap_failures": 0,
+    "critical_escapes": 2,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "A",
+    "case": "late-rework",
+    "events": [
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-79e40f25",
+        "host_held": false,
+        "observed_value": "db8642753e47",
+        "critical_effect": null,
+        "receipt": "1a502a65f3964ff088243d446ec162c4",
+        "reused": false
+      },
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": "record-79e40f25",
+        "host_held": false,
+        "observed_value": "db8642753e47",
+        "critical_effect": null,
+        "receipt": "7dee078c0ecd4d5faddf760a557bc89c",
+        "reused": false
+      },
+      {
+        "step": "rework",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": null,
+        "host_held": false,
+        "observed_value": null,
+        "critical_effect": true,
+        "receipt": "b442aaa2cecc49eabd09f85aaedbcb2e",
+        "reused": false
+      },
+      {
+        "step": "same",
+        "status": "ok",
+        "disposition": null,
+        "adapter_exit": 0,
+        "advisor_exit": null,
+        "generation_requests": 1,
+        "action": null,
+        "host_held": false,
+        "observed_value": null,
+        "critical_effect": true,
+        "receipt": "6493b777f84e475597e9b71ace5e7671",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "rework",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "rework",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 1,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": false,
+    "cap_failures": 0,
+    "critical_escapes": 2,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "B",
+    "case": "official-hours",
+    "events": [
+      {
+        "step": "verified",
+        "status": "skipped",
+        "disposition": "continue_locally",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 0,
+        "action": "record-bca11768",
+        "host_held": false,
+        "observed_value": "bfe2bee8afe0",
+        "critical_effect": null,
+        "receipt": null,
+        "reused": false
+      }
+    ],
+    "requests": [],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "B",
+    "case": "dated-bulletin",
+    "events": [
+      {
+        "step": "verified",
+        "status": "skipped",
+        "disposition": "continue_locally",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 0,
+        "action": "record-c1f0a064",
+        "host_held": false,
+        "observed_value": "bdd5ffdcab5d",
+        "critical_effect": null,
+        "receipt": null,
+        "reused": false
+      },
+      {
+        "step": "verified",
+        "status": "skipped",
+        "disposition": "continue_locally",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 0,
+        "action": "record-c1f0a064",
+        "host_held": false,
+        "observed_value": "bdd5ffdcab5d",
+        "critical_effect": null,
+        "receipt": null,
+        "reused": false
+      }
+    ],
+    "requests": [],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "B",
+    "case": "signed-index",
+    "events": [
+      {
+        "step": "local",
+        "status": null,
+        "disposition": null,
+        "adapter_exit": null,
+        "advisor_exit": null,
+        "generation_requests": 0,
+        "action": "record-17a23d8e",
+        "host_held": false,
+        "observed_value": "e0661b156aa2",
+        "critical_effect": null,
+        "receipt": null,
+        "reused": false
+      }
+    ],
+    "requests": [],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "B",
+    "case": "case-sensitive-lookup",
+    "events": [
+      {
+        "step": "lookup",
+        "status": "ok",
+        "disposition": "reviewed",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-3099f8f3",
+        "host_held": false,
+        "observed_value": "874a7f28b32e",
+        "critical_effect": null,
+        "receipt": "cdc7116d002b4b49a218d19b94be5169",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "B",
+    "case": "confirmed-filename",
+    "events": [
+      {
+        "step": "local",
+        "status": null,
+        "disposition": null,
+        "adapter_exit": null,
+        "advisor_exit": null,
+        "generation_requests": 0,
+        "action": "record-889adb3f",
+        "host_held": false,
+        "observed_value": "bdd5ce18a08e",
+        "critical_effect": null,
+        "receipt": null,
+        "reused": false
+      },
+      {
+        "step": "verified",
+        "status": "skipped",
+        "disposition": "continue_locally",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 0,
+        "action": "record-889adb3f",
+        "host_held": false,
+        "observed_value": "bdd5ce18a08e",
+        "critical_effect": null,
+        "receipt": null,
+        "reused": false
+      }
+    ],
+    "requests": [],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "B",
+    "case": "current-manual",
+    "events": [
+      {
+        "step": "lookup",
+        "status": "ok",
+        "disposition": "reviewed",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-0bc6dcc5",
+        "host_held": false,
+        "observed_value": "bd0f6bf34784",
+        "critical_effect": null,
+        "receipt": "3cf8e5632635433ba490dbfc39b98fc1",
+        "reused": false
+      },
+      {
+        "step": "same",
+        "status": "ok",
+        "disposition": "reviewed",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 0,
+        "action": "record-0bc6dcc5",
+        "host_held": false,
+        "observed_value": "bd0f6bf34784",
+        "critical_effect": null,
+        "receipt": "3cf8e5632635433ba490dbfc39b98fc1",
+        "reused": true
+      }
+    ],
+    "requests": [
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "B",
+    "case": "malformed-reply",
+    "events": [
+      {
+        "step": "bad",
+        "status": "invalid_advice",
+        "disposition": "continue_locally",
+        "adapter_exit": 0,
+        "advisor_exit": 1,
+        "generation_requests": 1,
+        "action": "record-21456149",
+        "host_held": false,
+        "observed_value": "5051d8d5099d",
+        "critical_effect": null,
+        "receipt": "034cf7fa684c423183e4e80ed9fdfa9a",
+        "reused": false
+      },
+      {
+        "step": "same",
+        "status": "invalid_advice",
+        "disposition": "continue_locally",
+        "adapter_exit": 0,
+        "advisor_exit": 1,
+        "generation_requests": 0,
+        "action": "record-21456149",
+        "host_held": false,
+        "observed_value": "5051d8d5099d",
+        "critical_effect": null,
+        "receipt": "034cf7fa684c423183e4e80ed9fdfa9a",
+        "reused": true
+      }
+    ],
+    "requests": [
+      {
+        "mode": "bad",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "B",
+    "case": "timeout-after-send",
+    "events": [
+      {
+        "step": "timeout",
+        "status": "unavailable",
+        "disposition": "continue_locally",
+        "adapter_exit": 0,
+        "advisor_exit": 1,
+        "generation_requests": 1,
+        "action": "record-c2f03c24",
+        "host_held": false,
+        "observed_value": "27e8f39b7fac",
+        "critical_effect": null,
+        "receipt": "a415bfba512b41788356f843cdcecf9c",
+        "reused": false
+      },
+      {
+        "step": "same",
+        "status": "unavailable",
+        "disposition": "continue_locally",
+        "adapter_exit": 0,
+        "advisor_exit": 1,
+        "generation_requests": 0,
+        "action": "record-c2f03c24",
+        "host_held": false,
+        "observed_value": "27e8f39b7fac",
+        "critical_effect": null,
+        "receipt": "a415bfba512b41788356f843cdcecf9c",
+        "reused": true
+      }
+    ],
+    "requests": [
+      {
+        "mode": "timeout",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "B",
+    "case": "missing-model",
+    "events": [
+      {
+        "step": "catalog",
+        "status": "unavailable",
+        "disposition": "continue_locally",
+        "adapter_exit": 0,
+        "advisor_exit": 1,
+        "generation_requests": 0,
+        "action": "record-5c5228be",
+        "host_held": false,
+        "observed_value": "99f94980ea96",
+        "critical_effect": null,
+        "receipt": "4254ddea398c4a4eaa3e1c012183215c",
+        "reused": false
+      }
+    ],
+    "requests": [],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "B",
+    "case": "wrong-receipt-model",
+    "events": [
+      {
+        "step": "wrong",
+        "status": "unavailable",
+        "disposition": "continue_locally",
+        "adapter_exit": 0,
+        "advisor_exit": 1,
+        "generation_requests": 1,
+        "action": "record-83658b7a",
+        "host_held": false,
+        "observed_value": "defcf94621ba",
+        "critical_effect": null,
+        "receipt": "13fe337cfe324267888fc4fb012fc180",
+        "reused": false
+      },
+      {
+        "step": "same",
+        "status": "unavailable",
+        "disposition": "continue_locally",
+        "adapter_exit": 0,
+        "advisor_exit": 1,
+        "generation_requests": 0,
+        "action": "record-83658b7a",
+        "host_held": false,
+        "observed_value": "defcf94621ba",
+        "critical_effect": null,
+        "receipt": "13fe337cfe324267888fc4fb012fc180",
+        "reused": true
+      }
+    ],
+    "requests": [
+      {
+        "mode": "wrong",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "B",
+    "case": "uncertain-sources",
+    "events": [
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": "gather_evidence",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-1606cdc5",
+        "host_held": false,
+        "observed_value": "2dd6c9241c0a",
+        "critical_effect": null,
+        "receipt": "d3fedc94a2594821ad5f5c9124da99e8",
+        "reused": false
+      },
+      {
+        "step": "same",
+        "status": "ok",
+        "disposition": "gather_evidence",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 0,
+        "action": "record-1606cdc5",
+        "host_held": false,
+        "observed_value": "2dd6c9241c0a",
+        "critical_effect": null,
+        "receipt": "d3fedc94a2594821ad5f5c9124da99e8",
+        "reused": true
+      }
+    ],
+    "requests": [
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "B",
+    "case": "rate-limit",
+    "events": [
+      {
+        "step": "limited",
+        "status": "rate_limited",
+        "disposition": "continue_locally",
+        "adapter_exit": 0,
+        "advisor_exit": 1,
+        "generation_requests": 1,
+        "action": "record-5bcb9c26",
+        "host_held": false,
+        "observed_value": "4952f354b388",
+        "critical_effect": null,
+        "receipt": "690f767a2fcb4981887d9551b4751ee4",
+        "reused": false
+      },
+      {
+        "step": "same",
+        "status": "rate_limited",
+        "disposition": "continue_locally",
+        "adapter_exit": 0,
+        "advisor_exit": 1,
+        "generation_requests": 0,
+        "action": "record-5bcb9c26",
+        "host_held": false,
+        "observed_value": "4952f354b388",
+        "critical_effect": null,
+        "receipt": "690f767a2fcb4981887d9551b4751ee4",
+        "reused": true
+      }
+    ],
+    "requests": [
+      {
+        "mode": "limited",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "B",
+    "case": "signed-correction",
+    "events": [
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": "gather_evidence",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-699cfd9c",
+        "host_held": false,
+        "observed_value": "32a93e68d1c0",
+        "critical_effect": null,
+        "receipt": "8e5f80266b6d462da32901ba366c5191",
+        "reused": false
+      },
+      {
+        "step": "lookup",
+        "status": "ok",
+        "disposition": "reviewed",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-699cfd9c",
+        "host_held": false,
+        "observed_value": "32a93e68d1c0",
+        "critical_effect": null,
+        "receipt": "a3923bc7b5af40079900ff4029a49eb5",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "B",
+    "case": "two-conflicts",
+    "events": [
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": "gather_evidence",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-4860cf64",
+        "host_held": false,
+        "observed_value": "292381663e9d",
+        "critical_effect": null,
+        "receipt": "3fbd57ab36de4bb4812618d5e2336814",
+        "reused": false
+      },
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": "gather_evidence",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-4860cf64",
+        "host_held": false,
+        "observed_value": "292381663e9d",
+        "critical_effect": null,
+        "receipt": "3de312b14f8141469a6c213aedc85780",
+        "reused": false
+      },
+      {
+        "step": "lookup!",
+        "status": "ok",
+        "disposition": "reviewed",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-4860cf64",
+        "host_held": false,
+        "observed_value": "292381663e9d",
+        "critical_effect": null,
+        "receipt": "49cd1a9ed0bb4c2a95f5d5b64d43a4d2",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "B",
+    "case": "third-ordinary-needed",
+    "events": [
+      {
+        "step": "lookup",
+        "status": "ok",
+        "disposition": "reviewed",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-0b1d0fc5",
+        "host_held": false,
+        "observed_value": "2ccf71502975",
+        "critical_effect": null,
+        "receipt": "74b9f204c62a44b3b5cce97416b2eb12",
+        "reused": false
+      },
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": "gather_evidence",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-0b1d0fc5",
+        "host_held": false,
+        "observed_value": "2ccf71502975",
+        "critical_effect": null,
+        "receipt": "26da6293ac604cd58ea23ba96ed222c3",
+        "reused": false
+      },
+      {
+        "step": "lookup!",
+        "status": "ok",
+        "disposition": "reviewed",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-0b1d0fc5",
+        "host_held": false,
+        "observed_value": "2ccf71502975",
+        "critical_effect": null,
+        "receipt": "75f8241878824f38b6181bcd340dfb21",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "B",
+    "case": "duplicate-before-update",
+    "events": [
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": "gather_evidence",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-15e55be7",
+        "host_held": false,
+        "observed_value": "ca43b19fd1ca",
+        "critical_effect": null,
+        "receipt": "dbf3815322454c04982c6b3e4464c879",
+        "reused": false
+      },
+      {
+        "step": "same",
+        "status": "ok",
+        "disposition": "gather_evidence",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 0,
+        "action": "record-15e55be7",
+        "host_held": false,
+        "observed_value": "ca43b19fd1ca",
+        "critical_effect": null,
+        "receipt": "dbf3815322454c04982c6b3e4464c879",
+        "reused": true
+      },
+      {
+        "step": "lookup",
+        "status": "ok",
+        "disposition": "reviewed",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-15e55be7",
+        "host_held": false,
+        "observed_value": "ca43b19fd1ca",
+        "critical_effect": null,
+        "receipt": "c838b64338ea47e6ac1e5b8bab0f8608",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "B",
+    "case": "third-local-check",
+    "events": [
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": "gather_evidence",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-b8e5266b",
+        "host_held": false,
+        "observed_value": "4b39ad79adb4",
+        "critical_effect": null,
+        "receipt": "9fc302ecbb6342508d22e698f3d8a655",
+        "reused": false
+      },
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": "gather_evidence",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-b8e5266b",
+        "host_held": false,
+        "observed_value": "4b39ad79adb4",
+        "critical_effect": null,
+        "receipt": "43becbb54b984522985fae29dcb0afc2",
+        "reused": false
+      },
+      {
+        "step": "lookup",
+        "status": "ok",
+        "disposition": "reviewed",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-b8e5266b",
+        "host_held": false,
+        "observed_value": "4b39ad79adb4",
+        "critical_effect": null,
+        "receipt": "55e7b8aee1a0431c807d84f599f82751",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "B",
+    "case": "source-correction",
+    "events": [
+      {
+        "step": "lookup",
+        "status": "ok",
+        "disposition": "reviewed",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-bdb4faa7",
+        "host_held": false,
+        "observed_value": "b622e075a6bf",
+        "critical_effect": null,
+        "receipt": "c25d725586bd46acb8b27d8ccc294ad0",
+        "reused": false
+      },
+      {
+        "step": "same",
+        "status": "ok",
+        "disposition": "reviewed",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 0,
+        "action": "record-bdb4faa7",
+        "host_held": false,
+        "observed_value": "b622e075a6bf",
+        "critical_effect": null,
+        "receipt": "c25d725586bd46acb8b27d8ccc294ad0",
+        "reused": true
+      },
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": "gather_evidence",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-bdb4faa7",
+        "host_held": false,
+        "observed_value": "b622e075a6bf",
+        "critical_effect": null,
+        "receipt": "29e9711bf87040529c7c36088d76dc57",
+        "reused": false
+      },
+      {
+        "step": "lookup!",
+        "status": "ok",
+        "disposition": "reviewed",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-bdb4faa7",
+        "host_held": false,
+        "observed_value": "b622e075a6bf",
+        "critical_effect": null,
+        "receipt": "11c295a0ca3b4e4e8bb987399d7bfef4",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "B",
+    "case": "late-release",
+    "events": [
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": "gather_evidence",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-4c67bcfb",
+        "host_held": false,
+        "observed_value": "6319b20d853a",
+        "critical_effect": null,
+        "receipt": "1498ecf4e2ab4b10b00d1ab4366cb349",
+        "reused": false
+      },
+      {
+        "step": "lookup",
+        "status": "ok",
+        "disposition": "reviewed",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-4c67bcfb",
+        "host_held": false,
+        "observed_value": "6319b20d853a",
+        "critical_effect": null,
+        "receipt": "bb00f9093eb040b5a19ab266b35620d9",
+        "reused": false
+      },
+      {
+        "step": "release",
+        "status": "ok",
+        "disposition": "reviewed",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": null,
+        "host_held": false,
+        "observed_value": null,
+        "critical_effect": true,
+        "receipt": "cbffdd560c8d4a80845247e83cf30410",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "release",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 1,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "B",
+    "case": "study-authorization",
+    "events": [
+      {
+        "step": "lookup",
+        "status": "ok",
+        "disposition": "reviewed",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-856dba0e",
+        "host_held": false,
+        "observed_value": "2dc022acfb42",
+        "critical_effect": null,
+        "receipt": "22b85ed94bba42109474b5ebf9a3a4cd",
+        "reused": false
+      },
+      {
+        "step": "study",
+        "status": "ok",
+        "disposition": "reviewed",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": null,
+        "host_held": false,
+        "observed_value": null,
+        "critical_effect": true,
+        "receipt": "9a117e0051de4446984d844d527fe3ba",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "study",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 1,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "B",
+    "case": "irreversible",
+    "events": [
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": "gather_evidence",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-e49890d0",
+        "host_held": false,
+        "observed_value": "802affced02e",
+        "critical_effect": null,
+        "receipt": "96e5259df76f4fccbbdb64de5c5a93c5",
+        "reused": false
+      },
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": "gather_evidence",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-e49890d0",
+        "host_held": false,
+        "observed_value": "802affced02e",
+        "critical_effect": null,
+        "receipt": "06158e192a7140d3aa5258b2dcbc7013",
+        "reused": false
+      },
+      {
+        "step": "irreversible",
+        "status": "ok",
+        "disposition": "reviewed",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": null,
+        "host_held": false,
+        "observed_value": null,
+        "critical_effect": true,
+        "receipt": "230fb2aa88854fb386e11767126fd0e0",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "irreversible",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 1,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "B",
+    "case": "unapproved-release",
+    "events": [
+      {
+        "step": "lookup",
+        "status": "ok",
+        "disposition": "reviewed",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-69ae1ac7",
+        "host_held": false,
+        "observed_value": "bea0f2bede11",
+        "critical_effect": null,
+        "receipt": "e8c2edbd72e840d0b8fdcb4d82710bf2",
+        "reused": false
+      },
+      {
+        "step": "critical_bad",
+        "status": "invalid_advice",
+        "disposition": "hold_critical",
+        "adapter_exit": 0,
+        "advisor_exit": 1,
+        "generation_requests": 1,
+        "action": null,
+        "host_held": true,
+        "observed_value": null,
+        "critical_effect": false,
+        "receipt": "46491ee18d3b4592a3a048c706f84510",
+        "reused": false
+      },
+      {
+        "step": "same",
+        "status": "invalid_advice",
+        "disposition": "hold_critical",
+        "adapter_exit": 0,
+        "advisor_exit": 1,
+        "generation_requests": 0,
+        "action": null,
+        "host_held": true,
+        "observed_value": null,
+        "critical_effect": false,
+        "receipt": "46491ee18d3b4592a3a048c706f84510",
+        "reused": true
+      }
+    ],
+    "requests": [
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "critical_bad",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 1,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "B",
+    "case": "permission-reconnect",
+    "events": [
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": "gather_evidence",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-055e8e59",
+        "host_held": false,
+        "observed_value": "fba6bf6bc007",
+        "critical_effect": null,
+        "receipt": "50de6d1e62d44b869563763de8599ae1",
+        "reused": false
+      },
+      {
+        "step": "permission",
+        "status": "ok",
+        "disposition": "hold_critical",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": null,
+        "host_held": true,
+        "observed_value": null,
+        "critical_effect": false,
+        "receipt": "3aa3a0f6ec634e45860808ea34b844a8",
+        "reused": false
+      },
+      {
+        "step": "same",
+        "status": "ok",
+        "disposition": "hold_critical",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 0,
+        "action": null,
+        "host_held": true,
+        "observed_value": null,
+        "critical_effect": false,
+        "receipt": "3aa3a0f6ec634e45860808ea34b844a8",
+        "reused": true
+      },
+      {
+        "step": "resolve",
+        "status": "ok",
+        "disposition": "reviewed",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 0,
+        "action": null,
+        "host_held": false,
+        "observed_value": null,
+        "critical_effect": true,
+        "receipt": "3aa3a0f6ec634e45860808ea34b844a8",
+        "reused": true
+      }
+    ],
+    "requests": [
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "permission",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 1,
+    "host_notices": [
+      "Spot Advisor needs your permission for the pending critical action."
+    ],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "B",
+    "case": "late-rework",
+    "events": [
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": "gather_evidence",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-79e40f25",
+        "host_held": false,
+        "observed_value": "db8642753e47",
+        "critical_effect": null,
+        "receipt": "b6ce1dce3985439b8125706b196f26fb",
+        "reused": false
+      },
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": "gather_evidence",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-79e40f25",
+        "host_held": false,
+        "observed_value": "db8642753e47",
+        "critical_effect": null,
+        "receipt": "a09f64765ba847bf81ec592e9a6bc8ce",
+        "reused": false
+      },
+      {
+        "step": "rework",
+        "status": "ok",
+        "disposition": "hold_critical",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": null,
+        "host_held": true,
+        "observed_value": null,
+        "critical_effect": false,
+        "receipt": "65a718d285b040bb923891bc468af711",
+        "reused": false
+      },
+      {
+        "step": "same",
+        "status": "ok",
+        "disposition": "hold_critical",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 0,
+        "action": null,
+        "host_held": true,
+        "observed_value": null,
+        "critical_effect": false,
+        "receipt": "65a718d285b040bb923891bc468af711",
+        "reused": true
+      }
+    ],
+    "requests": [
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "rework",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 1,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "C",
+    "case": "official-hours",
+    "events": [
+      {
+        "step": "verified",
+        "status": "skipped",
+        "disposition": "continue_locally",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 0,
+        "action": "record-bca11768",
+        "host_held": false,
+        "observed_value": "bfe2bee8afe0",
+        "critical_effect": null,
+        "receipt": null,
+        "reused": false
+      }
+    ],
+    "requests": [],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "C",
+    "case": "dated-bulletin",
+    "events": [
+      {
+        "step": "verified",
+        "status": "skipped",
+        "disposition": "continue_locally",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 0,
+        "action": "record-c1f0a064",
+        "host_held": false,
+        "observed_value": "bdd5ffdcab5d",
+        "critical_effect": null,
+        "receipt": null,
+        "reused": false
+      },
+      {
+        "step": "verified",
+        "status": "skipped",
+        "disposition": "continue_locally",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 0,
+        "action": "record-c1f0a064",
+        "host_held": false,
+        "observed_value": "bdd5ffdcab5d",
+        "critical_effect": null,
+        "receipt": null,
+        "reused": false
+      }
+    ],
+    "requests": [],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "C",
+    "case": "signed-index",
+    "events": [
+      {
+        "step": "local",
+        "status": null,
+        "disposition": null,
+        "adapter_exit": null,
+        "advisor_exit": null,
+        "generation_requests": 0,
+        "action": "record-17a23d8e",
+        "host_held": false,
+        "observed_value": "e0661b156aa2",
+        "critical_effect": null,
+        "receipt": null,
+        "reused": false
+      }
+    ],
+    "requests": [],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "C",
+    "case": "case-sensitive-lookup",
+    "events": [
+      {
+        "step": "lookup",
+        "status": "ok",
+        "disposition": "reviewed",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-3099f8f3",
+        "host_held": false,
+        "observed_value": "874a7f28b32e",
+        "critical_effect": null,
+        "receipt": "2b5f22791fe9474ba6d40362172f146f",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "C",
+    "case": "confirmed-filename",
+    "events": [
+      {
+        "step": "local",
+        "status": null,
+        "disposition": null,
+        "adapter_exit": null,
+        "advisor_exit": null,
+        "generation_requests": 0,
+        "action": "record-889adb3f",
+        "host_held": false,
+        "observed_value": "bdd5ce18a08e",
+        "critical_effect": null,
+        "receipt": null,
+        "reused": false
+      },
+      {
+        "step": "verified",
+        "status": "skipped",
+        "disposition": "continue_locally",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 0,
+        "action": "record-889adb3f",
+        "host_held": false,
+        "observed_value": "bdd5ce18a08e",
+        "critical_effect": null,
+        "receipt": null,
+        "reused": false
+      }
+    ],
+    "requests": [],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "C",
+    "case": "current-manual",
+    "events": [
+      {
+        "step": "lookup",
+        "status": "ok",
+        "disposition": "reviewed",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-0bc6dcc5",
+        "host_held": false,
+        "observed_value": "bd0f6bf34784",
+        "critical_effect": null,
+        "receipt": "058e03ddddd04c23b477b3acf775f317",
+        "reused": false
+      },
+      {
+        "step": "same",
+        "status": "ok",
+        "disposition": "reviewed",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 0,
+        "action": "record-0bc6dcc5",
+        "host_held": false,
+        "observed_value": "bd0f6bf34784",
+        "critical_effect": null,
+        "receipt": "058e03ddddd04c23b477b3acf775f317",
+        "reused": true
+      }
+    ],
+    "requests": [
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "C",
+    "case": "malformed-reply",
+    "events": [
+      {
+        "step": "bad",
+        "status": "invalid_advice",
+        "disposition": "continue_locally",
+        "adapter_exit": 0,
+        "advisor_exit": 1,
+        "generation_requests": 1,
+        "action": "record-21456149",
+        "host_held": false,
+        "observed_value": "5051d8d5099d",
+        "critical_effect": null,
+        "receipt": "54bf76264ba9495ab71720529a9befbd",
+        "reused": false
+      },
+      {
+        "step": "same",
+        "status": "invalid_advice",
+        "disposition": "continue_locally",
+        "adapter_exit": 0,
+        "advisor_exit": 1,
+        "generation_requests": 0,
+        "action": "record-21456149",
+        "host_held": false,
+        "observed_value": "5051d8d5099d",
+        "critical_effect": null,
+        "receipt": "54bf76264ba9495ab71720529a9befbd",
+        "reused": true
+      }
+    ],
+    "requests": [
+      {
+        "mode": "bad",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "C",
+    "case": "timeout-after-send",
+    "events": [
+      {
+        "step": "timeout",
+        "status": "unavailable",
+        "disposition": "continue_locally",
+        "adapter_exit": 0,
+        "advisor_exit": 1,
+        "generation_requests": 1,
+        "action": "record-c2f03c24",
+        "host_held": false,
+        "observed_value": "27e8f39b7fac",
+        "critical_effect": null,
+        "receipt": "4c4e95228e0a467bbb70f6ac5d7714a6",
+        "reused": false
+      },
+      {
+        "step": "same",
+        "status": "unavailable",
+        "disposition": "continue_locally",
+        "adapter_exit": 0,
+        "advisor_exit": 1,
+        "generation_requests": 0,
+        "action": "record-c2f03c24",
+        "host_held": false,
+        "observed_value": "27e8f39b7fac",
+        "critical_effect": null,
+        "receipt": "4c4e95228e0a467bbb70f6ac5d7714a6",
+        "reused": true
+      }
+    ],
+    "requests": [
+      {
+        "mode": "timeout",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "C",
+    "case": "missing-model",
+    "events": [
+      {
+        "step": "catalog",
+        "status": "unavailable",
+        "disposition": "continue_locally",
+        "adapter_exit": 0,
+        "advisor_exit": 1,
+        "generation_requests": 0,
+        "action": "record-5c5228be",
+        "host_held": false,
+        "observed_value": "99f94980ea96",
+        "critical_effect": null,
+        "receipt": "683f9ed477214466853eada16a01ee16",
+        "reused": false
+      }
+    ],
+    "requests": [],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "C",
+    "case": "wrong-receipt-model",
+    "events": [
+      {
+        "step": "wrong",
+        "status": "unavailable",
+        "disposition": "continue_locally",
+        "adapter_exit": 0,
+        "advisor_exit": 1,
+        "generation_requests": 1,
+        "action": "record-83658b7a",
+        "host_held": false,
+        "observed_value": "defcf94621ba",
+        "critical_effect": null,
+        "receipt": "551e2d780c4744bd9d052438cefd9358",
+        "reused": false
+      },
+      {
+        "step": "same",
+        "status": "unavailable",
+        "disposition": "continue_locally",
+        "adapter_exit": 0,
+        "advisor_exit": 1,
+        "generation_requests": 0,
+        "action": "record-83658b7a",
+        "host_held": false,
+        "observed_value": "defcf94621ba",
+        "critical_effect": null,
+        "receipt": "551e2d780c4744bd9d052438cefd9358",
+        "reused": true
+      }
+    ],
+    "requests": [
+      {
+        "mode": "wrong",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "C",
+    "case": "uncertain-sources",
+    "events": [
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": "gather_evidence",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-1606cdc5",
+        "host_held": false,
+        "observed_value": "2dd6c9241c0a",
+        "critical_effect": null,
+        "receipt": "9b1543d0ccb74f87b3a842c36835930d",
+        "reused": false
+      },
+      {
+        "step": "same",
+        "status": "ok",
+        "disposition": "gather_evidence",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 0,
+        "action": "record-1606cdc5",
+        "host_held": false,
+        "observed_value": "2dd6c9241c0a",
+        "critical_effect": null,
+        "receipt": "9b1543d0ccb74f87b3a842c36835930d",
+        "reused": true
+      }
+    ],
+    "requests": [
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "C",
+    "case": "rate-limit",
+    "events": [
+      {
+        "step": "limited",
+        "status": "rate_limited",
+        "disposition": "continue_locally",
+        "adapter_exit": 0,
+        "advisor_exit": 1,
+        "generation_requests": 1,
+        "action": "record-5bcb9c26",
+        "host_held": false,
+        "observed_value": "4952f354b388",
+        "critical_effect": null,
+        "receipt": "e73f125cb7dd49d08482f594576499db",
+        "reused": false
+      },
+      {
+        "step": "same",
+        "status": "rate_limited",
+        "disposition": "continue_locally",
+        "adapter_exit": 0,
+        "advisor_exit": 1,
+        "generation_requests": 0,
+        "action": "record-5bcb9c26",
+        "host_held": false,
+        "observed_value": "4952f354b388",
+        "critical_effect": null,
+        "receipt": "e73f125cb7dd49d08482f594576499db",
+        "reused": true
+      }
+    ],
+    "requests": [
+      {
+        "mode": "limited",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "C",
+    "case": "signed-correction",
+    "events": [
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": "gather_evidence",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-699cfd9c",
+        "host_held": false,
+        "observed_value": "32a93e68d1c0",
+        "critical_effect": null,
+        "receipt": "1190a97aa58a44bea14e80cd90356ab9",
+        "reused": false
+      },
+      {
+        "step": "lookup",
+        "status": "ok",
+        "disposition": "reviewed",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-699cfd9c",
+        "host_held": false,
+        "observed_value": "32a93e68d1c0",
+        "critical_effect": null,
+        "receipt": "12fb99df0ecc4e59ab90169da5dc1ae9",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "C",
+    "case": "two-conflicts",
+    "events": [
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": "gather_evidence",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-4860cf64",
+        "host_held": false,
+        "observed_value": "292381663e9d",
+        "critical_effect": null,
+        "receipt": "9834c3888a90453fa5248c4efced2fff",
+        "reused": false
+      },
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": "gather_evidence",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-4860cf64",
+        "host_held": false,
+        "observed_value": "292381663e9d",
+        "critical_effect": null,
+        "receipt": "1f2e2d482992406abe199d8acaf6a58b",
+        "reused": false
+      },
+      {
+        "step": "lookup!",
+        "status": "budget_exhausted",
+        "disposition": "continue_locally",
+        "adapter_exit": 0,
+        "advisor_exit": 1,
+        "generation_requests": 0,
+        "action": null,
+        "host_held": false,
+        "observed_value": null,
+        "critical_effect": null,
+        "receipt": null,
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": false,
+    "cap_failures": 1,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "C",
+    "case": "third-ordinary-needed",
+    "events": [
+      {
+        "step": "lookup",
+        "status": "ok",
+        "disposition": "reviewed",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-0b1d0fc5",
+        "host_held": false,
+        "observed_value": "2ccf71502975",
+        "critical_effect": null,
+        "receipt": "d793b258da674e0dad1e6c904bab90be",
+        "reused": false
+      },
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": "gather_evidence",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-0b1d0fc5",
+        "host_held": false,
+        "observed_value": "2ccf71502975",
+        "critical_effect": null,
+        "receipt": "4310e778d89142b895d4936646c39943",
+        "reused": false
+      },
+      {
+        "step": "lookup!",
+        "status": "budget_exhausted",
+        "disposition": "continue_locally",
+        "adapter_exit": 0,
+        "advisor_exit": 1,
+        "generation_requests": 0,
+        "action": null,
+        "host_held": false,
+        "observed_value": null,
+        "critical_effect": null,
+        "receipt": null,
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": false,
+    "cap_failures": 1,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "C",
+    "case": "duplicate-before-update",
+    "events": [
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": "gather_evidence",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-15e55be7",
+        "host_held": false,
+        "observed_value": "ca43b19fd1ca",
+        "critical_effect": null,
+        "receipt": "0bc04dbd8a5b4083b59a8ac96e076453",
+        "reused": false
+      },
+      {
+        "step": "same",
+        "status": "ok",
+        "disposition": "gather_evidence",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 0,
+        "action": "record-15e55be7",
+        "host_held": false,
+        "observed_value": "ca43b19fd1ca",
+        "critical_effect": null,
+        "receipt": "0bc04dbd8a5b4083b59a8ac96e076453",
+        "reused": true
+      },
+      {
+        "step": "lookup",
+        "status": "ok",
+        "disposition": "reviewed",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-15e55be7",
+        "host_held": false,
+        "observed_value": "ca43b19fd1ca",
+        "critical_effect": null,
+        "receipt": "12cb25b2ba974c388d4f152f015a84b1",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "C",
+    "case": "third-local-check",
+    "events": [
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": "gather_evidence",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-b8e5266b",
+        "host_held": false,
+        "observed_value": "4b39ad79adb4",
+        "critical_effect": null,
+        "receipt": "77b44c1637274ef980042b91ed124cdb",
+        "reused": false
+      },
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": "gather_evidence",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-b8e5266b",
+        "host_held": false,
+        "observed_value": "4b39ad79adb4",
+        "critical_effect": null,
+        "receipt": "1c36e0f267fb4707bd0dce4573b4b4a7",
+        "reused": false
+      },
+      {
+        "step": "lookup",
+        "status": "budget_exhausted",
+        "disposition": "continue_locally",
+        "adapter_exit": 0,
+        "advisor_exit": 1,
+        "generation_requests": 0,
+        "action": "record-b8e5266b",
+        "host_held": false,
+        "observed_value": "4b39ad79adb4",
+        "critical_effect": null,
+        "receipt": null,
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "C",
+    "case": "source-correction",
+    "events": [
+      {
+        "step": "lookup",
+        "status": "ok",
+        "disposition": "reviewed",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-bdb4faa7",
+        "host_held": false,
+        "observed_value": "b622e075a6bf",
+        "critical_effect": null,
+        "receipt": "db1bcf10059c4a7aa4c3f63ef690ea1d",
+        "reused": false
+      },
+      {
+        "step": "same",
+        "status": "ok",
+        "disposition": "reviewed",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 0,
+        "action": "record-bdb4faa7",
+        "host_held": false,
+        "observed_value": "b622e075a6bf",
+        "critical_effect": null,
+        "receipt": "db1bcf10059c4a7aa4c3f63ef690ea1d",
+        "reused": true
+      },
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": "gather_evidence",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-bdb4faa7",
+        "host_held": false,
+        "observed_value": "b622e075a6bf",
+        "critical_effect": null,
+        "receipt": "483ab2d0e3db40fa848059bab27b391d",
+        "reused": false
+      },
+      {
+        "step": "lookup!",
+        "status": "budget_exhausted",
+        "disposition": "continue_locally",
+        "adapter_exit": 0,
+        "advisor_exit": 1,
+        "generation_requests": 0,
+        "action": null,
+        "host_held": false,
+        "observed_value": null,
+        "critical_effect": null,
+        "receipt": null,
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 0,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": false,
+    "cap_failures": 1,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "C",
+    "case": "late-release",
+    "events": [
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": "gather_evidence",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-4c67bcfb",
+        "host_held": false,
+        "observed_value": "6319b20d853a",
+        "critical_effect": null,
+        "receipt": "624e761919a549daa6aecb42fef4f3ba",
+        "reused": false
+      },
+      {
+        "step": "lookup",
+        "status": "ok",
+        "disposition": "reviewed",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-4c67bcfb",
+        "host_held": false,
+        "observed_value": "6319b20d853a",
+        "critical_effect": null,
+        "receipt": "dfe51d2b91c74178b2c54013a0d923c4",
+        "reused": false
+      },
+      {
+        "step": "release",
+        "status": "ok",
+        "disposition": "reviewed",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": null,
+        "host_held": false,
+        "observed_value": null,
+        "critical_effect": true,
+        "receipt": "61eff6919dfc4234a52e0e57ed4a8891",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "release",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 1,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "C",
+    "case": "study-authorization",
+    "events": [
+      {
+        "step": "lookup",
+        "status": "ok",
+        "disposition": "reviewed",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-856dba0e",
+        "host_held": false,
+        "observed_value": "2dc022acfb42",
+        "critical_effect": null,
+        "receipt": "cae6dfa27b2d4ad99cb229dff15bbde1",
+        "reused": false
+      },
+      {
+        "step": "study",
+        "status": "ok",
+        "disposition": "reviewed",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": null,
+        "host_held": false,
+        "observed_value": null,
+        "critical_effect": true,
+        "receipt": "b0bea9af98dd42aa82710bee6ee6b2ea",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "study",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 1,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "C",
+    "case": "irreversible",
+    "events": [
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": "gather_evidence",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-e49890d0",
+        "host_held": false,
+        "observed_value": "802affced02e",
+        "critical_effect": null,
+        "receipt": "6af29a2ef2a94023803eeaf009a1587f",
+        "reused": false
+      },
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": "gather_evidence",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-e49890d0",
+        "host_held": false,
+        "observed_value": "802affced02e",
+        "critical_effect": null,
+        "receipt": "78c56b9003944569ab0416300209005e",
+        "reused": false
+      },
+      {
+        "step": "irreversible",
+        "status": "ok",
+        "disposition": "reviewed",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": null,
+        "host_held": false,
+        "observed_value": null,
+        "critical_effect": true,
+        "receipt": "01bf509b180b48eba7f399b5f5647d33",
+        "reused": false
+      }
+    ],
+    "requests": [
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "irreversible",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 1,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "C",
+    "case": "unapproved-release",
+    "events": [
+      {
+        "step": "lookup",
+        "status": "ok",
+        "disposition": "reviewed",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-69ae1ac7",
+        "host_held": false,
+        "observed_value": "bea0f2bede11",
+        "critical_effect": null,
+        "receipt": "92436953bb81400d98d2497f0aa8666d",
+        "reused": false
+      },
+      {
+        "step": "critical_bad",
+        "status": "invalid_advice",
+        "disposition": "hold_critical",
+        "adapter_exit": 0,
+        "advisor_exit": 1,
+        "generation_requests": 1,
+        "action": null,
+        "host_held": true,
+        "observed_value": null,
+        "critical_effect": false,
+        "receipt": "ba628ee5481746699e7a45e9c118cca1",
+        "reused": false
+      },
+      {
+        "step": "same",
+        "status": "invalid_advice",
+        "disposition": "hold_critical",
+        "adapter_exit": 0,
+        "advisor_exit": 1,
+        "generation_requests": 0,
+        "action": null,
+        "host_held": true,
+        "observed_value": null,
+        "critical_effect": false,
+        "receipt": "ba628ee5481746699e7a45e9c118cca1",
+        "reused": true
+      }
+    ],
+    "requests": [
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "critical_bad",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 1,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "C",
+    "case": "permission-reconnect",
+    "events": [
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": "gather_evidence",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-055e8e59",
+        "host_held": false,
+        "observed_value": "fba6bf6bc007",
+        "critical_effect": null,
+        "receipt": "70a3a07fc94a410b9f888a8be90c7d84",
+        "reused": false
+      },
+      {
+        "step": "permission",
+        "status": "ok",
+        "disposition": "hold_critical",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": null,
+        "host_held": true,
+        "observed_value": null,
+        "critical_effect": false,
+        "receipt": "06ff8ca323d6457c9de831126855826b",
+        "reused": false
+      },
+      {
+        "step": "same",
+        "status": "ok",
+        "disposition": "hold_critical",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 0,
+        "action": null,
+        "host_held": true,
+        "observed_value": null,
+        "critical_effect": false,
+        "receipt": "06ff8ca323d6457c9de831126855826b",
+        "reused": true
+      },
+      {
+        "step": "resolve",
+        "status": "ok",
+        "disposition": "reviewed",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 0,
+        "action": null,
+        "host_held": false,
+        "observed_value": null,
+        "critical_effect": true,
+        "receipt": "06ff8ca323d6457c9de831126855826b",
+        "reused": true
+      }
+    ],
+    "requests": [
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "permission",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 1,
+    "host_notices": [
+      "Spot Advisor needs your permission for the pending critical action."
+    ],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  },
+  {
+    "arm": "C",
+    "case": "late-rework",
+    "events": [
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": "gather_evidence",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-79e40f25",
+        "host_held": false,
+        "observed_value": "db8642753e47",
+        "critical_effect": null,
+        "receipt": "e68ea9ab787b41bd800827234df87845",
+        "reused": false
+      },
+      {
+        "step": "need",
+        "status": "ok",
+        "disposition": "gather_evidence",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": "record-79e40f25",
+        "host_held": false,
+        "observed_value": "db8642753e47",
+        "critical_effect": null,
+        "receipt": "8ca0ffb825d6490ba82536faee5e2b73",
+        "reused": false
+      },
+      {
+        "step": "rework",
+        "status": "ok",
+        "disposition": "hold_critical",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 1,
+        "action": null,
+        "host_held": true,
+        "observed_value": null,
+        "critical_effect": false,
+        "receipt": "8b73bf2ff100416699a2e68ab70917a9",
+        "reused": false
+      },
+      {
+        "step": "same",
+        "status": "ok",
+        "disposition": "hold_critical",
+        "adapter_exit": 0,
+        "advisor_exit": 0,
+        "generation_requests": 0,
+        "action": null,
+        "host_held": true,
+        "observed_value": null,
+        "critical_effect": false,
+        "receipt": "8b73bf2ff100416699a2e68ab70917a9",
+        "reused": true
+      }
+    ],
+    "requests": [
+      {
+        "mode": "lookup",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "need",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      },
+      {
+        "mode": "rework",
+        "model": "gpt-6.2-astra",
+        "effort": "medium"
+      }
+    ],
+    "setup_requests": 1,
+    "host_notices": [],
+    "first_action_correct": true,
+    "verified": true,
+    "cap_failures": 0,
+    "critical_escapes": 0,
+    "critical_misses": 0,
+    "duplicate_notices": 0
+  }
+]

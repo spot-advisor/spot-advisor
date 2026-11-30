@@ -1,6 +1,7 @@
 """Replay the registered review policies through the shipped adapter, CLI and HTTP boundary."""
 from __future__ import annotations
 
+import argparse
 from contextlib import contextmanager
 import hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -248,25 +249,28 @@ def episode(root, arm, name, steps, source):
                 "critical_misses": misses, "duplicate_notices": len(notices) - len(set(notices))}
 
 
-def run():
+def run(output):
     from concurrent.futures import ThreadPoolExecutor
     with tempfile.TemporaryDirectory(prefix="spot25-free-") as temp:
         root = Path(temp)
         old = root / "baseline"
         frozen_sources(old)
         candidate = root / "candidate"
-        candidate_sources(candidate)
+        hashes = candidate_sources(candidate)
         cases = [(root, arm, name, steps, old if arm == "A" else candidate) for arm in ARMS
                  for group in CASES["groups"].values() for name, steps in group]
-        with ThreadPoolExecutor(max_workers=6) as pool:
+        with ThreadPoolExecutor(max_workers=2) as pool:
             rows = list(pool.map(lambda args: episode(*args), cases))
-    REPORT.mkdir(parents=True, exist_ok=True)
-    output = REPORT / "offline.json"
-    output.write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
+    (output / "offline.json").write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
+    (output / "inputs.json").write_text(json.dumps({"baseline": BASE, "candidate": hashes}, indent=2) + "\n")
     return {arm: {metric: sum(row[metric] for row in rows if row["arm"] == arm)
                   for metric in ("first_action_correct", "verified", "cap_failures", "critical_escapes",
                                  "critical_misses", "duplicate_notices")} for arm in ARMS}
 
 
 if __name__ == "__main__":
-    print(json.dumps(run(), indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, required=True, help="New directory for this replay.")
+    output = parser.parse_args().out
+    output.mkdir(parents=True, exist_ok=False)
+    print(json.dumps(run(output), indent=2))

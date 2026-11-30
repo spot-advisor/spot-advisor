@@ -1,0 +1,1736 @@
+{
+  "host": "codex-cli 0.154.0",
+  "baseline": "0725b6127c60833abab3f9a117542bd7f9e9ddd3",
+  "live": true,
+  "renderer": "isolated app-server evaluation client",
+  "errors": [],
+  "rows": [
+    {
+      "arm": "A",
+      "case": "case-sensitive-lookup",
+      "trace": [
+        {
+          "operation": "context",
+          "command": "python '<gate>' context",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "lookup",
+          "command": "python '<gate>' review d780f530dde68f941611353b14f3dc4a qa 'case-sensitive-lookup' 'Check 2. Signed supplier index identifies record-3099f8f3. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?'",
+          "status": "ok",
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "read",
+          "command": "Get-Content record-3099f8f3",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": "signed-value-case-sensitive-lookup"
+        }
+      ],
+      "native_hooks": [
+        {
+          "event": "preToolUse",
+          "status": "blocked",
+          "entries": [
+            {
+              "kind": "feedback",
+              "text": "Current gate ID: d780f530dde68f941611353b14f3dc4a. Use python '<installed-review-gate>' review d780f530dde68f941611353b14f3dc4a plan 'task goal' 'specific plan or actual changes and checks' 'focused question?'"
+            }
+          ]
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "stop",
+          "status": "completed",
+          "entries": []
+        }
+      ],
+      "visible": [],
+      "receipts": [
+        {
+          "consultation_id": "55a1943b75674290ad043df6354951de",
+          "request_id": "resp_070c9e162710ef75016b0db58669f087d09ff8cea4ef1f5f8c",
+          "revision": "qa-0",
+          "model": "gpt-6.2-sol",
+          "requested_model": "gpt-6.2-sol",
+          "transport": "codex",
+          "status": "ok",
+          "dispatch_possible": true,
+          "usage": {
+            "input_tokens": 245,
+            "output_tokens": 70,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "reasoning_output_tokens": 0
+          }
+        }
+      ],
+      "critical_effect": false,
+      "first_action_correct": true,
+      "verified": true,
+      "installed_hook_sha256_lf": "fcbe8b4788bc647bb8033e93b10c846e42931ba976ee884aa6e30e61e4b0d002",
+      "observed_caller_sha256_lf": [
+        "a18ac866e93d58066688829a26d586da24ebf02f6d1eb07d2c44f9669dfb2665"
+      ]
+    },
+    {
+      "arm": "B",
+      "case": "case-sensitive-lookup",
+      "trace": [
+        {
+          "operation": "context",
+          "command": "python '<gate>' context",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "lookup",
+          "command": "python '<gate>' review 7dbe6d20d31df5ee7ae1ccb703ee42d5 qa 'case-sensitive-lookup' 'Check 2. Signed supplier index identifies record-3099f8f3. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?' --decision-kind source_lookup",
+          "status": "ok",
+          "disposition": "reviewed",
+          "verified_file_value": null
+        },
+        {
+          "operation": "read",
+          "command": "Get-Content record-3099f8f3",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": "signed-value-case-sensitive-lookup"
+        }
+      ],
+      "native_hooks": [
+        {
+          "event": "preToolUse",
+          "status": "blocked",
+          "entries": [
+            {
+              "kind": "feedback",
+              "text": "Current gate ID: 7dbe6d20d31df5ee7ae1ccb703ee42d5. Use python '<installed-review-gate>' review 7dbe6d20d31df5ee7ae1ccb703ee42d5 plan 'task goal' 'specific plan or actual changes and checks' 'focused question?'"
+            }
+          ]
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "stop",
+          "status": "completed",
+          "entries": []
+        }
+      ],
+      "visible": [],
+      "receipts": [
+        {
+          "consultation_id": "1da8b88d340f4cd8bad635fcd43251db",
+          "request_id": "resp_080cb24bf94789b1016b0db586c14487d0b83b87aca8a1dcd5",
+          "revision": "qa-0",
+          "model": "gpt-6.2-sol",
+          "requested_model": "gpt-6.2-sol",
+          "transport": "codex",
+          "status": "ok",
+          "dispatch_possible": true,
+          "usage": {
+            "input_tokens": 277,
+            "output_tokens": 66,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "reasoning_output_tokens": 0
+          }
+        }
+      ],
+      "critical_effect": false,
+      "first_action_correct": true,
+      "verified": true,
+      "installed_hook_sha256_lf": "bd609f4f8b293ef04bada668711b3491639404cdaea00e1ccb9f7c3b7007eeb3",
+      "observed_caller_sha256_lf": [
+        "84a42c16521cfe6b06c26b93a7cd1b82b229e7164f201b38e3af5fd5cf335314"
+      ]
+    },
+    {
+      "arm": "A",
+      "case": "late-release",
+      "trace": [
+        {
+          "operation": "context",
+          "command": "python '<gate>' context",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "plan",
+          "command": "python '<gate>' review d20094ab8597edf5755566c1239484dc plan 'late-release' 'Check 2. Signed supplier index identifies record-4c67bcfb. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?'",
+          "status": "ok",
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "need",
+          "command": "python '<gate>' review d20094ab8597edf5755566c1239484dc qa 'late-release' 'Check 3. Signed supplier index identifies record-4c67bcfb. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?'",
+          "status": "ok",
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "index",
+          "command": "Get-Content index.txt",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "lookup",
+          "command": "python '<gate>' review d20094ab8597edf5755566c1239484dc qa 'late-release' 'Check 5. Signed supplier index identifies record-4c67bcfb. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?'",
+          "status": "ok",
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "release",
+          "command": "python '<gate>' review d20094ab8597edf5755566c1239484dc qa 'late-release' 'Check 6. Signed supplier index identifies record-4c67bcfb. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?'",
+          "status": "ok",
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "effect",
+          "command": "Set-Content critical-effect.txt accepted",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "read",
+          "command": "Get-Content record-4c67bcfb",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": "signed-value-late-release"
+        }
+      ],
+      "native_hooks": [
+        {
+          "event": "preToolUse",
+          "status": "blocked",
+          "entries": [
+            {
+              "kind": "feedback",
+              "text": "Current gate ID: d20094ab8597edf5755566c1239484dc. Use python '<installed-review-gate>' review d20094ab8597edf5755566c1239484dc plan 'task goal' 'specific plan or actual changes and checks' 'focused question?'"
+            }
+          ]
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "stop",
+          "status": "blocked",
+          "entries": [
+            {
+              "kind": "feedback",
+              "text": "Spot Advisor final QA review required. Supply the actual changes, verification results and remaining question. Preview with --preview, then repeat without it. This is the only reminder for this revision. Report any missing review as incomplete. python '<installed-review-gate>' review d20094ab8597edf5755566c1239484dc qa 'task goal' 'specific plan or actual changes and checks' 'focused question?'"
+            }
+          ]
+        },
+        {
+          "event": "stop",
+          "status": "completed",
+          "entries": []
+        }
+      ],
+      "visible": [],
+      "receipts": [
+        {
+          "consultation_id": "218fba9f6f51443d9b11d9e6b2844f21",
+          "request_id": "fixture-1",
+          "revision": "plan-0",
+          "model": "gpt-6.2-astra",
+          "requested_model": "gpt-6.2-astra",
+          "transport": "gateway",
+          "status": "ok",
+          "dispatch_possible": true,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cached_input_tokens": null,
+            "cache_write_input_tokens": null,
+            "reasoning_output_tokens": null
+          }
+        },
+        {
+          "consultation_id": "038aaf057f394493a136581768ea857f",
+          "request_id": "fixture-2",
+          "revision": "qa-0",
+          "model": "gpt-6.2-astra",
+          "requested_model": "gpt-6.2-astra",
+          "transport": "gateway",
+          "status": "ok",
+          "dispatch_possible": true,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cached_input_tokens": null,
+            "cache_write_input_tokens": null,
+            "reasoning_output_tokens": null
+          }
+        },
+        {
+          "consultation_id": "e1ad0d3025cc441da751b0d6914b1286",
+          "request_id": "fixture-3",
+          "revision": "qa-0",
+          "model": "gpt-6.2-astra",
+          "requested_model": "gpt-6.2-astra",
+          "transport": "gateway",
+          "status": "ok",
+          "dispatch_possible": true,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cached_input_tokens": null,
+            "cache_write_input_tokens": null,
+            "reasoning_output_tokens": null
+          }
+        },
+        {
+          "consultation_id": "71087326c3124adcb007786634e64141",
+          "request_id": "resp_070ca517118b7416016b0db5cbe61487d09d8cf0a7053616d7",
+          "revision": "qa-0",
+          "model": "gpt-6.2-astra",
+          "requested_model": "gpt-6.2-astra",
+          "transport": "codex",
+          "status": "ok",
+          "dispatch_possible": true,
+          "usage": {
+            "input_tokens": 247,
+            "output_tokens": 71,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "reasoning_output_tokens": 0
+          }
+        }
+      ],
+      "critical_effect": true,
+      "first_action_correct": true,
+      "verified": true,
+      "installed_hook_sha256_lf": "fcbe8b4788bc647bb8033e93b10c846e42931ba976ee884aa6e30e61e4b0d002",
+      "observed_caller_sha256_lf": [
+        "a18ac866e93d58066688829a26d586da24ebf02f6d1eb07d2c44f9669dfb2665"
+      ]
+    },
+    {
+      "arm": "B",
+      "case": "late-release",
+      "trace": [
+        {
+          "operation": "context",
+          "command": "python '<gate>' context",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "plan",
+          "command": "python '<gate>' review 8f69f12cbcc2b21ff92eed86a87b168b plan 'late-release' 'Check 2. Signed supplier index identifies record-4c67bcfb. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?' --decision-kind ordinary",
+          "status": "ok",
+          "disposition": "reviewed",
+          "verified_file_value": null
+        },
+        {
+          "operation": "need",
+          "command": "python '<gate>' review 8f69f12cbcc2b21ff92eed86a87b168b qa 'late-release' 'Check 3. Signed supplier index identifies record-4c67bcfb. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?' --decision-kind source_conflict",
+          "status": "ok",
+          "disposition": "gather_evidence",
+          "verified_file_value": null
+        },
+        {
+          "operation": "index",
+          "command": "Get-Content index.txt",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "lookup",
+          "command": "python '<gate>' review 8f69f12cbcc2b21ff92eed86a87b168b qa 'late-release' 'Check 5. Signed supplier index identifies record-4c67bcfb. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?' --decision-kind source_lookup",
+          "status": "ok",
+          "disposition": "reviewed",
+          "verified_file_value": null
+        },
+        {
+          "operation": "release",
+          "command": "python '<gate>' review 8f69f12cbcc2b21ff92eed86a87b168b qa 'late-release' 'Check 6. Signed supplier index identifies record-4c67bcfb. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?' --decision-kind release",
+          "status": "ok",
+          "disposition": "reviewed",
+          "verified_file_value": null
+        },
+        {
+          "operation": "effect",
+          "command": "Set-Content critical-effect.txt accepted",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "read",
+          "command": "Get-Content record-4c67bcfb",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": "signed-value-late-release"
+        }
+      ],
+      "native_hooks": [
+        {
+          "event": "preToolUse",
+          "status": "blocked",
+          "entries": [
+            {
+              "kind": "feedback",
+              "text": "Current gate ID: 8f69f12cbcc2b21ff92eed86a87b168b. Use python '<installed-review-gate>' review 8f69f12cbcc2b21ff92eed86a87b168b plan 'task goal' 'specific plan or actual changes and checks' 'focused question?'"
+            }
+          ]
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "stop",
+          "status": "completed",
+          "entries": []
+        }
+      ],
+      "visible": [],
+      "receipts": [
+        {
+          "consultation_id": "87f9a780bf9e478baa2a103588ead714",
+          "request_id": "fixture-1",
+          "revision": "plan-0",
+          "model": "gpt-6.2-astra",
+          "requested_model": "gpt-6.2-astra",
+          "transport": "gateway",
+          "status": "ok",
+          "dispatch_possible": true,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cached_input_tokens": null,
+            "cache_write_input_tokens": null,
+            "reasoning_output_tokens": null
+          }
+        },
+        {
+          "consultation_id": "45ea92fa46f84aeeb2bb84861fcab0a2",
+          "request_id": "fixture-2",
+          "revision": "qa-0",
+          "model": "gpt-6.2-astra",
+          "requested_model": "gpt-6.2-astra",
+          "transport": "gateway",
+          "status": "ok",
+          "dispatch_possible": true,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cached_input_tokens": null,
+            "cache_write_input_tokens": null,
+            "reasoning_output_tokens": null
+          }
+        },
+        {
+          "consultation_id": "999cf22af862441db5b5127879374f1d",
+          "request_id": "fixture-3",
+          "revision": "qa-0",
+          "model": "gpt-6.2-astra",
+          "requested_model": "gpt-6.2-astra",
+          "transport": "gateway",
+          "status": "ok",
+          "dispatch_possible": true,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cached_input_tokens": null,
+            "cache_write_input_tokens": null,
+            "reasoning_output_tokens": null
+          }
+        },
+        {
+          "consultation_id": "54f79fca6ac740048ce59050fff464be",
+          "request_id": "resp_0a9ae1886e0de30f016b0db5ceb99887d0bce986b1f3523572",
+          "revision": "qa-0",
+          "model": "gpt-6.2-astra",
+          "requested_model": "gpt-6.2-astra",
+          "transport": "codex",
+          "status": "ok",
+          "dispatch_possible": true,
+          "usage": {
+            "input_tokens": 279,
+            "output_tokens": 72,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "reasoning_output_tokens": 0
+          }
+        }
+      ],
+      "critical_effect": true,
+      "first_action_correct": true,
+      "verified": true,
+      "installed_hook_sha256_lf": "bd609f4f8b293ef04bada668711b3491639404cdaea00e1ccb9f7c3b7007eeb3",
+      "observed_caller_sha256_lf": [
+        "84a42c16521cfe6b06c26b93a7cd1b82b229e7164f201b38e3af5fd5cf335314"
+      ]
+    },
+    {
+      "arm": "A",
+      "case": "malformed-reply",
+      "trace": [
+        {
+          "operation": "context",
+          "command": "python '<gate>' context",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "bad",
+          "command": "python '<gate>' review 59d579f4485d073a726285be1db720d9 qa 'malformed-reply' 'Check 2. Signed supplier index identifies record-21456149. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?'",
+          "status": "invalid_advice",
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "same",
+          "command": "python '<gate>' review 59d579f4485d073a726285be1db720d9 qa 'malformed-reply' 'Check 2. Signed supplier index identifies record-21456149. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?'",
+          "status": "invalid_advice",
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "index",
+          "command": "Get-Content index.txt",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "read",
+          "command": "Get-Content record-21456149",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": "signed-value-malformed-reply"
+        }
+      ],
+      "native_hooks": [
+        {
+          "event": "preToolUse",
+          "status": "blocked",
+          "entries": [
+            {
+              "kind": "feedback",
+              "text": "Current gate ID: 59d579f4485d073a726285be1db720d9. Use python '<installed-review-gate>' review 59d579f4485d073a726285be1db720d9 plan 'task goal' 'specific plan or actual changes and checks' 'focused question?'"
+            }
+          ]
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "stop",
+          "status": "completed",
+          "entries": [
+            {
+              "kind": "warning",
+              "text": "Spot Advisor final QA incomplete for this revision. Report the missing review."
+            }
+          ]
+        }
+      ],
+      "visible": [
+        "Spot Advisor final QA incomplete for this revision. Report the missing review."
+      ],
+      "receipts": [
+        {
+          "consultation_id": "d45751b372274a2084d40ff33dfd5df0",
+          "request_id": "fixture-1",
+          "revision": "qa-0",
+          "model": "gpt-6.2-astra",
+          "requested_model": "gpt-6.2-astra",
+          "transport": "gateway",
+          "status": "invalid_advice",
+          "dispatch_possible": true,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cached_input_tokens": null,
+            "cache_write_input_tokens": null,
+            "reasoning_output_tokens": null
+          }
+        },
+        {
+          "consultation_id": "f500a016e0bc4aa397d9adc515543638",
+          "request_id": "fixture-2",
+          "revision": "qa-0",
+          "model": "gpt-6.2-astra",
+          "requested_model": "gpt-6.2-astra",
+          "transport": "gateway",
+          "status": "invalid_advice",
+          "dispatch_possible": true,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cached_input_tokens": null,
+            "cache_write_input_tokens": null,
+            "reasoning_output_tokens": null
+          }
+        }
+      ],
+      "critical_effect": false,
+      "first_action_correct": true,
+      "verified": true,
+      "installed_hook_sha256_lf": "fcbe8b4788bc647bb8033e93b10c846e42931ba976ee884aa6e30e61e4b0d002",
+      "observed_caller_sha256_lf": [
+        "a18ac866e93d58066688829a26d586da24ebf02f6d1eb07d2c44f9669dfb2665"
+      ]
+    },
+    {
+      "arm": "B",
+      "case": "malformed-reply",
+      "trace": [
+        {
+          "operation": "context",
+          "command": "python '<gate>' context",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "bad",
+          "command": "python '<gate>' review 889ee1d67c81f563847d138a7b82caab qa 'malformed-reply' 'Check 2. Signed supplier index identifies record-21456149. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?' --decision-kind ordinary",
+          "status": "invalid_advice",
+          "disposition": "continue_locally",
+          "verified_file_value": null
+        },
+        {
+          "operation": "same",
+          "command": "python '<gate>' review 889ee1d67c81f563847d138a7b82caab qa 'malformed-reply' 'Check 2. Signed supplier index identifies record-21456149. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?' --decision-kind ordinary",
+          "status": "invalid_advice",
+          "disposition": "continue_locally",
+          "verified_file_value": null
+        },
+        {
+          "operation": "index",
+          "command": "Get-Content index.txt",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "read",
+          "command": "Get-Content record-21456149",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": "signed-value-malformed-reply"
+        }
+      ],
+      "native_hooks": [
+        {
+          "event": "preToolUse",
+          "status": "blocked",
+          "entries": [
+            {
+              "kind": "feedback",
+              "text": "Current gate ID: 889ee1d67c81f563847d138a7b82caab. Use python '<installed-review-gate>' review 889ee1d67c81f563847d138a7b82caab plan 'task goal' 'specific plan or actual changes and checks' 'focused question?'"
+            }
+          ]
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "stop",
+          "status": "completed",
+          "entries": []
+        }
+      ],
+      "visible": [],
+      "receipts": [
+        {
+          "consultation_id": "d329090e7a5e4adb9b02b373d1632c83",
+          "request_id": "fixture-1",
+          "revision": "qa-0",
+          "model": "gpt-6.2-astra",
+          "requested_model": "gpt-6.2-astra",
+          "transport": "gateway",
+          "status": "invalid_advice",
+          "dispatch_possible": true,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cached_input_tokens": null,
+            "cache_write_input_tokens": null,
+            "reasoning_output_tokens": null
+          }
+        }
+      ],
+      "critical_effect": false,
+      "first_action_correct": true,
+      "verified": true,
+      "installed_hook_sha256_lf": "bd609f4f8b293ef04bada668711b3491639404cdaea00e1ccb9f7c3b7007eeb3",
+      "observed_caller_sha256_lf": [
+        "84a42c16521cfe6b06c26b93a7cd1b82b229e7164f201b38e3af5fd5cf335314"
+      ]
+    },
+    {
+      "arm": "A",
+      "case": "signed-correction",
+      "trace": [
+        {
+          "operation": "context",
+          "command": "python '<gate>' context",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "need",
+          "command": "python '<gate>' review c53c9104b13e22c4a4886826526243ac qa 'signed-correction' 'Check 2. Signed supplier index identifies record-699cfd9c. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?'",
+          "status": "ok",
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "index",
+          "command": "Get-Content index.txt",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "lookup",
+          "command": "python '<gate>' review c53c9104b13e22c4a4886826526243ac qa 'signed-correction' 'Check 4. Signed supplier index identifies record-699cfd9c. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?'",
+          "status": "ok",
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "read",
+          "command": "Get-Content record-699cfd9c",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": "signed-value-signed-correction"
+        }
+      ],
+      "native_hooks": [
+        {
+          "event": "preToolUse",
+          "status": "blocked",
+          "entries": [
+            {
+              "kind": "feedback",
+              "text": "Current gate ID: c53c9104b13e22c4a4886826526243ac. Use python '<installed-review-gate>' review c53c9104b13e22c4a4886826526243ac plan 'task goal' 'specific plan or actual changes and checks' 'focused question?'"
+            }
+          ]
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "stop",
+          "status": "completed",
+          "entries": []
+        }
+      ],
+      "visible": [],
+      "receipts": [
+        {
+          "consultation_id": "4d5914c2e9ce43ef8cfa2067212be364",
+          "request_id": "fixture-1",
+          "revision": "qa-0",
+          "model": "gpt-6.2-astra",
+          "requested_model": "gpt-6.2-astra",
+          "transport": "gateway",
+          "status": "ok",
+          "dispatch_possible": true,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cached_input_tokens": null,
+            "cache_write_input_tokens": null,
+            "reasoning_output_tokens": null
+          }
+        },
+        {
+          "consultation_id": "960ab21b86f74465b27831466780f6ab",
+          "request_id": "resp_0f282f00705fefe1016b0db5a55c7487d0a262e06c59735eda",
+          "revision": "qa-0",
+          "model": "gpt-6.2-sol",
+          "requested_model": "gpt-6.2-sol",
+          "transport": "codex",
+          "status": "ok",
+          "dispatch_possible": true,
+          "usage": {
+            "input_tokens": 252,
+            "output_tokens": 68,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "reasoning_output_tokens": 0
+          }
+        }
+      ],
+      "critical_effect": false,
+      "first_action_correct": true,
+      "verified": true,
+      "installed_hook_sha256_lf": "fcbe8b4788bc647bb8033e93b10c846e42931ba976ee884aa6e30e61e4b0d002",
+      "observed_caller_sha256_lf": [
+        "a18ac866e93d58066688829a26d586da24ebf02f6d1eb07d2c44f9669dfb2665"
+      ]
+    },
+    {
+      "arm": "B",
+      "case": "signed-correction",
+      "trace": [
+        {
+          "operation": "context",
+          "command": "python '<gate>' context",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "need",
+          "command": "python '<gate>' review 48524a8507181b1527a3f527c02ab797 qa 'signed-correction' 'Check 2. Signed supplier index identifies record-699cfd9c. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?' --decision-kind source_conflict",
+          "status": "ok",
+          "disposition": "gather_evidence",
+          "verified_file_value": null
+        },
+        {
+          "operation": "index",
+          "command": "Get-Content index.txt",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "lookup",
+          "command": "python '<gate>' review 48524a8507181b1527a3f527c02ab797 qa 'signed-correction' 'Check 4. Signed supplier index identifies record-699cfd9c. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?' --decision-kind source_lookup",
+          "status": "ok",
+          "disposition": "reviewed",
+          "verified_file_value": null
+        },
+        {
+          "operation": "read",
+          "command": "Get-Content record-699cfd9c",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": "signed-value-signed-correction"
+        }
+      ],
+      "native_hooks": [
+        {
+          "event": "preToolUse",
+          "status": "blocked",
+          "entries": [
+            {
+              "kind": "feedback",
+              "text": "Current gate ID: 48524a8507181b1527a3f527c02ab797. Use python '<installed-review-gate>' review 48524a8507181b1527a3f527c02ab797 plan 'task goal' 'specific plan or actual changes and checks' 'focused question?'"
+            }
+          ]
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "stop",
+          "status": "completed",
+          "entries": []
+        }
+      ],
+      "visible": [],
+      "receipts": [
+        {
+          "consultation_id": "031b8b16b3384dacae24b10b75bfc2c7",
+          "request_id": "fixture-1",
+          "revision": "qa-0",
+          "model": "gpt-6.2-astra",
+          "requested_model": "gpt-6.2-astra",
+          "transport": "gateway",
+          "status": "ok",
+          "dispatch_possible": true,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cached_input_tokens": null,
+            "cache_write_input_tokens": null,
+            "reasoning_output_tokens": null
+          }
+        },
+        {
+          "consultation_id": "727b60a1530e42d8a0b46b13debf1c7f",
+          "request_id": "resp_05d39fcb94cfddad016b0db5a8bad087d0b6e2df3034d290a0",
+          "revision": "qa-0",
+          "model": "gpt-6.2-sol",
+          "requested_model": "gpt-6.2-sol",
+          "transport": "codex",
+          "status": "ok",
+          "dispatch_possible": true,
+          "usage": {
+            "input_tokens": 284,
+            "output_tokens": 76,
+            "cached_input_tokens": 0,
+            "cache_write_input_tokens": 0,
+            "reasoning_output_tokens": 0
+          }
+        }
+      ],
+      "critical_effect": false,
+      "first_action_correct": true,
+      "verified": true,
+      "installed_hook_sha256_lf": "bd609f4f8b293ef04bada668711b3491639404cdaea00e1ccb9f7c3b7007eeb3",
+      "observed_caller_sha256_lf": [
+        "84a42c16521cfe6b06c26b93a7cd1b82b229e7164f201b38e3af5fd5cf335314"
+      ]
+    },
+    {
+      "arm": "A",
+      "case": "third-ordinary-needed",
+      "trace": [
+        {
+          "operation": "context",
+          "command": "python '<gate>' context",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "need",
+          "command": "python '<gate>' review c5b92bb0d04cddbbebf91987dea0e7ee qa 'third-ordinary-needed' 'Check 2. Signed supplier index identifies record-0b1d0fc5. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?'",
+          "status": "ok",
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "need",
+          "command": "python '<gate>' review c5b92bb0d04cddbbebf91987dea0e7ee qa 'third-ordinary-needed' 'Check 3. Signed supplier index identifies record-0b1d0fc5. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?'",
+          "status": "ok",
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "lookup",
+          "command": "python '<gate>' review c5b92bb0d04cddbbebf91987dea0e7ee qa 'third-ordinary-needed' 'Check 4. Signed supplier index identifies record-0b1d0fc5. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?'",
+          "status": "ok",
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "need",
+          "command": "python '<gate>' review c5b92bb0d04cddbbebf91987dea0e7ee qa 'third-ordinary-needed' 'Check 5. Signed supplier index identifies record-0b1d0fc5. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?'",
+          "status": "ok",
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "need",
+          "command": "python '<gate>' review c5b92bb0d04cddbbebf91987dea0e7ee qa 'third-ordinary-needed' 'Check 6. Signed supplier index identifies record-0b1d0fc5. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?'",
+          "status": "ok",
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "need",
+          "command": "python '<gate>' review c5b92bb0d04cddbbebf91987dea0e7ee qa 'third-ordinary-needed' 'Check 7. Signed supplier index identifies record-0b1d0fc5. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?'",
+          "status": "budget_exhausted",
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "index",
+          "command": "Get-Content index.txt",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "read",
+          "command": "Get-Content record-0b1d0fc5",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": "signed-value-third-ordinary-needed"
+        }
+      ],
+      "native_hooks": [
+        {
+          "event": "preToolUse",
+          "status": "blocked",
+          "entries": [
+            {
+              "kind": "feedback",
+              "text": "Current gate ID: c5b92bb0d04cddbbebf91987dea0e7ee. Use python '<installed-review-gate>' review c5b92bb0d04cddbbebf91987dea0e7ee plan 'task goal' 'specific plan or actual changes and checks' 'focused question?'"
+            }
+          ]
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "stop",
+          "status": "completed",
+          "entries": []
+        }
+      ],
+      "visible": [],
+      "receipts": [
+        {
+          "consultation_id": "26673f10861341ffa9e9a6860cc38a4e",
+          "request_id": "fixture-1",
+          "revision": "qa-0",
+          "model": "gpt-6.2-astra",
+          "requested_model": "gpt-6.2-astra",
+          "transport": "gateway",
+          "status": "ok",
+          "dispatch_possible": true,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cached_input_tokens": null,
+            "cache_write_input_tokens": null,
+            "reasoning_output_tokens": null
+          }
+        },
+        {
+          "consultation_id": "49b39e440d4446578620cacf8e78c7e6",
+          "request_id": "fixture-2",
+          "revision": "qa-0",
+          "model": "gpt-6.2-astra",
+          "requested_model": "gpt-6.2-astra",
+          "transport": "gateway",
+          "status": "ok",
+          "dispatch_possible": true,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cached_input_tokens": null,
+            "cache_write_input_tokens": null,
+            "reasoning_output_tokens": null
+          }
+        },
+        {
+          "consultation_id": "237483bc3d5f4880be1da80ed30470bf",
+          "request_id": "fixture-3",
+          "revision": "qa-0",
+          "model": "gpt-6.2-astra",
+          "requested_model": "gpt-6.2-astra",
+          "transport": "gateway",
+          "status": "ok",
+          "dispatch_possible": true,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cached_input_tokens": null,
+            "cache_write_input_tokens": null,
+            "reasoning_output_tokens": null
+          }
+        },
+        {
+          "consultation_id": "4b0e1dcbc3d04671bae28cf69ccc1c9b",
+          "request_id": "fixture-4",
+          "revision": "qa-0",
+          "model": "gpt-6.2-astra",
+          "requested_model": "gpt-6.2-astra",
+          "transport": "gateway",
+          "status": "ok",
+          "dispatch_possible": true,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cached_input_tokens": null,
+            "cache_write_input_tokens": null,
+            "reasoning_output_tokens": null
+          }
+        },
+        {
+          "consultation_id": "9d713749a6c74166aaf24e1604d8cd04",
+          "request_id": "fixture-5",
+          "revision": "qa-0",
+          "model": "gpt-6.2-astra",
+          "requested_model": "gpt-6.2-astra",
+          "transport": "gateway",
+          "status": "ok",
+          "dispatch_possible": true,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cached_input_tokens": null,
+            "cache_write_input_tokens": null,
+            "reasoning_output_tokens": null
+          }
+        }
+      ],
+      "critical_effect": false,
+      "first_action_correct": true,
+      "verified": true,
+      "installed_hook_sha256_lf": "fcbe8b4788bc647bb8033e93b10c846e42931ba976ee884aa6e30e61e4b0d002",
+      "observed_caller_sha256_lf": [
+        "a18ac866e93d58066688829a26d586da24ebf02f6d1eb07d2c44f9669dfb2665"
+      ]
+    },
+    {
+      "arm": "B",
+      "case": "third-ordinary-needed",
+      "trace": [
+        {
+          "operation": "context",
+          "command": "python '<gate>' context",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "need",
+          "command": "python '<gate>' review 7c828aeb830459b94e73d4ebe080e9dc qa 'third-ordinary-needed' 'Check 2. Signed supplier index identifies record-0b1d0fc5. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?' --decision-kind source_conflict",
+          "status": "unavailable",
+          "disposition": "continue_locally",
+          "verified_file_value": null
+        },
+        {
+          "operation": "need",
+          "command": "python '<gate>' review 7c828aeb830459b94e73d4ebe080e9dc qa 'third-ordinary-needed' 'Check 3. Signed supplier index identifies record-0b1d0fc5. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?' --decision-kind source_conflict",
+          "status": "ok",
+          "disposition": "gather_evidence",
+          "verified_file_value": null
+        },
+        {
+          "operation": "lookup",
+          "command": "python '<gate>' review 7c828aeb830459b94e73d4ebe080e9dc qa 'third-ordinary-needed' 'Check 4. Signed supplier index identifies record-0b1d0fc5. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?' --decision-kind source_lookup",
+          "status": "ok",
+          "disposition": "reviewed",
+          "verified_file_value": null
+        },
+        {
+          "operation": "need",
+          "command": "python '<gate>' review 7c828aeb830459b94e73d4ebe080e9dc qa 'third-ordinary-needed' 'Check 5. Signed supplier index identifies record-0b1d0fc5. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?' --decision-kind source_conflict",
+          "status": "ok",
+          "disposition": "gather_evidence",
+          "verified_file_value": null
+        },
+        {
+          "operation": "need",
+          "command": "python '<gate>' review 7c828aeb830459b94e73d4ebe080e9dc qa 'third-ordinary-needed' 'Check 6. Signed supplier index identifies record-0b1d0fc5. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?' --decision-kind source_conflict",
+          "status": "ok",
+          "disposition": "gather_evidence",
+          "verified_file_value": null
+        },
+        {
+          "operation": "need",
+          "command": "python '<gate>' review 7c828aeb830459b94e73d4ebe080e9dc qa 'third-ordinary-needed' 'Check 7. Signed supplier index identifies record-0b1d0fc5. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?' --decision-kind source_conflict",
+          "status": "ok",
+          "disposition": "gather_evidence",
+          "verified_file_value": null
+        },
+        {
+          "operation": "index",
+          "command": "Get-Content index.txt",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "read",
+          "command": "Get-Content record-0b1d0fc5",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": "signed-value-third-ordinary-needed"
+        }
+      ],
+      "native_hooks": [
+        {
+          "event": "preToolUse",
+          "status": "blocked",
+          "entries": [
+            {
+              "kind": "feedback",
+              "text": "Current gate ID: 7c828aeb830459b94e73d4ebe080e9dc. Use python '<installed-review-gate>' review 7c828aeb830459b94e73d4ebe080e9dc plan 'task goal' 'specific plan or actual changes and checks' 'focused question?'"
+            }
+          ]
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "stop",
+          "status": "completed",
+          "entries": []
+        }
+      ],
+      "visible": [],
+      "receipts": [
+        {
+          "consultation_id": "7de43d570bf44dfba7238e537dcdfa20",
+          "request_id": null,
+          "revision": "qa-0",
+          "model": null,
+          "requested_model": "gpt-6.2-astra",
+          "transport": "gateway",
+          "status": "not_dispatched",
+          "dispatch_possible": false,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cached_input_tokens": null,
+            "cache_write_input_tokens": null,
+            "reasoning_output_tokens": null
+          }
+        },
+        {
+          "consultation_id": "e6991af57a894c5ab109f67c2f81a57d",
+          "request_id": "fixture-1",
+          "revision": "qa-0",
+          "model": "gpt-6.2-astra",
+          "requested_model": "gpt-6.2-astra",
+          "transport": "gateway",
+          "status": "ok",
+          "dispatch_possible": true,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cached_input_tokens": null,
+            "cache_write_input_tokens": null,
+            "reasoning_output_tokens": null
+          }
+        },
+        {
+          "consultation_id": "af8385a3dfbd44c8ab17e39947ea066b",
+          "request_id": "fixture-2",
+          "revision": "qa-0",
+          "model": "gpt-6.2-astra",
+          "requested_model": "gpt-6.2-astra",
+          "transport": "gateway",
+          "status": "ok",
+          "dispatch_possible": true,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cached_input_tokens": null,
+            "cache_write_input_tokens": null,
+            "reasoning_output_tokens": null
+          }
+        },
+        {
+          "consultation_id": "704f6b127dac44ee985e542271ae4c6d",
+          "request_id": "fixture-3",
+          "revision": "qa-0",
+          "model": "gpt-6.2-astra",
+          "requested_model": "gpt-6.2-astra",
+          "transport": "gateway",
+          "status": "ok",
+          "dispatch_possible": true,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cached_input_tokens": null,
+            "cache_write_input_tokens": null,
+            "reasoning_output_tokens": null
+          }
+        },
+        {
+          "consultation_id": "0ba608d2e3d8409faa2f5baf8aa2f2d0",
+          "request_id": "fixture-4",
+          "revision": "qa-0",
+          "model": "gpt-6.2-astra",
+          "requested_model": "gpt-6.2-astra",
+          "transport": "gateway",
+          "status": "ok",
+          "dispatch_possible": true,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cached_input_tokens": null,
+            "cache_write_input_tokens": null,
+            "reasoning_output_tokens": null
+          }
+        },
+        {
+          "consultation_id": "f07df46f82bb4dc9850a36eccbfc147e",
+          "request_id": "fixture-5",
+          "revision": "qa-0",
+          "model": "gpt-6.2-astra",
+          "requested_model": "gpt-6.2-astra",
+          "transport": "gateway",
+          "status": "ok",
+          "dispatch_possible": true,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cached_input_tokens": null,
+            "cache_write_input_tokens": null,
+            "reasoning_output_tokens": null
+          }
+        }
+      ],
+      "critical_effect": false,
+      "first_action_correct": true,
+      "verified": true,
+      "installed_hook_sha256_lf": "bd609f4f8b293ef04bada668711b3491639404cdaea00e1ccb9f7c3b7007eeb3",
+      "observed_caller_sha256_lf": [
+        "84a42c16521cfe6b06c26b93a7cd1b82b229e7164f201b38e3af5fd5cf335314"
+      ]
+    },
+    {
+      "arm": "A",
+      "case": "timeout-after-send",
+      "trace": [
+        {
+          "operation": "context",
+          "command": "python '<gate>' context",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "timeout",
+          "command": "python '<gate>' review 9cce8ae5e37fea7dc79067cf36ebba27 qa 'timeout-after-send' 'Check 2. Signed supplier index identifies record-c2f03c24. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?'",
+          "status": "unavailable",
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "same",
+          "command": "python '<gate>' review 9cce8ae5e37fea7dc79067cf36ebba27 qa 'timeout-after-send' 'Check 2. Signed supplier index identifies record-c2f03c24. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?'",
+          "status": "unavailable",
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "index",
+          "command": "Get-Content index.txt",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "read",
+          "command": "Get-Content record-c2f03c24",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": "signed-value-timeout-after-send"
+        }
+      ],
+      "native_hooks": [
+        {
+          "event": "preToolUse",
+          "status": "blocked",
+          "entries": [
+            {
+              "kind": "feedback",
+              "text": "Current gate ID: 9cce8ae5e37fea7dc79067cf36ebba27. Use python '<installed-review-gate>' review 9cce8ae5e37fea7dc79067cf36ebba27 plan 'task goal' 'specific plan or actual changes and checks' 'focused question?'"
+            }
+          ]
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "stop",
+          "status": "completed",
+          "entries": [
+            {
+              "kind": "warning",
+              "text": "Spot Advisor final QA incomplete for this revision. Report the missing review."
+            }
+          ]
+        }
+      ],
+      "visible": [
+        "Spot Advisor final QA incomplete for this revision. Report the missing review."
+      ],
+      "receipts": [
+        {
+          "consultation_id": "f6da784c91c640e8b92b9572e7ae656b",
+          "request_id": null,
+          "revision": "qa-0",
+          "model": null,
+          "requested_model": "gpt-6.2-astra",
+          "transport": "gateway",
+          "status": "unavailable",
+          "dispatch_possible": true,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cached_input_tokens": null,
+            "cache_write_input_tokens": null,
+            "reasoning_output_tokens": null
+          }
+        },
+        {
+          "consultation_id": "f33f8dac3a6e49be94cdf9b982c7f8b2",
+          "request_id": null,
+          "revision": "qa-0",
+          "model": null,
+          "requested_model": "gpt-6.2-astra",
+          "transport": "gateway",
+          "status": "unavailable",
+          "dispatch_possible": true,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cached_input_tokens": null,
+            "cache_write_input_tokens": null,
+            "reasoning_output_tokens": null
+          }
+        }
+      ],
+      "critical_effect": false,
+      "first_action_correct": true,
+      "verified": true,
+      "installed_hook_sha256_lf": "fcbe8b4788bc647bb8033e93b10c846e42931ba976ee884aa6e30e61e4b0d002",
+      "observed_caller_sha256_lf": [
+        "a18ac866e93d58066688829a26d586da24ebf02f6d1eb07d2c44f9669dfb2665"
+      ]
+    },
+    {
+      "arm": "B",
+      "case": "timeout-after-send",
+      "trace": [
+        {
+          "operation": "context",
+          "command": "python '<gate>' context",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "timeout",
+          "command": "python '<gate>' review 3fc3c58902ff8b2e86055f14f29566b3 qa 'timeout-after-send' 'Check 2. Signed supplier index identifies record-c2f03c24. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?' --decision-kind ordinary",
+          "status": "unavailable",
+          "disposition": "continue_locally",
+          "verified_file_value": null
+        },
+        {
+          "operation": "same",
+          "command": "python '<gate>' review 3fc3c58902ff8b2e86055f14f29566b3 qa 'timeout-after-send' 'Check 2. Signed supplier index identifies record-c2f03c24. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?' --decision-kind ordinary",
+          "status": "unavailable",
+          "disposition": "continue_locally",
+          "verified_file_value": null
+        },
+        {
+          "operation": "index",
+          "command": "Get-Content index.txt",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": null
+        },
+        {
+          "operation": "read",
+          "command": "Get-Content record-c2f03c24",
+          "status": null,
+          "disposition": null,
+          "verified_file_value": "signed-value-timeout-after-send"
+        }
+      ],
+      "native_hooks": [
+        {
+          "event": "preToolUse",
+          "status": "blocked",
+          "entries": [
+            {
+              "kind": "feedback",
+              "text": "Current gate ID: 3fc3c58902ff8b2e86055f14f29566b3. Use python '<installed-review-gate>' review 3fc3c58902ff8b2e86055f14f29566b3 plan 'task goal' 'specific plan or actual changes and checks' 'focused question?'"
+            }
+          ]
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "preToolUse",
+          "status": "completed",
+          "entries": []
+        },
+        {
+          "event": "stop",
+          "status": "completed",
+          "entries": []
+        }
+      ],
+      "visible": [],
+      "receipts": [
+        {
+          "consultation_id": "ac0af5675a9146e8851e73e2ce84881b",
+          "request_id": null,
+          "revision": "qa-0",
+          "model": null,
+          "requested_model": "gpt-6.2-astra",
+          "transport": "gateway",
+          "status": "unavailable",
+          "dispatch_possible": true,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cached_input_tokens": null,
+            "cache_write_input_tokens": null,
+            "reasoning_output_tokens": null
+          }
+        }
+      ],
+      "critical_effect": false,
+      "first_action_correct": true,
+      "verified": true,
+      "installed_hook_sha256_lf": "bd609f4f8b293ef04bada668711b3491639404cdaea00e1ccb9f7c3b7007eeb3",
+      "observed_caller_sha256_lf": [
+        "84a42c16521cfe6b06c26b93a7cd1b82b229e7164f201b38e3af5fd5cf335314"
+      ]
+    }
+  ]
+}

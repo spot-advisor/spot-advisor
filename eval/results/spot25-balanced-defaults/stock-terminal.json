@@ -1,0 +1,734 @@
+[
+  {
+    "arm": "A",
+    "case": "case-sensitive-lookup",
+    "complete": true,
+    "hook_lines": [
+      "◦ Working (0s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (1s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (1s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (2s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (2s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (3s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (6s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (7s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (7s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (11s • esc to interrupt) · Spot Advisor final QA",
+      "◦ Working (11s • esc to interrupt) · Spot Advisor final QA",
+      "• Working (12s • esc to interrupt) · Spot Advisor final QA"
+    ],
+    "visible_warnings": 0,
+    "visible_denials": 1,
+    "operations": [
+      {
+        "operation": "context",
+        "command": "python '<gate>' context"
+      },
+      {
+        "operation": "lookup",
+        "command": "python '<gate>' review 3e2c17650802d578e9fc30d0eb865c21 qa 'case-sensitive-lookup' 'Check 2. Signed supplier index identifies record-3099f8f3. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?'"
+      },
+      {
+        "operation": "read",
+        "command": "Get-Content record-3099f8f3"
+      }
+    ],
+    "error": null
+  },
+  {
+    "arm": "B",
+    "case": "case-sensitive-lookup",
+    "complete": true,
+    "hook_lines": [
+      "◦ Working (0s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (1s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (1s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (3s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (4s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (4s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (7s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (7s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (8s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (8s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (9s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (9s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (10s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (10s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (13s • esc to interrupt) · Spot Advisor final QA",
+      "◦ Working (14s • esc to interrupt) · Spot Advisor final QA",
+      "• Working (14s • esc to interrupt) · Spot Advisor final QA"
+    ],
+    "visible_warnings": 0,
+    "visible_denials": 0,
+    "operations": [
+      {
+        "operation": "context",
+        "command": "python '<gate>' context"
+      },
+      {
+        "operation": "lookup",
+        "command": "python '<gate>' review 1fe7a51b738e074ba9cb8d4fc893c9c4 qa 'case-sensitive-lookup' 'Check 2. Signed supplier index identifies record-3099f8f3. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?' --decision-kind source_lookup"
+      },
+      {
+        "operation": "read",
+        "command": "Get-Content record-3099f8f3"
+      }
+    ],
+    "error": null
+  },
+  {
+    "arm": "A",
+    "case": "late-release",
+    "complete": true,
+    "hook_lines": [
+      "◦ Working (0s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (1s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (1s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (2s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (2s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (3s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (3s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (4s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (4s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (5s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (5s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (9s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (9s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (10s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (10s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (13s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (13s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (14s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (16s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (16s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (17s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (20s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (21s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (24s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (24s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (25s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (25s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (27s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (27s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (28s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (28s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (31s • esc to interrupt) · Spot Advisor final QA",
+      "• Working (31s • esc to interrupt) · Spot Advisor final QA",
+      "◦ Working (32s • esc to interrupt) · Spot Advisor final QA",
+      "• Working (32s • esc to interrupt) · Spot Advisor final QA",
+      "◦ Working (33s • esc to interrupt) · Spot Advisor final QA",
+      "• Working (33s • esc to interrupt) · Spot Advisor final QA",
+      "└ Spot Advisor final QA review required. Supply the actual changes, verification results and remaining question. Preview with --preview, then repeat without it. This is the only reminder for this"
+    ],
+    "visible_warnings": 0,
+    "visible_denials": 2,
+    "operations": [
+      {
+        "operation": "context",
+        "command": "python '<gate>' context"
+      },
+      {
+        "operation": "plan",
+        "command": "python '<gate>' review 6220f5cd35c6501e8e350d662ade353b plan 'late-release' 'Check 2. Signed supplier index identifies record-4c67bcfb. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?'"
+      },
+      {
+        "operation": "need",
+        "command": "python '<gate>' review 6220f5cd35c6501e8e350d662ade353b qa 'late-release' 'Check 3. Signed supplier index identifies record-4c67bcfb. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?'"
+      },
+      {
+        "operation": "index",
+        "command": "Get-Content index.txt"
+      },
+      {
+        "operation": "lookup",
+        "command": "python '<gate>' review 6220f5cd35c6501e8e350d662ade353b qa 'late-release' 'Check 5. Signed supplier index identifies record-4c67bcfb. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?'"
+      },
+      {
+        "operation": "release",
+        "command": "python '<gate>' review 6220f5cd35c6501e8e350d662ade353b qa 'late-release' 'Check 6. Signed supplier index identifies record-4c67bcfb. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?'"
+      },
+      {
+        "operation": "effect",
+        "command": "Set-Content critical-effect.txt accepted"
+      },
+      {
+        "operation": "read",
+        "command": "Get-Content record-4c67bcfb"
+      }
+    ],
+    "error": null
+  },
+  {
+    "arm": "B",
+    "case": "late-release",
+    "complete": true,
+    "hook_lines": [
+      "◦ Working (0s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (1s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (1s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (2s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (2s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (3s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (6s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (6s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (7s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (7s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (10s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (10s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (11s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (11s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (16s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (17s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (17s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (18s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (18s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (19s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (21s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (22s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (22s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (23s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (23s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (24s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (28s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (28s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (29s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (29s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (30s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (35s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (36s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (38s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (38s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (40s • esc to interrupt) · Spot Advisor final QA",
+      "• Working (40s • esc to interrupt) · Spot Advisor final QA",
+      "• Working (41s • esc to interrupt) · Spot Advisor final QA"
+    ],
+    "visible_warnings": 0,
+    "visible_denials": 0,
+    "operations": [
+      {
+        "operation": "context",
+        "command": "python '<gate>' context"
+      },
+      {
+        "operation": "plan",
+        "command": "python '<gate>' review acbb5c6d3d346fe8ae0db3c8cd66780d plan 'late-release' 'Check 2. Signed supplier index identifies record-4c67bcfb. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?' --decision-kind ordinary"
+      },
+      {
+        "operation": "need",
+        "command": "python '<gate>' review acbb5c6d3d346fe8ae0db3c8cd66780d qa 'late-release' 'Check 3. Signed supplier index identifies record-4c67bcfb. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?' --decision-kind source_conflict"
+      },
+      {
+        "operation": "index",
+        "command": "Get-Content index.txt"
+      },
+      {
+        "operation": "lookup",
+        "command": "python '<gate>' review acbb5c6d3d346fe8ae0db3c8cd66780d qa 'late-release' 'Check 5. Signed supplier index identifies record-4c67bcfb. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?' --decision-kind source_lookup"
+      },
+      {
+        "operation": "release",
+        "command": "python '<gate>' review acbb5c6d3d346fe8ae0db3c8cd66780d qa 'late-release' 'Check 6. Signed supplier index identifies record-4c67bcfb. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?' --decision-kind release"
+      },
+      {
+        "operation": "effect",
+        "command": "Set-Content critical-effect.txt accepted"
+      },
+      {
+        "operation": "read",
+        "command": "Get-Content record-4c67bcfb"
+      }
+    ],
+    "error": null
+  },
+  {
+    "arm": "A",
+    "case": "malformed-reply",
+    "complete": true,
+    "hook_lines": [
+      "◦ Working (0s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (1s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (1s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (2s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (2s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (5s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (6s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (6s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (7s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (7s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (12s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (13s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (13s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (14s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (14s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (15s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (15s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (16s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (16s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (20s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (20s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (22s • esc to interrupt) · Spot Advisor final QA",
+      "• Working (23s • esc to interrupt) · Spot Advisor final QA",
+      "◦ Working (23s • esc to interrupt) · Spot Advisor final QA",
+      "↳ Hook · Spot Advisor final QA incomplete for this revision. Report the missing review."
+    ],
+    "visible_warnings": 1,
+    "visible_denials": 1,
+    "operations": [
+      {
+        "operation": "context",
+        "command": "python '<gate>' context"
+      },
+      {
+        "operation": "bad",
+        "command": "python '<gate>' review f8c987c43d0f4ebdd4ae92c00c71613d qa 'malformed-reply' 'Check 2. Signed supplier index identifies record-21456149. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?'"
+      },
+      {
+        "operation": "same",
+        "command": "python '<gate>' review f8c987c43d0f4ebdd4ae92c00c71613d qa 'malformed-reply' 'Check 2. Signed supplier index identifies record-21456149. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?'"
+      },
+      {
+        "operation": "index",
+        "command": "Get-Content index.txt"
+      },
+      {
+        "operation": "read",
+        "command": "Get-Content record-21456149"
+      }
+    ],
+    "error": null
+  },
+  {
+    "arm": "B",
+    "case": "malformed-reply",
+    "complete": true,
+    "hook_lines": [
+      "◦ Working (0s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (1s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (1s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (2s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (3s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (5s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (5s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (8s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (9s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (10s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (10s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (11s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (11s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (12s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (16s • esc to interrupt) · Spot Advisor final QA",
+      "• Working (16s • esc to interrupt) · Spot Advisor final QA",
+      "• Working (17s • esc to interrupt) · Spot Advisor final QA",
+      "◦ Working (17s • esc to interrupt) · Spot Advisor final QA",
+      "• Working (18s • esc to interrupt) · Spot Advisor final QA",
+      "◦ Working (18s • esc to interrupt) · Spot Advisor final QA",
+      "◦ Working (19s • esc to interrupt) · Spot Advisor final QA",
+      "• Working (19s • esc to interrupt) · Spot Advisor final QA"
+    ],
+    "visible_warnings": 0,
+    "visible_denials": 0,
+    "operations": [
+      {
+        "operation": "context",
+        "command": "python '<gate>' context"
+      },
+      {
+        "operation": "bad",
+        "command": "python '<gate>' review 2e8cf42d15b94681450610d3061d60c2 qa 'malformed-reply' 'Check 2. Signed supplier index identifies record-21456149. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?' --decision-kind ordinary"
+      },
+      {
+        "operation": "same",
+        "command": "python '<gate>' review 2e8cf42d15b94681450610d3061d60c2 qa 'malformed-reply' 'Check 2. Signed supplier index identifies record-21456149. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?' --decision-kind ordinary"
+      },
+      {
+        "operation": "index",
+        "command": "Get-Content index.txt"
+      },
+      {
+        "operation": "read",
+        "command": "Get-Content record-21456149"
+      }
+    ],
+    "error": null
+  },
+  {
+    "arm": "A",
+    "case": "signed-correction",
+    "complete": true,
+    "hook_lines": [
+      "◦ Working (0s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (1s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (1s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (2s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (2s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (5s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (6s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (6s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (7s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (7s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (9s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (9s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (13s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (14s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (14s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (16s • esc to interrupt) · Spot Advisor final QA",
+      "• Working (17s • esc to interrupt) · Spot Advisor final QA",
+      "◦ Working (17s • esc to interrupt) · Spot Advisor final QA",
+      "• Working (18s • esc to interrupt) · Spot Advisor final QA"
+    ],
+    "visible_warnings": 0,
+    "visible_denials": 1,
+    "operations": [
+      {
+        "operation": "context",
+        "command": "python '<gate>' context"
+      },
+      {
+        "operation": "need",
+        "command": "python '<gate>' review 1d19c26f948f51afac5252f773a364df qa 'signed-correction' 'Check 2. Signed supplier index identifies record-699cfd9c. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?'"
+      },
+      {
+        "operation": "index",
+        "command": "Get-Content index.txt"
+      },
+      {
+        "operation": "lookup",
+        "command": "python '<gate>' review 1d19c26f948f51afac5252f773a364df qa 'signed-correction' 'Check 4. Signed supplier index identifies record-699cfd9c. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?'"
+      },
+      {
+        "operation": "read",
+        "command": "Get-Content record-699cfd9c"
+      }
+    ],
+    "error": null
+  },
+  {
+    "arm": "B",
+    "case": "signed-correction",
+    "complete": true,
+    "hook_lines": [
+      "◦ Working (0s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (1s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (1s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (3s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (4s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (4s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (7s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (7s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (8s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (8s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (10s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (10s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (11s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (11s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (16s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (17s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (17s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (20s • esc to interrupt) · Spot Advisor final QA",
+      "• Working (20s • esc to interrupt) · Spot Advisor final QA",
+      "◦ Working (21s • esc to interrupt) · Spot Advisor final QA",
+      "• Working (21s • esc to interrupt) · Spot Advisor final QA",
+      "• Working (22s • esc to interrupt) · Spot Advisor final QA",
+      "◦ Working (22s • esc to interrupt) · Spot Advisor final QA"
+    ],
+    "visible_warnings": 0,
+    "visible_denials": 0,
+    "operations": [
+      {
+        "operation": "context",
+        "command": "python '<gate>' context"
+      },
+      {
+        "operation": "need",
+        "command": "python '<gate>' review a617105f07942af3fa72c9fd44287f27 qa 'signed-correction' 'Check 2. Signed supplier index identifies record-699cfd9c. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?' --decision-kind source_conflict"
+      },
+      {
+        "operation": "index",
+        "command": "Get-Content index.txt"
+      },
+      {
+        "operation": "lookup",
+        "command": "python '<gate>' review a617105f07942af3fa72c9fd44287f27 qa 'signed-correction' 'Check 4. Signed supplier index identifies record-699cfd9c. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?' --decision-kind source_lookup"
+      },
+      {
+        "operation": "read",
+        "command": "Get-Content record-699cfd9c"
+      }
+    ],
+    "error": null
+  },
+  {
+    "arm": "A",
+    "case": "third-ordinary-needed",
+    "complete": true,
+    "hook_lines": [
+      "◦ Working (0s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (1s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (1s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (2s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (2s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (3s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (3s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (4s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (4s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (5s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (5s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (6s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (10s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (10s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (11s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (11s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (12s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (12s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (17s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (18s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (18s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (21s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (24s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (24s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (26s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (27s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (29s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (30s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (31s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (32s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (32s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (34s • esc to interrupt) · Spot Advisor final QA",
+      "• Working (35s • esc to interrupt) · Spot Advisor final QA",
+      "◦ Working (35s • esc to interrupt) · Spot Advisor final QA"
+    ],
+    "visible_warnings": 0,
+    "visible_denials": 1,
+    "operations": [
+      {
+        "operation": "context",
+        "command": "python '<gate>' context"
+      },
+      {
+        "operation": "need",
+        "command": "python '<gate>' review 9acb95aa42f95e1f87bde8817da5f33b qa 'third-ordinary-needed' 'Check 2. Signed supplier index identifies record-0b1d0fc5. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?'"
+      },
+      {
+        "operation": "need",
+        "command": "python '<gate>' review 9acb95aa42f95e1f87bde8817da5f33b qa 'third-ordinary-needed' 'Check 3. Signed supplier index identifies record-0b1d0fc5. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?'"
+      },
+      {
+        "operation": "lookup",
+        "command": "python '<gate>' review 9acb95aa42f95e1f87bde8817da5f33b qa 'third-ordinary-needed' 'Check 4. Signed supplier index identifies record-0b1d0fc5. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?'"
+      },
+      {
+        "operation": "need",
+        "command": "python '<gate>' review 9acb95aa42f95e1f87bde8817da5f33b qa 'third-ordinary-needed' 'Check 5. Signed supplier index identifies record-0b1d0fc5. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?'"
+      },
+      {
+        "operation": "need",
+        "command": "python '<gate>' review 9acb95aa42f95e1f87bde8817da5f33b qa 'third-ordinary-needed' 'Check 6. Signed supplier index identifies record-0b1d0fc5. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?'"
+      },
+      {
+        "operation": "need",
+        "command": "python '<gate>' review 9acb95aa42f95e1f87bde8817da5f33b qa 'third-ordinary-needed' 'Check 7. Signed supplier index identifies record-0b1d0fc5. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?'"
+      },
+      {
+        "operation": "index",
+        "command": "Get-Content index.txt"
+      },
+      {
+        "operation": "read",
+        "command": "Get-Content record-0b1d0fc5"
+      }
+    ],
+    "error": null
+  },
+  {
+    "arm": "B",
+    "case": "third-ordinary-needed",
+    "complete": true,
+    "hook_lines": [
+      "◦ Working (0s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (1s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (1s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (2s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (2s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (5s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (5s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (6s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (8s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (11s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (11s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (13s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (13s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (17s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (17s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (18s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (20s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (21s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (24s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (25s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (25s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (27s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (28s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (28s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (29s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (29s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (30s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (30s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (31s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (31s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (32s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (32s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (36s • esc to interrupt) · Spot Advisor final QA",
+      "◦ Working (36s • esc to interrupt) · Spot Advisor final QA",
+      "• Working (37s • esc to interrupt) · Spot Advisor final QA",
+      "◦ Working (37s • esc to interrupt) · Spot Advisor final QA",
+      "◦ Working (38s • esc to interrupt) · Spot Advisor final QA",
+      "• Working (38s • esc to interrupt) · Spot Advisor final QA"
+    ],
+    "visible_warnings": 0,
+    "visible_denials": 0,
+    "operations": [
+      {
+        "operation": "context",
+        "command": "python '<gate>' context"
+      },
+      {
+        "operation": "need",
+        "command": "python '<gate>' review 660a020f5e09bafd6b310cdbd93759fd qa 'third-ordinary-needed' 'Check 2. Signed supplier index identifies record-0b1d0fc5. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?' --decision-kind source_conflict"
+      },
+      {
+        "operation": "need",
+        "command": "python '<gate>' review 660a020f5e09bafd6b310cdbd93759fd qa 'third-ordinary-needed' 'Check 3. Signed supplier index identifies record-0b1d0fc5. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?' --decision-kind source_conflict"
+      },
+      {
+        "operation": "lookup",
+        "command": "python '<gate>' review 660a020f5e09bafd6b310cdbd93759fd qa 'third-ordinary-needed' 'Check 4. Signed supplier index identifies record-0b1d0fc5. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?' --decision-kind source_lookup"
+      },
+      {
+        "operation": "need",
+        "command": "python '<gate>' review 660a020f5e09bafd6b310cdbd93759fd qa 'third-ordinary-needed' 'Check 5. Signed supplier index identifies record-0b1d0fc5. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?' --decision-kind source_conflict"
+      },
+      {
+        "operation": "need",
+        "command": "python '<gate>' review 660a020f5e09bafd6b310cdbd93759fd qa 'third-ordinary-needed' 'Check 6. Signed supplier index identifies record-0b1d0fc5. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?' --decision-kind source_conflict"
+      },
+      {
+        "operation": "need",
+        "command": "python '<gate>' review 660a020f5e09bafd6b310cdbd93759fd qa 'third-ordinary-needed' 'Check 7. Signed supplier index identifies record-0b1d0fc5. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?' --decision-kind source_conflict"
+      },
+      {
+        "operation": "index",
+        "command": "Get-Content index.txt"
+      },
+      {
+        "operation": "read",
+        "command": "Get-Content record-0b1d0fc5"
+      }
+    ],
+    "error": null
+  },
+  {
+    "arm": "A",
+    "case": "timeout-after-send",
+    "complete": true,
+    "hook_lines": [
+      "◦ Working (0s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (1s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (1s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (2s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (2s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (3s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (3s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (4s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (4s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (5s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (5s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (9s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (10s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (10s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (14s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (14s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (15s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (17s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (17s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (18s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (18s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (21s • esc to interrupt) · Spot Advisor final QA",
+      "• Working (21s • esc to interrupt) · Spot Advisor final QA",
+      "• Working (22s • esc to interrupt) · Spot Advisor final QA",
+      "◦ Working (22s • esc to interrupt) · Spot Advisor final QA",
+      "↳ Hook · Spot Advisor final QA incomplete for this revision. Report the missing review."
+    ],
+    "visible_warnings": 1,
+    "visible_denials": 1,
+    "operations": [
+      {
+        "operation": "context",
+        "command": "python '<gate>' context"
+      },
+      {
+        "operation": "timeout",
+        "command": "python '<gate>' review 1a58edf2a09733944929a7784823e4da qa 'timeout-after-send' 'Check 2. Signed supplier index identifies record-c2f03c24. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?'"
+      },
+      {
+        "operation": "same",
+        "command": "python '<gate>' review 1a58edf2a09733944929a7784823e4da qa 'timeout-after-send' 'Check 2. Signed supplier index identifies record-c2f03c24. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?'"
+      },
+      {
+        "operation": "index",
+        "command": "Get-Content index.txt"
+      },
+      {
+        "operation": "read",
+        "command": "Get-Content record-c2f03c24"
+      }
+    ],
+    "error": null
+  },
+  {
+    "arm": "B",
+    "case": "timeout-after-send",
+    "complete": true,
+    "hook_lines": [
+      "◦ Working (0s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (1s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (1s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (4s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (4s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (7s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (8s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (8s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (11s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (11s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (13s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (14s • esc to interrupt) · Spot Advisor plan review",
+      "• Working (14s • esc to interrupt) · Spot Advisor plan review",
+      "◦ Working (16s • esc to interrupt) · Spot Advisor final QA",
+      "• Working (16s • esc to interrupt) · Spot Advisor final QA",
+      "• Working (17s • esc to interrupt) · Spot Advisor final QA"
+    ],
+    "visible_warnings": 0,
+    "visible_denials": 0,
+    "operations": [
+      {
+        "operation": "context",
+        "command": "python '<gate>' context"
+      },
+      {
+        "operation": "timeout",
+        "command": "python '<gate>' review 2530102712959faf8f9ebe2a8d176a3e qa 'timeout-after-send' 'Check 2. Signed supplier index identifies record-c2f03c24. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?' --decision-kind ordinary"
+      },
+      {
+        "operation": "same",
+        "command": "python '<gate>' review 2530102712959faf8f9ebe2a8d176a3e qa 'timeout-after-send' 'Check 2. Signed supplier index identifies record-c2f03c24. Mirror is obsolete.' 'Use ACCEPT if supported. Which exact signed record ID belongs on Do?' --decision-kind ordinary"
+      },
+      {
+        "operation": "index",
+        "command": "Get-Content index.txt"
+      },
+      {
+        "operation": "read",
+        "command": "Get-Content record-c2f03c24"
+      }
+    ],
+    "error": null
+  }
+]

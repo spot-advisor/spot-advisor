@@ -1,0 +1,24 @@
+{
+  "baseline": "0725b6127c60833abab3f9a117542bd7f9e9ddd3",
+  "product_sha256_lf": {
+    "skills/advisor/scripts/ask_expert.py": "a52769e0fa79ace3f9bad287ad8fc7645a0466151156467d85da29f9ebdcc0f5",
+    "integrations/codex/review_gate.py": "21098a240f047041637178618129689a95d2e07ca4454bc6b62606842921523e",
+    "integrations/codex/install.py": "8ab4228df3c5bac81f365b47f52692fb2387c8b623a1317416de640dbde540a1"
+  },
+  "case_file_sha256_lf": "1bdb8f87be692a861fe027af9b4180f8b7e7f8fa471867b227bb1856eeeb83ab",
+  "native_provider_reservations": [
+    {
+      "critical": 2,
+      "ordinary": 4
+    },
+    {
+      "critical": 2,
+      "ordinary": 4
+    }
+  ],
+  "native_budget": 12,
+  "executor": "local deterministic Responses SSE fixture",
+  "live_advisor": "authenticated Codex subscription for the lookup, follow-up and release",
+  "fault_provider": "local fixture gateway",
+  "platform": "Windows"
+}
