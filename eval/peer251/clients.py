@@ -246,7 +246,7 @@ def consult(
             OPENAI_API_KEY="loopback-only",
             OPENAI_BASE_URL=base,
         )
-        profile = "gpt-5.6-luna"
+        profile = "gpt-5.6"
         (home / "config.json").write_text(
             json.dumps(
                 {

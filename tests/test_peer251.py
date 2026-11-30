@@ -7,6 +7,7 @@ import subprocess
 import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import pytest
 
@@ -40,6 +41,38 @@ def test_peer_review_requires_a_check_and_a_summary():
     assert is_review("1. Major: the change skips an empty value.\nVerdict: revise.")
     assert is_review("No significant issues were found.")
     assert not is_review("Not logged in. I could not review the repository.")
+
+
+def test_oracle_profile_pins_the_permitted_model(tmp_path, monkeypatch):
+    from eval.peer251 import clients
+
+    monkeypatch.setattr(clients, "VENDOR", tmp_path)
+    monkeypatch.setattr(clients, "check_peer", lambda _: tmp_path)
+    package = tmp_path / "vendor/node_modules/@steipete/oracle"
+    package.mkdir(parents=True)
+    (package / "package.json").write_text('{"version":"0.23.1"}', encoding="utf-8")
+    calls = []
+
+    def run(command, env, cwd, timeout, stdin=None):
+        calls.append(command)
+        if "--write-output" in command:
+            Path(command[command.index("--write-output") + 1]).write_text(
+                "0", encoding="utf-8"
+            )
+        return "preview"
+
+    monkeypatch.setattr(clients, "run", run)
+    folder = tmp_path / "oracle-run"
+    assert (
+        clients.consult(
+            "oracle", "What is len([])?", "http://127.0.0.1/v1", folder, meter.TERRA
+        )
+        == "0"
+    )
+    assert all(command[command.index("--model") + 1] == "gpt-5.6" for command in calls)
+    config = json.loads((folder / "oracle-home/config.json").read_bytes())
+    assert config["modelOverrides"]["gpt-5.6"]["apiModel"] == meter.TERRA
+    assert config["modelOverrides"]["gpt-5.6"]["reasoning"]["effort"] == "high"
 
 
 def test_verifier_requires_every_named_test_and_a_consistent_reward():

@@ -1,0 +1,376 @@
+{
+  "date": "2026-11-30",
+  "purpose": "Route and client preflight; not a comparative quality trial",
+  "pinned_peers": {
+    "oracle": "0a064e7b604df933f84e64f0b5a69f1b178dee78",
+    "pal": "7afc7c1cc96e23992c8f105f960132c657883bb1",
+    "second-opinion": "d73fea96a33821bfc75e097d832eeb421057545c"
+  },
+  "source_sha256": "011025d785f51b3953e7ae43071c1858373bbf29a65e22f3a0074bed25716c20",
+  "failed_before_dispatch": [
+    "Unrecognized profile override was rejected by the local bridge.",
+    "A separate profile did not support high reasoning effort."
+  ],
+  "earlier_context_incomplete": "Four first-pass text consultations lacked the file contents; their receipts remain below.",
+  "verified_checks": [
+    {
+      "peer": "spot",
+      "kind": "inline code answer",
+      "provider_ids": [
+        "resp_021109b0c4d82968016b0e09dfb76887d0862c7b27228620b2"
+      ],
+      "response": "Verdict: ACCEPT — `example([])` returns `0` because the empty list has no elements.\nDo: Answer `0` and explain that `len` returns the number of items in the list.\nVerify: Check that the argument `[]` contains zero items.\nRisk: None."
+    },
+    {
+      "peer": "oracle",
+      "kind": "inline code answer",
+      "provider_ids": [
+        "resp_04a1896de39b2955016b0e09e804e087d08bdd8026317fa0ea"
+      ],
+      "response": "It returns **0** because `values` is an empty list, and `len([])` is 0."
+    },
+    {
+      "peer": "pal",
+      "kind": "inline code answer",
+      "provider_ids": [
+        "resp_069f0469927d8077016b0e09f19bb087d0b490695056cc7146"
+      ],
+      "response": "{\"status\":\"continuation_available\",\"content\":\"`example([])` returns **`0`**. The argument `[]` is an empty list, and `len(values)` returns the number of items in the list. Since it contains no items, its length is zero.\\n\\n---\\n\\nAGENT'S TURN: Evaluate this perspective alongside your analysis to form a comprehensive solution and continue with the user's request and task at hand.\",\"content_type\":\"text\",\"metadata\":{\"tool_name\":\"chat\",\"conversation_ready\":true,\"model_used\":\"gpt-6.1-terra\",\"provider_used\":\"custom\"},\"continuation_offer\":{\"continuation_id\":\"55e90972-8a86-4db3-ac9d-b156f4440df6\",\"note\":\"You can continue this conversation for 49 more exchanges.\",\"remaining_turns\":49}}"
+    },
+    {
+      "peer": "history",
+      "kind": "inline code answer",
+      "provider_ids": [
+        "resp_038635129d246bca016b0e09f4bdcc87d090cc19595b75ab39"
+      ],
+      "response": "`example([])` returns **0** because the empty list contains no elements, and `len` returns the number of elements in a collection."
+    },
+    {
+      "peer": "second-opinion",
+      "kind": "workspace review",
+      "provider_ids": [
+        "resp_01b3215dee683dfe016b0e093791c087d0b70099f04ad2c464",
+        "resp_072f3b3c1bc65b19016b0e093a8fec87d0aa78aa1fd152a15b",
+        "resp_0f51e30c7fcfb691016b0e093fbfe487d0b95486146d824a8f",
+        "resp_0d137265832b9982016b0e0941a41c87d0a7da4dc4c5586978"
+      ],
+      "response": "## Findings\n\n1. **No significant issues.** `example` returns `len(values)`, the number of elements in a sized collection (`sample.py:1`–`sample.py:2`). It requires an object that supports `len()`; it will not count an unsized iterator.\n\n## Verdict\n\nCorrect for sized collections."
+    }
+  ],
+  "receipts": [
+    {
+      "dispatch_id": "ca612e37dd4f48dbb3012dd07890258f",
+      "client": "preflight-terra-spot",
+      "provider_id": "resp_04ade74d20ca4091016b0e090ca3c487d0b0d6086ed8ee4a9b",
+      "model": "gpt-6.1-terra",
+      "effort": "high",
+      "status": "completed",
+      "output_cap": 8192,
+      "usage": {
+        "input_tokens": 298,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 118,
+        "output_tokens_details": {
+          "reasoning_tokens": 28
+        },
+        "total_tokens": 416
+      },
+      "api_equivalent_usd": 0.000888
+    },
+    {
+      "dispatch_id": "f593aadbf1b44105a139efe0785dcc43",
+      "client": "preflight-terra-pal",
+      "provider_id": "resp_0d81137ce62e57ee016b0e09294c7887d099bfce9de675470e",
+      "model": "gpt-6.1-terra",
+      "effort": "high",
+      "status": "completed",
+      "output_cap": 8192,
+      "usage": {
+        "input_tokens": 1062,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 104,
+        "output_tokens_details": {
+          "reasoning_tokens": 31
+        },
+        "total_tokens": 1166
+      },
+      "api_equivalent_usd": 0.001582
+    },
+    {
+      "dispatch_id": "f69f981e72dd4fc1ac09e6087d5fcef4",
+      "client": "preflight-terra-history",
+      "provider_id": "resp_0abaae43333e6f26016b0e0930151887d0b194fa94273a862e",
+      "model": "gpt-6.1-terra",
+      "effort": "high",
+      "status": "completed",
+      "output_cap": 8192,
+      "usage": {
+        "input_tokens": 70,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 117,
+        "output_tokens_details": {
+          "reasoning_tokens": 34
+        },
+        "total_tokens": 187
+      },
+      "api_equivalent_usd": 0.000655
+    },
+    {
+      "dispatch_id": "a2a3b11b8a634a2a8ae6bf8cb89e67f6",
+      "client": "preflight-terra-second-opinion",
+      "provider_id": "resp_01b3215dee683dfe016b0e093791c087d0b70099f04ad2c464",
+      "model": "gpt-6.1-terra",
+      "effort": "high",
+      "status": "completed",
+      "output_cap": 8192,
+      "usage": {
+        "input_tokens": 3599,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 31,
+        "output_tokens_details": {
+          "reasoning_tokens": 8
+        },
+        "total_tokens": 3630
+      },
+      "api_equivalent_usd": 0.003754
+    },
+    {
+      "dispatch_id": "1270b823c48f4e4592eed4106fba65fe",
+      "client": "preflight-terra-second-opinion",
+      "provider_id": "resp_072f3b3c1bc65b19016b0e093a8fec87d0aa78aa1fd152a15b",
+      "model": "gpt-6.1-terra",
+      "effort": "high",
+      "status": "completed",
+      "output_cap": 8192,
+      "usage": {
+        "input_tokens": 3633,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 3456
+        },
+        "output_tokens": 24,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 3657
+      },
+      "api_equivalent_usd": 0.0004698
+    },
+    {
+      "dispatch_id": "09db03ad08294a818b3f68215aafae95",
+      "client": "preflight-terra-second-opinion",
+      "provider_id": "resp_0f51e30c7fcfb691016b0e093fbfe487d0b95486146d824a8f",
+      "model": "gpt-6.1-terra",
+      "effort": "high",
+      "status": "completed",
+      "output_cap": 8192,
+      "usage": {
+        "input_tokens": 3702,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 53,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 3755
+      },
+      "api_equivalent_usd": 0.003967
+    },
+    {
+      "dispatch_id": "39f2cf9ad6c74242a22ba852bf5226ed",
+      "client": "preflight-terra-second-opinion",
+      "provider_id": "resp_0d137265832b9982016b0e0941a41c87d0a7da4dc4c5586978",
+      "model": "gpt-6.1-terra",
+      "effort": "high",
+      "status": "completed",
+      "output_cap": 8192,
+      "usage": {
+        "input_tokens": 3778,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 99,
+        "output_tokens_details": {
+          "reasoning_tokens": 25
+        },
+        "total_tokens": 3877
+      },
+      "api_equivalent_usd": 0.004273
+    },
+    {
+      "dispatch_id": "454d71e54739428b9231b3f706db4b4b",
+      "client": "preflight-terra-oracle-high-profile",
+      "provider_id": "resp_0b776f4d949238db016b0e09a2888c87d084436d325a81f9e0",
+      "model": "gpt-6.1-terra",
+      "effort": "high",
+      "status": "completed",
+      "output_cap": 8192,
+      "usage": {
+        "input_tokens": 92,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 92,
+        "output_tokens_details": {
+          "reasoning_tokens": 41
+        },
+        "total_tokens": 184
+      },
+      "api_equivalent_usd": 0.000552
+    },
+    {
+      "dispatch_id": "22faa4e8f2c44253a60853567f1e4ad6",
+      "client": "preflight-terra-spot-inline",
+      "provider_id": "resp_021109b0c4d82968016b0e09dfb76887d0862c7b27228620b2",
+      "model": "gpt-6.1-terra",
+      "effort": "high",
+      "status": "completed",
+      "output_cap": 8192,
+      "usage": {
+        "input_tokens": 275,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 107,
+        "output_tokens_details": {
+          "reasoning_tokens": 42
+        },
+        "total_tokens": 382
+      },
+      "api_equivalent_usd": 0.00081
+    },
+    {
+      "dispatch_id": "ae89272244644442a6e6132762046d8a",
+      "client": "preflight-terra-oracle-inline",
+      "provider_id": "resp_04a1896de39b2955016b0e09e804e087d08bdd8026317fa0ea",
+      "model": "gpt-6.1-terra",
+      "effort": "high",
+      "status": "completed",
+      "output_cap": 8192,
+      "usage": {
+        "input_tokens": 69,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 27,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 96
+      },
+      "api_equivalent_usd": 0.000204
+    },
+    {
+      "dispatch_id": "e9956b799a9b441ba2abb73fcdea3107",
+      "client": "preflight-terra-pal-inline",
+      "provider_id": "resp_069f0469927d8077016b0e09f19bb087d0b490695056cc7146",
+      "model": "gpt-6.1-terra",
+      "effort": "high",
+      "status": "completed",
+      "output_cap": 8192,
+      "usage": {
+        "input_tokens": 1039,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 50,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 1089
+      },
+      "api_equivalent_usd": 0.001289
+    },
+    {
+      "dispatch_id": "b7f43cf8be52417fac9b4b4dffd158e0",
+      "client": "preflight-terra-history-inline",
+      "provider_id": "resp_038635129d246bca016b0e09f4bdcc87d090cc19595b75ab39",
+      "model": "gpt-6.1-terra",
+      "effort": "high",
+      "status": "completed",
+      "output_cap": 8192,
+      "usage": {
+        "input_tokens": 47,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 33,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 80
+      },
+      "api_equivalent_usd": 0.000212
+    }
+  ],
+  "total_api_equivalent_usd": 0.0186558,
+  "input_description": "Four text clients received the same inline code question. The code reviewer inspected the matching local sample."
+}

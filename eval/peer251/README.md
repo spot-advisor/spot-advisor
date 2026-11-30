@@ -27,6 +27,8 @@ uv venv --python 3.13 eval/runs/peer251/pal-venv
 
 Install `mcp>=1.19,<2` and PAL's own `requirements.txt` in the PAL environment. Install the MCP client library in the driving Python environment for live PAL calls. Put each peer's home and session data outside the participant checkout. The harness writes only to its ignored run directory. Its local bridge forwards generations to Subroute, adds a per-attempt receipt tag, bounds output, and reserves the applicable USD amount in SQLite. The gateway's native terminal callback records provider model, effort, ID, cap and token counts. Missing evidence retains its reservation.
 
+Oracle's pinned CLI accepts the chosen model through a recognized profile and its local `apiModel` override. The bridge rejects an outbound request whose model differs from the registered route, and the native receipt records the effective model.
+
 ## Sources, graders and pilots
 
 Use the pinned [SWE-bench Pro source](https://github.com/scaleapi/SWE-bench_Pro-os/tree/66f92766bba642462d4bbe5479e83f91f9211862). The custody directory and hidden graders must stay outside the executor's workspace. Download source snapshots before grading and keep their raw bytes. Each source has an official URL and a digest. A later fetch of a changing documentation page may need the archived snapshot to match.
