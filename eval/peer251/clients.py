@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -12,7 +13,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-from .meter import ASTRA, ROOT
+from .meter import ROOT, TERRA
 
 VENDOR = ROOT / "eval/runs/peer251"
 PINS = {
@@ -129,12 +130,34 @@ def run(cmd, env, cwd, timeout, stdin=None):
     return proc.stdout
 
 
+def is_review(text):
+    if not isinstance(text, str) or not text.strip():
+        return False
+    lower = text.strip().casefold()
+    if lower.startswith(
+        (
+            "not logged in",
+            "authentication failed",
+            "unable to access",
+            "could not access",
+        )
+    ):
+        return False
+    return bool(
+        re.search(
+            r"\b(verdict|finding|findings)\b|^\s*\d+[.)]\s|\bno\s+(?:significant|major|critical)\s+(?:issues|findings)\b",
+            text,
+            re.IGNORECASE | re.MULTILINE,
+        )
+    )
+
+
 def consult(
     peer,
     prompt,
     base,
     folder,
-    model=ASTRA,
+    model=TERRA,
     *,
     deadline=None,
     workspace=None,
@@ -182,7 +205,14 @@ def consult(
             "--review-profile",
             "deep",
             *(
-                ["--routing", "tiered", "--decision-kind", decision_kind]
+                [
+                    "--routing",
+                    "tiered",
+                    "--decision-kind",
+                    decision_kind,
+                    "--model",
+                    model,
+                ]
                 if decision_kind
                 else ["--routing", "fixed", "--model", model]
             ),
@@ -216,7 +246,7 @@ def consult(
             OPENAI_API_KEY="loopback-only",
             OPENAI_BASE_URL=base,
         )
-        profile = "gpt-5.6-sol"
+        profile = "gpt-5.6-luna"
         (home / "config.json").write_text(
             json.dumps(
                 {
@@ -343,13 +373,14 @@ def consult(
         "--setting-sources",
         "local",
         "--tools",
-        "Read,Grep,Glob",
+        "Read,Grep,Glob,Bash",
         "--allowedTools",
-        "Read,Grep,Glob",
+        "Read,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(git show:*),"
+        "Bash(git status:*),Bash(git branch:*),Bash(git merge-base:*)",
         "--disable-slash-commands",
         "--strict-mcp-config",
     ]
     value = json.loads(run(cmd, env, workspace, remaining(), prompt))
-    if value.get("is_error") or not value.get("result"):
+    if value.get("is_error") or not is_review(value.get("result")):
         raise RuntimeError("Claude Code returned no review")
     return value["result"]

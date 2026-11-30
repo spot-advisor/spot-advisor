@@ -10,11 +10,11 @@ For version 2.4, use the [install, rollback and first consultation walkthrough](
 
 ## Quick install with the Skills CLI
 
-From your project directory, use the Skills CLI to select a host and install the 2.5.1-rc.1 prerelease.
+From your project directory, use the Skills CLI to select a host and install the 2.5.1-rc.2 prerelease.
 
-<code>npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.5.1-rc.1 --skill advisor</code>
+<code>npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.5.1-rc.2 --skill advisor</code>
 
-The release also has a standalone `advisor.zip` and its SHA-256 checksum. Extract the `advisor` folder into the host's skills directory. To install the optional Codex hooks, use the source checkout at the same tag. For the stable version, substitute `v2.4.0` in the install command. [Prerelease downloads](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.5.1-rc.1) · [Stable release](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.4.0)
+The release also has a standalone `advisor.zip` and its SHA-256 checksum. Extract the `advisor` folder into the host's skills directory. To install the optional Codex hooks, use the source checkout at the same tag. For the stable version, substitute `v2.4.0` in the install command. [Prerelease downloads](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.5.1-rc.2) · [Stable release](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.4.0)
 
 Use <code>--list</code> to inspect the repository's available skills first. The command installs the skill named <code>advisor</code>; the manual host-specific methods below remain available if you prefer to copy the files yourself.
 
@@ -76,7 +76,7 @@ For fewer interruptions in 2.5.1-rc.1, select the quiet `deep` profile. The exec
 
 3. In a disposable directory, ask Codex to verify a known local file and finish. Then try a lookup with two plausible sources. Have Codex obtain its gate ID with `review_gate.py context`, request one review with `--decision-kind source_lookup`, and read the recommended record. Inspect the local session journal for the provider receipt.
 
-Planning and each QA revision start with five dispatches. To extend an exhausted pool, explicitly pass `--review-limit 10`, then `--review-limit 15` if the next five are also exhausted. For the three-call cap, install with `--review-profile balanced`. A fresh installation without a profile uses the original mandatory plan and QA workflow. Reinstalling preserves an existing choice. The separate installer option `--routing tiered` enables cheaper models on ordinary calls. Upgrade the skill and adapter together. [Codex hook guide](../integrations/codex/README.md) · [Defaults comparison](plans/spot-advisor-2.5-balanced-defaults.md)
+Planning and each QA revision start with five dispatches. To extend an exhausted pool, explicitly pass `--review-limit 10`, then `--review-limit 15` if the next five are also exhausted. For the three-call cap, install with `--review-profile balanced`. A fresh installation without a profile uses the original mandatory plan and QA workflow. Reinstalling preserves an existing choice. Upgrade the skill and adapter together. [Codex hook guide](../integrations/codex/README.md) · [Defaults comparison](plans/spot-advisor-2.5-balanced-defaults.md)
 
 ---
 
@@ -110,14 +110,14 @@ After an interruption, `python $advisorScript --status --session-file tmp/adviso
 
 Reuse the session file for the task. A new v2 session pools `plan` and `planning` phases across the task and otherwise counts by revision. Each pool uses the 5/10/15 limits above. Passing `--max-rounds N` when creating a session selects a fixed session-wide budget. Existing fixed budgets survive upgrades. Advice that passes validation is available in `advice_fields`. The adjacent `.attempts.jsonl` records possible dispatches and provider token receipts.
 
-### Opt in to model tiers in 2.5 development
+### Choose a decision kind
 
 ```powershell
 python $advisorScript --routing tiered --decision-kind query_rewrite --question "Which identifier should the next query include?" --preview
 python $advisorScript --routing tiered --state-file tmp/advisor-state.json --session-file tmp/advisor-session.json --question "Which source can settle the discrepancy?"
 ```
 
-The host sets the decision kind from observed task state. A verified routine task skips the provider. A lookup or single screenshot check goes to Terra. A source conflict, tool choice or unlabeled consultation goes to Sol. Either trusted input can mark a critical release, study authorization or high-impact irreversible decision for Astra. A conflicting model pin stops that critical request locally. For ordinary consultations explicit `--model`, then `CODEX_ADVISOR_MODEL`, then `NORTHSTAR_ADVISOR_MODEL` take precedence. Clear inherited pins to try automatic tiers. The default is fixed while the paired study evaluates quality and cost.
+The host sets the decision kind from observed task state. A verified routine task skips the provider. The candidate uses Terra for the remaining decision kinds. Explicit `--model`, then `CODEX_ADVISOR_MODEL`, then `NORTHSTAR_ADVISOR_MODEL` take precedence. A host can pin the exact advisor and critical-review model in its installation. [Codex hook configuration](../integrations/codex/README.md)
 
 Tiered generation requires an exact returned model ID. Direct Codex accepts text and scoped screenshots. A gateway must list the selected model at `/models` and support the input. For WAV, select the registered audio gateway model or one advertising audio in `input_modalities`. A failed dispatched request consumes a round even when usage is unknown. Each attempt records the policy, classification, tier and override source alongside the provider receipt. Use `--doctor` or `--preview` for an offline inspection. See the [model routing plan](plans/spot-advisor-2.5-model-routing.md).
 
@@ -133,7 +133,7 @@ For exact local evidence, select `--snippet PATH:FIRST-LAST`, `--diff`, or `--er
 
 [`skills/advisor/scripts/ask_expert.py`](../skills/advisor/scripts/ask_expert.py) defaults to `--transport auto`, routing as follows:
 
-1. **Direct Codex (`--transport auto` #1 default / `--transport codex`):** Uses `~/.codex/auth.json` (`codex login`) directly against ChatGPT OAuth for `gpt-6.2-astra` (default), `gpt-6.2-sol`, or `gpt-6-luna`. No gateway or separate API key required.
+1. **Direct Codex (`--transport auto` #1 default / `--transport codex`):** Uses `~/.codex/auth.json` (`codex login`) directly against ChatGPT OAuth for `gpt-6.1-terra` or `gpt-6-luna`. No gateway or separate API key is required.
 2. **OpenAI-compatible gateway (`--transport gateway`).** Configure `EXPERTS_BASE_URL` and the gateway credential. Text and image routes require both `/responses/input_tokens` and `/chat/completions`. Audio uses bounded PCM bytes and an exact audio-capable model on `/chat/completions`. A scoped screenshot can also use direct Codex vision. See the [tested release paths](release-2.4.md).
 3. **Claude Code CLI (`--transport claude`):** Invokes `claude -p --no-session-persistence --tools ""` for text consultations when Codex auth and gateway are unavailable.
 

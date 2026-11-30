@@ -5,13 +5,15 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import subprocess
 import sys
 import time
 from contextlib import ExitStack
 from pathlib import Path
 
 from .clients import VENDOR, consult, responses
-from .meter import ASTRA, LUNA, ROOT
+from .meter import LUNA, ROOT, TERRA
+from .serial import serial_evaluation
 from .sources import CACHE, Index, cases, snapshot, verify
 from .subroute import metered_client
 
@@ -27,12 +29,12 @@ PEER_NAMES = (
     "second-opinion",
 )
 TIER = {
-    "query_rewrite": "gpt-6.1-terra",
-    "source_lookup": "gpt-6.1-terra",
-    "single_check": "gpt-6.1-terra",
-    "tool_choice": "gpt-6.2-sol",
-    "source_conflict": "gpt-6.2-sol",
-    "study_authorization": ASTRA,
+    "query_rewrite": TERRA,
+    "source_lookup": TERRA,
+    "single_check": TERRA,
+    "tool_choice": TERRA,
+    "source_conflict": TERRA,
+    "study_authorization": TERRA,
 }
 SCHEMA = {
     "lookup": "search(query), open(url,passage), submit(answer,url,passage,quote)",
@@ -48,7 +50,7 @@ REPAIR_INSTRUCTION = (
 )
 
 
-def tool_schema(domain, consultable):
+def tool_schema(domain, consultable, review_received=False):
     fields = (
         {
             "search": ["query"],
@@ -58,6 +60,8 @@ def tool_schema(domain, consultable):
         if domain == "lookup"
         else {"shell": ["command"], "submit": []}
     )
+    if domain == "repair" and review_received:
+        fields["submit"] = ["review_summary"]
     if consultable:
         fields["consult"] = ["question", "evidence"]
     return [
@@ -85,7 +89,9 @@ PEER_HINTS = {
     "it needs and a precise question. Routine work can finish locally.",
     "history": "Request a second opinion when it could change the next action. It receives the complete history.",
     "pal": "Use PAL chat when a collaborative second opinion could change the next action.",
-    "second-opinion": "Ask for an independent review of the public checkout when it could change the repair.",
+    "second-opinion": "Request an independent review of the public checkout when it could change the repair. "
+    "The reviewer receives the task and changes without your findings. Verify its claims with shell commands, "
+    "then summarize new, agreed and disputed findings in review_summary when you submit.",
 }
 
 
@@ -105,6 +111,18 @@ def action(reply):
     return obj
 
 
+def validate_review_submission(submission, reviewed, checked):
+    if reviewed and not checked:
+        raise ValueError("Inspect the review findings with shell before submitting")
+    if reviewed and (
+        not isinstance(submission.get("review_summary"), str)
+        or not submission["review_summary"].strip()
+        or len(submission["review_summary"]) > 6000
+    ):
+        raise ValueError("Summarize the verified review findings before submitting")
+
+
+@serial_evaluation
 def execute(
     family,
     arm,
@@ -135,15 +153,18 @@ def execute(
     src = next((c for c in cases() if c["family"] == family), None)
     domain = "lookup" if src else "repair"
     name = arm.removesuffix("-tiered")
-    model = TIER[tier] if arm.endswith("-tiered") else ASTRA
+    model = TIER[tier] if arm.endswith("-tiered") else TERRA
     if domain == "lookup" and name == "second-opinion":
         raise ValueError("second-opinion is registered only on repairs")
     ledger_path = VENDOR / "ledger.db"
     journal, opened, tags = [], {}, []
+    write(folder / "actions.json", journal)
     answer = None
     wall = 300 if src else 900
     error = None
     n_advice = 0
+    review_received = False
+    review_checked = False
     with ExitStack() as stack:
         if src:
             goal = src["question"]
@@ -223,7 +244,9 @@ def execute(
                     json.dumps(transcript, ensure_ascii=False),
                     instruction,
                     timeout=max(1, deadline - time.monotonic()),
-                    tools=tool_schema(domain, name != "solo" and n_advice < 5),
+                    tools=tool_schema(
+                        domain, name != "solo" and n_advice < 5, review_received
+                    ),
                 )
             except Exception as exc:
                 error = type(exc).__name__ + ": " + str(exc)[:160]
@@ -232,6 +255,8 @@ def execute(
                 act = action(reply)
                 kind = act["action"]
                 if kind == "submit":
+                    if name == "second-opinion":
+                        validate_review_submission(act, review_received, review_checked)
                     answer = act
                     result = "submitted"
                 elif kind == "search" and src:
@@ -250,6 +275,8 @@ def execute(
                         "exit": done.returncode,
                         "output": output_text(done, 6000),
                     }
+                    if name == "second-opinion" and review_received:
+                        review_checked = True
                 elif kind == "consult" and name != "solo" and n_advice < 5:
                     n_advice += 1
                     prompt = (
@@ -275,16 +302,63 @@ def execute(
                         ar.check_returncode()
                         with tarfile.open(fileobj=io.BytesIO(ar.stdout)) as tf:
                             tf.extractall(workspace, filter="data")
-                        patch = box.patch()
-                        if patch:
-                            import subprocess
-
+                        empty_hooks = folder / f"review-hooks-{n_advice}"
+                        empty_hooks.mkdir()
+                        git = [
+                            "git",
+                            "-c",
+                            "core.longpaths=true",
+                            "-c",
+                            f"core.hooksPath={empty_hooks}",
+                            "-C",
+                            str(workspace),
+                        ]
+                        for command in (
+                            ["init", "-q"],
+                            ["add", "-A"],
+                            [
+                                "-c",
+                                "user.name=Spot evaluation",
+                                "-c",
+                                "user.email=spot@example.invalid",
+                                "commit",
+                                "-q",
+                                "--no-verify",
+                                "--allow-empty",
+                                "-m",
+                                "Public base",
+                            ],
+                        ):
                             subprocess.run(
-                                ["git", "apply", "--whitespace=nowarn", "-"],
-                                cwd=workspace,
-                                input=patch,
+                                git + command,
+                                capture_output=True,
                                 check=True,
+                                timeout=min(60, max(1, deadline - time.monotonic())),
                             )
+                        patch = box.patch()
+                        review_patch = workspace / ".spot-review.patch"
+                        if review_patch.exists():
+                            raise ValueError(
+                                "Review workspace already contains the patch path"
+                            )
+                        review_patch.write_bytes(patch)
+                        if patch:
+                            subprocess.run(
+                                git + ["apply", "--whitespace=nowarn", "-"],
+                                input=patch,
+                                capture_output=True,
+                                check=True,
+                                timeout=min(60, max(1, deadline - time.monotonic())),
+                            )
+                        prompt = (
+                            "Review the public checkout against this task: "
+                            + goal
+                            + "\nInspect the changes with git diff HEAD; the saved patch is .spot-review.patch. "
+                            "Review independently; "
+                            "give numbered findings with severity, location and reasoning, then a verdict. "
+                            "You are the sole reviewer. Do not invoke another skill, agent or CLI. "
+                            "If there are no significant findings, say so."
+                        )
                     advice = folder / (
                         "spot-session" if name == "spot" else f"advice-{n_advice}"
                     )
@@ -299,11 +373,21 @@ def execute(
                         decision_kind=tier if arm == "spot-tiered" else None,
                         revision=n_advice,
                     )
+                    if name == "second-opinion":
+                        review_received = True
+                        review_checked = False
                 else:
                     raise ValueError(
                         "Unavailable action or exhausted review opportunities"
                     )
-            except (ValueError, KeyError, TypeError, RuntimeError, OSError) as exc:
+            except (
+                ValueError,
+                KeyError,
+                TypeError,
+                RuntimeError,
+                OSError,
+                subprocess.SubprocessError,
+            ) as exc:
                 result = {"action_error": str(exc)[:550]}
             event = {"action": act, "observation": result}
             journal.append(event)
@@ -320,7 +404,13 @@ def execute(
         else:
             output = box.patch()
             (folder / "model.patch").write_bytes(output)
-            accepted, verdict = grade_repair(task, folder, output)
+            try:
+                accepted, verdict = grade_repair(task, folder, output)
+            except Exception as exc:
+                (folder / "verifier-error.txt").write_text(
+                    f"{type(exc).__name__}: {exc}\n", encoding="utf-8"
+                )
+                accepted, verdict = False, "verifier_no_test_results"
         tags = [x["tag"] for x in calls if "tag" in x]
         if name != "solo":
             tags += [x["tag"] for x in advcalls if "tag" in x]
@@ -351,6 +441,9 @@ def execute(
         "error": error,
         "verdict": verdict,
     }
+    if name == "second-opinion" and review_received:
+        skill = VENDOR / "second-opinion/skills/second-opinion/SKILL.md"
+        result["peer_protocol_sha256"] = hashlib.sha256(skill.read_bytes()).hexdigest()
     if not answer and not src:
         # Consistent with the existing repair evaluator: grade the last workspace patch on timeout.
         result["success"] = bool(accepted and elapsed <= wall)

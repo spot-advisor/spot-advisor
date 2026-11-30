@@ -31,7 +31,7 @@ from uuid import uuid4
 
 
 MAX_PACKET_CHARS = 4_000
-SKILL_VERSION = "2.5.1-rc.1"
+SKILL_VERSION = "2.5.1-rc.2"
 MAX_DELTA_CONTEXT_CHARS = 350
 MAX_DELTA_PACKET_CHARS = 1_000
 MAX_EVIDENCE_CHARS = 1_200
@@ -48,15 +48,16 @@ MAX_INPUT_TOKENS = 32_000
 MAX_CODEX_REQUEST_BYTES = 24_000
 MAX_CODEX_VISION_REQUEST_BYTES = 2_000_000
 CODEX_API_BASE_URL = "https://chatgpt.com/backend-api/codex"
-TIER_MODELS = {"terra": "gpt-6.1-terra", "sol": "gpt-6.2-sol", "astra": "gpt-6.2-astra"}
+TIER_MODELS = {"terra": "gpt-6.1-terra"}
 DIRECT_CODEX_MODELS = frozenset({*TIER_MODELS.values(), "gpt-6-luna"})
-ROUTING_VERSION = "2.5.1"
+ROUTING_VERSION = "2.5.1-rc.2"
+CRITICAL_DECISIONS = frozenset({"release", "study_authorization", "high_impact_irreversible"})
 DECISION_TIERS = {
     "routine_verified": "quiet",
     "query_rewrite": "terra", "source_lookup": "terra", "single_check": "terra",
-    "screenshot_check": "terra", "source_conflict": "sol", "tool_choice": "sol",
-    "ordinary": "sol", "release": "astra", "study_authorization": "astra",
-    "high_impact_irreversible": "astra",
+    "screenshot_check": "terra", "source_conflict": "terra", "tool_choice": "terra",
+    "ordinary": "terra", "release": "terra", "study_authorization": "terra",
+    "high_impact_irreversible": "terra",
 }
 
 
@@ -90,6 +91,10 @@ class GenerationError(RuntimeError):
         self.receipt = receipt or {}
 
 
+def excluded_model(model):
+    return bool(model and re.search(r"(?:^|[-_/.:])(sol|astra)(?:$|[-_/.:])", model, re.IGNORECASE))
+
+
 def select_route(mode, cli_kind=None, state_kind=None, model=None):
     """Decide locally using only caller-owned labels. Never inspect evidence or prompts."""
     for kind in (cli_kind, state_kind):
@@ -97,19 +102,21 @@ def select_route(mode, cli_kind=None, state_kind=None, model=None):
             raise ValueError("Unknown caller decision_kind.")
     kind = cli_kind or state_kind or "ordinary"
     source = "cli" if cli_kind else "state" if state_kind else "default"
-    if state_kind and DECISION_TIERS[state_kind] == "astra" and DECISION_TIERS[kind] != "astra":
+    if state_kind in CRITICAL_DECISIONS and kind not in CRITICAL_DECISIONS:
         kind, source = state_kind, "state"
     pin, override = next(((value, key) for key, value in (
         ("--model", model), ("CODEX_ADVISOR_MODEL", os.environ.get("CODEX_ADVISOR_MODEL")),
         ("NORTHSTAR_ADVISOR_MODEL", os.environ.get("NORTHSTAR_ADVISOR_MODEL"))) if value), (None, None))
     tier = DECISION_TIERS[kind] if mode == "tiered" else "fixed"
-    selected = TIER_MODELS.get(tier, TIER_MODELS["astra"])
+    selected = TIER_MODELS.get(tier, TIER_MODELS["terra"])
     reason = "caller decision" if source != "default" else "unlabeled consultation"
     error = None
     if tier == "quiet":
         selected, reason = None, "caller verified sufficient evidence"
-    elif tier == "astra" and pin and pin != selected:
-        error = "A critical tiered decision requires the exact Astra model. The explicit pin conflicts."
+    elif excluded_model(pin):
+        error = "The requested model is excluded by the host policy."
+    elif mode == "tiered" and kind in CRITICAL_DECISIONS and pin and pin != selected:
+        error = "The critical tier requires its exact configured model. The explicit pin conflicts."
     elif pin:
         selected, reason = pin, "explicit model selection"
         if mode == "tiered":
@@ -348,6 +355,8 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model",
                         help="Exact model name for the advisor.")
+    parser.add_argument("--critical-model",
+                        help="Trusted host's exact model required for profiled critical reviews.")
     parser.add_argument("--routing", choices=("fixed", "tiered"), default="fixed",
                         help="Use fixed model selection or opt in to caller-directed tiers.")
     parser.add_argument("--decision-kind", choices=tuple(DECISION_TIERS),
@@ -400,6 +409,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--stop-after-tokens", type=int,
                         help="Persist a session threshold that stops additional rounds once reached.")
     args = parser.parse_args()
+    if excluded_model(args.critical_model):
+        parser.error("The configured critical model is excluded by the host policy.")
     args.model_pin = args.model
     args.route = select_route(args.routing, args.decision_kind, model=args.model_pin)
     args.model = args.route["requested_model"]
@@ -1128,6 +1139,8 @@ def expert_api_key(base_url: str) -> str | None:
 
 
 def call_gateway(args: argparse.Namespace, model: str, messages: list[dict]) -> dict:
+    if excluded_model(model):
+        raise RouteUnavailable("The requested model is excluded by the host policy.")
     if not getattr(args, "base_url", None) or not str(args.base_url).strip():
         raise AdvisorGatewayUnavailable(
             "Advisor API base URL is not configured; set EXPERTS_BASE_URL or pass --base-url."
@@ -1428,6 +1441,8 @@ def consult_claude(
     fallback_reason: str | None = None,
 ) -> dict:
     """Send one bounded, tool-free text consultation via the local Claude Code CLI."""
+    if excluded_model(getattr(args, "model", None)):
+        raise RouteUnavailable("The requested model is excluded by the host policy.")
     claude_bin = shutil.which("claude")
     if not claude_bin:
         raise RouteUnavailable("Claude Code CLI (`claude`) was not found on PATH.")
@@ -1693,12 +1708,13 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
     requested_tokens = getattr(args, "stop_after_tokens", None)
     limit = token_threshold(session, requested_tokens)
     summary = session_summary(session)
-    critical = DECISION_TIERS[args.route["decision_kind"]] == "astra"
-    if exact_route(args):
+    critical = args.route["decision_kind"] in CRITICAL_DECISIONS
+    if exact_route(args) or args.route["error"]:
         error = args.route["error"]
         routine = args.route["decision_kind"] == "routine_verified"
-        if args.review_profile and critical and args.model != TIER_MODELS["astra"]:
-            error = "A critical review requires an exact Astra receipt."
+        required_model = getattr(args, "critical_model", None) or TIER_MODELS["terra"]
+        if args.review_profile and critical and args.model != required_model:
+            error = "A critical review requires the configured exact model receipt."
         if args.model and getattr(args, "transport", None) == "claude":
             error = "Tiered routing requires a transport that can pin and confirm the exact model."
         if getattr(args, "audio", []) and args.model and (args.model in DIRECT_CODEX_MODELS or not args.route["override_model"]):
@@ -1910,7 +1926,7 @@ def main() -> int:
         decision = fields.get("decision") or decision_label(fields.get("verdict", ""))
         if result.get("status") == "preview":
             disposition = "preview"
-        elif DECISION_TIERS[args.route["decision_kind"]] == "astra":
+        elif args.route["decision_kind"] in CRITICAL_DECISIONS:
             approved = decision == "ACCEPT" or decision == "ACTION" and fields.get("action")
             disposition = "reviewed" if result.get("status") == "ok" and approved else "hold_critical"
         elif decision == "NEEDS_EVIDENCE" and result.get("status") == "ok":

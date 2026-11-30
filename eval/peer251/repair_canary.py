@@ -17,7 +17,8 @@ from pathlib import Path
 
 from .clients import VENDOR, consult, responses
 from .episode import action, write
-from .meter import ASTRA, LUNA
+from .meter import LUNA, TERRA
+from .serial import serial_evaluation
 from .subroute import metered_client
 
 BASE = "81c21a8db1c922260cd673841257fb9b112c1318"
@@ -132,6 +133,7 @@ def grade(code):
         }
 
 
+@serial_evaluation
 def controls(folder):
     folder.mkdir(parents=True, exist_ok=True)
     gold = grade(git("show", REFERENCE + ":" + FILE))
@@ -150,12 +152,13 @@ def controls(folder):
     return result
 
 
+@serial_evaluation
 def run(arm, folder):
     checks = json.loads((VENDOR / "controls-more-itertools/controls.json").read_bytes())
     if (checks["reference"], checks["empty"]) != (True, False):
         raise ValueError("Cannot meter an active repair with an unqualified grader")
     folder.mkdir(parents=True, exist_ok=False)
-    model = "gpt-6.2-sol" if arm.endswith("-tiered") else ASTRA
+    model = TERRA
     peer = arm.removesuffix("-tiered")
     code = git("show", BASE + ":" + FILE).decode()
     snippet = function_text(code)
@@ -186,9 +189,18 @@ def run(arm, folder):
                     ledger, "pilot", folder.name + "/advisor", model, deadline=deadline
                 )
             )
+            peer_prompt = context
+            if peer == "history":
+                peer_prompt = task + "\n" + question
+            elif peer == "second-opinion":
+                peer_prompt = (
+                    GOAL
+                    + "\nReview the public checkout independently. Give numbered findings and a verdict. "
+                    "You are the sole reviewer; do not invoke another skill, agent or CLI."
+                )
             note = consult(
                 peer,
-                task + "\n" + question if peer == "history" else context,
+                peer_prompt,
                 advisor,
                 folder / "peer",
                 model,
@@ -196,6 +208,8 @@ def run(arm, folder):
                 deadline=deadline,
                 decision_kind="tool_choice" if arm == "spot-tiered" else None,
             )
+            if not note.strip():
+                raise ValueError("The advisor returned no calibration advice")
         tool = [
             {
                 "type": "function",
@@ -240,9 +254,13 @@ def run(arm, folder):
         "attempts": tags,
         "output_sha256": result["code_sha256"],
         "advisor_opportunities": int(peer != "solo"),
+        "advisor_returned": bool(note.strip()),
         "mode": "compulsory consultation calibration for advisor arms",
         "patch": patch,
     }
+    if peer == "second-opinion":
+        skill = VENDOR / "second-opinion/skills/second-opinion/SKILL.md"
+        record["peer_protocol_sha256"] = hashlib.sha256(skill.read_bytes()).hexdigest()
     write(folder / "canary.json", record)
     return record
 
@@ -250,12 +268,17 @@ def run(arm, folder):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("arm", choices=["controls", *ARMS])
+    p.add_argument(
+        "--output",
+        type=Path,
+        help="New directory for a separately recorded calibration.",
+    )
     args = p.parse_args()
     if args.arm == "controls":
         r = controls(VENDOR / "controls-more-itertools")
         print(r["reference"], r["empty"], r["reference_check"]["tests"])
         return int(not r["reference"] or r["empty"])
-    r = run(args.arm, VENDOR / ("active-canary-" + args.arm))
+    r = run(args.arm, args.output or VENDOR / ("active-canary-" + args.arm))
     print(args.arm, r["success"], r["tests"])
     return int(not r["success"])
 

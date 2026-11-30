@@ -1,0 +1,108 @@
+{
+  "date": "2026-11-30",
+  "method": "Sequential fresh-container positive and negative controls",
+  "runs": [
+    {
+      "run": "first",
+      "source_sha256": "b0db5ee10111f4e5a14e2626b5722d258b95fbcebc68640944d6127076891e8d",
+      "family": "instance_NodeBB__NodeBB-05f2236193f407cf8e2072757fbd6bb170bc13f0-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e",
+      "gold_sha256": "b9c260704ecbe824abb025abf4798a145e7142131e49d910cd8b5ee6c6f75cb2",
+      "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_NodeBB__NodeBB-05f2236193f407cf8e2072757fbd6bb170bc13f0-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e",
+      "reference": true,
+      "reference_verdict": "passed",
+      "reference_log_sha256": "c58cc17a211fce4b491f5a280c27ab2f818f26b181e4a4cbac5469e6a032690a",
+      "reference_counts": {
+        "exit": 0,
+        "reward": "1",
+        "upstream_results": 173,
+        "matched_tests": {
+          "fail_to_pass": {
+            "assigned": 1,
+            "passed": 1,
+            "failed": 0,
+            "missing": 0
+          },
+          "pass_to_pass": {
+            "assigned": 172,
+            "passed": 172,
+            "failed": 0,
+            "missing": 0
+          }
+        }
+      },
+      "empty": false,
+      "empty_verdict": "verifier_failed",
+      "empty_log_sha256": "4ac7fe23c4a299af93a5e9f4496a0f89feff4610bdd6035e32459d4bc3aac312",
+      "empty_counts": {
+        "exit": 1,
+        "reward": "0",
+        "upstream_results": 173,
+        "matched_tests": {
+          "fail_to_pass": {
+            "assigned": 1,
+            "passed": 0,
+            "failed": 1,
+            "missing": 0
+          },
+          "pass_to_pass": {
+            "assigned": 172,
+            "passed": 172,
+            "failed": 0,
+            "missing": 0
+          }
+        }
+      }
+    },
+    {
+      "run": "second",
+      "source_sha256": "b0db5ee10111f4e5a14e2626b5722d258b95fbcebc68640944d6127076891e8d",
+      "family": "instance_NodeBB__NodeBB-05f2236193f407cf8e2072757fbd6bb170bc13f0-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e",
+      "gold_sha256": "b9c260704ecbe824abb025abf4798a145e7142131e49d910cd8b5ee6c6f75cb2",
+      "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_NodeBB__NodeBB-05f2236193f407cf8e2072757fbd6bb170bc13f0-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e",
+      "reference": true,
+      "reference_verdict": "passed",
+      "reference_log_sha256": "c58cc17a211fce4b491f5a280c27ab2f818f26b181e4a4cbac5469e6a032690a",
+      "reference_counts": {
+        "exit": 0,
+        "reward": "1",
+        "upstream_results": 173,
+        "matched_tests": {
+          "fail_to_pass": {
+            "assigned": 1,
+            "passed": 1,
+            "failed": 0,
+            "missing": 0
+          },
+          "pass_to_pass": {
+            "assigned": 172,
+            "passed": 172,
+            "failed": 0,
+            "missing": 0
+          }
+        }
+      },
+      "empty": false,
+      "empty_verdict": "verifier_failed",
+      "empty_log_sha256": "4ac7fe23c4a299af93a5e9f4496a0f89feff4610bdd6035e32459d4bc3aac312",
+      "empty_counts": {
+        "exit": 1,
+        "reward": "0",
+        "upstream_results": 173,
+        "matched_tests": {
+          "fail_to_pass": {
+            "assigned": 1,
+            "passed": 0,
+            "failed": 1,
+            "missing": 0
+          },
+          "pass_to_pass": {
+            "assigned": 172,
+            "passed": 172,
+            "failed": 0,
+            "missing": 0
+          }
+        }
+      }
+    }
+  ]
+}

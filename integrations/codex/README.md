@@ -22,7 +22,9 @@ Use `routine_verified` when the answer has already been checked. At an unresolve
 
 For a release, study authorization or irreversible high-impact action, pass the corresponding trusted `--decision-kind`. The executor must require an affirmative Astra review before acting. The hook also checks the stored hold on covered mutations. If hook context is unavailable, the adapter returns `critical_disposition: hold_critical`. A host that needs a human can add `--needs-user permission`, `information` or `decision`. Report actual resolution with `--user-resolved` on the same decision. The stored hold survives repeated hook calls and reconnects to that turn. Safe reads and review commands remain available.
 
-Use the installer option `--review-profile balanced` for a three-call pool with the last slot reserved for critical work. Use `--routing tiered` to select Terra for narrow lookups and Sol for ordinary conflicts. A shorter host deadline can be passed on a review with `--remaining-seconds N`. [Study and rollout decision](../../docs/plans/spot-advisor-2.5-balanced-defaults.md)
+Use the installer option `--review-profile balanced` for a three-call pool with the last slot reserved for critical work. A shorter host deadline can be passed on a review with `--remaining-seconds N`. [Study and rollout decision](../../docs/plans/spot-advisor-2.5-balanced-defaults.md)
+
+To pin one host-approved model for every review, install with `--routing fixed --model <model> --critical-model <model>`. Critical review receipts must match that exact model.
 
 ## Original plan and QA gates
 

@@ -1,8 +1,10 @@
 """Offline controls for the separately registered paired tier evaluation."""
+import ast
 import copy
 import importlib.util
 import json
 from pathlib import Path
+from zipfile import ZipFile
 
 import pytest
 
@@ -14,6 +16,15 @@ def tier(monkeypatch):
     spec = importlib.util.spec_from_file_location("tier25_run", folder / "run.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+    with ZipFile(module.ARCHIVE / "evidence.zip") as archive:
+        frozen = archive.read("_registered/skills/advisor/scripts/ask_expert.py").decode("utf-8")
+    syntax = ast.parse(frozen)
+    assignment = next(
+        node for node in syntax.body
+        if isinstance(node, ast.Assign)
+        and any(isinstance(target, ast.Name) and target.id == "DECISION_TIERS" for target in node.targets)
+    )
+    monkeypatch.setattr(module.transport, "DECISION_TIERS", ast.literal_eval(assignment.value))
     return module
 
 

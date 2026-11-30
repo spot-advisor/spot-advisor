@@ -23,7 +23,7 @@ In a separate route-calibration question, the same decision brief went through t
 | Spot deep, fixed | 316 | 109 | 425 | $0.006888 |
 | Oracle 0.23.1 API | 110 | 333 | 443 | $0.014200 |
 | PAL MCP chat | 1,080 | 214 | 1,294 | $0.017200 |
-| Second Opinion, Claude Code | 3,019 | 143 | 3,162 | $0.029872 |
+| Claude Code counterpart-style review | 3,019 | 143 | 3,162 | $0.029872 |
 
 Spot used the fewest frontier tokens and dollars on this brief. Oracle sent the fewest input tokens. For this question Astra generated 109 tokens for Spot and 333 for Oracle. A single advisory exchange cannot estimate repair quality or typical savings.
 
@@ -38,13 +38,15 @@ Every arm ran Luna Max twice on the same more-itertools regression. Each advisor
 | Oracle API | Astra High | 12/12 | $0.0134270 | 461 | $0.013192 |
 | Full history | Astra High | 12/12 | $0.0100674 | 534 | $0.009808 |
 | PAL MCP chat | Astra High | 12/12 | $0.0216727 | 1,435 | $0.021368 |
-| Second Opinion | Astra High | 12/12 | $0.1016386 | 11,108 | $0.101376 |
+| Claude Code counterpart-style review | Astra High | 12/12 | $0.1016386 | 11,108 | $0.101376 |
 | Spot tiered | Sol High | 12/12 | $0.0024359 | 507 | $0.002198 |
 | Oracle tiered | Sol High | 12/12 | $0.0073680 | 845 | $0.007098 |
 
 On this repair, fixed-Astra Spot cost 33.6% less in total USD than fixed-Astra Oracle and used 53 more raw frontier tokens. Luna alone passed at the lowest cost. Model output is priced differently from input, so the ordering by raw tokens differs from the ordering by USD. All eight arms passed one repair each. [Replayable cost totals](summary.json)
 
 The Astra 6.2 High receipts show 373 input and 141 output tokens for Spot, and 164 input and 297 output tokens for Oracle. Oracle's output includes 128 reasoning tokens. Both had zero cache usage. At the 2026-11-30 standard rates of $8 per million uncached input and $40 per million output tokens, these calls cost $0.008624 and $0.013192 in advisor USD. [Rate card](../../tier25/rates.json) · [Provider receipts](pilot.json)
+
+The row previously labelled Second Opinion called its Claude Code counterpart, but the caller supplied its own question and evidence and did not enforce the skill's blind brief or reconciliation. The row measures that counterpart-style review. The full Second Opinion workflow remains unmeasured. [Pinned upstream protocol](https://github.com/jensvanbellen/second-opinion/blob/d73fea96a33821bfc75e097d832eeb421057545c/skills/second-opinion/SKILL.md)
 
 ## Independent checks
 

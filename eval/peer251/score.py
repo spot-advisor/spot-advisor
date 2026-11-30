@@ -10,7 +10,7 @@ import random
 from collections import Counter
 from pathlib import Path
 
-from .meter import ASTRA, LUNA, SCALE, charge
+from .meter import LUNA, SCALE, TERRA, charge
 from .subroute import RAW_ID
 
 CORE = ("solo", "spot", "oracle")
@@ -110,6 +110,38 @@ def contrast(rows, stage):
     }
 
 
+def qualified_grade(grade, episode, family):
+    domain = family["domain"]
+    verdicts = {
+        "lookup": {"cited_source_pass", "citation_or_answer_failed"},
+        "repair": {"passed", "verifier_failed", "patch_rejected"},
+    }
+    verdict = grade.get("verdict")
+    elapsed = episode.get("elapsed_seconds")
+    if verdict not in verdicts.get(domain, set()):
+        raise ValueError("The blind verifier did not produce a qualified outcome")
+    if (
+        grade.get("family") != family["family"]
+        or episode.get("family") != family["family"]
+        or episode.get("domain") != domain
+        or grade.get("output_sha256") != episode.get("output_sha256")
+        or type(grade.get("success")) is not bool
+        or grade["success"] != (verdict in {"passed", "cited_source_pass"})
+    ):
+        raise ValueError("Blind grade does not cover this output")
+    if (
+        type(elapsed) not in (int, float)
+        or not math.isfinite(elapsed)
+        or elapsed < 0
+        or not isinstance(episode.get("first_action"), str)
+    ):
+        raise ValueError("Missing timing or action trace")
+    success = grade["success"] and elapsed <= (300 if domain == "lookup" else 900)
+    if type(episode.get("success")) is not bool or episode["success"] != success:
+        raise ValueError("Episode success differs from its grade and deadline")
+    return success
+
+
 def score(roster, episodes, receipts, evidence_dir):
     families = {r["family"]: r for r in roster}
     if len(families) != len(roster) or Counter(
@@ -144,29 +176,19 @@ def score(roster, episodes, receipts, evidence_dir):
         ):
             raise ValueError("Blind grade digest mismatch")
         grade = json.loads(artifact.read_bytes())
-        if grade.get("verdict") not in {
-            "passed",
-            "cited_source_pass",
-            "citation_or_answer_failed",
-            "verifier_failed",
-            "patch_rejected",
-        }:
-            raise ValueError("The blind verifier did not produce a qualified outcome")
-        if (
-            grade["family"] != e["family"]
-            or grade["output_sha256"] != e["output_sha256"]
-            or type(grade["success"]) is not bool
-        ):
-            raise ValueError("Blind grade does not cover this output")
-        if (
-            not isinstance(e["elapsed_seconds"], (int, float))
-            or not 0 <= e["elapsed_seconds"]
-            or not isinstance(e.get("first_action"), str)
-        ):
-            raise ValueError("Missing timing or action trace")
-        within_time = e["elapsed_seconds"] <= (
-            300 if family["domain"] == "lookup" else 900
+        success = qualified_grade(grade, e, family)
+        output_name = (
+            "model.patch" if family["domain"] == "repair" else "submission.json"
         )
+        output = (
+            (root / e["output_artifact"]).resolve()
+            if "output_artifact" in e
+            else artifact.parent / output_name
+        )
+        if root not in output.parents:
+            raise ValueError("Submitted artifact is outside the evidence directory")
+        if hashlib.sha256(output.read_bytes()).hexdigest() != e["output_sha256"]:
+            raise ValueError("Submitted artifact differs from the blind grade")
         total = tokens = frontier = executors = advisors = 0
         for attempt in e["attempts"]:
             log = ledger[attempt]
@@ -182,11 +204,11 @@ def score(roster, episodes, receipts, evidence_dir):
                 raise ValueError("Duplicated provider ID")
             ids.add(receipt["provider_id"])
             model = receipt["model"]
-            if (model, receipt["effort"]) not in {(LUNA, "max"), (ASTRA, "high")}:
+            if (model, receipt["effort"]) not in {(LUNA, "max"), (TERRA, "high")}:
                 raise ValueError("Unmatched primary route")
             amount = charge(model, receipt["usage"])
             total += amount
-            if model == ASTRA:
+            if model == TERRA:
                 advisors += 1
                 tokens += receipt["usage"]["total_tokens"]
                 frontier += amount
@@ -204,7 +226,7 @@ def score(roster, episodes, receipts, evidence_dir):
             {
                 **family,
                 "arm": key[1],
-                "success": grade["success"] and within_time,
+                "success": success,
                 "first_action": e["first_action"],
                 "elapsed_seconds": e["elapsed_seconds"],
                 "total_usd": total / SCALE,

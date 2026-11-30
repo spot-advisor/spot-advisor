@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -27,9 +28,12 @@ def atomic_write(path, data):
         temp.unlink(missing_ok=True)
 
 
-def install(home, advisor, review_profile=None, routing=None):
+def install(home, advisor, review_profile=None, routing=None, model=None, critical_model=None):
     if not advisor.is_file():
         raise ValueError("Supply the installed ask_expert.py with --advisor.")
+    for value in (model, critical_model):
+        if value and re.search(r"(?:^|[-_/.:])(sol|astra)(?:$|[-_/.:])", value, re.IGNORECASE):
+            raise ValueError("The configured model is excluded by the host policy.")
     path = home / "hooks.json"
     before = path.read_bytes() if path.exists() else None
     config = json.loads(before) if before is not None else {}
@@ -42,6 +46,10 @@ def install(home, advisor, review_profile=None, routing=None):
         settings["review_profile"] = None if review_profile == "legacy" else review_profile
     if routing is not None:
         settings["routing"] = routing
+    if model is not None:
+        settings["model"] = model
+    if critical_model is not None:
+        settings["critical_model"] = critical_model
     script = root / "review_gate.py"
     command = subprocess.list2cmdline([sys.executable, str(script), "hook"]) if os.name == "nt" else None
     previous_command = command
@@ -93,6 +101,9 @@ if __name__ == "__main__":
     parser.add_argument("--review-profile", choices=("deep", "balanced", "legacy"),
                         help="Opt in to quiet reviews. Legacy uses the original plan and QA gates.")
     parser.add_argument("--routing", choices=("fixed", "tiered"), help="Model policy for profiled reviews.")
+    parser.add_argument("--model", help="Exact advisor model for this host.")
+    parser.add_argument("--critical-model", help="Exact model required for critical review receipts.")
     args = parser.parse_args()
-    print(install(args.codex_home.resolve(), args.advisor, args.review_profile, args.routing))
+    print(install(args.codex_home.resolve(), args.advisor, args.review_profile, args.routing,
+                  args.model, args.critical_model))
     print("Review the installed script and trust its two registrations in Codex /hooks.")

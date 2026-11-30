@@ -220,6 +220,10 @@ def review_packet(args, task_dir):
                "--question", args.question]
         if args.review_limit is not None:
             cmd.extend(["--review-limit", str(args.review_limit)])
+        if config.get("model"):
+            cmd.extend(["--model", config["model"]])
+        if config.get("critical_model"):
+            cmd.extend(["--critical-model", config["critical_model"]])
         if profile:
             cmd.extend(["--review-profile", profile, "--decision-kind", args.decision_kind])
             if config.get("routing"):
@@ -239,7 +243,8 @@ def review_packet(args, task_dir):
                 return reply
             disposition = "hold_critical" if critical else "continue_locally"
             if not result.returncode and reply.get("disposition") in ("reviewed", "gather_evidence"):
-                validate_receipt(reply, args.task, revision, task_dir, kind=args.decision_kind)
+                validate_receipt(reply, args.task, revision, task_dir, kind=args.decision_kind,
+                                 critical_model=config.get("critical_model"))
                 disposition = reply["disposition"]
                 if critical and disposition == "reviewed":
                     with db() as con:
@@ -300,7 +305,7 @@ def review_packet(args, task_dir):
             **{k: reply[k] for k in ("review_round", "max_rounds", "remaining_rounds") if k in reply}}
 
 
-def validate_receipt(reply, task, revision, task_dir=None, *, kind=None):
+def validate_receipt(reply, task, revision, task_dir=None, *, kind=None, critical_model=None):
     receipt = reply.get("consultation_id")
     attempts = reply.get("attempts", [])
     if task_dir and reply.get("reused"):
@@ -310,9 +315,9 @@ def validate_receipt(reply, task, revision, task_dir=None, *, kind=None):
                 attempts = [a for line in stream if line.endswith("\n") and (a := json.loads(line)).get("event") == "finished"
                             and a.get("attempt_id") == reply.get("original_attempt_id")]
     fields = reply.get("advice_fields") or {}
-    if kind in CRITICAL and (reply.get("model") != "gpt-6.2-astra" or not (
+    if kind in CRITICAL and (reply.get("model") != (critical_model or "gpt-6.1-terra") or not (
             re.match(r"^ACCEPT(?:$|[\s:,.—–-])", fields.get("verdict", "")) or fields.get("action"))):
-        raise ValueError("The critical decision lacks an affirmative Astra review.")
+        raise ValueError("The critical decision lacks an affirmative review from the configured model.")
     if not (reply.get("status") == "ok" and receipt and reply.get("advice_fields")
             and reply.get("task_id") == task and reply.get("revision") == revision
             and any(a.get("status") == "ok" and a.get("dispatch_possible")

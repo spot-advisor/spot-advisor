@@ -132,7 +132,7 @@ s = json.load(open(a.state_file))
 task, rev = s['task_id'], s['revision']
 evidence = s['evidence'][0]
 rid = 'provider-fixture-' + evidence
-model = 'gpt-6.2-astra'
+model = 'gpt-6.1-terra'
 attempt = dict(status='ok', dispatch_possible=True, model=model, task_id=task, revision=rev,
                routing={'decision_kind':a.decision_kind}, consultation_id=rid)
 print(json.dumps(dict(status='ok', disposition='reviewed', task_id='other' if evidence=='cross-task' else task,
@@ -181,3 +181,37 @@ def test_fresh_default_and_explicit_profile_change_keep_active_turn(tmp_path):
     assert config["review_profile"] == "deep" and config["routing"] == "tiered"
     assert event(script, "PreToolUse", command="Set-Content work resume")["hookSpecificOutput"]["permissionDecision"] == "deny"
     assert event(script, "PreToolUse", command="Set-Content work new", turn="fresh") == {}
+
+
+def test_profiled_review_uses_and_validates_the_configured_model(tmp_path):
+    advisor = tmp_path / "provider.py"
+    advisor.write_text("""
+import argparse, json
+p = argparse.ArgumentParser()
+for name in ('state-file','session-file','trigger','question','review-profile','decision-kind','routing','model','critical-model'):
+    p.add_argument('--' + name)
+a = p.parse_args()
+s = json.load(open(a.state_file))
+model = a.model if s['evidence'][0] == 'match' else 'gpt-6-luna'
+rid = 'provider-fixture'
+attempt = dict(status='ok', dispatch_possible=True, model=model, task_id=s['task_id'], revision=s['revision'],
+               routing={'decision_kind':a.decision_kind}, consultation_id=rid)
+print(json.dumps(dict(status='ok', disposition='reviewed', task_id=s['task_id'], revision=s['revision'],
+    consultation_id=rid, model=model, attempts=[attempt], advice='approved',
+    advice_fields={'verdict':'ACCEPT. Current evidence.'})))
+""", encoding="utf-8")
+    folder = tmp_path / "pinned"
+    subprocess.run([sys.executable, str(ADAPTER / "install.py"), "--codex-home", str(folder),
+                    "--advisor", str(advisor), "--review-profile", "deep", "--routing", "fixed",
+                    "--model", "gpt-6.1-terra", "--critical-model", "gpt-6.1-terra"], check=True)
+    script = folder / "hooks/spot_advisor/review_gate.py"
+    config = json.loads(script.with_name("settings.json").read_text())
+    assert config["model"] == config["critical_model"] == "gpt-6.1-terra"
+    context = event(script, "PreToolUse", command=f"python '{script.as_posix()}' context")
+    key = context["hookSpecificOutput"]["updatedInput"]["command"].split()[-1]
+    good = subprocess.run([sys.executable, str(script), "review", key, "qa", "goal", "match",
+                           "Approve?", "--decision-kind", "release"], capture_output=True, text=True)
+    assert good.returncode == 0 and json.loads(good.stdout)["disposition"] == "reviewed"
+    bad = subprocess.run([sys.executable, str(script), "review", key, "qa", "other", "wrong",
+                          "Approve?", "--decision-kind", "release"], capture_output=True, text=True)
+    assert bad.returncode == 1

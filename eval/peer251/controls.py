@@ -3,11 +3,14 @@
 import argparse
 import hashlib
 import json
+import os
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 from .meter import ROOT
+from .serial import serial_evaluation
 from .sources import CACHE, cases, verify
 
 
@@ -64,6 +67,7 @@ def repair_controls_pass(row):
     )
 
 
+@serial_evaluation
 def repair_controls(source, case_id, output):
     sys.path.insert(0, str(ROOT / "eval"))
     from run import ensure_image
@@ -102,7 +106,8 @@ def repair_controls(source, case_id, output):
     return row
 
 
-def regrade(source, run):
+@serial_evaluation
+def regrade(source, run, name=None, select=False):
     """Regrade the original pilot artifact without altering its first verdict or dispatch history."""
     from .episode import PILOT_REPAIR
 
@@ -118,8 +123,17 @@ def regrade(source, run):
     ):
         raise ValueError("Expected the exact disjoint pilot repair artifact")
     (task,) = load_swe_instances(source, [PILOT_REPAIR])
-    dest = run / "regrade"
-    dest.mkdir(exist_ok=True)
+    if name is not None and not re.fullmatch(r"[A-Za-z0-9_-]+", name):
+        raise ValueError(
+            "Regrade name must use letters, digits, underscores or hyphens"
+        )
+    if select and not name:
+        raise ValueError("Selecting a regrade requires a named attempt")
+    selection_path = run / "regrade-selection.json"
+    if select and selection_path.exists():
+        raise ValueError("This pilot already has a selected regrade")
+    dest = run / "regrades" / name if name else run / "regrade"
+    dest.mkdir(parents=True, exist_ok=False)
     passed, verdict = grade_repair(task, dest, patch)
     result = {
         "family": task.id,
@@ -130,6 +144,15 @@ def regrade(source, run):
     (dest / "grade.json").write_text(
         json.dumps(result, indent=2) + "\n", encoding="utf-8"
     )
+    if select and verdict != "verifier_no_test_results":
+        grade_path = dest / "grade.json"
+        selection = {
+            "path": grade_path.relative_to(run).as_posix(),
+            "sha256": hashlib.sha256(grade_path.read_bytes()).hexdigest(),
+        }
+        temporary = dest / "selection.json"
+        temporary.write_text(json.dumps(selection, indent=2) + "\n", encoding="utf-8")
+        os.replace(temporary, selection_path)
     return result
 
 
@@ -142,10 +165,12 @@ def main():
         action="store_true",
         help="Regrade the saved pilot episode in --output.",
     )
+    p.add_argument("--regrade-name")
+    p.add_argument("--select-regrade", action="store_true")
     p.add_argument("--output", type=Path, required=True)
     a = p.parse_args()
     if a.regrade:
-        print(regrade(a.source, a.output)["verdict"])
+        print(regrade(a.source, a.output, a.regrade_name, a.select_regrade)["verdict"])
         return 0
     a.output.mkdir(parents=True, exist_ok=True)
     result = (

@@ -9,12 +9,36 @@ from pathlib import Path
 
 from .clients import VENDOR
 from .controls import repair_controls_pass
-from .meter import ROOT, SCALE, Ledger, charge
+from .meter import LUNA, ROOT, SCALE, TERRA, Ledger, charge
 from .register import sha
 from .study import pilot_forecast
 from .meter import BUCKETS
 
 ARCHIVE = ROOT / "eval/results/peer251"
+
+
+def qualified_repair(verdict, counts):
+    if verdict == "patch_rejected":
+        return True
+    if verdict not in {"passed", "verifier_failed"} or not counts:
+        return False
+    groups = counts.get("matched_tests", {})
+    if (
+        set(groups) != {"fail_to_pass", "pass_to_pass"}
+        or not groups["fail_to_pass"]["assigned"]
+    ):
+        return False
+    for group in groups.values():
+        passed = group["passed"]
+        failed = group.get("failed", 0 if passed == group["assigned"] else None)
+        if failed is None or passed + failed != group["assigned"]:
+            return False
+    failures = sum(group.get("failed", 0) for group in groups.values())
+    if verdict == "passed":
+        return (
+            failures == 0 and counts["exit"] == 0 and counts["reward"] in {"1", "1.0"}
+        )
+    return failures > 0 and counts["exit"] != 0 and counts["reward"] in {"0", "0.0"}
 
 
 def write(file, obj):
@@ -64,6 +88,7 @@ def replay(archive):
     if len(ids) != len(set(ids)) or len(provider) != len(set(provider)):
         raise ValueError("Duplicate dispatch or provider receipt")
     by_id = {r["id"]: r for r in all_rows}
+    forecast_model = data.get("forecast_advisor_model")
     summary = []
     cells = []
     seen = set()
@@ -99,6 +124,22 @@ def replay(archive):
             e["run"].startswith("native-")
             and e["grade_qualified"]
             and amount["unknown_receipts"] == 0
+            and (
+                forecast_model is None
+                or (
+                    all(
+                        r["receipt"]["model"] in {LUNA, forecast_model}
+                        and r["client"].endswith(
+                            "/executor" if r["receipt"]["model"] == LUNA else "/advisor"
+                        )
+                        for r in rows
+                    )
+                    and (
+                        e["opportunities"] > 0
+                        or all(r["receipt"]["model"] == LUNA for r in rows)
+                    )
+                )
+            )
         ):
             cells.append(
                 {
@@ -125,7 +166,58 @@ def replay(archive):
             {k: c[k] for k in ("family", "arm", "success", "tests", "elapsed_seconds")}
             | totals(rows)
         )
-    return {
+    calibrations = []
+    for c in data.get("advisor_calibrations", []):
+        rows = [by_id[t] for t in c["attempts"]]
+        run = c["run"]
+        if (
+            not rows
+            or not run.startswith("calibration-terra-" + c["arm"])
+            or any(r["client"].split("/")[0] != run for r in rows)
+            or {r["id"] for r in all_rows if r["client"].split("/")[0] == run}
+            != set(c["attempts"])
+        ):
+            raise ValueError("Calibration omitted or crossed a dispatch")
+        amount = totals(rows)
+        qualified = (
+            c["advisor_opportunities"] == 1
+            and c.get("advisor_returned") is True
+            and amount["unknown_receipts"] == 0
+            and amount["known_advisor_tokens"] > 0
+            and amount["known_advisor_usd"] > 0
+            and all(
+                r["receipt"]["model"] in {LUNA, forecast_model}
+                and r["client"].endswith(
+                    "/executor" if r["receipt"]["model"] == LUNA else "/advisor"
+                )
+                for r in rows
+            )
+        )
+        calibrations.append(
+            {
+                k: c[k]
+                for k in ("run", "family", "arm", "success", "tests", "elapsed_seconds")
+            }
+            | {"qualified": qualified}
+            | amount
+        )
+    if forecast_model is not None:
+        advisor_costs = {}
+        for c in calibrations:
+            if c["qualified"]:
+                advisor_costs[c["arm"]] = max(
+                    advisor_costs.get(c["arm"], 0), c["known_advisor_usd"]
+                )
+        cells = [
+            {
+                **cell,
+                "usd": cell["usd"]
+                + (5 * advisor_costs[cell["arm"]] if cell["arm"] != "solo" else 0),
+            }
+            for cell in cells
+            if cell["arm"] == "solo" or cell["arm"] in advisor_costs
+        ]
+    result = {
         "all_pilot_instrumentation": totals(all_rows),
         "episodes": summary,
         "repair_canaries": canaries,
@@ -133,6 +225,10 @@ def replay(archive):
         "formal_assigned": data["formal_assigned"],
         "formal_scored": data["formal_scored"],
     }
+    if forecast_model is not None:
+        result["advisor_calibrations"] = calibrations
+        result["forecast_advisor_model"] = forecast_model
+    return result
 
 
 def export(run, archive):
@@ -187,8 +283,20 @@ def export(run, archive):
             raise ValueError("Saved pilot grade does not match its hash")
         if e["domain"] == "repair":
             graded = f.parent
-            if (f.parent / "regrade/grade.json").exists():
+            selection = f.parent / "regrade-selection.json"
+            if selection.exists():
+                record = json.loads(selection.read_bytes())
+                selected = (f.parent / record["path"]).resolve()
+                if (
+                    f.parent / "regrades"
+                ).resolve() not in selected.parents or selected.name != "grade.json":
+                    raise ValueError("Selected pilot regrade is outside the run")
+                if sha(selected.read_bytes()) != record["sha256"]:
+                    raise ValueError("Selected pilot regrade changed")
+                graded = selected.parent
+            elif (f.parent / "regrade/grade.json").exists():
                 graded = f.parent / "regrade"
+            if graded != f.parent:
                 revised = json.loads((graded / "grade.json").read_bytes())
                 if (
                     revised["family"] != e["family"]
@@ -213,12 +321,8 @@ def export(run, archive):
                         "timeout_ms": int(timeout[1]),
                         "log_sha256": sha(raw),
                     }
-            e["grade_qualified"] = good_repair and (
-                e["verdict"] == "patch_rejected"
-                or (
-                    e["verdict"] in {"passed", "verifier_failed"}
-                    and e.get("verifier_counts", {}).get("upstream_results", 0) > 0
-                )
+            e["grade_qualified"] = good_repair and qualified_repair(
+                e["verdict"], e.get("verifier_counts")
             )
         trace = (
             json.loads((f.parent / "actions.json").read_bytes())
@@ -248,15 +352,21 @@ def export(run, archive):
         json.loads(p.read_bytes())
         for p in sorted(run.glob("active-canary-*/canary.json"))
     ]
+    calibrations = [
+        json.loads(p.read_bytes()) | {"run": p.parent.name}
+        for p in sorted(run.glob("calibration-terra-*/canary.json"))
+    ]
     write(
         archive / "pilot.json",
         {
             "rate_card": "eval/tier25/rates.json",
+            "forecast_advisor_model": TERRA,
             "formal_assigned": 0,
             "formal_scored": 0,
             "attempts": rows,
             "episodes": episodes,
             "repair_canaries": canaries,
+            "advisor_calibrations": calibrations,
         },
     )
     write(archive / "summary.json", replay(archive))

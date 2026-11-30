@@ -1,6 +1,6 @@
 # Matched advisor evaluation
 
-The [registration](../../docs/plans/spot-advisor-2.5.1-benchmark.md) specifies the target design. The [measured release evidence](../results/peer251/README.md) reports its current disposition.
+The [registration](../../docs/plans/spot-advisor-2.5.1-benchmark.md) specifies the target design. The [collection recovery plan](../../docs/plans/spot-advisor-2.5.1-collection-recovery.md) records the permitted-model amendment and verifier recovery before formal assignments. The [measured release evidence](../results/peer251/README.md) reports the earlier disposition.
 
 Use Python 3.11+, Git, Docker and the local Subroute gateway on port 4000. Replaying a published report uses the Python standard library and spends zero model tokens.
 
@@ -11,7 +11,7 @@ python -B -m pytest -q -p no:cacheprovider tests/test_peer251.py
 
 ## Real clients
 
-Install the Oracle package in the ignored study directory. Clone the named sources to the matching subdirectories of `eval/runs/peer251/` and check out their registered revisions. The clients check revisions before running. The pilot uses the installed Claude Code CLI for the second-opinion skill.
+Install the Oracle package in the ignored study directory. Clone the named sources to the matching subdirectories of `eval/runs/peer251/` and check out their registered revisions. The clients check revisions before running. For Second Opinion, the runner sends a blind task and patch to the installed Claude Code counterpart, then requires a shell action and a nonempty review summary before submission. The retained trace supports review of whether the findings were actually checked. The earlier release's counterpart-style pilot did not enforce those steps.
 
 | Directory | Upstream and revision |
 | --- | --- |
@@ -41,6 +41,8 @@ python -B -m eval.peer251.repair_canary spot
 
 The compulsory-consultation repair control runs the same upstream bug and grader with each client. Use `solo`, `spot`, `oracle`, `pal`, `second-opinion`, `history`, `spot-tiered` or `oracle-tiered`. The pinned Python Docker image and public repository sources are required. The terminal log reader expects the local container name `subroute-gateway-1`. Do not use a public service or change model family to work around a failed peer preflight.
 
-For the formal study, `register.py` records the two split commitments, source bytes, upstream verifier trees and container digests. `study.py run-family` requires the exact registration's controls, forecast and Advisor authorization. `study.py seal-main` freezes the 144 primary episode grades, artifacts, costs and paired scores before the confirmation file can be used. The paired scorer accepts the normalized primary roster, episodes, receipt ledger and blind-grade directory as separate inputs. See the registration for thresholds, budget buckets and failure treatment.
+For the formal study, `register.py` records the two split commitments, source bytes, upstream verifier trees and container digests. New calls use Luna Max for execution and Terra 6.1 High for every advisor. `study.py run-family` requires the exact registration's controls, forecast and Advisor authorization. `study.py seal-main` freezes the 144 primary episode grades, artifacts, costs and paired scores before the confirmation file can be used. The paired scorer accepts the normalized primary roster, episodes, receipt ledger and blind-grade directory as separate inputs. See the registration and amendment for thresholds, budget buckets and failure treatment.
 
 The authorization JSON carries the registration SHA-256, the Advisor verdict and provider receipt, the relative `evidence_dir`, SHA-256 digests for its `controls.json` and `pilot.json` under `controls`, and the forecast reproduced by `report.py`. Collection verifies each source control, the named upstream repair results on both patches, and the projected spend from pilot receipts.
+
+Episodes and Docker controls take a shared nonblocking study lock. An unqualified verifier stops the assigned family before another arm dispatches. Run `study.py regrade` with the same lock, authorization, split, family, arm and SWE source to judge the saved patch in a fresh container without another model call. Each attempt is kept under the episode's `regrades/` directory. A qualified regrade is selected by hash; the original grade, episode and all cost receipts remain available. List the two matching serialized control records under `control_repeats` in the authorization. [Collection recovery](../../docs/plans/spot-advisor-2.5.1-collection-recovery.md)

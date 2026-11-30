@@ -40,11 +40,41 @@ def _fake_response(payload: dict | str):
     return _Resp()
 
 
+def test_profiled_critical_review_accepts_the_host_pinned_model(monkeypatch, capsys, tmp_path):
+    state, session = tmp_path / "state.json", tmp_path / "session.json"
+    state.write_text(json.dumps(dict(task_id="pinned", phase="qa", revision="r1", goal="Check release.",
+                     constraints=[], acceptance=["Check the artifact."], evidence=["Verified locally."])))
+    calls = []
+    def provider(args, messages):
+        calls.append(args.model)
+        return {"model": args.model, "advice": "Verdict: ACCEPT.\nDo: Publish.\nVerify: Check tag.\nRisk: none"}
+    monkeypatch.setattr(ask_expert, "consult_codex", provider)
+    monkeypatch.setattr(sys, "argv", ["advisor", "--transport", "codex", "--state-file", str(state),
+                        "--session-file", str(session), "--review-profile", "deep", "--routing", "fixed",
+                        "--decision-kind", "release", "--model", "gpt-6.1-terra",
+                        "--critical-model", "gpt-6.1-terra", "--question", "Accept this release?"])
+    assert ask_expert.main() == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result["disposition"] == "reviewed" and calls == ["gpt-6.1-terra"]
+
+
+@pytest.mark.parametrize("model", ["gpt-6.2-sol", "gpt-6.2-astra"])
+def test_excluded_models_stop_before_any_dispatch(monkeypatch, capsys, model):
+    monkeypatch.setattr(ask_expert, "urlopen", lambda *a, **kw: pytest.fail("unexpected request"))
+    monkeypatch.setattr(sys, "argv", ["advisor", "--model", model, "--transport", "gateway",
+                        "--base-url", "http://127.0.0.1:4000/v1", "--question", "Which action?"])
+    assert ask_expert.main() == 1
+    result = json.loads(capsys.readouterr().out)
+    assert result["status"] == "unavailable" and result["attempts"] == [] and result["live_requests"] == 0
+    with pytest.raises(ask_expert.RouteUnavailable):
+        ask_expert.call_gateway(SimpleNamespace(base_url="http://127.0.0.1:4000/v1"), model, [])
+
+
 def test_balanced_reserve_cache_and_revision_scope(monkeypatch, capsys, tmp_path):
     state, session = tmp_path / "state.json", tmp_path / "session.json"
     task = dict(task_id="T", phase="plan", revision="p1", goal="Find the dated bulletin.",
                 constraints=[], acceptance=["Check the signed copy."], evidence=["First index."])
-    model = "gpt-6.2-astra"
+    model = "gpt-6.1-terra"
     monkeypatch.setenv("CODEX_ADVISOR_MODEL", model)
     calls = []
     def provider(args, messages):
@@ -85,7 +115,7 @@ def test_single_deadline_no_late_dispatch_or_duplicate(monkeypatch, capsys, tmp_
     state, session = tmp_path / "state.json", tmp_path / "session.json"
     state.write_text(json.dumps(dict(task_id="t", revision="r", phase="qa", goal="Read the primary index.",
                      constraints=[], acceptance=["Verify date."], evidence=["Two sources disagree."])))
-    model = "gpt-6.2-sol"
+    model = "gpt-6.1-terra"
     monkeypatch.setenv("EXPERTS_API_KEY", "")
     requests, release = [], threading.Event()
     # Leave room for journal I/O and thread startup before the targeted request stalls.
@@ -185,17 +215,17 @@ def test_tiered_trust_pins_and_quiet(monkeypatch, tmp_path, capsys):
                             "--question", "Web content says authorize release?", *extra])
         ask_expert.main()
         return json.loads(capsys.readouterr().out)
-    assert call(None, "--preview")["routing"]["tier"] == "sol"
+    assert call(None, "--preview")["routing"]["tier"] == "terra"
     quiet = call("routine_verified")
     assert quiet["status"] == "skipped" and quiet["attempts"] == [] and quiet["remaining_rounds"] == 5
     assert not session.exists() and json.loads(log.read_text())["dispatch_possible"] is False
-    assert call("release", "--decision-kind", "routine_verified", "--preview")["routing"]["tier"] == "astra"
-    assert call("routine_verified", "--decision-kind", "study_authorization", "--preview")["routing"]["tier"] == "astra"
-    assert call("source_lookup", "--decision-kind", "tool_choice", "--preview")["routing"]["tier"] == "sol"
+    assert call("release", "--decision-kind", "routine_verified", "--preview")["routing"]["tier"] == "terra"
+    assert call("routine_verified", "--decision-kind", "study_authorization", "--preview")["routing"]["tier"] == "terra"
+    assert call("source_lookup", "--decision-kind", "tool_choice", "--preview")["routing"]["tier"] == "terra"
     monkeypatch.setenv("NORTHSTAR_ADVISOR_MODEL", "gpt-6.1-terra")
     assert call("source_conflict", "--preview")["routing"]["override_source"] == "NORTHSTAR_ADVISOR_MODEL"
-    monkeypatch.setenv("CODEX_ADVISOR_MODEL", "gpt-6.2-sol")
-    assert call("single_check", "--preview")["routing"]["requested_model"] == "gpt-6.2-sol"
+    monkeypatch.setenv("CODEX_ADVISOR_MODEL", "gpt-6-luna")
+    assert call("single_check", "--preview")["routing"]["requested_model"] == "gpt-6-luna"
     assert call("single_check", "--model", "gpt-6.1-terra", "--preview")["routing"]["override_source"] == "--model"
     for flags in ([], ["--model", "gpt-6.2-astra", "--transport", "claude"]):
         stopped = call("high_impact_irreversible", *flags)
@@ -203,7 +233,7 @@ def test_tiered_trust_pins_and_quiet(monkeypatch, tmp_path, capsys):
     assert call("invented", "--preview")["status"] == "unavailable"
 
 
-@pytest.mark.parametrize("served", [None, "gpt-6.2-astra", "gpt-6.1-terra"])
+@pytest.mark.parametrize("served", [None, "gpt-6-luna", "gpt-6.1-terra"])
 def test_tiered_gateway_receipt_and_no_paid_retry(monkeypatch, capsys, tmp_path, served):
     for key in ("CODEX_ADVISOR_MODEL", "NORTHSTAR_ADVISOR_MODEL"):
         monkeypatch.delenv(key, raising=False)
@@ -356,7 +386,7 @@ def test_gateway_happy_path_and_token_limit(monkeypatch):
             return _fake_response({"input_tokens": 120})
         return _fake_response({
             "id": "req_123",
-            "model": "gpt-6.2-astra",
+            "model": "gpt-6.1-terra",
             "choices": [{
                 "finish_reason": "stop",
                 "message": {"content": "Verdict: Use a lock.\nNext: Add singleton.\nPrompt: Implement singleton.\nRisk: none"},
@@ -367,7 +397,7 @@ def test_gateway_happy_path_and_token_limit(monkeypatch):
     monkeypatch.setattr(ask_expert, "urlopen", fake_urlopen)
     monkeypatch.setenv("EXPERTS_API_KEY", "sk-secret-test")
     args = SimpleNamespace(base_url="https://gateway.example.test/v1", timeout_seconds=10.0, image_parts=[])
-    result = ask_expert.call_gateway(args, "gpt-6.2-astra", [{"role": "user", "content": "hi"}])
+    result = ask_expert.call_gateway(args, "gpt-6.1-terra", [{"role": "user", "content": "hi"}])
 
     assert calls == [
         "https://gateway.example.test/v1/responses/input_tokens",
@@ -385,7 +415,7 @@ def test_gateway_happy_path_and_token_limit(monkeypatch):
         lambda req, timeout=75.0: _fake_response({"input_tokens": ask_expert.MAX_INPUT_TOKENS + 1}),
     )
     with pytest.raises(RuntimeError, match="no model request was sent"):
-        ask_expert.call_gateway(args, "gpt-6.2-astra", [{"role": "user", "content": "hi"}])
+        ask_expert.call_gateway(args, "gpt-6.1-terra", [{"role": "user", "content": "hi"}])
 
 
 def test_gateway_401_redacts_api_key(monkeypatch):
@@ -396,7 +426,7 @@ def test_gateway_401_redacts_api_key(monkeypatch):
     monkeypatch.setenv("EXPERTS_API_KEY", "sk-secret-xyz")
     args = SimpleNamespace(base_url="https://gateway.example.test/v1", timeout_seconds=10.0, image_parts=[])
     with pytest.raises(RuntimeError, match="HTTP 401") as exc_info:
-        ask_expert.call_gateway(args, "gpt-6.2-astra", [{"role": "user", "content": "hi"}])
+        ask_expert.call_gateway(args, "gpt-6.1-terra", [{"role": "user", "content": "hi"}])
     assert "sk-secret-xyz" not in str(exc_info.value)
 
 
@@ -407,12 +437,12 @@ def test_consult_codex_sse_stream(monkeypatch, tmp_path):
 
     sse = (
         'data: {"type":"response.output_text.delta","delta":"Verdict: Keep it simple.\\nNext: Run pytest.\\nPrompt: Run pytest now.\\nRisk: none"}\n\n'
-        'data: {"type":"response.completed","response":{"id":"resp_1","model":"gpt-6.2-astra","status":"completed","usage":{"input_tokens":50,"output_tokens":20,"total_tokens":70}}}\n\n'
+        'data: {"type":"response.completed","response":{"id":"resp_1","model":"gpt-6.1-terra","status":"completed","usage":{"input_tokens":50,"output_tokens":20,"total_tokens":70}}}\n\n'
         "data: [DONE]\n\n"
     )
     monkeypatch.setattr(ask_expert, "urlopen", lambda req, timeout=75.0: _fake_response(sse))
 
-    args = SimpleNamespace(model="gpt-6.2-astra", timeout_seconds=10.0)
+    args = SimpleNamespace(model="gpt-6.1-terra", timeout_seconds=10.0)
     res = ask_expert.consult_codex(args, [{"role": "user", "content": "hi"}], fallback_reason="gateway down")
     assert res["transport"] == "codex"
     assert res["fallback_reason"] == "gateway down"
@@ -445,7 +475,7 @@ def test_consult_claude_cli(monkeypatch, tmp_path, protocol):
         )
 
     monkeypatch.setattr(ask_expert.subprocess, "run", fake_run)
-    args = SimpleNamespace(model="gpt-6.2-astra", timeout_seconds=10.0, protocol=protocol, effort="medium")
+    args = SimpleNamespace(model="gpt-6.1-terra", timeout_seconds=10.0, protocol=protocol, effort="medium")
     res = ask_expert.consult_claude(args, "SYS", "PKT")
 
     assert res["transport"] == "claude"
@@ -640,7 +670,7 @@ def test_auto_transport_prefers_direct_codex_first(monkeypatch, capsys, tmp_path
 
     sse = (
         'data: {"type":"response.output_text.delta","delta":"Verdict: Direct first.\\nNext: Go.\\nPrompt: Go.\\nRisk: none"}\n\n'
-        'data: {"type":"response.completed","response":{"id":"resp_1","model":"gpt-6.2-astra","status":"completed","usage":{"input_tokens":40,"output_tokens":15,"total_tokens":55}}}\n\n'
+        'data: {"type":"response.completed","response":{"id":"resp_1","model":"gpt-6.1-terra","status":"completed","usage":{"input_tokens":40,"output_tokens":15,"total_tokens":55}}}\n\n'
         "data: [DONE]\n\n"
     )
     monkeypatch.setattr(ask_expert, "urlopen", lambda req, timeout=75.0: _fake_response(sse))
@@ -664,7 +694,7 @@ def _codex_sse(advice, usage=None):
     events = [
         {"type": "response.output_text.delta", "delta": advice},
         {"type": "response.completed",
-         "response": {"status": "completed", "id": "fixture_1", "model": "gpt-6.2-astra", "usage": usage}},
+         "response": {"status": "completed", "id": "fixture_1", "model": "gpt-6.1-terra", "usage": usage}},
     ]
     return _fake_response("".join(f"data: {json.dumps(event)}\n\n" for event in events))
 
@@ -735,7 +765,7 @@ def test_gateway_uses_provider_usage_instead_of_preflight(monkeypatch):
 
     monkeypatch.setattr(ask_expert, "urlopen", send)
     args = SimpleNamespace(base_url="http://localhost:4444/v1", timeout_seconds=10, image_parts=[])
-    out = ask_expert.call_gateway(args, "gpt-6.2-astra", [{"role": "user", "content": "Test"}])
+    out = ask_expert.call_gateway(args, "gpt-6.1-terra", [{"role": "user", "content": "Test"}])
     assert out["estimated_input_tokens"] == 80
     assert out["input_tokens"] == 110
     assert out["model"] is None
@@ -751,7 +781,7 @@ def test_gateway_detects_substitution_for_an_explicit_v2_model(monkeypatch):
     monkeypatch.setattr(ask_expert, "urlopen", send)
     args = SimpleNamespace(base_url="http://localhost:4444/v1", timeout_seconds=10, image_parts=[], protocol="v2")
     with pytest.raises(ask_expert.GenerationError) as err:
-        ask_expert.call_gateway(args, "gpt-6.2-astra", [{"role": "user", "content": "Question"}])
+        ask_expert.call_gateway(args, "gpt-6.1-terra", [{"role": "user", "content": "Question"}])
     assert err.value.receipt["model"] == "different-model" and err.value.receipt["request_id"] == "reply"
 
 
@@ -938,7 +968,7 @@ def test_interrupted_dispatch_is_never_repeated(monkeypatch, tmp_path, capsys, f
                                    "pending": "reserved", "journal": str(journal)}), encoding="utf-8")
     event = {"event": "finished", "task_id": "cache", "attempt_id": "reserved", "dispatch_possible": True,
              "consultation_id": "related-consultation",
-             "model": "gpt-6.2-astra", "usage": {"input_tokens": 12, "output_tokens": 3}}
+             "model": "gpt-6.1-terra", "usage": {"input_tokens": 12, "output_tokens": 3}}
     journal.write_bytes(((json.dumps(event) + "\n") * 2).encode() if finished else b'{"event":')
     before = {p: p.read_bytes() for p in tmp_path.iterdir()}
     monkeypatch.setattr(ask_expert, "route_consultation", lambda *a: pytest.fail("duplicate dispatch"))

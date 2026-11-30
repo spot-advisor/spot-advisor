@@ -1,6 +1,10 @@
 """Regression controls for the matched-study budget, blinding and release rules."""
 
+import hashlib
+import json
 import math
+import subprocess
+import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor
 
@@ -8,11 +12,346 @@ import pytest
 
 from eval.peer251 import meter
 from eval.peer251.controls import repair_controls_pass
+from eval.peer251.clients import is_review
+from eval.peer251.episode import tool_schema, validate_review_submission
 from eval.peer251.register import assign
+from eval.peer251.report import qualified_repair
 from eval.peer251.score import binomial_lower, mcnemar, paired_lower, ratio, score
 from eval.peer251.sources import verify
+from eval.peer251.serial import evaluation_lock
 from eval.peer251.study import pilot_forecast
 from eval.peer251.subroute import provider_id
+from eval.peer251.verifier import assess_results
+
+
+def test_peer_review_requires_a_check_and_a_summary():
+    with pytest.raises(ValueError, match="shell"):
+        validate_review_submission({"review_summary": "checked"}, True, False)
+    with pytest.raises(ValueError, match="Summarize"):
+        validate_review_submission({}, True, True)
+    validate_review_submission(
+        {"review_summary": "Verified the finding in the source."}, True, True
+    )
+    validate_review_submission({}, False, False)
+    submit = next(
+        tool for tool in tool_schema("repair", True, True) if tool["name"] == "submit"
+    )
+    assert submit["parameters"]["required"] == ["review_summary"]
+    assert is_review("1. Major: the change skips an empty value.\nVerdict: revise.")
+    assert is_review("No significant issues were found.")
+    assert not is_review("Not logged in. I could not review the repository.")
+
+
+def test_verifier_requires_every_named_test_and_a_consistent_reward():
+    required = {"fail_to_pass": {"fix"}, "pass_to_pass": {"baseline"}}
+    both_pass = [
+        {"name": "fix", "status": "PASSED"},
+        {"name": "baseline", "status": "PASSED"},
+    ]
+    matched, verdict = assess_results(both_pass, required, 0, "1")
+    assert verdict == "passed" and matched["pass_to_pass"]["missing"] == 0
+    complete_failure = [both_pass[0], {"name": "baseline", "status": "FAILED"}]
+    assert assess_results(complete_failure, required, 1, "0")[1] == "verifier_failed"
+    assert (
+        assess_results(both_pass[:1], required, 1, "0")[1] == "verifier_no_test_results"
+    )
+    assert (
+        assess_results([{"status": "PASSED"}], required, 1, "0")[1]
+        == "verifier_no_test_results"
+    )
+    assert assess_results(both_pass, required, 1, "0")[1] == "verifier_no_test_results"
+
+
+def test_study_lock_blocks_a_second_process_and_releases(tmp_path, monkeypatch):
+    from eval.peer251 import serial
+
+    monkeypatch.setattr(serial, "ROOT", tmp_path)
+    script = (
+        "from pathlib import Path; from eval.peer251 import serial; "
+        "import sys; serial.ROOT=Path(sys.argv[1]); "
+        "lock=serial.evaluation_lock(); lock.__enter__(); lock.__exit__(None,None,None)"
+    )
+    with evaluation_lock():
+        blocked = subprocess.run(
+            [sys.executable, "-c", script, str(tmp_path)], capture_output=True
+        )
+        assert blocked.returncode != 0 and b"already running" in blocked.stderr
+    available = subprocess.run([sys.executable, "-c", script, str(tmp_path)])
+    assert available.returncode == 0
+
+
+def test_seal_rejects_unqualified_grader_before_writing_results(tmp_path, monkeypatch):
+    from eval.peer251 import study
+
+    family = {"family": "example", "domain": "repair"}
+    monkeypatch.setattr(study, "proof", lambda *_: [family])
+    monkeypatch.setattr(study, "VENDOR", tmp_path)
+    folder = tmp_path / "episodes/example/solo"
+    folder.mkdir(parents=True)
+    grade = {
+        "family": "example",
+        "output_sha256": "unused",
+        "success": False,
+        "verdict": "verifier_no_test_results",
+    }
+    grade_path = folder / "grade.json"
+    grade_path.write_text(json.dumps(grade), encoding="utf-8")
+    episode = {
+        "closed": True,
+        "arm": "solo",
+        "attempts": ["recorded"],
+        "grade_sha256": hashlib.sha256(grade_path.read_bytes()).hexdigest(),
+    }
+    (folder / "episode.json").write_text(json.dumps(episode), encoding="utf-8")
+    with pytest.raises(ValueError, match="qualified outcome"):
+        study.seal(tmp_path, tmp_path / "approval.json")
+    assert not (tmp_path / "main-seal.json").exists()
+    assert not (tmp_path / "main-score.json").exists()
+
+
+def test_family_stops_before_next_arm_when_grader_is_unqualified(tmp_path, monkeypatch):
+    from eval.peer251 import study
+
+    family = {
+        "family": "example",
+        "domain": "repair",
+        "arms": ["solo", "spot", "oracle"],
+        "secondary_arms": [],
+    }
+    monkeypatch.setattr(study, "proof", lambda *_: [family])
+    calls = []
+
+    def execute(family_id, arm, folder, **_):
+        calls.append(arm)
+        folder.mkdir(parents=True)
+        grade = {"verdict": "verifier_no_test_results"}
+        grade_path = folder / "grade.json"
+        grade_path.write_text(json.dumps(grade), encoding="utf-8")
+        return {
+            "closed": True,
+            "arm": arm,
+            "grade_sha256": hashlib.sha256(grade_path.read_bytes()).hexdigest(),
+        }
+
+    monkeypatch.setattr(study, "execute", execute)
+    with pytest.raises(ValueError, match="qualified outcome"):
+        study.run_family(
+            tmp_path, tmp_path / "approval", "main", "example", tmp_path, False
+        )
+    assert calls == ["solo"]
+
+
+def test_regrade_selection_preserves_the_episode_and_checks_its_digest(tmp_path):
+    from eval.peer251.study import selected_grade
+
+    family = {"family": "example", "domain": "repair"}
+    episode = {
+        "family": "example",
+        "domain": "repair",
+        "output_sha256": "patch-digest",
+        "elapsed_seconds": 20,
+        "first_action": "shell",
+        "success": False,
+    }
+    original = {
+        "family": "example",
+        "output_sha256": "patch-digest",
+        "success": False,
+        "verdict": "verifier_no_test_results",
+    }
+    (tmp_path / "grade.json").write_text(json.dumps(original), encoding="utf-8")
+    episode["grade_sha256"] = hashlib.sha256(
+        (tmp_path / "grade.json").read_bytes()
+    ).hexdigest()
+    with pytest.raises(ValueError, match="qualified outcome"):
+        selected_grade(tmp_path, episode, family)
+
+    grade_path = tmp_path / "regrades/one/grade.json"
+    grade_path.parent.mkdir(parents=True)
+    grade_path.write_text(
+        json.dumps({**original, "success": True, "verdict": "passed"}), encoding="utf-8"
+    )
+    selection = {
+        "path": grade_path.relative_to(tmp_path).as_posix(),
+        "sha256": hashlib.sha256(grade_path.read_bytes()).hexdigest(),
+    }
+    (tmp_path / "regrade-selection.json").write_text(
+        json.dumps(selection), encoding="utf-8"
+    )
+    chosen, adjusted, success = selected_grade(tmp_path, episode, family)
+    assert chosen == grade_path.resolve() and success and adjusted["success"]
+    assert (
+        episode["success"] is False
+        and json.loads((tmp_path / "grade.json").read_bytes()) == original
+    )
+    grade_path.write_text("{}", encoding="utf-8")
+    with pytest.raises(ValueError, match="Selected regrade changed"):
+        selected_grade(tmp_path, episode, family)
+
+
+def test_pilot_forecast_rejects_incomplete_or_inconsistent_test_results():
+    counts = {
+        "exit": 1,
+        "reward": "0",
+        "matched_tests": {
+            "fail_to_pass": {"assigned": 1, "passed": 1, "failed": 0},
+            "pass_to_pass": {"assigned": 172, "passed": 163, "failed": 0},
+        },
+    }
+    assert not qualified_repair("verifier_failed", counts)
+    counts["matched_tests"]["pass_to_pass"] = {
+        "assigned": 172,
+        "passed": 171,
+        "failed": 1,
+    }
+    assert qualified_repair("verifier_failed", counts)
+    assert not qualified_repair("passed", counts)
+
+
+def test_quiet_pilot_forecast_requires_a_metered_advisor_calibration(
+    tmp_path, monkeypatch
+):
+    from eval.peer251 import report
+
+    def record(key, client, model, provider):
+        native = {
+            **receipt(provider),
+            "model": model,
+            "effort": "max" if model == meter.LUNA else "high",
+        }
+        return {
+            "id": key,
+            "client": client,
+            "receipt": native,
+            "settled_nano_usd": meter.charge(model, native["usage"]),
+            "reserved_nano_usd": meter.charge(model, native["usage"]),
+        }
+
+    attempts = [
+        record("quiet", "native-lookup-spot/executor", meter.LUNA, "a"),
+        record("cal-luna", "calibration-terra-spot/executor", meter.LUNA, "b"),
+        record("cal-advisor", "calibration-terra-spot/advisor", meter.TERRA, "c"),
+    ]
+    episode = {
+        "run": "native-lookup-spot",
+        "family": "pilot",
+        "domain": "lookup",
+        "arm": "spot",
+        "observed_grade": True,
+        "grade_qualified": True,
+        "opportunities": 0,
+        "first_action": "search",
+        "elapsed_seconds": 10,
+        "attempts": ["quiet"],
+    }
+    calibration = {
+        "run": "calibration-terra-spot",
+        "family": "canary",
+        "arm": "spot",
+        "success": True,
+        "tests": 12,
+        "elapsed_seconds": 20,
+        "advisor_opportunities": 1,
+        "advisor_returned": True,
+        "attempts": ["cal-luna", "cal-advisor"],
+    }
+    data = {
+        "attempts": attempts,
+        "episodes": [episode],
+        "repair_canaries": [],
+        "advisor_calibrations": [calibration],
+        "forecast_advisor_model": meter.TERRA,
+        "formal_assigned": 0,
+        "formal_scored": 0,
+    }
+    path = tmp_path / "pilot.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    captured = []
+    monkeypatch.setattr(
+        report, "pilot_forecast", lambda rows, _: captured.extend(rows) or {}
+    )
+    result = report.replay(tmp_path)
+    assert result["advisor_calibrations"][0]["qualified"]
+    expected = (
+        attempts[0]["settled_nano_usd"] + 5 * attempts[2]["settled_nano_usd"]
+    ) / meter.SCALE
+    assert captured[0]["usd"] == pytest.approx(expected)
+    data["advisor_calibrations"][0]["advisor_returned"] = False
+    path.write_text(json.dumps(data), encoding="utf-8")
+    captured.clear()
+    report.replay(tmp_path)
+    assert captured == []
+
+
+def test_study_approval_requires_two_matching_control_runs(tmp_path, monkeypatch):
+    from eval.peer251 import report, study
+
+    lock = tmp_path / "lock"
+    evidence = tmp_path / "evidence"
+    lock.mkdir()
+    evidence.mkdir()
+    (lock / "registration.json").write_text("{}", encoding="utf-8")
+    main = b"[]\n"
+    (lock / "main.json").write_bytes(main)
+    registration = {
+        "executor_model": meter.LUNA,
+        "advisor_model": meter.TERRA,
+        "source_sha256": {"source": "digest"},
+        "splits": {"main": hashlib.sha256(main).hexdigest()},
+    }
+    monkeypatch.setattr(study, "validate_inputs", lambda _: registration)
+    matched = {
+        "fail_to_pass": {"assigned": 1, "passed": 1, "failed": 0},
+        "pass_to_pass": {"assigned": 2, "passed": 2, "failed": 0},
+    }
+    empty = {**matched, "fail_to_pass": {"assigned": 1, "passed": 0, "failed": 1}}
+    repair = {
+        "family": study.PILOT_REPAIR,
+        "gold_sha256": "gold",
+        "image": "image",
+        "reference": True,
+        "empty": False,
+        "reference_counts": {"matched_tests": matched},
+        "empty_counts": {"upstream_results": 3, "matched_tests": empty},
+    }
+    controls = {
+        "controls-lookup": [
+            {
+                "family": "source",
+                "reference": True,
+                "wrong_answer": False,
+                "unopened": False,
+            }
+        ],
+        "controls-pilot": repair,
+        "first": repair,
+        "second": repair,
+    }
+    (evidence / "controls.json").write_text(json.dumps(controls), encoding="utf-8")
+    (evidence / "pilot.json").write_text(
+        json.dumps({"forecast_advisor_model": meter.TERRA}), encoding="utf-8"
+    )
+    forecast = {name: {"fits": True} for name in ("main", "secondary", "confirmation")}
+    monkeypatch.setattr(report, "replay", lambda _: {"forecast": forecast})
+    approval = {
+        "registration_sha256": study.fingerprint(lock / "registration.json"),
+        "verdict": "ACCEPT",
+        "advisor_receipt": receipt(),
+        "evidence_dir": "evidence",
+        "controls": {
+            name: hashlib.sha256((evidence / name).read_bytes()).hexdigest()
+            for name in ("controls.json", "pilot.json")
+        },
+        "control_repeats": ["first", "second"],
+        "forecast": forecast,
+    }
+    path = tmp_path / "approval.json"
+    path.write_text(json.dumps(approval), encoding="utf-8")
+    assert study.proof(lock, path, "main") == []
+    approval["control_repeats"] = ["first", "first"]
+    path.write_text(json.dumps(approval), encoding="utf-8")
+    with pytest.raises(ValueError, match="Repeated serialized controls"):
+        study.proof(lock, path, "main")
 
 
 def test_repair_control_requires_named_regression_results_on_both_runs():
@@ -57,7 +396,7 @@ def usage(inputs=100, outputs=50):
 
 def receipt(tag="a"):
     return {
-        "model": meter.ASTRA,
+        "model": meter.TERRA,
         "provider_id": "resp_" + tag * 40,
         "effort": "high",
         "status": "completed",
@@ -67,20 +406,20 @@ def receipt(tag="a"):
 
 
 def test_pricing_counts_cache_durations_and_reasoning_once():
-    assert meter.charge(meter.ASTRA, usage()) == 2_708_000
+    assert meter.charge(meter.TERRA, usage()) == 338_500
     u = usage()
     u["input_tokens_details"].pop("cache_write_tokens_details")
     with pytest.raises(ValueError):
-        meter.charge(meter.ASTRA, u)
+        meter.charge(meter.TERRA, u)
     u = usage()
     u["output_tokens_details"]["reasoning_tokens"] = 51
     with pytest.raises(ValueError):
-        meter.charge(meter.ASTRA, u)
+        meter.charge(meter.TERRA, u)
 
 
 def test_reservation_keeps_unknown_attempts_and_rejects_wrong_effort(tmp_path):
     ledger = meter.Ledger(tmp_path / "ledger.db")
-    key = ledger.reserve("pilot", "test", meter.ASTRA, "high", 1000, 8192)
+    key = ledger.reserve("pilot", "test", meter.TERRA, "high", 1000, 8192)
     with pytest.raises(ValueError):
         ledger.settle(key, {**receipt(), "effort": "medium"})
     with pytest.raises(ValueError):
@@ -90,21 +429,21 @@ def test_reservation_keeps_unknown_attempts_and_rejects_wrong_effort(tmp_path):
     ledger.settle(key, receipt())
     with pytest.raises(ValueError):
         ledger.settle(key, receipt("b"))
-    assert ledger.rows()[0]["paid"] == 2_708_000
-    assert meter.Ledger(tmp_path / "ledger.db").rows()[0]["paid"] == 2_708_000
+    assert ledger.rows()[0]["paid"] == 338_500
+    assert meter.Ledger(tmp_path / "ledger.db").rows()[0]["paid"] == 338_500
 
 
 def test_simultaneous_reservations_cannot_overrun_bucket(tmp_path, monkeypatch):
     path = tmp_path / "l.db"
     meter.Ledger(path).db.close()
-    monkeypatch.setitem(meter.BUCKETS, "pilot", 1)
+    monkeypatch.setitem(meter.BUCKETS, "pilot", 0.15)
     start = threading.Barrier(2)
 
     def reserve(_):
         ledger = meter.Ledger(path)
         start.wait()
         try:
-            ledger.reserve("pilot", "parallel", meter.ASTRA, "high", 10000, 15000)
+            ledger.reserve("pilot", "parallel", meter.TERRA, "high", 10000, 15000)
             return True
         except ValueError:
             return False
