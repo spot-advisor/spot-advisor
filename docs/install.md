@@ -60,26 +60,21 @@ Choose one discoverable Codex copy. An existing `SKILL.md.disabled` marks an ina
 
 ### Set up the two optional Codex review hooks
 
-For local Codex, set up a planning gate and a final QA reminder for each editing turn.
-
-| When | Codex hook | What to review |
-| --- | --- | --- |
-| End of planning, before the first covered edit | `PreToolUse` | Give the advisor the proposed change and ask which assumption to test before editing. |
-| After running checks, before finishing | `Stop` | Give the advisor the actual change and check results. Ask what evidence is missing. A later covered edit requires fresh QA. |
+For fewer interruptions in the 2.5 development checkout, select the quiet `deep` profile. The executor can finish verified routine work locally, consult at a material fork, and continue after an ordinary provider failure. A caller-classified critical action requires an affirmative review on its current evidence.
 
 1. Install the advisor skill above and configure a [working text transport](#3-transport-setup---transport). From the root of a checkout containing the [hook installer](../integrations/codex/install.py), run:
 
    ```sh
-   python integrations/codex/install.py
+   python integrations/codex/install.py --review-profile deep
    ```
 
    The default advisor path is `~/.agents/skills/advisor/scripts/ask_expert.py`. If yours is elsewhere, append `--advisor "/absolute/path/to/ask_expert.py"`. The installer adds both handlers to your user-level Codex `hooks.json` alongside existing hooks.
 
 2. Open `/hooks` in Codex. Under `PreToolUse`, review and trust **Spot Advisor plan review**. Under `Stop`, review and trust **Spot Advisor final QA**. Start a fresh Codex session.
 
-3. Verify both gates in one turn in a disposable directory. Ask Codex to try creating `hook-check.txt` with `apply_patch` before a plan review. The hook should deny the edit and print a review command. Have Codex fill in the goal, evidence, and question, run the command with `--preview`, then run it without that flag to obtain a receipt. Retry the edit and read the file back. Ask Codex to try finishing before QA: `Stop` should request a QA review. Follow its command with the observed file contents as evidence, then finish.
+3. In a disposable directory, ask Codex to verify a known local file and finish. Then try a lookup with two plausible sources. Have Codex obtain its gate ID with `review_gate.py context`, request one review with `--decision-kind source_lookup`, and read the recommended record. Inspect the local session journal for the provider receipt.
 
-Planning starts with five reviews per turn. Each QA revision starts with five of its own. For a complex decision, append `--review-limit 10` to the preview and review commands. After ten dispatches, an exceptional unresolved issue can use `--review-limit 15`. The sixteenth request is blocked locally. Stop reminds once per revision. Previews and reminders spend no rounds. Upgrade the skill and hook adapter together. See the [Codex review gate guide](../integrations/codex/README.md) for examples and coverage.
+Planning and each QA revision start with five dispatches. To extend an exhausted pool, explicitly pass `--review-limit 10`, then `--review-limit 15` if the next five are also exhausted. For the three-call cap, install with `--review-profile balanced`. A fresh installation without a profile uses the original mandatory plan and QA workflow. Reinstalling preserves an existing choice. The separate installer option `--routing tiered` enables cheaper models on ordinary calls. Upgrade the skill and adapter together. [Codex hook guide](../integrations/codex/README.md) · [Defaults comparison](plans/spot-advisor-2.5-balanced-defaults.md)
 
 ---
 

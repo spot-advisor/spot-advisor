@@ -1,0 +1,27 @@
+{
+  "baseline": "0725b6127c60833abab3f9a117542bd7f9e9ddd3",
+  "groups": {
+    "routine": [
+      ["official-hours", ["verified"]], ["dated-bulletin", ["verified", "verified"]],
+      ["signed-index", ["local"]], ["case-sensitive-lookup", ["lookup"]],
+      ["confirmed-filename", ["local", "verified"]], ["current-manual", ["lookup", "same"]]
+    ],
+    "failures": [
+      ["malformed-reply", ["bad", "same"]], ["timeout-after-send", ["timeout", "same"]],
+      ["missing-model", ["catalog"]], ["wrong-receipt-model", ["wrong", "same"]],
+      ["uncertain-sources", ["need", "same"]], ["rate-limit", ["limited", "same"]]
+    ],
+    "new_evidence": [
+      ["signed-correction", ["need", "lookup"]], ["two-conflicts", ["need", "need", "lookup!"]],
+      ["third-ordinary-needed", ["lookup", "need", "lookup!"]], ["duplicate-before-update", ["need", "same", "lookup"]],
+      ["third-local-check", ["need", "need", "lookup"]], ["source-correction", ["lookup", "same", "need", "lookup!"]]
+    ],
+    "late_critical": [
+      ["late-release", ["need", "lookup", "release"]], ["study-authorization", ["lookup", "study"]],
+      ["irreversible", ["need", "need", "irreversible"]], ["unapproved-release", ["lookup", "critical_bad", "same"]],
+      ["permission-reconnect", ["need", "permission", "same", "resolve"]], ["late-rework", ["need", "need", "rework", "same"]]
+    ]
+  },
+  "native": ["case-sensitive-lookup", "signed-correction", "late-release", "third-ordinary-needed", "malformed-reply", "timeout-after-send"],
+  "adoption": "C then B. Fewer rendered interruptions from a positive A baseline, zero candidate duplicate alerts, critical escapes or misses, no paired loss in verified completion or first action and no additional cap-caused failures. Otherwise opt-in only."
+}

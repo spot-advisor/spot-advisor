@@ -27,7 +27,7 @@ def atomic_write(path, data):
         temp.unlink(missing_ok=True)
 
 
-def install(home, advisor):
+def install(home, advisor, review_profile=None, routing=None):
     if not advisor.is_file():
         raise ValueError("Supply the installed ask_expert.py with --advisor.")
     path = home / "hooks.json"
@@ -35,18 +35,42 @@ def install(home, advisor):
     config = json.loads(before) if before is not None else {}
     hooks = config.setdefault("hooks", {})
     root = home / "hooks" / "spot_advisor"
+    settings_path = root / "settings.json"
+    settings = json.loads(settings_path.read_bytes()) if settings_path.exists() else {}
+    settings["advisor"] = str(advisor.resolve())
+    if review_profile is not None:
+        settings["review_profile"] = None if review_profile == "legacy" else review_profile
+    if routing is not None:
+        settings["routing"] = routing
     script = root / "review_gate.py"
     command = subprocess.list2cmdline([sys.executable, str(script), "hook"]) if os.name == "nt" else None
+    previous_command = command
+    launcher = None
+    if os.name == "nt" and command.startswith('"'):
+        # Codex can run the handler under PowerShell. A quoted executable in command position
+        # is a string there. A -File entry also preserves the original hook JSON on stdin.
+        def literal(path):
+            return "'" + str(path).replace("'", "''") + "'"
+        launcher = (f"& {literal(sys.executable)} -X utf8 {literal(script)} hook\nexit $LASTEXITCODE\n").encode("utf-8-sig")
+        command = subprocess.list2cmdline(["powershell.exe", "-NoProfile", "-NonInteractive",
+                                           "-File", str(root / "run-hook.ps1")])
     if command is None:
         import shlex
         command = shlex.join([sys.executable, str(script), "hook"])
     for event, title in [("PreToolUse", "Spot Advisor plan review"), ("Stop", "Spot Advisor final QA")]:
         groups = hooks.setdefault(event, [])
-        handler = {"type": "command", "command": command, "timeout": 10, "statusMessage": title}
+        handler = {"type": "command", "command": command, "timeout": 30 if settings.get("review_profile") else 10,
+                   "statusMessage": title}
         group = {"hooks": [handler]}
         if event == "PreToolUse":
             group["matcher"] = MATCHER
         if group not in groups:
+            prior = [{**group, "hooks": [{**handler, "command": cmd, "timeout": seconds}]}
+                     for cmd in (command, previous_command) if cmd for seconds in (10, 30)]
+            match = next((i for i, item in enumerate(groups) if item in prior), None)
+            if match is not None:
+                groups[match] = group
+                continue
             if any(h.get("statusMessage") == title for g in groups for h in g["hooks"]):
                 raise ValueError(f"Conflicting existing {title} registration. Inspect {path}.")
             groups.append(group)
@@ -54,7 +78,9 @@ def install(home, advisor):
     if before is not None and not (root / "hooks.before-install.json").exists():
         (root / "hooks.before-install.json").write_bytes(before)
     atomic_write(script, Path(__file__).with_name("review_gate.py").read_bytes())
-    atomic_write(root / "settings.json", json.dumps({"advisor": str(advisor.resolve())}).encode())
+    if launcher:
+        atomic_write(root / "run-hook.ps1", launcher)
+    atomic_write(settings_path, json.dumps(settings).encode())
     if before is None or config != json.loads(before):
         atomic_write(path, (json.dumps(config, indent=2) + "\n").encode())
     return path
@@ -64,6 +90,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--codex-home", type=Path, default=Path(os.getenv("CODEX_HOME") or Path.home() / ".codex"))
     parser.add_argument("--advisor", type=Path, default=Path.home() / ".agents/skills/advisor/scripts/ask_expert.py")
+    parser.add_argument("--review-profile", choices=("deep", "balanced", "legacy"),
+                        help="Opt in to quiet reviews. Legacy uses the original plan and QA gates.")
+    parser.add_argument("--routing", choices=("fixed", "tiered"), help="Model policy for profiled reviews.")
     args = parser.parse_args()
-    print(install(args.codex_home.resolve(), args.advisor))
+    print(install(args.codex_home.resolve(), args.advisor, args.review_profile, args.routing))
     print("Review the installed script and trust its two registrations in Codex /hooks.")

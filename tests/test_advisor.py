@@ -8,6 +8,7 @@ import json
 import subprocess
 import sys
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from types import SimpleNamespace
@@ -37,6 +38,86 @@ def _fake_response(payload: dict | str):
             buf.close()
 
     return _Resp()
+
+
+def test_balanced_reserve_cache_and_revision_scope(monkeypatch, capsys, tmp_path):
+    state, session = tmp_path / "state.json", tmp_path / "session.json"
+    task = dict(task_id="T", phase="plan", revision="p1", goal="Find the dated bulletin.",
+                constraints=[], acceptance=["Check the signed copy."], evidence=["First index."])
+    model = "gpt-6.2-astra"
+    monkeypatch.setenv("CODEX_ADVISOR_MODEL", model)
+    calls = []
+    def provider(args, messages):
+        calls.append(args.model)
+        return {"model": args.model, "advice": "Verdict: ACCEPT.\nDo: Read index.\nVerify: Check date.\nRisk: none"}
+    monkeypatch.setattr(ask_expert, "consult_codex", provider)
+    def consult(kind, *flags):
+        state.write_text(json.dumps(task))
+        monkeypatch.setattr(sys, "argv", ["advisor", "--transport", "codex", "--state-file", str(state),
+                            "--session-file", str(session), "--question", "Which source?", "--decision-kind", kind, *flags])
+        code = ask_expert.main()
+        return code, json.loads(capsys.readouterr().out)
+    _, skipped = consult("routine_verified", "--review-profile", "balanced")
+    assert (skipped["status"], skipped["remaining_rounds"], calls) == ("skipped", 3, [])
+    _, first = consult("source_lookup")
+    task["revision"] = "p2"
+    _, second = consult("source_lookup")
+    task["evidence"] = ["Signed revision now available."]
+    rc, reserved = consult("source_lookup")
+    assert rc == 1 and reserved["budget_reason"] == "critical_reserve" and not reserved["notify_user"]
+    assert reserved["disposition"] == "continue_locally" and reserved["remaining_rounds"] == 1
+    task["evidence"] = ["First index."]
+    _, reused = consult("source_lookup")
+    assert reused["consultation_id"] == second["consultation_id"] != first["consultation_id"]
+    assert reused["attempts"] == [] and reused["original_attempt_id"] == second["attempts"][0]["attempt_id"]
+    rc, prohibited = consult("release", "--model", "gpt-6.2-sol")
+    assert rc == 1 and prohibited["disposition"] == "hold_critical"
+    _, approved = consult("release")
+    assert approved["remaining_rounds"] == 0 and approved["disposition"] == "reviewed"
+    task.update(phase="qa", revision="q1")
+    _, fresh = consult("source_lookup")
+    assert fresh["review_round"] == 1 and fresh["remaining_rounds"] == 2 and len(calls) == 4
+    assert consult("source_lookup", "--review-profile", "deep")[0] == 1
+
+
+@pytest.mark.parametrize("stage", ["preflight", "generation"])
+def test_single_deadline_no_late_dispatch_or_duplicate(monkeypatch, capsys, tmp_path, stage):
+    state, session = tmp_path / "state.json", tmp_path / "session.json"
+    state.write_text(json.dumps(dict(task_id="t", revision="r", phase="qa", goal="Read the primary index.",
+                     constraints=[], acceptance=["Verify date."], evidence=["Two sources disagree."])))
+    model = "gpt-6.2-sol"
+    monkeypatch.setenv("EXPERTS_API_KEY", "")
+    requests, release = [], threading.Event()
+    def send(request, timeout):
+        endpoint = request.full_url.split("/")[-1]
+        requests.append(endpoint)
+        if endpoint == "models":
+            return _fake_response({"data": [{"id": model}]})
+        if endpoint == "input_tokens":
+            if stage == "preflight":
+                release.wait(2)
+            return _fake_response({"input_tokens": 4})
+        release.wait(2)
+        return _fake_response({"choices": []})
+    monkeypatch.setattr(ask_expert, "urlopen", send)
+    argv = ["advisor", "--review-profile", "deep", "--transport", "gateway", "--base-url", "http://localhost:1",
+            "--model", model, "--remaining-seconds", "0.18", "--timeout-seconds", "5", "--state-file", str(state),
+            "--session-file", str(session), "--question", "Which index?"]
+    monkeypatch.setattr(sys, "argv", argv)
+    start = time.monotonic()
+    try:
+        assert ask_expert.main() == 1
+        result = json.loads(capsys.readouterr().out)
+        assert time.monotonic() - start < 1.5 and result["disposition"] == "continue_locally"
+        assert result["round"] == int(stage == "generation")
+        if stage == "generation":
+            argv[-1] = "Where is the same index?"
+            assert ask_expert.main() == 1
+            duplicate = json.loads(capsys.readouterr().out)
+            assert duplicate["reused"] and duplicate["consultation_id"] == result["consultation_id"]
+    finally:
+        release.set()
+    assert requests.count("completions") == int(stage == "generation")
 
 
 def test_tiered_trust_pins_and_quiet(monkeypatch, tmp_path, capsys):

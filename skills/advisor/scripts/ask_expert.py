@@ -11,11 +11,14 @@ import json
 import math
 import os
 import platform
+import queue
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -28,13 +31,14 @@ from uuid import uuid4
 
 
 MAX_PACKET_CHARS = 4_000
-SKILL_VERSION = "2.5.0-dev.3"
+SKILL_VERSION = "2.5.0-dev.4"
 MAX_DELTA_CONTEXT_CHARS = 350
 MAX_DELTA_PACKET_CHARS = 1_000
 MAX_EVIDENCE_CHARS = 1_200
 MAX_VISIBLE_ADVICE_CHARS = 1_200
 DEFAULT_MAX_ROUNDS = 3  # Legacy plain-question sessions.
 REVIEW_LIMITS = (5, 10, 15)
+PROFILE_LIMITS = {"balanced": 3, "deep": 5}
 MAX_V2_ROUNDS = REVIEW_LIMITS[-1]
 V2_ROUND_LIMITS = frozenset({1, 2, 3, *REVIEW_LIMITS})
 MAX_IMAGES = 8
@@ -365,6 +369,7 @@ def parse_args() -> argparse.Namespace:
         help="Advisor API base URL (or set EXPERTS_BASE_URL).",
     )
     parser.add_argument("--timeout-seconds", type=float, default=75.0)
+    parser.add_argument("--remaining-seconds", type=float, help="Remaining host time, including preflight.")
     parser.add_argument("--image", type=Path, action="append", default=[],
                         help="Attach a local PNG/JPEG/WebP/GIF; repeat for views/crops.")
     parser.add_argument("--audio", type=Path, action="append", default=[],
@@ -390,6 +395,8 @@ def parse_args() -> argparse.Namespace:
                         help="Select a session-wide budget. New v2 review pools start at five.")
     parser.add_argument("--review-limit", type=int, choices=REVIEW_LIMITS,
                         help="Allow additional planning or revision reviews for a complex task.")
+    parser.add_argument("--review-profile", choices=tuple(PROFILE_LIMITS),
+                        help="Opt a new v2 pooled session into quiet handling and a balanced or deep budget.")
     parser.add_argument("--stop-after-tokens", type=int,
                         help="Persist a session threshold that stops additional rounds once reached.")
     args = parser.parse_args()
@@ -448,6 +455,13 @@ def load_session(path: Path | None, max_rounds: int) -> dict:
                 or sum(counts.values()) != session["round"]):
             raise ValueError("Invalid review budget in advisor session.")
         session.update(review_counts=counts, review_limits=limits, review_key=key)
+    if "review_profile" in data:
+        profile = data["review_profile"]
+        cache = data.get("consultations", {})
+        if (profile not in PROFILE_LIMITS or "review_counts" not in session or not isinstance(cache, dict)
+                or profile == "balanced" and (limits or any(n > 3 for n in counts.values()))):
+            raise ValueError("Invalid persisted review profile.")
+        session.update(review_profile=profile, consultations=cache)
     return session
 
 
@@ -560,7 +574,7 @@ def attachment_text(args: argparse.Namespace):
     if args.diff:
         changes = subprocess.run(
             ["git", "--no-pager", "diff", "--no-ext-diff", "--no-textconv", "--no-color", "HEAD", "--"],
-            capture_output=True, encoding="utf-8", errors="replace", timeout=10, check=False,
+            capture_output=True, encoding="utf-8", errors="replace", timeout=min(10, remaining_seconds(args)), check=False,
         )
         if changes.returncode:
             raise ValueError("Unable to read the tracked git diff from HEAD.")
@@ -588,7 +602,8 @@ def v2_packet(args: argparse.Namespace, state: dict, session: dict, question: st
 
     packet = compact_packet("\n".join([*context, f"Decision question: {question}"]))
     limit = MAX_DELTA_PACKET_CHARS if session["round"] else MAX_PACKET_CHARS
-    evidence = compact_packet("\n".join([*state["evidence"], *attachment_text(args)]))
+    attachments = args.evidence_attachments if hasattr(args, "evidence_attachments") else attachment_text(args)
+    evidence = compact_packet("\n".join([*state["evidence"], *attachments]))
     evidence = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", evidence)
     evidence_label = "\nEvidence:\n"
     budget = limit - len(packet) - len(evidence_label)
@@ -751,6 +766,14 @@ class Consultation:
             counts[key] = counts.get(key, 0) + 1
         self.session["unknown_usage_rounds"] += 1
         self.session["pending"] = self.active["attempt_id"]
+        if getattr(self.args, "evidence_key", None):
+            pending = {
+                "status": "dispatch_unresolved", "consultation_id": self.consultation_id,
+                "original_attempt_id": self.active["attempt_id"], "task_id": self.session["task_id"],
+                "revision": self.revision,
+            }
+            self.session["consultations"][self.args.evidence_key] = pending
+            self.session["consultations"][self.args.material_key] = pending
         if self.receipt_file is not None:
             self.session["journal"] = str(self.receipt_file.resolve())
         save_session(self.args.session_file, self.session)
@@ -776,7 +799,7 @@ class Consultation:
             status = receipt.get("status", "ok")
             if not self.active["dispatch_possible"]:
                 self.dispatch()
-            if self.args.route["mode"] == "tiered" and receipt.get("model") != self.args.model:
+            if exact_route(self.args) and receipt.get("model") != self.args.model:
                 raise GenerationError("Provider did not confirm the exact requested model.", receipt=receipt)
             if self.args.protocol == "v2" and status == "ok":
                 if getattr(self.args, "audio", []):
@@ -826,11 +849,15 @@ class Consultation:
                             )
                             if json.loads(current) != self.handoff:
                                 latest = {}
+                        if getattr(self.args, "review_profile", None):
+                            if latest != self.args.task or (self.handoff is None and
+                                    list(attachment_text(self.args)) != self.args.evidence_attachments):
+                                latest = {}
                     except (OSError, ValueError, KeyError):
                         latest = {}
-                    kind_changed = (self.args.route["mode"] == "tiered" and
-                                    select_route("tiered", self.args.decision_kind, latest.get("decision_kind"),
-                                                 self.args.model_pin) != self.args.route)
+                    kind_changed = (exact_route(self.args) and
+                                    select_route(self.args.route["mode"], self.args.decision_kind,
+                                                 latest.get("decision_kind"), self.args.model_pin) != self.args.route)
                     if kind_changed or latest.get("task_id") != self.session["task_id"] or latest.get("revision") != self.revision:
                         status = "stale"
                         receipt["advice_fields"] = None
@@ -859,7 +886,65 @@ class Consultation:
                 save_session(self.args.session_file, self.session)
 
 
+def exact_route(args):
+    return getattr(args, "routing", "fixed") == "tiered" or bool(getattr(args, "review_profile", None))
+
+
+def remaining_seconds(args):
+    allowance = getattr(args, "timeout_seconds", 75.0)
+    if hasattr(args, "deadline"):
+        allowance = min(allowance, args.deadline - time.monotonic())
+    if allowance <= 0:
+        raise TimeoutError("Advisor deadline elapsed.")
+    return allowance
+
+
+def read_provider(args, request, reader=json.load):
+    """A provider trickling bytes cannot extend the caller's wall-clock deadline."""
+    deadline = time.monotonic() + remaining_seconds(args)
+    finished = queue.Queue(maxsize=1)
+    cancelled = threading.Event()
+    sockets = []
+
+    def read():
+        try:
+            timeout = min(remaining_seconds(args), deadline - time.monotonic())
+            if timeout <= 0:
+                raise TimeoutError("Advisor deadline elapsed.")
+            try:
+                with urlopen(request, timeout=timeout) as response:
+                    sock = getattr(getattr(getattr(response, "fp", None), "raw", None), "_sock", None)
+                    if sock is not None:
+                        sockets.append(sock)
+                    if cancelled.is_set():
+                        raise TimeoutError("Advisor deadline elapsed.")
+                    value = reader(response)
+            except HTTPError as exc:
+                with exc:
+                    exc.advisor_detail = exc.read(1000).decode("utf-8", errors="replace")
+                raise
+            finished.put((True, value))
+        except BaseException as exc:
+            finished.put((False, exc))
+
+    threading.Thread(target=read, daemon=True).start()
+    try:
+        ok, value = finished.get(timeout=max(0, deadline - time.monotonic()))
+    except queue.Empty as exc:
+        cancelled.set()
+        if sockets:
+            try:
+                sockets[0].shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+        raise TimeoutError("Advisor deadline elapsed.") from exc
+    if not ok:
+        raise value
+    return value
+
+
 def mark_dispatch(args: argparse.Namespace) -> None:
+    remaining_seconds(args)
     consultation = getattr(args, "consultation", None)
     if consultation is not None:
         consultation.dispatch()
@@ -1010,10 +1095,9 @@ def count_input_tokens(args: argparse.Namespace, model: str, messages: list[dict
         method="POST",
     )
     try:
-        with urlopen(request, timeout=args.timeout_seconds) as response:
-            body = json.load(response)
+        body = read_provider(args, request)
     except HTTPError as exc:
-        detail = exc.read().decode("utf-8", errors="replace")
+        detail = exc.advisor_detail
         if api_key:
             detail = detail.replace(api_key, "[REDACTED]")
         detail = detail[:1_000]
@@ -1051,12 +1135,11 @@ def call_gateway(args: argparse.Namespace, model: str, messages: list[dict]) -> 
     started = time.monotonic()
     api_key = expert_api_key(args.base_url)
     audio_parts = getattr(args, "audio_parts", [])
-    if getattr(args, "routing", "fixed") == "tiered":
+    if exact_route(args):
         headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
         catalog = Request(f"{args.base_url.rstrip('/')}/models", headers=headers)
         try:
-            with urlopen(catalog, timeout=args.timeout_seconds) as response:
-                entries = json.load(response)["data"]
+            entries = read_provider(args, catalog)["data"]
             entry = next((e for e in entries if isinstance(e, dict) and e.get("id") == model), None)
         except (OSError, ValueError, KeyError, TypeError) as exc:
             raise AdvisorGatewayUnavailable("Gateway model catalog unavailable before generation.") from exc
@@ -1093,13 +1176,12 @@ def call_gateway(args: argparse.Namespace, model: str, messages: list[dict]) -> 
     )
     mark_dispatch(args)
     try:
-        with urlopen(request, timeout=args.timeout_seconds) as response:
-            body = json.load(response)
+        body = read_provider(args, request)
     except HTTPError as exc:
         if audio_parts:
             detail = "Audio gateway response body omitted."
         else:
-            detail = exc.read().decode("utf-8", errors="replace")
+            detail = exc.advisor_detail
             if api_key:
                 detail = detail.replace(api_key, "[REDACTED]")
             detail = detail[:1_000]
@@ -1180,7 +1262,8 @@ def installation_report(base_url: str | None) -> dict:
                        "claude": {"cli_present": bool(shutil.which("claude")), "supported_inputs": ["text"]},
                        "gateway": {"url_configured": bool(base_url), "supported_inputs": ["text", "image", "pcm_wav"]}},
             "routing_policy": {"version": ROUTING_VERSION, "default": "fixed", "models": TIER_MODELS,
-                               "decision_tiers": DECISION_TIERS, "review_limits": REVIEW_LIMITS},
+                               "decision_tiers": DECISION_TIERS, "review_limits": REVIEW_LIMITS,
+                               "review_profiles": PROFILE_LIMITS},
             "live_requests": 0}
 
 
@@ -1272,33 +1355,36 @@ def consult_codex(
     started = time.monotonic()
     output_text = []
     terminal = None
+    def read_stream(response):
+        nonlocal terminal
+        for event in codex_stream_events(response):
+            event_type = event.get("type")
+            if event_type in {"response.failed", "response.incomplete", "error"}:
+                response_data = event.get("response")
+                response_data = response_data if isinstance(response_data, dict) else {}
+                raise GenerationError(
+                    "Codex advisor stream failed or was incomplete.",
+                    status="incomplete",
+                    receipt={"model": response_data.get("model"), "request_id": response_data.get("id"),
+                             "usage": response_data.get("usage")},
+                )
+            if event_type == "response.output_text.delta":
+                delta = event.get("delta")
+                if terminal is not None or not isinstance(delta, str):
+                    raise RuntimeError("Codex advisor stream contained an invalid text delta.")
+                output_text.append(delta)
+            elif event_type == "response.completed":
+                if terminal is not None:
+                    raise RuntimeError("Codex advisor stream contained duplicate completion events.")
+                terminal = event.get("response")
+                if not isinstance(terminal, dict) or terminal.get("status") != "completed":
+                    raise RuntimeError("Codex advisor stream did not complete successfully.")
+
     mark_dispatch(args)
     try:
-        with urlopen(request, timeout=args.timeout_seconds) as response:
-            for event in codex_stream_events(response):
-                event_type = event.get("type")
-                if event_type in {"response.failed", "response.incomplete", "error"}:
-                    response_data = event.get("response")
-                    response_data = response_data if isinstance(response_data, dict) else {}
-                    raise GenerationError(
-                        "Codex advisor stream failed or was incomplete.",
-                        status="incomplete",
-                        receipt={"model": response_data.get("model"), "request_id": response_data.get("id"),
-                                 "usage": response_data.get("usage")},
-                    )
-                if event_type == "response.output_text.delta":
-                    delta = event.get("delta")
-                    if terminal is not None or not isinstance(delta, str):
-                        raise RuntimeError("Codex advisor stream contained an invalid text delta.")
-                    output_text.append(delta)
-                elif event_type == "response.completed":
-                    if terminal is not None:
-                        raise RuntimeError("Codex advisor stream contained duplicate completion events.")
-                    terminal = event.get("response")
-                    if not isinstance(terminal, dict) or terminal.get("status") != "completed":
-                        raise RuntimeError("Codex advisor stream did not complete successfully.")
+        read_provider(args, request, read_stream)
     except HTTPError as exc:
-        detail = exc.read().decode("utf-8", errors="replace")
+        detail = exc.advisor_detail
         detail = detail.replace(access_token, "[REDACTED]")
         detail = detail.replace(account_id, "[REDACTED]")[:1_000]
         if exc.code == 401:
@@ -1367,7 +1453,7 @@ def consult_claude(
             mark_dispatch(args)
             completed = subprocess.run(
                 command, input=packet, capture_output=True, text=True, encoding="utf-8",
-                timeout=args.timeout_seconds, check=False, cwd=sandbox,
+                timeout=remaining_seconds(args), check=False, cwd=sandbox,
             )
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise RuntimeError(f"Claude Code CLI consultation failed: {exc}") from exc
@@ -1423,10 +1509,11 @@ def route_consultation(args: argparse.Namespace, instruction: str, packet: str, 
         routes.append("codex")
     if (args.base_url or "").strip():
         routes.append("gateway")
-    if args.route["mode"] != "tiered" and not images and shutil.which("claude"):
+    if not exact_route(args) and not images and shutil.which("claude"):
         routes.append("claude")
     fallback_reason = "Direct Codex auth or gateway not configured." if routes == ["claude"] else None
     for route in routes:
+        remaining_seconds(args)
         try:
             result = args.consultation.attempt(route, handlers[route])
         except RouteUnavailable as exc:
@@ -1453,9 +1540,12 @@ def session_summary(session: dict) -> dict:
     if "review_counts" in session:
         key = session["review_key"]
         spent = session["review_counts"].get(key, 0)
-        limit = min(session["review_limits"].get(key, REVIEW_LIMITS[0]), REVIEW_LIMITS[-1])
+        initial = PROFILE_LIMITS.get(session.get("review_profile"), REVIEW_LIMITS[0])
+        limit = session["review_limits"].get(key, initial)
         summary.update(review_key=key, review_round=spent, max_rounds=limit,
                        remaining_rounds=max(0, limit - spent))
+        if "review_profile" in session:
+            summary["review_profile"] = session["review_profile"]
     if session["unknown_usage_rounds"]:
         summary["cumulative_tokens"] = {"input_tokens": None, "output_tokens": None}
         summary["known_cumulative_tokens"] = known
@@ -1486,6 +1576,17 @@ def validate_round_limit(session: dict, requested_limit: int | None, protocol: s
     if session["round"] < current:
         raise ValueError("A v2 round limit can be extended only after the current limit is exhausted.")
     session["max_rounds"] = requested_limit
+
+
+def token_threshold(session, requested):
+    limit = session.get("stop_after_tokens")
+    if limit is not None and (type(limit) is not int or limit < 1):
+        raise ValueError("Advisor session has an invalid token threshold.")
+    if requested is not None and limit not in (None, requested):
+        raise ValueError("The advisor session already has a fixed token threshold.")
+    if requested is not None:
+        session["stop_after_tokens"] = requested
+    return session.get("stop_after_tokens")
 
 
 def inspect_session(args: argparse.Namespace, session: dict) -> dict:
@@ -1524,6 +1625,19 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
         raise ValueError("A new tiered session starts at five or fewer rounds. Extend only after exhaustion.")
     initial_limit = REVIEW_LIMITS[0] if args.protocol == "v2" else DEFAULT_MAX_ROUNDS
     session = load_session(args.session_file, args.max_rounds or initial_limit)
+    profile = getattr(args, "review_profile", None)
+    if profile and (args.protocol != "v2" or args.max_rounds is not None or not args.session_file):
+        raise ValueError("--review-profile requires a pooled v2 session.")
+    if profile and not new_session and profile != session.get("review_profile"):
+        raise ValueError("This session already has a budget policy. Start a new session to change profiles.")
+    args.review_profile = profile or session.get("review_profile")
+    if args.review_profile and new_session:
+        session.update(review_profile=args.review_profile, consultations={})
+    if args.review_profile == "balanced" and getattr(args, "review_limit", None) is not None:
+        raise ValueError("Balanced sessions have a fixed pool of three.")
+    if args.review_profile:
+        args.task = read_task_state(args.state_file)
+        args.route = select_route(mode, args.decision_kind, args.task.get("decision_kind"), args.model_pin)
     if session.get("pending"):
         view = inspect_session(args, session)
         if session["pending"]:
@@ -1540,7 +1654,7 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
     task = None
     if args.protocol == "v2":
         if getattr(args, "state_file", None) is not None:
-            task = read_task_state(args.state_file)
+            task = args.task if args.review_profile else read_task_state(args.state_file)
         else:
             task = {
                 "task_id": "preview-example", "revision": "example",
@@ -1576,18 +1690,26 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
             session["review_limits"][key] = pool["max_rounds"]
     elif requested_review_limit is not None:
         raise ValueError("--review-limit requires a v2 session using per-revision budgets. Existing fixed limits are preserved.")
+    requested_tokens = getattr(args, "stop_after_tokens", None)
+    limit = token_threshold(session, requested_tokens)
     summary = session_summary(session)
-    if mode == "tiered":
+    critical = DECISION_TIERS[args.route["decision_kind"]] == "astra"
+    if exact_route(args):
         error = args.route["error"]
+        routine = args.route["decision_kind"] == "routine_verified"
+        if args.review_profile and critical and args.model != TIER_MODELS["astra"]:
+            error = "A critical review requires an exact Astra receipt."
         if args.model and getattr(args, "transport", None) == "claude":
             error = "Tiered routing requires a transport that can pin and confirm the exact model."
         if getattr(args, "audio", []) and args.model and (args.model in DIRECT_CODEX_MODELS or not args.route["override_model"]):
             error = "Tiered audio requires an explicit audio-capable gateway model."
-        if error or args.model is None:
+        if error or routine:
             local = {"status": "unavailable" if error else "skipped", "routing": args.route, "attempts": [],
                      "live_requests": 0, **summary}
             if error:
                 local["error"] = error
+            if args.review_profile and not args.preview:
+                save_session(args.session_file, session)
             if not args.preview and args.receipt_file:
                 args.receipt_file.parent.mkdir(parents=True, exist_ok=True)
                 with args.receipt_file.open("a", encoding="utf-8") as stream:
@@ -1596,9 +1718,33 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
                            **local}
                     stream.write(json.dumps(row) + "\n")
             return local
-    if summary["remaining_rounds"] == 0:
+    if args.review_profile:
+        args.image_parts, images = prepare_images(args.image, args.image_detail)
+        args.audio_parts, audio = prepare_audio(args.audio)
+        args.evidence_attachments = list(attachment_text(args))
+        scoped = (scoped_handoff(args.handoff_file, args.state_file, task, packet, images, audio)
+                  if args.handoff_file else None)
+        materials = json.loads(scoped) if scoped else {"attachments": args.evidence_attachments}
+        materials.pop("question", None)
+        identity = [task, materials, images, audio, args.image_detail, args.route["decision_kind"], mode, args.model, args.effort,
+                    args.transport, args.base_url, SKILL_VERSION]
+        def digest(value):
+            return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
+        args.material_key = digest(identity)
+        args.evidence_key = digest([args.material_key, packet])
+        cache = session["consultations"]
+        cached = cache.get(args.evidence_key) or cache.get(args.material_key)
+        if cached and not args.preview:
+            if requested_review_limit is not None or requested_tokens is not None:
+                save_session(args.session_file, session)
+            return {**cached, **summary, "attempts": [], "live_requests": 0, "reused": True}
+    reserve = args.review_profile == "balanced" and not critical and summary["remaining_rounds"] == 1
+    if summary["remaining_rounds"] == 0 or reserve:
         error = "Advisor round budget exhausted."
-        if "review_counts" in session and summary["max_rounds"] < REVIEW_LIMITS[-1]:
+        if reserve:
+            error = "The remaining slot is reserved for a critical decision."
+            summary["budget_reason"] = "critical_reserve"
+        if not args.review_profile and "review_counts" in session and summary["max_rounds"] < REVIEW_LIMITS[-1]:
             next_limit = next(n for n in REVIEW_LIMITS if n > summary["max_rounds"])
             summary["next_review_limit"] = next_limit
             error += f" If further review is useful, repeat with --review-limit {next_limit}."
@@ -1606,14 +1752,6 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
                 "total_input_tokens": summary["cumulative_tokens"]["input_tokens"],
                 "total_output_tokens": summary["cumulative_tokens"]["output_tokens"], **summary}
 
-    requested_limit = getattr(args, "stop_after_tokens", None)
-    limit = session.get("stop_after_tokens")
-    if limit is not None and (type(limit) is not int or limit < 1):
-        raise ValueError("Advisor session has an invalid token threshold.")
-    if requested_limit is not None and limit not in (None, requested_limit):
-        raise ValueError("The advisor session already has a fixed token threshold.")
-    if requested_limit is not None:
-        limit = session["stop_after_tokens"] = requested_limit
     if limit is not None:
         known = session["total_input_tokens"] + session["total_output_tokens"]
         unknown = session["unknown_usage_rounds"]
@@ -1626,8 +1764,9 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
                     **session_summary(session)}
 
     instruction = ADVISOR_INSTRUCTION
-    args.image_parts, images = prepare_images(args.image, args.image_detail)
-    args.audio_parts, audio = prepare_audio(getattr(args, "audio", []))
+    if not args.review_profile:
+        args.image_parts, images = prepare_images(args.image, args.image_detail)
+        args.audio_parts, audio = prepare_audio(getattr(args, "audio", []))
     if task is not None:
         handoff_file = getattr(args, "handoff_file", None)
         if handoff_file is None:
@@ -1635,8 +1774,11 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
                 raise ValueError("An action_catalog requires --handoff-file with a scoped decision.")
             packet = v2_packet(args, task, session, packet)
             instruction = V2_INSTRUCTION
+            if args.review_profile:
+                instruction += (" Begin Verdict with ACCEPT only if the supplied evidence supports the decision. "
+                                "Use NEEDS_EVIDENCE for a missing fact, or REWORK for an unsuitable action.")
         else:
-            packet = scoped_handoff(handoff_file, args.state_file, task, packet, images, audio)
+            packet = scoped if args.review_profile else scoped_handoff(handoff_file, args.state_file, task, packet, images, audio)
             limit = MAX_DELTA_PACKET_CHARS if session["round"] else MAX_PACKET_CHARS
             if len(packet) > limit:
                 raise PacketBudgetError(f"Scoped handoff exceeds {limit} characters. Select only material context.")
@@ -1691,10 +1833,21 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
         result.update(task_id=task["task_id"], revision=task["revision"])
     if args.session_file is not None:
         result.update(session_summary(session))
+    if args.review_profile and any(call["dispatch_possible"] for call in consultation.calls):
+        cached = {k: result[k] for k in ("status", "advice", "advice_fields", "error", "model", "requested_model",
+                                         "task_id", "revision", "consultation_id", "request_id") if k in result}
+        cached["original_attempt_id"] = consultation.calls[-1]["attempt_id"]
+        cache[args.evidence_key] = cached
+        if result.get("status") != "ok" or decision_label((result.get("advice_fields") or {}).get("verdict", "")) == "NEEDS_EVIDENCE":
+            cache[args.material_key] = cached
+        else:
+            cache.pop(args.material_key, None)
+        save_session(args.session_file, session)
     return result
 
 
 def main() -> int:
+    started = time.monotonic()
     configure_utf8_stdout()
     args = parse_args()
     if args.doctor:
@@ -1713,8 +1866,12 @@ def main() -> int:
             return 1
         print(json.dumps(view, indent=2))
         return 0
-    if not math.isfinite(args.timeout_seconds) or args.timeout_seconds <= 0:
-        raise SystemExit("--timeout-seconds must be positive.")
+    budgets = [args.timeout_seconds]
+    if args.remaining_seconds is not None:
+        budgets.append(args.remaining_seconds)
+    if any(not math.isfinite(v) or v <= 0 for v in budgets):
+        raise SystemExit("Timeout and remaining seconds must be positive.")
+    args.deadline = started + min(budgets)
     if args.max_rounds is not None and args.max_rounds < 1:
         raise SystemExit("--max-rounds must be at least 1.")
     if args.protocol == "v2" and args.max_rounds is not None and args.max_rounds not in V2_ROUND_LIMITS:
@@ -1748,6 +1905,21 @@ def main() -> int:
     except (RuntimeError, ValueError, OSError, subprocess.TimeoutExpired) as exc:
         result = {"status": "unavailable", "error": str(exc)}
     result.setdefault("routing", args.route)
+    if args.review_profile:
+        fields = result.get("advice_fields") or {}
+        decision = fields.get("decision") or decision_label(fields.get("verdict", ""))
+        if result.get("status") == "preview":
+            disposition = "preview"
+        elif DECISION_TIERS[args.route["decision_kind"]] == "astra":
+            approved = decision == "ACCEPT" or decision == "ACTION" and fields.get("action")
+            disposition = "reviewed" if result.get("status") == "ok" and approved else "hold_critical"
+        elif decision == "NEEDS_EVIDENCE" and result.get("status") == "ok":
+            disposition = "gather_evidence"
+        elif result.get("status") == "ok":
+            disposition = "reviewed"
+        else:
+            disposition = "continue_locally"
+        result.update(disposition=disposition, notify_user=False)
     if result.get("status") == "preview":
         result.update(attempts=[], live_requests=0)
     print(json.dumps(result, ensure_ascii=False, indent=2))

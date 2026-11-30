@@ -1,4 +1,4 @@
 interface:
   display_name: "Advisor"
   short_description: "One-turn frontier advice for Codex CLI and Claude Code"
-  default_prompt: "Use $advisor at a verified blocker. Preserve the goal, constraints and acceptance check in a short task state, ask one question, and verify the returned action locally."
+  default_prompt: "Use $advisor when a search term, source, tool choice or failed check leaves materially different next actions. Ask one focused question, execute the recommended check, and finish locally when the evidence is sufficient."

@@ -48,8 +48,10 @@ def host_overrides() -> list[str]:
 
 
 class CodexServer:
-    def __init__(self, cwd: Path):
+    def __init__(self, cwd: Path, *, env=None, startup_args=None):
         self.cwd = cwd.resolve()
+        self.env = env
+        self.startup_args = startup_args
         self.process = None
         self.log = None
         self.incoming = queue.Queue()
@@ -59,8 +61,9 @@ class CodexServer:
         self.cwd.mkdir(parents=True, exist_ok=True)
         self.log = (self.cwd / "app-server.stderr.log").open("w", encoding="utf-8")
         try:
+            args = host_overrides() if self.startup_args is None else self.startup_args
             self.process = subprocess.Popen(
-                [*cli_command(), "app-server", *host_overrides(), "--listen", "stdio://"],
+                [*cli_command(), "app-server", *args, "--listen", "stdio://"], env=self.env,
                 cwd=self.cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.log,
                 encoding="utf-8", errors="replace", bufsize=1,
             )

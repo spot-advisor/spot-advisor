@@ -1,16 +1,32 @@
 # Optional Codex review gates
 
-Install these two user-level command hooks when you want a planning consultation before implementation and a final QA consultation before finishing each Codex turn. The portable advisor skill also works without hooks.
+Install these two user-level hooks when you want Codex to consult at a material decision and check critical reviews. For fewer interruptions, choose quiet handling with five reviews per pool. A fresh installation without a profile uses mandatory plan and QA gates.
 
 Install the [advisor skill](../../docs/install.md), then run this from the checkout:
 
 ~~~sh
-python integrations/codex/install.py
+python integrations/codex/install.py --review-profile deep
 ~~~
 
 The installer appends a PreToolUse registration and a Stop registration to the user's Codex hooks.json. Existing handlers, including Second Brain, retain their positions. Reinstalling the same configuration is safe. Use --advisor PATH or --codex-home DIR for another installation. Open /hooks in Codex, inspect the two Spot Advisor entries, and trust their definitions. Start a fresh session to verify the effective configuration.
 
-## Using the gates
+## Quiet reviews
+
+Run the installed script's `context` command for the current gate ID. From a standalone shell command, replace the example values with the user's goal, the evidence you checked and your decision question.
+
+~~~sh
+python '/absolute/path/to/review_gate.py' review GATE_ID qa 'Find the current notice' 'Two dated indexes disagree' 'Which source should I open?' --decision-kind source_conflict
+~~~
+
+Use `routine_verified` when the answer has already been checked. At an unresolved search term, source or tool choice, ask once and verify the returned action. `gather_evidence` asks the executor for a local check. `continue_locally` returns control after an ordinary failure. The underlying CLI status and exit code remain available in the result. Repeated requests with the same evidence reuse their original consultation.
+
+For a release, study authorization or irreversible high-impact action, pass the corresponding trusted `--decision-kind`. The executor must require an affirmative Astra review before acting. The hook also checks the stored hold on covered mutations. If hook context is unavailable, the adapter returns `critical_disposition: hold_critical`. A host that needs a human can add `--needs-user permission`, `information` or `decision`. Report actual resolution with `--user-resolved` on the same decision. The stored hold survives repeated hook calls and reconnects to that turn. Safe reads and review commands remain available.
+
+Use the installer option `--review-profile balanced` for a three-call pool with the last slot reserved for critical work. Use `--routing tiered` to select Terra for narrow lookups and Sol for ordinary conflicts. A shorter host deadline can be passed on a review with `--remaining-seconds N`. [Study and rollout decision](../../docs/plans/spot-advisor-2.5-balanced-defaults.md)
+
+## Original plan and QA gates
+
+Choose `--review-profile legacy` at installation for mandatory planning and final QA. Upgrades of installations predating profiles preserve this workflow.
 
 1. Gather context. To start a review proactively, run the standalone shell command below, replacing the script path with the absolute installed path under your Codex home. The pre-tool hook returns the current gate ID. The first blocked edit also prints the exact invocation.
 2. Preview the planning packet. Supply the intended outcome, proposed approach and evidence, and one question whose answer could change the approach. Read the preview, then run the same command without --preview. Read the returned advice before editing.
@@ -46,4 +62,4 @@ Run the offline adapter and protocol tests:
 python -m pytest -q tests/test_codex_review_gates.py tests/test_advisor.py
 ~~~
 
-For a live smoke test, start a fresh trusted Codex session in a disposable directory. Attempt a shell file write and an apply_patch before planning. Verify both are denied and the target is absent. Preview and send a plan, make the change, and read it back. Attempt to finish before QA and verify Stop requests a continuation. Preview and send QA for the actual result and finish. Check that a later edit requires fresh QA and that a new turn cannot reuse the old receipt.
+To verify legacy gates, start a fresh trusted Codex session in a disposable directory. Attempt a shell file write and an apply_patch before planning. Verify both are denied and the target is absent. Preview and send a plan, make the change, and read it back. Attempt to finish before QA and verify Stop requests a continuation. Preview and send QA for the actual result and finish. Check that a later edit requires fresh QA and that a new turn cannot reuse the old receipt.

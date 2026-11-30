@@ -42,6 +42,10 @@ def home(tmp_path):
               "command": "second-brain", "timeout": 5}]}], "SubagentStop": []}}
     path = folder / "hooks.json"
     path.write_text(json.dumps(before), encoding="utf-8")
+    # A pre-profile installation must retain its strict review policy when updated.
+    settings_path = folder / "hooks/spot_advisor/settings.json"
+    settings_path.parent.mkdir(parents=True)
+    settings_path.write_text(json.dumps({"advisor": str(advisor)}))
     cmd = [sys.executable, str(ADAPTER / "install.py"), "--codex-home", str(folder),
            "--advisor", str(advisor)]
     subprocess.run(cmd, check=True)
@@ -114,3 +118,50 @@ def test_review_lifecycle(home):
     assert stop(continued=True) == {}
     assert pre(tool="apply_patch", turn="another")["hookSpecificOutput"]["permissionDecision"] == "deny"
     assert stop(turn="another")["decision"] == "block"
+
+
+def test_profiled_hold_survives_restarts_and_unrelated_receipts(tmp_path):
+    advisor = tmp_path / "provider.py"
+    advisor.write_text("""
+import argparse, json
+p = argparse.ArgumentParser()
+for name in ('state-file','session-file','trigger','question','review-profile','decision-kind','routing'):
+    p.add_argument('--' + name)
+a = p.parse_args()
+s = json.load(open(a.state_file))
+task, rev = s['task_id'], s['revision']
+evidence = s['evidence'][0]
+rid = 'provider-fixture-' + evidence
+model = 'gpt-6.2-astra'
+attempt = dict(status='ok', dispatch_possible=True, model=model, task_id=task, revision=rev,
+               routing={'decision_kind':a.decision_kind}, consultation_id=rid)
+print(json.dumps(dict(status='ok', disposition='reviewed', task_id='other' if evidence=='cross-task' else task,
+    revision='old' if evidence=='stale' else rev, consultation_id=rid, model=model, attempts=[attempt],
+    advice='approved', advice_fields={'verdict':'ACCEPT. Current signed record.'})))
+""", encoding="utf-8")
+    folder = tmp_path / "profile home"
+    subprocess.run([sys.executable, str(ADAPTER / "install.py"), "--codex-home", str(folder),
+                    "--advisor", str(advisor), "--review-profile", "deep"], check=True)
+    assert json.loads((folder / "hooks/spot_advisor/settings.json").read_text())["review_profile"] == "deep"
+    script = folder / "hooks/spot_advisor/review_gate.py"
+    missing = subprocess.run([sys.executable, str(script), "context"], capture_output=True, text=True)
+    assert missing.returncode == 1 and json.loads(missing.stdout)["critical_disposition"] == "hold_critical"
+    context = event(script, "PreToolUse", command=f"python '{script.as_posix()}' context")
+    update = context["hookSpecificOutput"]
+    assert update["permissionDecision"] == "allow"
+    key = update["updatedInput"]["command"].split()[-1]
+    def review(evidence, goal="Publish the signed build", *flags):
+        return subprocess.run([sys.executable, str(script), "review", key, "qa", goal, evidence,
+                               "Publish this build?", "--decision-kind", "release", *flags], capture_output=True, text=True)
+    def write():
+        return event(script, "PreToolUse", command="Set-Content published done")
+    assert review("cross-task", "Publish the signed build", "--needs-user", "permission").returncode == 1
+    first = write()
+    assert first["hookSpecificOutput"]["permissionDecision"] == "deny" and "permission" in first["systemMessage"]
+    assert review("stale").returncode == 1
+    assert event(script, "Stop") == {} and "systemMessage" not in write()
+    assert review("signed", "Release unrelated notes").returncode == 0
+    assert write()["hookSpecificOutput"]["permissionDecision"] == "deny"
+    assert json.loads(review("signed").stdout)["disposition"] == "hold_critical"
+    assert json.loads(review("signed", "Publish the signed build", "--user-resolved").stdout)["disposition"] == "reviewed"
+    assert write() == {}
