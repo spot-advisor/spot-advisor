@@ -1,0 +1,139 @@
+{
+  "release": "v2.5.1-rc.2",
+  "candidate_commit": "3e5ae5972d0467864e94654b8251d3ac79fca6ce",
+  "candidate_tree": "c62abbb2992111cd1d7d8ae15d4c5c81c5e53341",
+  "advisor_model": "gpt-6.1-terra",
+  "effort": "high",
+  "rounds": [
+    {
+      "commit": "3e5ae5972d0467864e94654b8251d3ac79fca6ce",
+      "tree": "c62abbb2992111cd1d7d8ae15d4c5c81c5e53341",
+      "packet_chars": 1273,
+      "decision": "NEEDS_EVIDENCE",
+      "advice": "Verdict: NEEDS_EVIDENCE — The observation is registered for this revision, but the published claims and release settings have not been verified.\nDo: Provide the proposed plan, artifact `4784d97b…de82a` and its public release notes, plus the proposed prerelease settings and current stable-release record.\nVerify: Compare every claim with `obs:1-1`, including the unscored families and incomplete forecast; check the plan and model restriction, and confirm publication is marked prerelease without replacing latest stable.\nRisk: The artifact may overstate results, omit a plan requirement, route to a forbidden model, or change the latest stable release.",
+      "receipts": [
+        {
+          "provider_id": "resp_0ef282c2a109bb87016b0e0aa5fff087d0bd61aa490061ce35",
+          "model": "gpt-6.1-terra",
+          "effort": "high",
+          "tokens": 865,
+          "usd": 0.001761,
+          "status": "completed",
+          "usage": {
+            "input_tokens": 641,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 224,
+            "output_tokens_details": {
+              "reasoning_tokens": 83
+            },
+            "total_tokens": 865
+          }
+        }
+      ]
+    },
+    {
+      "commit": "3e5ae5972d0467864e94654b8251d3ac79fca6ce",
+      "tree": "c62abbb2992111cd1d7d8ae15d4c5c81c5e53341",
+      "packet_chars": 671,
+      "decision": "NEEDS_EVIDENCE",
+      "advice": "Verdict: NEEDS_EVIDENCE — The audit summary does not show the exact qualification wording or current release settings.\nDo: Provide the audited bodies and release metadata for drafts 464084943/464084941, including their link to revision 3e5ae5972d0467864e94654b8251d3ac79fca6ce, and the current latest-release status.\nVerify: Both exact drafts are qualified prereleases, have the audited ZIP and identical notes, and publishing them will leave v2.4.0 as latest.\nRisk: Drafts or latest-release settings may have changed since the audit.",
+      "receipts": [
+        {
+          "provider_id": "resp_0e59ed4714601baa016b0e0b09c60087d0bcc3f26625f99bed",
+          "model": "gpt-6.1-terra",
+          "effort": "high",
+          "tokens": 850,
+          "usd": 0.002362,
+          "status": "completed",
+          "usage": {
+            "input_tokens": 472,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 378,
+            "output_tokens_details": {
+              "reasoning_tokens": 243
+            },
+            "total_tokens": 850
+          }
+        }
+      ]
+    },
+    {
+      "commit": "3e5ae5972d0467864e94654b8251d3ac79fca6ce",
+      "tree": "c62abbb2992111cd1d7d8ae15d4c5c81c5e53341",
+      "packet_chars": 759,
+      "decision": "ACCEPT",
+      "advice": "Verdict: ACCEPT — the audited drafts are qualified as prereleases, and v2.4.0 remains latest.\nDo: Publish the exact audited drafts 464084943 and 464084941 without changing their contents or tag.\nVerify: Both releases are published as prereleases with the audited ZIP and notes; v2.4.0 is still latest.\nRisk: Publishing could change release metadata or latest status; verify both afterward.",
+      "receipts": [
+        {
+          "provider_id": "resp_0c702fe9799df84c016b0e0b2f7fa487d0bebed48bb635dff9",
+          "model": "gpt-6.1-terra",
+          "effort": "high",
+          "tokens": 698,
+          "usd": 0.00151,
+          "status": "completed",
+          "usage": {
+            "input_tokens": 495,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 203,
+            "output_tokens_details": {
+              "reasoning_tokens": 109
+            },
+            "total_tokens": 698
+          }
+        }
+      ]
+    }
+  ],
+  "draft_audit": {
+    "commit": "3e5ae5972d0467864e94654b8251d3ac79fca6ce",
+    "tree": "c62abbb2992111cd1d7d8ae15d4c5c81c5e53341",
+    "channels": [
+      {
+        "repo": "spot-advisor/spot-advisor",
+        "id": 464084943,
+        "draft": true,
+        "prerelease": true,
+        "latest_stable": "v2.4.0",
+        "body_sha256": "d0e6504db7a383ac4bce9ec3ebfae87534c552cfc0b7aee2f1d332634ea92469",
+        "zip_sha256": "dd7ac3efd2292d01f66e2b589f5b3d0e3d3ff154e90c03e3565619556c1c583e"
+      },
+      {
+        "repo": "stancsz/spot-advisor",
+        "id": 464084941,
+        "draft": true,
+        "prerelease": true,
+        "latest_stable": "v2.4.0",
+        "body_sha256": "d0e6504db7a383ac4bce9ec3ebfae87534c552cfc0b7aee2f1d332634ea92469",
+        "zip_sha256": "dd7ac3efd2292d01f66e2b589f5b3d0e3d3ff154e90c03e3565619556c1c583e"
+      }
+    ],
+    "relative_links": 94,
+    "tests": "155 passed",
+    "notes_sha256": "4784d97bb5747bb4411e4a437d8568cbc883ec91c3bb3aec34be6845740de82a",
+    "plan_sha256": "5d28f62996438b98a254593bc7d4634aa4edf8027b59ca83657453df2d3f2739",
+    "registration_sha256": "173bc2e497ac389ee55c9471ef586beae44ef0f1b9f92d3521f8133fd7d704f7",
+    "preflight_sha256": "3e38d03cf9be1ee51c5a0fc9bcb5ad3995628f3d08a301542d75ed9f8a3d298a"
+  },
+  "review_api_equivalent_usd": 0.005633
+}
