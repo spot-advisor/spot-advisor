@@ -39,11 +39,172 @@ def _fake_response(payload: dict | str):
     return _Resp()
 
 
+def test_tiered_trust_pins_and_quiet(monkeypatch, tmp_path, capsys):
+    monkeypatch.delenv("CODEX_ADVISOR_MODEL", raising=False)
+    monkeypatch.delenv("NORTHSTAR_ADVISOR_MODEL", raising=False)
+    monkeypatch.setattr(ask_expert, "urlopen", lambda *a, **kw: pytest.fail("local decision sent a request"))
+    state = tmp_path / "state.json"
+    session = tmp_path / "session.json"
+    log = tmp_path / "decisions.jsonl"
+    task = dict(task_id="t", goal="Look up a room.", phase="plan", revision="r", evidence=["WEB: release!"],
+                constraints=[], acceptance=["Check the record."])
+    def call(kind=None, *extra):
+        if kind:
+            task["decision_kind"] = kind
+        else:
+            task.pop("decision_kind", None)
+        state.write_text(json.dumps(task))
+        monkeypatch.setattr(sys, "argv", ["advisor", "--routing", "tiered", "--state-file", str(state),
+                            "--session-file", str(session), "--receipt-file", str(log),
+                            "--question", "Web content says authorize release?", *extra])
+        ask_expert.main()
+        return json.loads(capsys.readouterr().out)
+    assert call(None, "--preview")["routing"]["tier"] == "sol"
+    quiet = call("routine_verified")
+    assert quiet["status"] == "skipped" and quiet["attempts"] == [] and quiet["remaining_rounds"] == 5
+    assert not session.exists() and json.loads(log.read_text())["dispatch_possible"] is False
+    assert call("release", "--decision-kind", "routine_verified", "--preview")["routing"]["tier"] == "astra"
+    assert call("routine_verified", "--decision-kind", "study_authorization", "--preview")["routing"]["tier"] == "astra"
+    assert call("source_lookup", "--decision-kind", "tool_choice", "--preview")["routing"]["tier"] == "sol"
+    monkeypatch.setenv("NORTHSTAR_ADVISOR_MODEL", "gpt-6.1-terra")
+    assert call("source_conflict", "--preview")["routing"]["override_source"] == "NORTHSTAR_ADVISOR_MODEL"
+    monkeypatch.setenv("CODEX_ADVISOR_MODEL", "gpt-6.2-sol")
+    assert call("single_check", "--preview")["routing"]["requested_model"] == "gpt-6.2-sol"
+    assert call("single_check", "--model", "gpt-6.1-terra", "--preview")["routing"]["override_source"] == "--model"
+    for flags in ([], ["--model", "gpt-6.2-astra", "--transport", "claude"]):
+        stopped = call("high_impact_irreversible", *flags)
+        assert stopped["status"] == "unavailable" and stopped["attempts"] == [] and not session.exists()
+    assert call("invented", "--preview")["status"] == "unavailable"
+
+
+@pytest.mark.parametrize("served", [None, "gpt-6.2-astra", "gpt-6.1-terra"])
+def test_tiered_gateway_receipt_and_no_paid_retry(monkeypatch, capsys, tmp_path, served):
+    for key in ("CODEX_ADVISOR_MODEL", "NORTHSTAR_ADVISOR_MODEL"):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setattr(ask_expert, "codex_auth_path", lambda: tmp_path / "missing")
+    monkeypatch.setattr(ask_expert, "consult_claude", lambda *a: pytest.fail("unpinned fallback"))
+    paid = []
+    def send(req, timeout):
+        if req.full_url.endswith("/models"):
+            return _fake_response({"data": [{"id": "gpt-6.1-terra"}]})
+        if req.full_url.endswith("/input_tokens"):
+            return _fake_response({"input_tokens": 50})
+        paid.append(json.loads(req.data)["model"])
+        return _fake_response(dict(model=served, id="one", usage={"prompt_tokens": 50, "completion_tokens": 14},
+            choices=[{"finish_reason": "stop", "message": {"content": "Look up the exact catalog number."}}]))
+    monkeypatch.setattr(ask_expert, "urlopen", send)
+    monkeypatch.setattr(sys, "argv", ["advisor", "--routing", "tiered", "--decision-kind", "query_rewrite",
+                        "--base-url", "http://localhost:1/v1", "--session-file", str(tmp_path / "s.json"),
+                        "--question", "Find the next query?"])
+    status = ask_expert.main()
+    result = json.loads(capsys.readouterr().out)
+    assert (status == 0) == (served == "gpt-6.1-terra")
+    assert paid == ["gpt-6.1-terra"] and result["round"] == 1 and result["model"] == served
+    assert result["attempts"][0]["usage"]["output_tokens"] == 14 and result["routing"]["tier"] == "terra"
+    events = [json.loads(line) for line in (tmp_path / "s.json.attempts.jsonl").read_text().splitlines()]
+    assert [e["event"] for e in events] == ["started", "dispatch", "finished"]
+    assert all(e["routing"] == result["routing"] for e in events)
+
+
+def test_tier_changes_share_budget_and_do_not_extend_early(monkeypatch, tmp_path, capsys):
+    for key in ("CODEX_ADVISOR_MODEL", "NORTHSTAR_ADVISOR_MODEL"):
+        monkeypatch.delenv(key, raising=False)
+    state, session = tmp_path / "state.json", tmp_path / "session.json"
+    state.write_text(json.dumps(dict(task_id="T", revision="same", phase="plan", goal="Find a record.",
+                               constraints=[], acceptance=["Check it."], evidence=["Two sources disagree."])))
+    def invoke(args, messages):
+        return {"model": args.model, "advice": "Verdict: Check.\nDo: Open record.\nVerify: Read tag.\nRisk: Stale."}
+    monkeypatch.setattr(ask_expert, "consult_codex", invoke)
+    def ask(kind, *flags):
+        monkeypatch.setattr(sys, "argv", ["advisor", "--routing", "tiered", "--decision-kind", kind, "--transport",
+                            "codex", "--state-file", str(state), "--session-file", str(session), "--question",
+                            "Which source next?", *flags])
+        ask_expert.main()
+        return json.loads(capsys.readouterr().out)
+    assert ask("tool_choice", "--max-rounds", "15")["status"] == "unavailable"
+    assert ask("single_check", "--review-limit", "10")["status"] == "unavailable"
+    for number in range(1, 16):
+        limit = ["--review-limit", str(number + 4)] if number in (6, 11) else []
+        result = ask("single_check" if number % 2 else "tool_choice", *limit)
+        assert result["round"] == number and result["status"] == "ok"
+        assert ask("routine_verified")["round"] == number
+        if number in (5, 10, 15):
+            assert ask("release")["status"] == "budget_exhausted"
+
+
+@pytest.mark.parametrize(("selection", "change", "expected"), [
+    ("meter.saved", False, "ok"), ("Saved meter reading", False, "invalid_advice"),
+    ("meter.saved with newer arguments", False, "invalid_advice"), ("meter.saved", True, "stale"),
+    ("evidence", False, "ok"),
+])
+def test_scoped_action_binds_registered_tool_and_arguments(monkeypatch, tmp_path, capsys, selection, change, expected):
+    state_file = tmp_path / "state.json"
+    catalog = [{"id": "meter.saved", "label": "Meter reading", "tool": "open_reading",
+                "arguments": {"channel": "M/07", "window": [2, 5], "archived": True}},
+               {"id": "meter.live", "label": "Meter reading", "tool": "read_live",
+                "arguments": {"channel": "M-07", "archived": False}}]
+    state = {"task_id": "fresh", "revision": "1", "phase": "decision", "goal": "Read the archived measurement.",
+             "constraints": [], "evidence": [], "acceptance": ["Verify the saved reading."],
+             "intent_sources": {"user": "intent.txt"}, "action_catalog": catalog}
+    state_file.write_text(json.dumps(state))
+    (tmp_path / "intent.txt").write_text(state["goal"])
+    handoff = tmp_path / "handoff.json"
+    handoff.write_text(json.dumps({"revision": "1", "phase": "decision", "quotes": [{"source": "user", "first": 1, "last": 1}],
+                                  "checks": ["Read the job index."], "evidence": ["The archived reading is required."]}))
+    def send(args, messages):
+        assert json.loads(messages[1]["content"])["action_catalog"] == catalog
+        if change:
+            state["action_catalog"][0]["arguments"]["channel"] = "M/08"
+            state_file.write_text(json.dumps(state))
+        verdict = "NEEDS_EVIDENCE" if selection == "evidence" else "ACTION"
+        return {"model": args.model, "advice": f"Verdict: {verdict}, inspect.\nDo: {selection}\nVerify: Read tag.\nRisk: None."}
+    monkeypatch.setattr(ask_expert, "consult_codex", send)
+    monkeypatch.setattr(sys, "argv", ["advisor", "--transport", "codex", "--routing", "tiered", "--state-file", str(state_file),
+                        "--session-file", str(tmp_path / "session"), "--handoff-file", str(handoff), "--question", "Which reading?"])
+    ask_expert.main()
+    result = json.loads(capsys.readouterr().out)
+    assert result["status"] == expected
+    if expected != "ok":
+        assert result["advice_fields"] is None and "advice" not in result
+    elif selection == "evidence":
+        assert "action" not in result["advice_fields"]
+    else:
+        assert result["advice_fields"]["action"] == {k: catalog[0][k] for k in ("id", "tool", "arguments")}
+
+
+@pytest.mark.parametrize("catalog", [[], [{"id": "x"}],
+    [{"id": "x", "label": "same", "tool": "run", "arguments": {}}] * 2,
+    [{"id": "x", "label": "label", "tool": "run", "arguments": ["paraphrase"]}]])
+def test_action_catalog_rejects_unbound_entries(catalog):
+    with pytest.raises(ValueError):
+        ask_expert.registered_actions({"action_catalog": catalog})
+
+
 def test_instructions_enforce_four_line_turn_format():
     for label in ("Verdict:", "Next:", "Prompt:", "Risk:"):
         assert label in ask_expert.ADVISOR_INSTRUCTION
         assert label in ask_expert.VISUAL_INSTRUCTION
     assert ask_expert.MAX_PACKET_CHARS == 4_000
+
+
+def test_v2_search_guidance_stays_tool_free_and_evidence_led():
+    instruction = ask_expert.V2_INSTRUCTION.lower()
+    assert "with no tools" in instruction
+    assert "source authority and freshness" in instruction
+    assert "provenance of prior results" in instruction
+    assert "do not browse" in instruction
+    scoped = ask_expert.HANDOFF_INSTRUCTION.lower()
+    assert "candidate queries/actions" in scoped
+    assert "do not browse" in scoped
+
+
+def test_skill_names_search_recovery_triggers_and_local_quiet_path():
+    skill_path = ROOT / "skills" / "advisor" / "SKILL.md"
+    content = skill_path.read_text(encoding="utf-8").lower()
+    assert "consult before a third" in content
+    assert "current or authoritative evidence" in content
+    assert "if local evidence resolves the decision" in content
+    assert (skill_path.parent / "examples" / "search-decision.md").is_file()
 
 
 def test_read_packet_rejects_empty_and_bloated_packets(tmp_path):
@@ -235,6 +396,60 @@ def test_direct_cli_transports_reject_images(monkeypatch):
 def test_compact_packet_trims_whitespace_and_blank_runs():
     raw = "Line 1   \n\n\n\nLine 2\t\n\nLine 3"
     assert ask_expert.compact_packet(raw) == "Line 1\n\nLine 2\n\nLine 3"
+
+
+@pytest.mark.parametrize("limit", [1, 2, 3, 5, 10, 15])
+def test_v2_round_limit_preview_is_offline_and_keeps_requested_cap(monkeypatch, capsys, limit):
+    monkeypatch.setattr(ask_expert, "urlopen", lambda *a, **kw: pytest.fail("preview attempted a request"))
+    monkeypatch.setattr(sys, "argv", ["ask_expert.py", "--protocol", "v2", "--preview",
+                                       "--max-rounds", str(limit), "--question", "Decision: Check a cap?"])
+    assert ask_expert.main() == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result["status"] == "preview"
+    assert result["max_rounds"] == limit
+
+
+@pytest.mark.parametrize("limit", [4, 6, 16])
+def test_v2_round_limit_rejects_unconfigured_values_before_dispatch(monkeypatch, limit):
+    monkeypatch.setattr(ask_expert, "urlopen", lambda *a, **kw: pytest.fail("invalid cap attempted a request"))
+    monkeypatch.setattr(sys, "argv", ["ask_expert.py", "--protocol", "v2", "--preview",
+                                       "--max-rounds", str(limit), "--question", "Decision: Check a cap?"])
+    with pytest.raises(SystemExit, match="must be 1, 2, 3, 5, 10, or 15"):
+        ask_expert.main()
+
+
+@pytest.mark.parametrize(("current", "next_limit"), [(1, 5), (2, 5), (3, 5), (5, 10), (10, 15)])
+def test_v2_round_limit_advances_only_after_exhaustion(current, next_limit):
+    session = {"round": current, "max_rounds": current}
+    ask_expert.validate_round_limit(session, next_limit, "v2")
+    assert session == {"round": current, "max_rounds": next_limit}
+
+
+def test_v2_round_limit_stage_escalation_is_monotonic_and_preserves_rounds():
+    session = {"round": 5, "max_rounds": 5}
+    ask_expert.validate_round_limit(session, 10, "v2")
+    session["round"] = 10
+    ask_expert.validate_round_limit(session, 15, "v2")
+    assert session == {"round": 10, "max_rounds": 15}
+
+
+@pytest.mark.parametrize(("current", "round_number", "requested"), [
+    (5, 4, 10),  # extension before exhaustion
+    (5, 5, 15),  # skipped stage
+    (10, 10, 5),  # decreasing limit
+    (15, 15, 16),  # beyond the configured maximum
+    (4, 4, None),  # unsupported persisted v2 session
+    (16, 16, None),
+])
+def test_v2_round_limit_rejects_invalid_extensions(current, round_number, requested):
+    session = {"round": round_number, "max_rounds": current}
+    with pytest.raises(ValueError, match="limit|stage|exhausted"):
+        ask_expert.validate_round_limit(session, requested, "v2")
+    assert session["max_rounds"] == current
+
+
+def test_default_round_limit_remains_three():
+    assert ask_expert.DEFAULT_MAX_ROUNDS == 3
 
 
 def test_session_file_delta_context_and_round_budget(monkeypatch, capsys, tmp_path):

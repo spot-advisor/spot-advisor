@@ -1,0 +1,343 @@
+{
+  "rehearsal": {
+    "model": "gpt-6.1-terra",
+    "request_id": "resp_0d6d84e9b89d3843016b0dadc1613487d0ac8743e0b9b92940",
+    "usage": {
+      "input_tokens": 473,
+      "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_30m_tokens": 0,
+          "ttl_12h_tokens": 0
+        }
+      },
+      "output_tokens": 76,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 549,
+      "attribution": {
+        "items": {
+          "msg_0d6d84e9b89d3843016b0dadc161a087d09d3f4219fa7f572b": {
+            "input_tokens": 155,
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "output_tokens": 0,
+            "content": [
+              {
+                "input_tokens": 155,
+                "cached_tokens": 0,
+                "cache_write_tokens": 0,
+                "output_tokens": 0
+              }
+            ]
+          },
+          "msg_0d6d84e9b89d3843016b0dadc24a3c87d0b3fa335711a7ed24": {
+            "input_tokens": 2,
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "output_tokens": 76,
+            "content": [
+              {
+                "input_tokens": 2,
+                "cached_tokens": 0,
+                "cache_write_tokens": 0,
+                "output_tokens": 76
+              }
+            ]
+          }
+        },
+        "request_fields": {
+          "instructions": {
+            "input_tokens": 316,
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "output_tokens": 0
+          }
+        }
+      }
+    },
+    "requested_model": "gpt-6.1-terra",
+    "transport": "codex",
+    "fallback_reason": null,
+    "advice": "Verdict: ACTION \u2014 The signed run sheet is the authoritative source for the evening revision; the draft shares its rehearsal name but does not establish the assignment.\nDo: sheet.signed\nVerify: Confirm E/41-F is signed, covers the evening revision, and contains the stand assignment.\nRisk: The assignment and the sheet\u2019s revision details remain unverified.",
+    "advice_words": 53,
+    "input_tokens": 473,
+    "elapsed_seconds": 2.996,
+    "advice_fields": {
+      "verdict": "ACTION \u2014 The signed run sheet is the authoritative source for the evening revision; the draft shares its rehearsal name but does not establish the assignment.",
+      "do": "sheet.signed",
+      "verify": "Confirm E/41-F is signed, covers the evening revision, and contains the stand assignment.",
+      "risk": "The assignment and the sheet\u2019s revision details remain unverified.",
+      "decision": "ACTION",
+      "action": {
+        "id": "sheet.signed",
+        "tool": "open_sheet",
+        "arguments": {
+          "sheet": "E/41-F",
+          "view": "signed"
+        }
+      }
+    },
+    "status": "ok",
+    "packet_chars": 655,
+    "consultation_id": "f03bd733887a4ac3b44f9598813637fe",
+    "attempts": [
+      {
+        "skill_version": "2.5.0-dev.3",
+        "script_sha256_lf": "a18ac866e93d58066688829a26d586da24ebf02f6d1eb07d2c44f9669dfb2665",
+        "attempt_id": "4a5ea3ba4b174de894266fb8d63e6dcd",
+        "consultation_id": "f03bd733887a4ac3b44f9598813637fe",
+        "task_id": "rehearsal",
+        "revision": "fresh-1",
+        "round": 1,
+        "trigger": "manual",
+        "transport": "codex",
+        "requested_model": "gpt-6.1-terra",
+        "reasoning_effort": "medium",
+        "routing": {
+          "policy_version": "2.5.1",
+          "mode": "tiered",
+          "decision_kind": "source_lookup",
+          "kind_source": "state",
+          "tier": "terra",
+          "reason": "caller decision",
+          "override_source": null,
+          "override_model": null,
+          "requested_model": "gpt-6.1-terra",
+          "error": null
+        },
+        "packet_chars": 655,
+        "packet_sha256": "e310378b365fd19e74e932fa8d36b7e5b7b12dc0bcf1f58b6470fece65cb5bca",
+        "dispatch_possible": true,
+        "status": "ok",
+        "model": "gpt-6.1-terra",
+        "request_id": "resp_0d6d84e9b89d3843016b0dadc1613487d0ac8743e0b9b92940",
+        "usage": {
+          "input_tokens": 473,
+          "output_tokens": 76,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        },
+        "estimated_input_tokens": null,
+        "elapsed_seconds": 3.057
+      }
+    ],
+    "usage_normalized": {
+      "input_tokens": 473,
+      "output_tokens": 76,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "reasoning_output_tokens": 0
+    },
+    "task_id": "rehearsal",
+    "revision": "fresh-1",
+    "round": 1,
+    "max_rounds": 5,
+    "remaining_rounds": 4,
+    "cumulative_tokens": {
+      "input_tokens": 473,
+      "output_tokens": 76
+    },
+    "unknown_usage_rounds": 0,
+    "review_key": "revision:fresh-1",
+    "review_round": 1,
+    "routing": {
+      "policy_version": "2.5.1",
+      "mode": "tiered",
+      "decision_kind": "source_lookup",
+      "kind_source": "state",
+      "tier": "terra",
+      "reason": "caller decision",
+      "override_source": null,
+      "override_model": null,
+      "requested_model": "gpt-6.1-terra",
+      "error": null
+    }
+  },
+  "spectrum": {
+    "model": "gpt-6.2-sol",
+    "request_id": "resp_09ac2ab7f039a852016b0dadc5a0a087d0aa6d4dff7c2ceb7d",
+    "usage": {
+      "input_tokens": 621,
+      "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_30m_tokens": 0,
+          "ttl_12h_tokens": 0
+        }
+      },
+      "output_tokens": 76,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 697,
+      "attribution": {
+        "items": {
+          "msg_09ac2ab7f039a852016b0dadc5a0fc87d0ad880bfb915c8b44": {
+            "input_tokens": 303,
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "output_tokens": 0,
+            "content": [
+              {
+                "input_tokens": 212,
+                "cached_tokens": 0,
+                "cache_write_tokens": 0,
+                "output_tokens": 0
+              },
+              {
+                "input_tokens": 7,
+                "cached_tokens": 0,
+                "cache_write_tokens": 0,
+                "output_tokens": 0
+              },
+              {
+                "input_tokens": 84,
+                "cached_tokens": 0,
+                "cache_write_tokens": 0,
+                "output_tokens": 0
+              }
+            ]
+          },
+          "msg_09ac2ab7f039a852016b0dadc6669c87d08f2c5756fd872cac": {
+            "input_tokens": 2,
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "output_tokens": 76,
+            "content": [
+              {
+                "input_tokens": 2,
+                "cached_tokens": 0,
+                "cache_write_tokens": 0,
+                "output_tokens": 76
+              }
+            ]
+          }
+        },
+        "request_fields": {
+          "instructions": {
+            "input_tokens": 316,
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "output_tokens": 0
+          }
+        }
+      }
+    },
+    "requested_model": "gpt-6.2-sol",
+    "transport": "codex",
+    "fallback_reason": null,
+    "advice": "Verdict: ACTION \u2014 The panel selects saved sweep SW/06-B, channel 2, so use the calibrated capture rather than the live monitor.\nDo: sweep.saved\nVerify: Confirm the call returns a measured peak for capture SW/06-B, channel 2, with calibration enabled.\nRisk: The peak value remains unknown until Luna runs the call.",
+    "advice_words": 50,
+    "input_tokens": 621,
+    "elapsed_seconds": 3.636,
+    "advice_fields": {
+      "verdict": "ACTION \u2014 The panel selects saved sweep SW/06-B, channel 2, so use the calibrated capture rather than the live monitor.",
+      "do": "sweep.saved",
+      "verify": "Confirm the call returns a measured peak for capture SW/06-B, channel 2, with calibration enabled.",
+      "risk": "The peak value remains unknown until Luna runs the call.",
+      "decision": "ACTION",
+      "action": {
+        "id": "sweep.saved",
+        "tool": "read_capture",
+        "arguments": {
+          "capture": "SW/06-B",
+          "selector": {
+            "channel": 2,
+            "calibrated": true
+          }
+        }
+      }
+    },
+    "status": "ok",
+    "images": [
+      {
+        "image": 1,
+        "path": "C:\\Users\\stanc\\AppData\\Local\\Temp\\tmp3xwy4omf\\spectrum\\screen.png",
+        "mime_type": "image/png",
+        "bytes": 5721,
+        "sha256": "7079d32fce39320b1e4abbe4731a0493f08ee58c353ce5342797307c76707c66",
+        "detail": "high"
+      }
+    ],
+    "packet_chars": 828,
+    "consultation_id": "9495d67d92c6438b95677fbd893a0e5d",
+    "attempts": [
+      {
+        "skill_version": "2.5.0-dev.3",
+        "script_sha256_lf": "a18ac866e93d58066688829a26d586da24ebf02f6d1eb07d2c44f9669dfb2665",
+        "attempt_id": "1704326cf42640ce99f2f088e1d0b185",
+        "consultation_id": "9495d67d92c6438b95677fbd893a0e5d",
+        "task_id": "spectrum",
+        "revision": "fresh-1",
+        "round": 1,
+        "trigger": "manual",
+        "transport": "codex",
+        "requested_model": "gpt-6.2-sol",
+        "reasoning_effort": "medium",
+        "routing": {
+          "policy_version": "2.5.1",
+          "mode": "tiered",
+          "decision_kind": "tool_choice",
+          "kind_source": "state",
+          "tier": "sol",
+          "reason": "caller decision",
+          "override_source": null,
+          "override_model": null,
+          "requested_model": "gpt-6.2-sol",
+          "error": null
+        },
+        "packet_chars": 828,
+        "packet_sha256": "9aac4bfab6777daae702346cd2c0cfbb8a67c01f0f755064cdbd998d8fbb7dbf",
+        "dispatch_possible": true,
+        "status": "ok",
+        "model": "gpt-6.2-sol",
+        "request_id": "resp_09ac2ab7f039a852016b0dadc5a0a087d0aa6d4dff7c2ceb7d",
+        "usage": {
+          "input_tokens": 621,
+          "output_tokens": 76,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        },
+        "estimated_input_tokens": null,
+        "elapsed_seconds": 3.774
+      }
+    ],
+    "usage_normalized": {
+      "input_tokens": 621,
+      "output_tokens": 76,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "reasoning_output_tokens": 0
+    },
+    "task_id": "spectrum",
+    "revision": "fresh-1",
+    "round": 1,
+    "max_rounds": 5,
+    "remaining_rounds": 4,
+    "cumulative_tokens": {
+      "input_tokens": 621,
+      "output_tokens": 76
+    },
+    "unknown_usage_rounds": 0,
+    "review_key": "revision:fresh-1",
+    "review_round": 1,
+    "routing": {
+      "policy_version": "2.5.1",
+      "mode": "tiered",
+      "decision_kind": "tool_choice",
+      "kind_source": "state",
+      "tier": "sol",
+      "reason": "caller decision",
+      "override_source": null,
+      "override_model": null,
+      "requested_model": "gpt-6.2-sol",
+      "error": null
+    }
+  }
+}

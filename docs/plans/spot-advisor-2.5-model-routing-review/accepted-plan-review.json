@@ -1,0 +1,17 @@
+{
+  "revision": "a7efc244e0c3f6f64baf980aff9037b29308093be840320a7a199c80699fe229",
+  "verdict": "Verdict: ACCEPT 设计计划，无需改条款；同稿摘录已给出三档路由、调用预算和 R8 验收门槛，但设计通过不等于结束试用。\nDo: 锁定该稿，按 L28–L30 执行盲评；L23 的新增 Astra 对照请求上限不因重试而放宽。\nVerify: 分别复算正文与独立摘录的 SHA-256，并逐行核对摘录来自同一冻结稿；仅当 60 对齐全且零回退、L27 三类误路由均为零、成本比单侧 95% 上界 ≤0.90，且两臂均有成功、身份、费率和用量记录齐全时，才结束试用。\nRisk: 若旧对照无法与冻结样本逐项匹配，重试可能在凑齐 60 对前耗尽新请求额度；届时保持试用。",
+  "request": "resp_04c8e0fe03c0b880016b0d93bbccc087d08ceaf5c24d377d98",
+  "consultation": "9490865913c540ada4731c6cbfda77a7",
+  "model": "gpt-6.2-sol",
+  "round": 9,
+  "observations_sha256": "aa1632d2612e96870d50439cc7a182b53b428a93e3ca11a4bfa665fa55f38d84",
+  "markdown_relative_links": [
+    "spot-advisor-2.5-next-iterations.md",
+    "spot-advisor-2.5-needs-evidence-recovery-protocol.md"
+  ],
+  "consultation_models": {
+    "gpt-6.2-sol": 9
+  },
+  "scope": "plan_design_only"
+}

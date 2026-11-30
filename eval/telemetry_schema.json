@@ -264,6 +264,8 @@
           ],
           "minimum": 0
         },
+        "cache_write_30m_tokens": {"type": ["integer", "null"], "minimum": 0},
+        "cache_write_12h_tokens": {"type": ["integer", "null"], "minimum": 0},
         "reasoning_output_tokens": {
           "type": [
             "integer",
@@ -288,6 +290,16 @@
         "consultation_id": {
           "type": "string",
           "pattern": "^[a-f0-9]{32}$"
+        },
+        "routing": {
+          "type": "object",
+          "required": ["policy_version", "mode", "decision_kind", "tier", "requested_model"],
+          "properties": {
+            "mode": {"enum": ["fixed", "tiered"]},
+            "tier": {"enum": ["fixed", "quiet", "terra", "sol", "astra", "pinned"]},
+            "requested_model": {"type": ["string", "null"]},
+            "override_source": {"type": ["string", "null"]}
+          }
         },
         "requested_model": {
           "type": "string",

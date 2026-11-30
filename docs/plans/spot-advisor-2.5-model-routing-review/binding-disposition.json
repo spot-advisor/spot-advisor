@@ -1,0 +1,45 @@
+{
+  "model": "gpt-6.2-sol",
+  "requested_model": "gpt-6.2-sol",
+  "request_id": "resp_0919ac6ff7bcb7e0016b0dae3189e487d0b93fd73687b19e18",
+  "consultation_id": "736c1d74066e42af9814449008d66cb0",
+  "advice": "Verdict: ACCEPT delivery of local, opt-in Spot Advisor 2.5 dev.3 and its binding follow-up; no material blocker at this scope.\nNext: Freeze the QA record; report partial cost and the first-action regression; keep default promotion and global install blocked pending their respective gates.\nPrompt: Record the scoped acceptance without granting release authorization.\nRisk: The first-action regression remains unresolved and must be evaluated before any scope expansion.",
+  "usage_normalized": {
+    "input_tokens": 413,
+    "output_tokens": 92,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "reasoning_output_tokens": 0
+  },
+  "attempts": [
+    {
+      "skill_version": "2.5.0-dev.1",
+      "script_sha256_lf": "c0a137c5d7cddfabf249e2bca2f5205fb9bbcf2e070a78378fe69eac2d784f13",
+      "attempt_id": "0ee75ac4866946c181f86ec4560fee76",
+      "consultation_id": "736c1d74066e42af9814449008d66cb0",
+      "task_id": null,
+      "revision": null,
+      "round": 1,
+      "trigger": "manual",
+      "transport": "codex",
+      "requested_model": "gpt-6.2-sol",
+      "reasoning_effort": "medium",
+      "packet_chars": 1222,
+      "dispatch_possible": true,
+      "status": "ok",
+      "model": "gpt-6.2-sol",
+      "request_id": "resp_0919ac6ff7bcb7e0016b0dae3189e487d0b93fd73687b19e18",
+      "usage": {
+        "input_tokens": 413,
+        "output_tokens": 92,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "reasoning_output_tokens": 0
+      },
+      "estimated_input_tokens": null,
+      "elapsed_seconds": 3.404
+    }
+  ],
+  "scope": "local_opt_in_candidate",
+  "candidate_script_sha256_lf": "0ff728d69d7f431359b46d8ed9db1c38501157db2cbf9a668f922ba65020592f"
+}

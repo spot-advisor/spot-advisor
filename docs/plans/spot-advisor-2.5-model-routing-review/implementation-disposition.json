@@ -1,0 +1,44 @@
+{
+  "model": "gpt-6.2-sol",
+  "requested_model": "gpt-6.2-sol",
+  "request_id": "resp_03d725fcef9e5c9a016b0dad28177c87d0adbb1080203523f7",
+  "consultation_id": "0201d1605ec445e090344b054f91ac33",
+  "advice": "Verdict: Accept tiered as opt-in, retain the fixed default, and close this preregistered study under its futility rule.\nNext: Freeze evidence and record 40 unrun; require Advisor skill handoffs to bind the exact registered action key and arguments separately from display text; document a fresh-case regression for both, leaving Luna runtime and scorer unchanged.\nPrompt: Draft the Advisor-only handoff requirement and fresh-case acceptance criteria.\nRisk: Any paraphrased key or misbound argument in a fresh case blocks acceptance of the skill change, not closure of this study.",
+  "usage_normalized": {
+    "input_tokens": 333,
+    "output_tokens": 121,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "reasoning_output_tokens": 0
+  },
+  "attempts": [
+    {
+      "skill_version": "2.5.0-dev.1",
+      "script_sha256_lf": "c0a137c5d7cddfabf249e2bca2f5205fb9bbcf2e070a78378fe69eac2d784f13",
+      "attempt_id": "ed1e8f853857489f95d2ed06e67a5613",
+      "consultation_id": "0201d1605ec445e090344b054f91ac33",
+      "task_id": null,
+      "revision": null,
+      "round": 1,
+      "trigger": "manual",
+      "transport": "codex",
+      "requested_model": "gpt-6.2-sol",
+      "reasoning_effort": "medium",
+      "packet_chars": 1174,
+      "dispatch_possible": true,
+      "status": "ok",
+      "model": "gpt-6.2-sol",
+      "request_id": "resp_03d725fcef9e5c9a016b0dad28177c87d0adbb1080203523f7",
+      "usage": {
+        "input_tokens": 333,
+        "output_tokens": 121,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "reasoning_output_tokens": 0
+      },
+      "estimated_input_tokens": null,
+      "elapsed_seconds": 4.013
+    }
+  ],
+  "scope": "local_opt_in_candidate"
+}

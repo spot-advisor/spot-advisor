@@ -113,6 +113,19 @@ After an interruption, `python $advisorScript --status --session-file tmp/adviso
 
 Reuse the session file for the task. A new v2 session pools `plan` and `planning` phases across the task and otherwise counts by revision. Each pool uses the 5/10/15 limits above. Passing `--max-rounds N` when creating a session selects a fixed session-wide budget. Existing fixed budgets survive upgrades. Advice that passes validation is available in `advice_fields`. The adjacent `.attempts.jsonl` records possible dispatches and provider token receipts.
 
+### Opt in to model tiers in 2.5 development
+
+```powershell
+python $advisorScript --routing tiered --decision-kind query_rewrite --question "Which identifier should the next query include?" --preview
+python $advisorScript --routing tiered --state-file tmp/advisor-state.json --session-file tmp/advisor-session.json --question "Which source can settle the discrepancy?"
+```
+
+The host sets the decision kind from observed task state. A verified routine task skips the provider. A lookup or single screenshot check goes to Terra. A source conflict, tool choice or unlabeled consultation goes to Sol. Either trusted input can mark a critical release, study authorization or high-impact irreversible decision for Astra. A conflicting model pin stops that critical request locally. For ordinary consultations explicit `--model`, then `CODEX_ADVISOR_MODEL`, then `NORTHSTAR_ADVISOR_MODEL` take precedence. Clear inherited pins to try automatic tiers. The default is fixed while the paired study evaluates quality and cost.
+
+Tiered generation requires an exact returned model ID. Direct Codex accepts text and scoped screenshots. A gateway must list the selected model at `/models` and support the input. For WAV, select the registered audio gateway model or one advertising audio in `input_modalities`. A failed dispatched request consumes a round even when usage is unknown. Each attempt records the policy, classification, tier and override source alongside the provider receipt. Use `--doctor` or `--preview` for an offline inspection. See the [model routing plan](plans/spot-advisor-2.5-model-routing.md).
+
+When a host offers concrete tool calls, register their exact IDs and arguments in a scoped decision's `action_catalog`. Execute the returned `advice_fields.action` on a current actionable receipt. [Action binding example](../skills/advisor/examples/registered-action.md) · [Paired results and development status](plans/spot-advisor-2.5-model-routing-results.md)
+
 Append `--preview` to inspect the task packet before sending it. The Claude Code route adds a short reply-format reminder. The preview reads the current round and leaves the session and journal untouched. Use `--preview --protocol v2 --question` without either file to see a sample packet offline. On a tight follow-up, the packer keeps the question, constraints and acceptance checks, and excerpts the head and tail of long evidence. Supply a short `decision_focus` in the task state if the full goal leaves insufficient space. A `packet_too_large` result identifies an input to shorten and has an empty attempts list.
 
 For exact local evidence, select `--snippet PATH:FIRST-LAST`, `--diff`, or `--error-tail PATH` from the repository root. Read the included evidence before sending it. Use `--protocol v1` for the original four-line format and image attachments.

@@ -1,0 +1,11 @@
+# Spot Advisor 2.5 next iterations
+
+Summary: improve query, source, tool and action choices for browsing, search and other investigations; act and verify consequential work; quietly pass through routine tasks. Keep this repository skill/eval-only.
+
+1. Release: official Latest is v2.4.0; 5/10/15 is on untagged main. Wait for a qualifying official tag to become Latest, then install it and verify doctor/cap previews show 5/10/15.
+2. Behavior: keep Luna caller-trigger integration as a separate follow-on. Define evaluation coverage for better search terms, authoritative source/tool selection, non-search investigation, and quiet controls. The caller must consult before the first consequential action; Luna acts on and verifies ACTION; routine/quiet tasks get zero calls.
+3. Rebind: keep old 9/24 closed. Bind the fresh hidden bank/gold to the qualifying release, routes, registration and scorer. Get a separate ACCEPT on the exact registration/scorer; verify hashes and positive/negative provenance offline with zero task calls.
+4. Run: before episode 1, require a separate exact-candidate pre-run ACCEPT; only then run all 24: 12 matched pairs/24 synthetic episodes; five requests/150s per episode, at most two treatment attempts each and 16 total, zero control/quiet calls. NEEDS_EVIDENCE allows one named read-only retrieval + same-session reconsult; only ACTION unlocks. Stop on first process fault; preserve partial and never resume or score it.
+5. Gate: score only a complete process-valid run; require all traces replay, zero quiet calls, at least two net paired first-action gains, and completion at least control minus one. Passing justifies a larger live-source study, not an efficacy claim; reproduce scoring independently.
+6. Final: only after all 24 episodes complete and their results are scored and frozen, freeze the complete source/run/score/report revision. Obtain three independent, context-isolated final ACCEPTs on that identical post-run revision. These final reviews do not authorize execution; any change restarts all three. Luna integration stays a separate follow-on; no runtime code here.
+Checks: rerun the 112-test suite plus approval/provenance/recovery/stop cases; offline preflight confirms zero task calls.

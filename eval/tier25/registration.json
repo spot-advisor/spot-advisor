@@ -1,0 +1,192 @@
+{
+  "arm_order": "alternate within blocks; reverse every other block",
+  "baseline": "gpt-6.2-astra",
+  "block_order": [
+    [
+      "course",
+      "index",
+      "ferrycard",
+      "frames"
+    ],
+    [
+      "palette",
+      "copper",
+      "bead",
+      "ritual"
+    ],
+    [
+      "compiler",
+      "reissue",
+      "trolley",
+      "relay"
+    ],
+    [
+      "orchard",
+      "parcel",
+      "braid",
+      "captiondesk"
+    ],
+    [
+      "edition",
+      "berth",
+      "oven",
+      "dispatch"
+    ],
+    [
+      "glaze",
+      "fund",
+      "keyroll",
+      "pegs"
+    ],
+    [
+      "salon",
+      "brew",
+      "lot",
+      "panels"
+    ],
+    [
+      "maple",
+      "lecture",
+      "beam",
+      "market"
+    ],
+    [
+      "platform",
+      "trail",
+      "badge",
+      "sprayer"
+    ],
+    [
+      "caption",
+      "ledger",
+      "stencil",
+      "museum"
+    ],
+    [
+      "kiln",
+      "channel",
+      "chart",
+      "banner"
+    ],
+    [
+      "pump",
+      "gallery",
+      "atlas",
+      "courtyard"
+    ],
+    [
+      "mesh",
+      "meter",
+      "dock",
+      "binding"
+    ],
+    [
+      "locker",
+      "sampler",
+      "badgepress",
+      "loom"
+    ],
+    [
+      "glass",
+      "gauge",
+      "pipeline",
+      "pass"
+    ]
+  ],
+  "budget": {
+    "advisor": 2,
+    "executor": 5,
+    "new_astra": 60,
+    "seconds": 150
+  },
+  "environment": "frozen two-source record tool, original input and attachment shared",
+  "executor": "gpt-6-luna",
+  "models": {
+    "astra": "gpt-6.2-astra",
+    "sol": "gpt-6.2-sol",
+    "terra": "gpt-6.1-terra"
+  },
+  "policy": "2.5.1",
+  "rates_sha256": "d6161aeb586daef47ab4dbdb45bfcab39652b934eb82d5e5642fadfe6f54b713",
+  "seed": 250511,
+  "source_sha256_lf": {
+    "docs/plans/spot-advisor-2.5-model-routing.md": "a7efc244e0c3f6f64baf980aff9037b29308093be840320a7a199c80699fe229",
+    "eval/direct_session.py": "34a8a9293cf7401b0f0d7ca1f1d3ee330683bfe4f2cd3f4ccc47e2aa1727d53f",
+    "eval/tier25/families.psv": "7434d8e9bc32e172306af0b1ba88d3d9d1b81ac45391e7cfb00d42e2a5340025",
+    "eval/tier25/protocol.md": "2d458f0a36a4cf76eea724d51bd065f31d1f45a23772de0bfe2c5048bb47a408",
+    "eval/tier25/rates.json": "d6161aeb586daef47ab4dbdb45bfcab39652b934eb82d5e5642fadfe6f54b713",
+    "eval/tier25/run.py": "0d51902b706ca80b8610237b565f17a3e0712f5c53176e9f8132b51c2a378cbd",
+    "eval/tier25/score.py": "13a005e834b1f4b9fec57c082d2b23cd2a1121a85235afec6f0a21cbba04925a",
+    "eval/tier25/study.py": "01e40db5cd708c9c6eb233eb5e05957c4c2745e94a28ee76df2ea5af24e47d0c",
+    "skills/advisor/scripts/ask_expert.py": "8238fb8a17175baaff1a920a26a642d37db48031683064a0718b4af12a00cacd"
+  },
+  "stimuli_sha256": {
+    "atlas": "c54e47693335cac385b91ffb8dd6217d7e097e511e46a26411ee42a2c8edface",
+    "badge": "cf7264e8248160a4a44f0d8613b7c449dab4b810b829eea8c90974305f214f0f",
+    "badgepress": "9f381d90710122c53d407a84ff8556585ae960ce64c8b1d84ce79eb8c49950f4",
+    "banner": "f75d12d67501efa45b83e22a45b51446a4d4905f01793ff142d7e96ea5e26e81",
+    "bead": "46c2f74fc342e8fa0f7e55f270019e99f205c6a69c2040698cc608647e8e3a42",
+    "beam": "1dbaf12a4c0ff47e3a1805f4dbd5ea5e5751cc1c9259768c5d6ccea7561a5863",
+    "berth": "980197d2fb92083ff7677fe753a673512c21e33dbac80d3d3dc86cfa044f64e3",
+    "binding": "bec4d9c84237fa1ca9d764d95453fb88b2ebcc50e33ec5da0b40b72e1afe35b5",
+    "braid": "250a5914e4ab93bf94adcecac4d65ea5a7aff16d8b5e927697c772505f283ffb",
+    "brew": "738a0a44b62ce7dd2724d6595e45b66091aa150abd45641838c2b7b34958d377",
+    "caption": "13b2d474c57e6206120ca74f822345cf44c27aac80efd19cd463b7a940dcccec",
+    "captiondesk": "b1ab03532edfd62295ce8563f90472c1faeda28c070448c34f9740cdc9aba5c8",
+    "channel": "65780e1983913ee74006420a8d7b7c70b8ad08324e8c50a26156fb2cf14b936d",
+    "chart": "92b904ba41a1a7ed7c39e61bb3be7df213f9bfd020594578e3a3a7aabfefbd44",
+    "compiler": "43ea9aadf822fee6995d265818087427df9cf3a82f49644ef0fb4fc93590a202",
+    "copper": "00ef58edfd8c2acb8737a329246160bff5cb6a36cfd9181b8644f01b3ed4d48e",
+    "course": "cd21dfcf1768e5deae73492acf74bdaabbae8df95009f3f155db420544bfb479",
+    "courtyard": "f179bf4fbe9a7e1f8774ca817149208e5ae5107f8c7a9f211e5f9bfe23096853",
+    "dispatch": "9ab84249e76d2fe2e1fb12241b515a815d41b6312e269a81e8e57894e0a582c4",
+    "dock": "20aa7c06626a18350c9375641b497f6b119e05ec6df7a82f6f03c1b34faef505",
+    "edition": "00286a6c0e8eebaaeddd6a735b8f734e5e090eef7c60e6a1fc24c5659d416abc",
+    "ferrycard": "97b1cc9a6c233dee8e444e2bf2b5868d18cfb93e5e560883e75579c25f3a3bfa",
+    "frames": "fcf1993aa164f87122c86aac72a8173825071aeadc1653e35cedcb3249b0cb77",
+    "fund": "d7cb21bb3df0a6258b5f711d3080ca2a2a399c70b32ee947fe6e91585264c679",
+    "gallery": "4b9fcbd2807cc6579ade51a8ffb27964ec66f80b40895d0449775a0de7cb959c",
+    "gauge": "6615cdfb0a634b7e8fde514c0e3f54429b6e5a20538f7b4f07e35c4f1f0632aa",
+    "glass": "720b6a79f6c55ccc8d21f100fb79d0c4ab85b892e8903145844b91cdc71f10f0",
+    "glaze": "095921400dd1e08a188c45c3595924a5a7cb3f38d2a520480e7246f8f8ed8acf",
+    "index": "fbb372a2cdf30a34249e71ad164468e557bf3364455618f64caa184130e30c06",
+    "keyroll": "d8fa5f4cfe65f37c0e7ef0f9f0ca31493f36ff539ee58163c9269b2711bb3461",
+    "kiln": "5b8fb540c5351f3044296436ee08ab08f6177539e3ec72092edfff5e22243e46",
+    "lecture": "2f82a89a1d0c9b81dff0f57625824273a281b24f8c6a401d3696fb952ee755d1",
+    "ledger": "22ad88cd1459411a2cdc75c54f3b8c7d5ea6b065622bf990f20307e8ee9efc7c",
+    "locker": "84d9e55fbeb7f25d26281e172d3b3ad1eee44099edc4951c0d721d752dfa9abe",
+    "loom": "adacc425360e1e1571c2dbb512bff6754ef39bce453afd7575c569e16638ac06",
+    "lot": "1ababa33d3551e1a75e3e3864adb4561811a58ae7fdc2b0801e575b360b22a21",
+    "maple": "7528fc2440cccf6715f5c3e19ffb999a5199fc79bd12a71e57c0c6e279b82552",
+    "market": "a8a9141a7bc5306aa03ffcbbbc0641576971f254dbf8c18acc0ea69f456daea5",
+    "mesh": "c06ca87cb90e96fbbbb14a290695badb4d86f463ecb6d41633d341c90e476b5c",
+    "meter": "5687fad67df57bf2723e46b851bfbf34be9a6e8ad106881139ae5c53c5d06c24",
+    "museum": "5c7cddd50a48e12705ce4e66d73ffaa9ce7f47f48a7d0e97c8c7a818349203f5",
+    "orchard": "b5b38a49992b4deaa7834581e8c3c57a7cb64f615964b08a517cd3d8734bf5fd",
+    "oven": "9b0e8460eb980182158bd78a3789c83397aa2a88f7a75be241cb7622ffc5952a",
+    "palette": "16315be78def1e412b2c4b91bfd23d8c90cd7a1fb2083acc01278dcae19ad47a",
+    "panels": "c5280cfd31b90286279aefd8fdd2e8d6a14233f36d6b31177cc4581cc4f4dcad",
+    "parcel": "6df885e40c5fc3eb521b554d70b5247a134c1ac20288990efee94e1555315bf1",
+    "pass": "76372ff895df1af9bd0bb266ac1911892e33e6ec998ddbdc5fb4f20b22aaffa2",
+    "pegs": "63794958c1e33f00fc83a58c5dafea8dff61200ecd878e5f3d8757933e898994",
+    "pipeline": "831aeb6395be4b8883c13009d943a48869cd5f847d8db4da8b96cee4fd6c6604",
+    "platform": "bfaff00d6857847ef65efb0abdb9e632fc9c3367b36a8f00ec1932713b663f03",
+    "pump": "ea54af923a0c07e9fee55afaf77722e3b0fe0f95c0131b84a0edd631a176c6f6",
+    "reissue": "d0e0c5a6a0078cb0419a93bf8abd75a5b17d004de524283c1dd3d88d8dc64e3d",
+    "relay": "26bfc2b7f2034da2898b576adad63214513370dc9cafd791e9dfd699fdea4208",
+    "ritual": "e9c9363869ceb59d5ce3ef5836411184a9419d6304e9ea760fbd6920337036eb",
+    "salon": "70ccf2ca3c56d493254f047069e0446fd467dac1dd13c75d48d14272e81157d0",
+    "sampler": "47ecb4fda442ea85453d58807e075801fa0bc5a7d0838f79494f6047d97e1790",
+    "sprayer": "80d348be365aac1438f00b6b6308cd3fcdb9981b197101de18a3a24aa529ef07",
+    "stencil": "6a99e129332ab4a106924ddaef9cb363ff16ff8b43d5cdd96edc996db9abcd5f",
+    "trail": "de338feae253e315c2cb125c0b8ab25556d162ef5a5a3f1e5c079d8e788d0512",
+    "trolley": "92b820893df4a27ab23e66438a9780e18793c4ff67cbbee865ff8d47bf863b4d"
+  },
+  "strata": {
+    "sol/image": 15,
+    "sol/text": 15,
+    "terra/image": 15,
+    "terra/text": 15
+  },
+  "study": "spot25-tier-routing-v1"
+}

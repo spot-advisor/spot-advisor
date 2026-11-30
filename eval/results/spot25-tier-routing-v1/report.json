@@ -1,0 +1,756 @@
+{
+  "archive_sha256": "6e616f6e08277f6e1e6d0c4305a480d1d3d9b747cae3078b2d994a0bca969ba5",
+  "cost_ratio_upper_95": null,
+  "eligibility": "keep_opt_in",
+  "invalid": {},
+  "new_astra_reserved": 20,
+  "paired": 20,
+  "pairs": [
+    {
+      "family": "orchard",
+      "fixed": {
+        "advisor_requests": 1,
+        "completed": true,
+        "cost": 0.007021,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_099beb81d3efda82016b0dacd2245c87d0992a5205742a1823",
+          "resp_0bd9ef603817aeb3016b0dacd7d8b887d0befeddcd95475c54",
+          "resp_0bd9ef603817aeb3016b0dacda23ac87d0ab70bcc8f9c64329"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      },
+      "stratum": "terra/text",
+      "tiered": {
+        "advisor_requests": 1,
+        "completed": true,
+        "cost": 0.0009318,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_07e99729b1ccfaa7016b0dacc938c087d099efd40f7dce31ca",
+          "resp_0869b486c88a6551016b0daccc859087d08b860d907074c983",
+          "resp_0869b486c88a6551016b0daccdcddc87d09721d79721860eae"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      }
+    },
+    {
+      "family": "edition",
+      "fixed": {
+        "advisor_requests": 1,
+        "completed": true,
+        "cost": 0.006812,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_0b3d44af6912ee73016b0dacdfde2087d0a1463d283ac7498b",
+          "resp_0e65a6137d8af1e7016b0dace3e4bc87d09b74910f3c96b142",
+          "resp_0e65a6137d8af1e7016b0dace5509887d09e92ec692cd2786e"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      },
+      "stratum": "terra/text",
+      "tiered": {
+        "advisor_requests": 1,
+        "completed": true,
+        "cost": 0.0009194,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_08e548e0e2feae9c016b0dace82a9c87d08968a8668eed63fa",
+          "resp_06f7f41c85f10aa5016b0daceae49487d08578da959a2200ee",
+          "resp_06f7f41c85f10aa5016b0dacec9a2087d0b381c2b882a87833"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      }
+    },
+    {
+      "family": "compiler",
+      "fixed": {
+        "advisor_requests": 1,
+        "completed": true,
+        "cost": 0.0077579,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_05fde64d0032b748016b0dacb31f2c87d09bec98e840299026",
+          "resp_0e692738e43bf6b8016b0dacb81e7487d09e739ecc51bd6de1",
+          "resp_0e692738e43bf6b8016b0dacb9f87487d08c2250497f0b382b"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      },
+      "stratum": "terra/text",
+      "tiered": {
+        "advisor_requests": 1,
+        "completed": true,
+        "cost": 0.0008433,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_04a4628bc9b83a49016b0dacbd90c887d085204afb440394a7",
+          "resp_097babb3634ee601016b0dacc0859887d093038946aa38c48c",
+          "resp_097babb3634ee601016b0dacc3169087d0961d44b5f310050d"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      }
+    },
+    {
+      "family": "palette",
+      "fixed": {
+        "advisor_requests": 1,
+        "completed": true,
+        "cost": 0.0067067,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_0b68ddb27e0e5190016b0daca55bbc87d0bbbc021f7e0d3114",
+          "resp_05ae33ef34cb0cd4016b0daca9138887d098b8d77630070a64",
+          "resp_05ae33ef34cb0cd4016b0dacaa630c87d0920e6a08cb9eabb1"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      },
+      "stratum": "terra/text",
+      "tiered": {
+        "advisor_requests": 1,
+        "completed": true,
+        "cost": 0.0008814999999999999,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_0ddf9eb6c2fa6f73016b0dac9d0df487d0b61fc4d9eaa5635b",
+          "resp_0cd37d70ba8321a0016b0daca071e887d0bedb9c59abe24b0e",
+          "resp_0cd37d70ba8321a0016b0daca2530887d0a37431fefe52e3f6"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      }
+    },
+    {
+      "family": "course",
+      "fixed": {
+        "advisor_requests": 1,
+        "completed": true,
+        "cost": 0.006592000000000001,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_0382550f48c7b88b016b0dac8a4cdc87d0addb629aacd97266",
+          "resp_0fee4f3fd3af6e57016b0dac8eb06087d09b7fb897745d0db2",
+          "resp_0fee4f3fd3af6e57016b0dac91727087d082a1e22491fb87d1"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      },
+      "stratum": "terra/text",
+      "tiered": {
+        "advisor_requests": 1,
+        "completed": true,
+        "cost": 0.0008522,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_0d08953c17cc5157016b0dac93ea8c87d080dd91829e04ea79",
+          "resp_06bb3ef5f212e6c6016b0dac96878887d09a2a6a55bf3f271d",
+          "resp_06bb3ef5f212e6c6016b0dac982b6887d09db9db404781592a"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      }
+    },
+    {
+      "family": "index",
+      "fixed": {
+        "advisor_requests": 1,
+        "completed": true,
+        "cost": 0.0067281,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_00daccb60663b7db016b0dac92035087d0a4b40bb4c9d7ad9b",
+          "resp_0e64715b747da534016b0dac96a0d487d093d7f28af6f58b2b",
+          "resp_0e64715b747da534016b0dac98ab7c87d0a7c647764f4ab8ed"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      },
+      "stratum": "sol/text",
+      "tiered": {
+        "advisor_requests": 1,
+        "completed": true,
+        "cost": 0.0017889,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_09d0762da81956fc016b0dac8a527487d0bec275e043ac5ec4",
+          "resp_0d69cc9ba4f8579a016b0dac8de6ac87d081db5285f3204365",
+          "resp_0d69cc9ba4f8579a016b0dac8f801487d0ac06df354de94e52"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      }
+    },
+    {
+      "family": "reissue",
+      "fixed": {
+        "advisor_requests": 1,
+        "completed": true,
+        "cost": 0.0069441,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_0172e998e141634f016b0dacbba98087d09575a482e08a990f",
+          "resp_09fbd0725c335514016b0dacc0a51487d0af22d0a116acd1d2",
+          "resp_09fbd0725c335514016b0dacc229b087d0b2d35d9900af9ef4"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      },
+      "stratum": "sol/text",
+      "tiered": {
+        "advisor_requests": 1,
+        "completed": true,
+        "cost": 0.0016629000000000001,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_066df2990cb7e688016b0dacb32d2087d0b5d7a72251cdc41b",
+          "resp_0fd3c71f42412cc6016b0dacb674f487d0b31a1d75e63a947d",
+          "resp_0fd3c71f42412cc6016b0dacb834cc87d08166daedd01917bc"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      }
+    },
+    {
+      "family": "parcel",
+      "fixed": {
+        "advisor_requests": 1,
+        "completed": true,
+        "cost": 0.006401,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_01fa015b888b85e3016b0dacc90bd087d0b1042aac5a61716b",
+          "resp_05da8223b8a5c8ac016b0daccd65f087d096f553730f98cd06",
+          "resp_05da8223b8a5c8ac016b0dacceb59887d09b9fc0b08f3d78a7"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      },
+      "stratum": "sol/text",
+      "tiered": {
+        "advisor_requests": 1,
+        "completed": true,
+        "cost": 0.0016681999999999999,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_0e8bb5557ba5f296016b0dacd459c087d08e00b31db4b66807",
+          "resp_02b0f4974d66ce5c016b0dacd7c86c87d093758df5f2d06e6f",
+          "resp_02b0f4974d66ce5c016b0dacd941a487d0aebb1e801b15f9e2"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      }
+    },
+    {
+      "family": "copper",
+      "fixed": {
+        "advisor_requests": 1,
+        "completed": true,
+        "cost": 0.0073514,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_0581d06663fa10b1016b0dac9d109c87d0ae4790243b878701",
+          "resp_06e648daf0eaf850016b0daca15c6487d093113cbe58a34928",
+          "resp_06e648daf0eaf850016b0daca2c32887d0824fed46432f93cc"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      },
+      "stratum": "sol/text",
+      "tiered": {
+        "advisor_requests": 1,
+        "completed": true,
+        "cost": 0.0017768,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_09564892302966d9016b0daca4f3f887d0bb04e5a51af5e457",
+          "resp_0136d354226ff1f9016b0daca8e42487d0892f67ac60a834f5",
+          "resp_0136d354226ff1f9016b0dacab2bfc87d0bc8b3d0be4236c18"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      }
+    },
+    {
+      "family": "berth",
+      "fixed": {
+        "advisor_requests": 1,
+        "completed": true,
+        "cost": 0.0070193,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_03f2f5590ada8da3016b0dacebc2dc87d08a4460180504e477",
+          "resp_0fc9a5aee9f1f31e016b0dacefcde887d08a6613341f803ac8",
+          "resp_0fc9a5aee9f1f31e016b0dacf2083487d0b3d556a6713a709c"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      },
+      "stratum": "sol/text",
+      "tiered": {
+        "advisor_requests": 1,
+        "completed": true,
+        "cost": 0.00176,
+        "executor_requests": 3,
+        "first": false,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_0a984ae47f5d0245016b0dace0312887d0b08892701ad04f88",
+          "resp_0cc3d5cae15e95f8016b0dace3519c87d0a80256b5b9db691d",
+          "resp_0cc3d5cae15e95f8016b0dace52a2887d0a54ae6da742b31aa",
+          "resp_0cc3d5cae15e95f8016b0dace6c33487d0b134461f0f78076a"
+        ],
+        "requests": 4,
+        "status": "submitted"
+      }
+    },
+    {
+      "family": "oven",
+      "fixed": {
+        "advisor_requests": 1,
+        "completed": true,
+        "cost": 0.0089172,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_0515b95cb772a4af016b0dace04cf087d0a721b2d6ecb95e99",
+          "resp_0e29a87bef084341016b0dace4ecb887d0b7311b4934880856",
+          "resp_0e29a87bef084341016b0dace691fc87d0a8c6826c3e73d1d6"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      },
+      "stratum": "terra/image",
+      "tiered": {
+        "advisor_requests": 1,
+        "completed": true,
+        "cost": 0.0012438,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_088c44156a5702b9016b0dace9e2d087d0b8bed8c036fb72de",
+          "resp_08220566ca4a3d4f016b0dacecb35487d09c5d369b85dd2ca8",
+          "resp_08220566ca4a3d4f016b0dacee563487d08f1e6605f4eb37b1"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      }
+    },
+    {
+      "family": "ferrycard",
+      "fixed": {
+        "advisor_requests": 1,
+        "completed": false,
+        "cost": 0.0089442,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_042f982164f22451016b0dac8aa89887d0ab261692b7bab4d2",
+          "resp_06ef4e6858d8cdd0016b0dac8e74c087d0944ddb2e651b57a3",
+          "resp_06ef4e6858d8cdd0016b0dac90131887d097565489b2a11b10"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      },
+      "stratum": "terra/image",
+      "tiered": {
+        "advisor_requests": 1,
+        "completed": false,
+        "cost": 0.001334,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_05d84e5892f93dff016b0dac93042c87d0a2b83420229a3637",
+          "resp_07caf27fa4cdc46a016b0dac96b06887d083bb83de4f61c921",
+          "resp_07caf27fa4cdc46a016b0dac9852ac87d08b5b96524ff487c3"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      }
+    },
+    {
+      "family": "braid",
+      "fixed": {
+        "advisor_requests": 1,
+        "completed": true,
+        "cost": 0.009533600000000001,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_02ef72e7f0aad700016b0dacd536b487d0acaa3863e8977c53",
+          "resp_0d26946b3475c3b5016b0dacda316087d09b9863b7711d9e9f",
+          "resp_0d26946b3475c3b5016b0dacdc29c887d084a0818013a873c4"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      },
+      "stratum": "terra/image",
+      "tiered": {
+        "advisor_requests": 1,
+        "completed": true,
+        "cost": 0.0013276000000000002,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_0fd60639bf56168c016b0dacc98dfc87d0845dd9e4d9d7fa14",
+          "resp_03fcff4a55bc255b016b0daccce96087d0b295eaede9b72ffd",
+          "resp_03fcff4a55bc255b016b0dacce895087d0839e36d69fda96c7"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      }
+    },
+    {
+      "family": "bead",
+      "fixed": {
+        "advisor_requests": 1,
+        "completed": false,
+        "cost": 0.009383599999999999,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_0265d02e5d2ca98a016b0daca7b1c487d0aeec8fe07e48901d",
+          "resp_0e59d0e619fa1188016b0dacace99487d0b7d1478d46c028da",
+          "resp_0e59d0e619fa1188016b0dacaed40c87d0a28a8eb03f131f60"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      },
+      "stratum": "terra/image",
+      "tiered": {
+        "advisor_requests": 1,
+        "completed": false,
+        "cost": 0.0013286,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_0261e5f23358c732016b0dac9d0c5087d091ca290d164cfed5",
+          "resp_02ac9c6af7d72fe2016b0daca172e487d0976d196b89d6b243",
+          "resp_02ac9c6af7d72fe2016b0daca32b9087d0932fb51f9418a715"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      }
+    },
+    {
+      "family": "trolley",
+      "fixed": {
+        "advisor_requests": 1,
+        "completed": true,
+        "cost": 0.0092514,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_0af49836c6fb4cd7016b0dacb3643887d088aa8b57ac2e0289",
+          "resp_000fddddb003b7e5016b0dacb80ec087d0af67cc6d296ffab8",
+          "resp_000fddddb003b7e5016b0dacba7a3c87d0ae0e108a025be497"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      },
+      "stratum": "terra/image",
+      "tiered": {
+        "advisor_requests": 1,
+        "completed": true,
+        "cost": 0.0013428,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_0186d38931ed2a35016b0dacbe6e1087d0a96df4aaff863706",
+          "resp_06ca27b9572dfc6d016b0dacc1d2d087d09f7adae4b13cdf00",
+          "resp_06ca27b9572dfc6d016b0dacc3e8d887d0a53f42d8825060c5"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      }
+    },
+    {
+      "family": "dispatch",
+      "fixed": {
+        "advisor_requests": 1,
+        "completed": true,
+        "cost": 0.0094115,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_09406261b37a9c04016b0dace864ec87d0be7d250ba9cc2f16",
+          "resp_015b3e287e10434f016b0dacecbe6887d09bd71a9f4bf1cb83",
+          "resp_015b3e287e10434f016b0dacee5a0087d0ab341a11533ad07a"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      },
+      "stratum": "sol/image",
+      "tiered": {
+        "advisor_requests": 1,
+        "completed": true,
+        "cost": 0.0024383,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_0337ad92a912e96a016b0dace0cfe887d082b8fd1fe497eb41",
+          "resp_0dfe8bd04c2a1aa2016b0dace41fec87d0ab20a0674f9a3588",
+          "resp_0dfe8bd04c2a1aa2016b0dace5d14487d0a8e6d7db2c78f63d"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      }
+    },
+    {
+      "family": "captiondesk",
+      "fixed": {
+        "advisor_requests": 1,
+        "completed": true,
+        "cost": 0.009956999999999999,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_0bdc4c2e597f91f2016b0dacc9600c87d0a3868787567daa0b",
+          "resp_09f1eba5b38d317b016b0dacce562887d09e77d6c634dcc247",
+          "resp_09f1eba5b38d317b016b0dacd0c8dc87d09ff1d0f39324c95b"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      },
+      "stratum": "sol/image",
+      "tiered": {
+        "advisor_requests": 1,
+        "completed": true,
+        "cost": 0.0025374,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_03fa5a2ee59a59f5016b0dacd60cc487d0b45808022fddf64e",
+          "resp_0e9e2f379b04d9ec016b0dacda10e487d0ad885691183836de",
+          "resp_0e9e2f379b04d9ec016b0dacdba95887d0a73f976e2fe68f5a"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      }
+    },
+    {
+      "family": "ritual",
+      "fixed": {
+        "advisor_requests": 1,
+        "completed": true,
+        "cost": 0.0099349,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_0996abf06516606a016b0dac9d2cdc87d0a365bc525238c98c",
+          "resp_095fd39409a7eb7a016b0daca222d887d0938920252aae365b",
+          "resp_095fd39409a7eb7a016b0daca3c5bc87d0a53d45847967346a"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      },
+      "stratum": "sol/image",
+      "tiered": {
+        "advisor_requests": 1,
+        "completed": true,
+        "cost": 0.0025723,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_055cc4397ffd99ba016b0daca65c4887d0a4b4d0b2746c3f0d",
+          "resp_0f22800f43a9ac1c016b0dacaa5cc887d090f25fe7b2d9d04a",
+          "resp_0f22800f43a9ac1c016b0dacabf15887d0ba0649ef5035a40c"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      }
+    },
+    {
+      "family": "relay",
+      "fixed": {
+        "advisor_requests": 1,
+        "completed": false,
+        "cost": 0.0096594,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_08bee7c14abd1dbe016b0dacbd1fe087d0adf4b948338037f1",
+          "resp_03fa5eb437df8498016b0dacc32d8087d0a4a1f2124a6dcbb6",
+          "resp_03fa5eb437df8498016b0dacc51b4887d0b1e3e6a02533bc14"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      },
+      "stratum": "sol/image",
+      "tiered": {
+        "advisor_requests": 1,
+        "completed": false,
+        "cost": 0.0024498,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_0a6071e52b91607d016b0dacb38c7487d0befbf5b003fa04a1",
+          "resp_0bdd0fb7e92ee988016b0dacb778dc87d0b454892c137e15a8",
+          "resp_0bdd0fb7e92ee988016b0dacb8f34487d0bd44122c9b0a3a3e"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      }
+    },
+    {
+      "family": "frames",
+      "fixed": {
+        "advisor_requests": 1,
+        "completed": true,
+        "cost": 0.0090548,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_0886a84c4c166dd7016b0dac931e5c87d080a89c85246634cc",
+          "resp_0e4f9655b6fc9f7d016b0dac982a7c87d09799a86581a2bd46",
+          "resp_0e4f9655b6fc9f7d016b0dac99fb0c87d094535f30d12c9575"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      },
+      "stratum": "sol/image",
+      "tiered": {
+        "advisor_requests": 1,
+        "completed": true,
+        "cost": 0.0025714,
+        "executor_requests": 2,
+        "first": true,
+        "policy_errors": [],
+        "request_ids": [
+          "resp_0a1a9a03d544e7a3016b0dac8ae11087d0ae3a904b9bef5d02",
+          "resp_0618fc150eaeab04016b0dac8e3ba087d081204a0ab522000f",
+          "resp_0618fc150eaeab04016b0dac901a4487d09914d3f83fa8a685"
+        ],
+        "requests": 3,
+        "status": "submitted"
+      }
+    }
+  ],
+  "planned": 60,
+  "regression_rate_upper_95": null,
+  "regressions": {
+    "berth": [
+      "first"
+    ]
+  },
+  "reused_baselines": 0,
+  "route_errors": 0,
+  "totals": {
+    "fixed": {
+      "cost_per_verified": 0.009610652941176471,
+      "first_correct": 20,
+      "total_api_equivalent_usd": 0.1633811,
+      "verified": 17
+    },
+    "tiered": {
+      "cost_per_verified": 0.0018959411764705883,
+      "first_correct": 19,
+      "total_api_equivalent_usd": 0.032231,
+      "verified": 17
+    }
+  },
+  "unstarted": [
+    "glaze",
+    "platform",
+    "pump",
+    "salon",
+    "mesh",
+    "locker",
+    "kiln",
+    "caption",
+    "glass",
+    "maple",
+    "meter",
+    "trail",
+    "fund",
+    "brew",
+    "gallery",
+    "sampler",
+    "gauge",
+    "lecture",
+    "channel",
+    "ledger",
+    "badge",
+    "beam",
+    "lot",
+    "atlas",
+    "badgepress",
+    "pipeline",
+    "stencil",
+    "keyroll",
+    "dock",
+    "chart",
+    "banner",
+    "pegs",
+    "pass",
+    "panels",
+    "market",
+    "loom",
+    "museum",
+    "courtyard",
+    "binding",
+    "sprayer"
+  ]
+}

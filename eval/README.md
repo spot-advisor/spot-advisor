@@ -1,5 +1,9 @@
 # Paired evaluation
 
+## Spot Advisor 2.5 model tiers
+
+The [tier study protocol](tier25/protocol.md) fixes a 60-pair comparison of Terra and Sol against Astra with the same Luna executor. The [registration](tier25/registration.json) binds the runtime, verifier, rate card, task texts and screenshots. Run `python -B eval/tier25/run.py preflight` for matched packet previews and local routing controls. Use `python -B eval/tier25/run.py replay` to reconstruct the measured outcomes and API-equivalent spend from archived receipts using the registered code. Run `python -B eval/tier25/audit.py` for an independent calculation. [Approved plan](../docs/plans/spot-advisor-2.5-model-routing.md) · [Measured results and follow-up](../docs/plans/spot-advisor-2.5-model-routing-results.md)
+
 ## Spot Advisor 2.2
 
 The [2.2 roadmap](../ROADMAP.md#spot-advisor-22-research-and-planning) defines the coding, checkpoint and visual comparisons. The [frozen coding cohort](study22-tasks.json) records task order and the peer subset. The coding runner pins the 2.1 helper, current source digest, model settings and balanced arm order in the run manifest.

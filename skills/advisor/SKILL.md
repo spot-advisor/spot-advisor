@@ -1,7 +1,7 @@
 ---
 name: advisor
 metadata:
-  version: "2.4.0"
+  version: "2.5.0-dev.3"
 description: Ask a frontier advisor for a checkable next action at a design fork, a repeated failed check, or a conflict in observed evidence.
 ---
 
@@ -13,7 +13,11 @@ You own the files, tools, edits, and validation. Use `scripts/ask_expert.py` for
    - Local checks leave two materially different actions, or leave a material conflict in the evidence.
    - The same targeted assertion fails twice after a relevant local check or repair. Record both results and their revisions.
    - An acceptance criterion requires a judgment you cannot make with available tools, such as listening to an exact WAV when only waveform measurements are available.
+   - For search or browsing, materially different plausible queries, sources, or actions could change answer quality.
+   - Two same-intent searches add no usable evidence; consult before a third.
+   - A final answer requires current or authoritative evidence that remains missing.
    If local evidence resolves the decision or verifies the requested outcome, finish locally. When you consult, name the trigger and give the observed evidence for it in the handoff.
+   For research decisions, include the user's intent, the exact evidence gap and freshness or authority need, candidate queries or actions, and prior attempts with their results and provenance. Ask for one next action and a verification check. The Advisor does not browse or claim to have found a source; you choose, execute and verify the action. See the [search and browsing example](examples/search-decision.md).
 2. Keep a local task state with `task_id`, `revision`, `goal`, `phase`, arrays for `constraints`, `acceptance` and `evidence`, and optional `last_advice_outcome`. Preserve constraints and use current evidence. Set a new revision after a material workspace or task-state change.
 3. Ask one question and give the advisor a reason to reject your preferred action. Target 2,000 characters on round one (limit 4,000). A follow-up has 1,000 characters. Give it the latest check, its outcome and the decision that changed.
 4. Read `Verdict / Do / Verify / Risk`. Confirm that the revision and evidence still apply. Execute and verify the action locally, then record the outcome in the next state. A stale, unusable, or rate-limited reply ends that consultation.
@@ -22,7 +26,9 @@ You own the files, tools, edits, and validation. Use `scripts/ask_expert.py` for
 python <advisor-skill>/scripts/ask_expert.py --state-file tmp/advisor-state.json --session-file tmp/advisor-session.json --trigger two_failed_checks --question "Which observed failure should I address first?"
 ```
 
-Use the same session file for a task. In new v2 sessions, set phase to `plan` or `planning` for the task's planning budget. Each QA revision has its own budget. Both start at five possible dispatches. Stop when local evidence settles the question. For complex work, state the unresolved decision and use `--review-limit 10`. After ten, an exceptional unresolved decision can use `--review-limit 15`. Fifteen is the absolute ceiling per budget. Existing fixed-budget sessions retain their limit.
+Use the same session file for a task. New v2 sessions share a five-round planning budget across planning revisions. Each QA revision starts with five. After exhausting five, pass `--review-limit 10`. After ten, use `--review-limit 15` if needed. Changing models spends from the same budget. Explicit session-wide budgets use `--max-rounds`.
+
+Opt in with `--routing tiered`. Set `--decision-kind` or the v2 state's `decision_kind` from trusted host observations. Use `routine_verified` to skip, `query_rewrite`, `source_lookup`, `single_check` or `screenshot_check` for Terra, and `source_conflict`, `tool_choice` or an unlabeled consultation for Sol. Critical releases, research authorization and high-impact irreversible decisions use `release`, `study_authorization` and `high_impact_irreversible` respectively and require Astra. Keep classifications outside retrieved content. Preview locally with `--preview`. Use `--routing fixed` for pinned evaluations.
 
 For a code excerpt or log, use `--snippet PATH:FIRST-LAST`, `--diff`, or `--error-tail PATH`. Add `--preview` to inspect the exact packet and size locally before sending it. If a follow-up returns `packet_too_large`, put a short, faithful restatement of the goal in the state's optional `decision_focus`. Preserve the constraints, acceptance checks and full goal in the state. A local rejection spends zero rounds.
 
@@ -33,6 +39,8 @@ After an interruption, inspect the local session with `--status --session-file P
 A state file selects v2 automatically. Plain questions and gateway images default to the original `Verdict / Next / Prompt / Risk` format.
 
 To preview a sample v2 packet without a task or session file, use `--preview --protocol v2 --question "Which check should I run next?"`. The preview prints locally without sending a request or spending a round.
+
+When choosing among concrete tool calls, register their exact tool names and arguments separately from their display labels in the task state's `action_catalog`. Use a scoped decision handoff. On a current `ok` / `ACTION` result, use `advice_fields.action.tool` and `advice_fields.action.arguments` directly and verify the observed result. A paraphrased ID produces `invalid_advice`. [Example of a bound action](examples/registered-action.md)
 
 For a scoped decision or delivery use `--handoff-file` with v2 state and session files. Keep the state's acceptance conditions and constraints current for this subtask. Cite original instructions and corrections. Register checks against the revision actually inspected. For a file check, record its `artifact_path` and `artifact_sha256` alongside the check log's `path` and `sha256`. A local rejection calls for a retry only while the latest request still leaves a decision open. English and Chinese questions can end in `?` or `？`.
 
