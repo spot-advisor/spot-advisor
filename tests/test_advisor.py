@@ -88,6 +88,9 @@ def test_single_deadline_no_late_dispatch_or_duplicate(monkeypatch, capsys, tmp_
     model = "gpt-6.2-sol"
     monkeypatch.setenv("EXPERTS_API_KEY", "")
     requests, release = [], threading.Event()
+    # Leave room for journal I/O and thread startup before the targeted request stalls.
+    host_budget = 1.25
+    provider_wait = 6
     def send(request, timeout):
         endpoint = request.full_url.split("/")[-1]
         requests.append(endpoint)
@@ -95,20 +98,20 @@ def test_single_deadline_no_late_dispatch_or_duplicate(monkeypatch, capsys, tmp_
             return _fake_response({"data": [{"id": model}]})
         if endpoint == "input_tokens":
             if stage == "preflight":
-                release.wait(2)
+                release.wait(provider_wait)
             return _fake_response({"input_tokens": 4})
-        release.wait(2)
+        release.wait(provider_wait)
         return _fake_response({"choices": []})
     monkeypatch.setattr(ask_expert, "urlopen", send)
     argv = ["advisor", "--review-profile", "deep", "--transport", "gateway", "--base-url", "http://localhost:1",
-            "--model", model, "--remaining-seconds", "0.18", "--timeout-seconds", "5", "--state-file", str(state),
+            "--model", model, "--remaining-seconds", str(host_budget), "--timeout-seconds", "5", "--state-file", str(state),
             "--session-file", str(session), "--question", "Which index?"]
     monkeypatch.setattr(sys, "argv", argv)
     start = time.monotonic()
     try:
         assert ask_expert.main() == 1
         result = json.loads(capsys.readouterr().out)
-        assert time.monotonic() - start < 1.5 and result["disposition"] == "continue_locally"
+        assert time.monotonic() - start < 3.5 and result["disposition"] == "continue_locally"
         assert result["round"] == int(stage == "generation")
         if stage == "generation":
             argv[-1] = "Where is the same index?"
@@ -117,6 +120,7 @@ def test_single_deadline_no_late_dispatch_or_duplicate(monkeypatch, capsys, tmp_
             assert duplicate["reused"] and duplicate["consultation_id"] == result["consultation_id"]
     finally:
         release.set()
+    assert "input_tokens" in requests
     assert requests.count("completions") == int(stage == "generation")
 
 
