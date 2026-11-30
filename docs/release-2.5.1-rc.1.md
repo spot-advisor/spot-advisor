@@ -16,6 +16,8 @@ On the verified more-itertools repair, Luna alone cost $0.0002552. With Astra Hi
 
 The 64-family study has zero scored families. We fixed the adapter to read the same test report that the upstream verifier grades. Open Library's reference patch passed all 126 required checks, and its empty patch passed 119. On NodeBB, one empty-patch run passed the expected 172 baseline checks and failed the regression. A repeat passed **zero** baseline checks, although the reference patch again passed all 173. That inconsistent control invalidates repair comparisons and leaves the registered budget forecast unresolved. The independent confirmation set stays sealed. [Control receipts](../eval/results/peer251/controls.json) · [Budget forecast](../eval/results/peer251/summary.json)
 
+A subsequent replay of a saved patch captured a 10-second timeout in the upstream Mocha setup hook before the named tests could run. The evaluator records this condition separately from a failed patch. [Diagnostic and replayed grades](../eval/results/peer251/pilot.json)
+
 ## 中文说明
 
 当 Luna 连续搜索仍找不到能回答问题的来源时，Spot 可以给出下一条查询词、来源或操作，由 Luna 自己执行并核实。本版本沿用 deep 的 5 → 10 → 15 显式扩展和按决策重要性选择 Terra、Sol、Astra 的路由。比较工具统一使用 Luna Max，主对照统一使用 Astra High。费用表按实际提供方回执计算美元等价成本，计入缓存和推理 token。

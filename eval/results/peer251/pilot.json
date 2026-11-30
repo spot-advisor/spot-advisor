@@ -7054,6 +7054,25 @@
       "observed_grade": false,
       "grade_qualified": false,
       "run": "native-repair-history",
+      "original_verdict": "verifier_failed",
+      "regrade_sha256": "862b2e377a8909b3e8e262daedcc63e23e910f76afcde204059dfe5863ae8459",
+      "verifier_counts": {
+        "exit": 1,
+        "reward": "0",
+        "upstream_results": 173,
+        "matched_tests": {
+          "fail_to_pass": {
+            "assigned": 1,
+            "passed": 1,
+            "failed": 0
+          },
+          "pass_to_pass": {
+            "assigned": 172,
+            "passed": 171,
+            "failed": 1
+          }
+        }
+      },
       "action_trace": [
         {
           "action": "shell",
@@ -7176,6 +7195,25 @@
       "observed_grade": false,
       "grade_qualified": false,
       "run": "native-repair-oracle",
+      "original_verdict": "verifier_failed",
+      "regrade_sha256": "b97fc358eaa86e6d8f13f91340866e45839bfffe7ee6602e8dd00eaa59b2ff16",
+      "verifier_counts": {
+        "exit": 1,
+        "reward": "0",
+        "upstream_results": 165,
+        "matched_tests": {
+          "fail_to_pass": {
+            "assigned": 1,
+            "passed": 1,
+            "failed": 0
+          },
+          "pass_to_pass": {
+            "assigned": 172,
+            "passed": 163,
+            "failed": 0
+          }
+        }
+      },
       "action_trace": [
         {
           "action": "shell",
@@ -7290,10 +7328,35 @@
       "grade_sha256": "db8da0fe0d01ec28eb44f48eedcf4cef61da5ccbbc046dc26ef9ef3a5c1a17e1",
       "submitted": false,
       "error": null,
-      "verdict": "verifier_failed",
+      "verdict": "verifier_no_test_results",
       "observed_grade": false,
       "grade_qualified": false,
       "run": "native-repair-pal",
+      "original_verdict": "verifier_failed",
+      "regrade_sha256": "56122437365ae903a908a9b94bfe28274ac844067bbc5ac090a1b718e402dfb1",
+      "verifier_counts": {
+        "exit": 1,
+        "reward": "0",
+        "upstream_results": 1,
+        "matched_tests": {
+          "fail_to_pass": {
+            "assigned": 1,
+            "passed": 0,
+            "failed": 0
+          },
+          "pass_to_pass": {
+            "assigned": 172,
+            "passed": 0,
+            "failed": 0
+          }
+        }
+      },
+      "grader_diagnostic": {
+        "stage": "before all",
+        "code": "ERR_MOCHA_TIMEOUT",
+        "timeout_ms": 10000,
+        "log_sha256": "f2927ebc70daf4109fd3e7b092e4b85ced67803ef2313a9c5fd6b32ef339a040"
+      },
       "action_trace": [
         {
           "action": "shell",

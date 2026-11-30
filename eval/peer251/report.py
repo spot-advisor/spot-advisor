@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 from .clients import VENDOR
@@ -201,6 +202,17 @@ def export(run, archive):
             counts = graded / "verifier-counts.json"
             if counts.exists():
                 e["verifier_counts"] = json.loads(counts.read_bytes())
+            diagnostic = graded / "verifier-diagnostic.log"
+            if diagnostic.exists():
+                raw = diagnostic.read_bytes()
+                timeout = re.search(rb'"timeout":\s*(\d+)', raw)
+                if b'"ERR_MOCHA_TIMEOUT"' in raw and timeout and b"before all" in raw:
+                    e["grader_diagnostic"] = {
+                        "stage": "before all",
+                        "code": "ERR_MOCHA_TIMEOUT",
+                        "timeout_ms": int(timeout[1]),
+                        "log_sha256": sha(raw),
+                    }
             e["grade_qualified"] = good_repair and (
                 e["verdict"] == "patch_rejected"
                 or (
