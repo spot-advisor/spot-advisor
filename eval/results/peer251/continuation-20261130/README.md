@@ -8,4 +8,4 @@ Five [real-client route checks](preflight-terra.json) completed on Terra 6.1 Hig
 
 The [release review](rc2-advisor-review.json) contains the three Terra Advisor rounds and native usage receipts for the exact release candidate. The first two rounds requested more release evidence. The final round accepted publication after both drafts and the stable release markers were checked.
 
-No formal family has been scored. The pilot forecast and the independent confirmation split remain open.
+No formal family has been scored. The pilot forecast is incomplete, and the independent confirmation split remains sealed.
