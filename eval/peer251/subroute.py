@@ -5,11 +5,12 @@ from __future__ import annotations
 import base64
 import json
 import re
+import sqlite3
 import subprocess
 import threading
 from contextlib import contextmanager
 from datetime import datetime, timezone
-from http.client import HTTPConnection
+from http.client import HTTPConnection, HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
@@ -19,6 +20,7 @@ UPSTREAM = "127.0.0.1:4000"
 CAP = 8192
 ALLOWED = {"/v1/responses", "/v1/chat/completions", "/v1/messages"}
 RAW_ID = re.compile(r"resp_[0-9a-f]{20,96}\Z")
+GATEWAY_CONTAINER = "subroute-gateway-1"
 
 
 def provider_id(value):
@@ -37,10 +39,10 @@ def provider_id(value):
     raise ValueError("Missing upstream response ID")
 
 
-def native_rows(since):
+def native_rows(since, container=GATEWAY_CONTAINER):
     # Log lines contain an allowlist of numeric metadata, never inputs or answers.
     proc = subprocess.run(
-        ["docker", "logs", "--since", since, "subroute-gateway-1"],
+        ["docker", "logs", "--since", since, container],
         capture_output=True,
         timeout=25,
     )
@@ -52,13 +54,18 @@ def native_rows(since):
         yield json.loads(line.split(b"SUBROUTE_RECEIPT ", 1)[1])
 
 
-def reconcile(ledger_path, since):
+def settle_native(ledger_path, row, allowed=None):
+    """Settle only a matching native receipt; never infer usage from a response."""
     ledger = Ledger(ledger_path)
-    attempts = {r["id"]: r for r in ledger.rows()}
-    for row in native_rows(since):
+    try:
         tag = row.get("tag")
-        if tag not in attempts or row.get("model") != attempts[tag]["model"]:
-            continue
+        if allowed is not None and tag not in allowed:
+            return False
+        attempt = ledger.db.execute(
+            "SELECT * FROM attempts WHERE id=?", (tag,)
+        ).fetchone()
+        if not attempt or row.get("model") != attempt["model"]:
+            return False
         receipt = {
             "provider_id": provider_id(row["id"]),
             "model": row["model"],
@@ -68,7 +75,85 @@ def reconcile(ledger_path, since):
             "output_cap": row.get("max_output_tokens"),
         }
         ledger.settle(tag, receipt)
-    ledger.db.close()
+        return True
+    finally:
+        ledger.db.close()
+
+
+def reconcile(ledger_path, since, container=GATEWAY_CONTAINER):
+    for row in native_rows(since, container):
+        settle_native(ledger_path, row)
+
+
+class ReceiptFollower:
+    """Persist completed receipts while an episode runs, including across container replacement."""
+
+    def __init__(self, ledger_path, since, audit, container=GATEWAY_CONTAINER):
+        self.ledger_path = ledger_path
+        self.since = since
+        self.audit = audit
+        self.container = container
+        self.stopping = threading.Event()
+        self.ready = threading.Event()
+        self.process = None
+        self.errors = []
+        self.thread = threading.Thread(target=self._follow, daemon=True)
+
+    def start(self):
+        self.thread.start()
+        if not self.ready.wait(10):
+            self.close()
+            raise RuntimeError("Could not start gateway receipt capture")
+
+    def available(self):
+        proc = self.process
+        return (
+            not self.errors
+            and self.ready.is_set()
+            and proc is not None
+            and proc.poll() is None
+        )
+
+    def _follow(self):
+        while not self.stopping.is_set():
+            try:
+                proc = subprocess.Popen(
+                    ["docker", "logs", "--follow", "--since", self.since, self.container],
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.STDOUT,
+                )
+                self.process = proc
+                if self.stopping.is_set():
+                    proc.terminate()
+                else:
+                    self.ready.set()
+                for line in proc.stdout:
+                    if b"SUBROUTE_RECEIPT {" not in line:
+                        continue
+                    try:
+                        row = json.loads(line.split(b"SUBROUTE_RECEIPT ", 1)[1])
+                        allowed = {x["tag"] for x in self.audit if "tag" in x}
+                        settle_native(self.ledger_path, row, allowed)
+                    except (ValueError, KeyError, TypeError, AttributeError, sqlite3.Error) as exc:
+                        self.errors.append(type(exc).__name__ + ": " + str(exc))
+                proc.wait()
+            except OSError as exc:
+                self.errors.append(type(exc).__name__ + ": " + str(exc))
+            finally:
+                self.ready.clear()
+                self.process = None
+            self.stopping.wait(0.2)
+
+    def close(self):
+        self.stopping.set()
+        proc = self.process
+        if proc is not None and proc.poll() is None:
+            proc.terminate()
+        self.thread.join(timeout=10)
+        if self.thread.is_alive():
+            raise RuntimeError("Gateway receipt capture did not stop")
+        if self.errors:
+            raise RuntimeError("Gateway receipt capture failed: " + self.errors[0])
 
 
 @contextmanager
@@ -81,6 +166,7 @@ def metered_client(
     effort = "max" if model == LUNA else "high"
     since = datetime.now(timezone.utc).isoformat()
     audit = []
+    follower = ReceiptFollower(ledger_path, since, audit)
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_):
@@ -105,6 +191,8 @@ def metered_client(
             try:
                 if deadline is not None and time.monotonic() >= deadline:
                     raise ValueError("Episode deadline reached before dispatch")
+                if not follower.available():
+                    raise ValueError("Gateway receipt capture unavailable before dispatch")
                 size = int(self.headers["Content-Length"])
                 if not 0 < size <= 160_000:
                     raise ValueError("Input size outside the study limit")
@@ -209,12 +297,17 @@ def metered_client(
                 while chunk := res.read1(65536):
                     self.wfile.write(chunk)
                     self.wfile.flush()
-            except (OSError, TimeoutError):
+            except (OSError, TimeoutError, HTTPException):
                 self.close_connection = True
             finally:
                 conn.close()
 
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    try:
+        follower.start()
+    except BaseException:
+        server.server_close()
+        raise
     worker = threading.Thread(target=server.serve_forever, daemon=True)
     worker.start()
     try:
@@ -223,4 +316,7 @@ def metered_client(
         server.shutdown()
         server.server_close()
         worker.join()
-        reconcile(ledger_path, since)
+        try:
+            follower.close()
+        finally:
+            reconcile(ledger_path, since)

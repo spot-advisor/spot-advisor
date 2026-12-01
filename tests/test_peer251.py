@@ -3,11 +3,16 @@
 import hashlib
 import json
 import math
+import os
+import queue
 import subprocess
 import sys
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from uuid import uuid4
 
 import pytest
 
@@ -464,6 +469,177 @@ def test_reservation_keeps_unknown_attempts_and_rejects_wrong_effort(tmp_path):
         ledger.settle(key, receipt("b"))
     assert ledger.rows()[0]["paid"] == 338_500
     assert meter.Ledger(tmp_path / "ledger.db").rows()[0]["paid"] == 338_500
+
+
+def test_receipt_follower_survives_replacement_and_preserves_missing_holds(
+    tmp_path, monkeypatch
+):
+    from eval.peer251 import subroute
+
+    path = tmp_path / "ledger.db"
+    ledger = meter.Ledger(path)
+    keys = [
+        ledger.reserve("pilot", "test", meter.TERRA, "high", 1000, 8192)
+        for _ in range(4)
+    ]
+    ledger.db.close()
+    audit = [{"tag": key} for key in keys[:3]]
+    processes = queue.Queue()
+
+    class Process:
+        def __init__(self):
+            self.lines = queue.Queue()
+            self.closed = threading.Event()
+            self.stdout = self
+
+        def __iter__(self):
+            while (line := self.lines.get()) is not None:
+                yield line
+
+        def emit(self, tag, provider):
+            r = receipt(provider)
+            row = {
+                "tag": tag,
+                "id": r["provider_id"],
+                "model": r["model"],
+                "effort": r["effort"],
+                "status": r["status"],
+                "usage": r["usage"],
+                "max_output_tokens": r["output_cap"],
+            }
+            self.lines.put(b"SUBROUTE_RECEIPT " + json.dumps(row).encode() + b"\n")
+
+        def poll(self):
+            return 0 if self.closed.is_set() else None
+
+        def terminate(self):
+            self.closed.set()
+            self.lines.put(None)
+
+        def wait(self):
+            return 0
+
+    def popen(command, **kwargs):
+        assert command[:3] == ["docker", "logs", "--follow"]
+        proc = Process()
+        processes.put(proc)
+        return proc
+
+    def await_paid(key):
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline:
+            db = meter.Ledger(path)
+            row = next(r for r in db.rows() if r["id"] == key)
+            db.db.close()
+            if row["paid"] is not None:
+                return
+            time.sleep(0.01)
+        pytest.fail("Receipt was not persisted before the simulated replacement")
+
+    monkeypatch.setattr(subroute.subprocess, "Popen", popen)
+    follower = subroute.ReceiptFollower(path, "2026-01-01T00:00:00Z", audit)
+    follower.start()
+    try:
+        first = processes.get(timeout=5)
+        first.emit(keys[0], "a")
+        first.emit(keys[3], "d")  # A different client's receipt is ignored.
+        await_paid(keys[0])
+        first.terminate()  # Simulate replacing the container and its log stream.
+        second = processes.get(timeout=5)
+        second.emit(keys[0], "a")  # Replay must be idempotent.
+        second.emit(keys[1], "b")
+        await_paid(keys[1])
+    finally:
+        follower.close()
+    db = meter.Ledger(path)
+    rows = {r["id"]: r for r in db.rows()}
+    db.db.close()
+    assert rows[keys[0]]["paid"] == rows[keys[1]]["paid"] == 338_500
+    assert rows[keys[2]]["paid"] is None and rows[keys[2]]["hold"] > 0
+    assert rows[keys[3]]["paid"] is None and rows[keys[3]]["hold"] > 0
+
+
+@pytest.mark.skipif(
+    os.environ.get("SPOT_ADVISOR_DOCKER_TEST") != "1",
+    reason="Set SPOT_ADVISOR_DOCKER_TEST=1 for the isolated Docker integration test",
+)
+def test_receipt_follower_with_real_container_replacement(tmp_path):
+    from eval.peer251 import subroute
+
+    path = tmp_path / "docker-ledger.db"
+    ledger = meter.Ledger(path)
+    keys = [
+        ledger.reserve("pilot", "isolated-test", meter.TERRA, "high", 1000, 8192)
+        for _ in range(3)
+    ]
+    ledger.db.close()
+    name = "spot-advisor-receipt-test-" + uuid4().hex[:12]
+    owned = False
+    follower = None
+
+    def launch(index, provider):
+        r = receipt(provider)
+        row = {
+            "tag": keys[index],
+            "id": r["provider_id"],
+            "model": r["model"],
+            "effort": r["effort"],
+            "status": r["status"],
+            "usage": r["usage"],
+            "max_output_tokens": r["output_cap"],
+        }
+        code = (
+            "import time; time.sleep(3); print("
+            + repr("SUBROUTE_RECEIPT " + json.dumps(row))
+            + ",flush=True); time.sleep(60)"
+        )
+        return subprocess.run(
+            [
+                "docker", "run", "--detach", "--pull=never", "--name", name,
+                "--label", "spot-advisor-receipt-test=true", "python:3.12-alpine",
+                "python", "-u", "-c", code,
+            ],
+            check=True,
+            capture_output=True,
+            encoding="utf-8",
+        ).stdout.strip()
+
+    def await_paid(key):
+        deadline = time.monotonic() + 15
+        while time.monotonic() < deadline:
+            db = meter.Ledger(path)
+            row = next(r for r in db.rows() if r["id"] == key)
+            db.db.close()
+            if row["paid"] is not None:
+                return row["paid"]
+            time.sleep(0.1)
+        pytest.fail("Receipt was not persisted by the Docker log follower")
+
+    try:
+        since = (datetime.now(timezone.utc) - timedelta(seconds=1)).isoformat()
+        first = launch(0, "a")
+        owned = True
+        follower = subroute.ReceiptFollower(
+            path, since, [{"tag": key} for key in keys], container=name
+        )
+        follower.start()
+        assert await_paid(keys[0]) == 338_500
+        subprocess.run(["docker", "rm", "--force", name], check=True, capture_output=True)
+        owned = False
+        second = launch(1, "b")
+        owned = True
+        assert first != second and await_paid(keys[1]) == 338_500
+        db = meter.Ledger(path)
+        last = next(r for r in db.rows() if r["id"] == keys[2])
+        db.db.close()
+        assert last["paid"] is None and last["hold"] > 0
+    finally:
+        try:
+            if follower is not None:
+                follower.close()
+        finally:
+            if owned:
+                subprocess.run(["docker", "rm", "--force", name], capture_output=True)
 
 
 def test_simultaneous_reservations_cannot_overrun_bucket(tmp_path, monkeypatch):

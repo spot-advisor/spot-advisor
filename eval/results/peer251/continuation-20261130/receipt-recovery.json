@@ -1,0 +1,153 @@
+{
+  "date": "2026-11-30",
+  "formal_families_assigned": 0,
+  "interrupted_pilot": {
+    "arm": "oracle",
+    "elapsed_seconds": 175.058,
+    "error": "RuntimeError: Subroute stream did not complete",
+    "named_verifier_results": 173,
+    "attempt_ids": [
+      "e611e7e013d849b683b4137a91fbba34",
+      "c9eb289c3ca542449749fbbacc60d3e7",
+      "ae6b0aa98dee4bdb88ce7714c1cac683",
+      "e53eea80516248a6acb2f6e3c1083469",
+      "1bbdf5be175943e29730748447b78ee4",
+      "caf6a9d1b11142bb920f815032848a4b",
+      "b3ff575d3049477fbf86d5d09f36d076",
+      "70febba2240e4e4bb44ca78724337b1e",
+      "c251457d1c7e4aaf92c539a7e7ecabe8",
+      "d0eec3c80a5744bfb2bcb28422bd279c",
+      "40df9ae5e6314cc889008b68584020f5",
+      "73678df2e8fc4d598786f6abed09d3f8",
+      "25dba61ea34b4760b2469ee35c34b2ab",
+      "a00f6164f6db4825841cdab42ca002e7"
+    ],
+    "unknown_receipts": 14,
+    "reserved_usd": 0.2949285
+  },
+  "advisor": {
+    "advice": "Verdict: ACCEPT continuous receipt capture as the safest next implementation, with durable reconciliation and holds for anything unmatched.\nDo: Start request-scoped log capture before each peer call; promptly persist and idempotently settle matched native receipts, then reconcile once more while retaining unmatched reservations.\nVerify: In a local test, recreate the shared container mid-call and assert that every emitted matched receipt is durably settled exactly once, while requests without receipts retain their holds.\nRisk: A receipt emitted but lost before the follower durably commits it could remain unresolved; do not run a formal episode until revised code, registration, and controls are checked.",
+    "receipt": {
+      "effort": "high",
+      "model": "gpt-6.1-terra",
+      "output_cap": 8192,
+      "provider_id": "resp_0c9f4af89a63752f016b0e0e08cb7c87d0b945f7cdc5a03f3e",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 412,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 192,
+        "output_tokens_details": {
+          "reasoning_tokens": 61
+        },
+        "total_tokens": 604
+      }
+    },
+    "usd": 0.001372
+  },
+  "isolated_docker_test": {
+    "test": "synthetic isolated Docker container replacement",
+    "recreated_distinct_container": true,
+    "settled_before_replacement": 200000,
+    "settled_after_replacement": 200000,
+    "missing_receipt_retains_hold": true,
+    "no_real_gateway_restarted": true,
+    "settlement_unit": "nano-USD in a synthetic ledger"
+  },
+  "live_permitted_model_check": {
+    "answer": "0",
+    "settled_before_context_exit": [
+      true
+    ],
+    "receipts": [
+      {
+        "settled": true,
+        "usd": 4.9e-05,
+        "provider_id": "resp_06753a456a98e1ff016b0e0eb0237487d09bcebe9c71b8ecf2",
+        "model": "gpt-6.1-terra",
+        "effort": "high",
+        "status": "completed"
+      }
+    ]
+  },
+  "advisor_followups": [
+    {
+      "status": "ok",
+      "advice": "Verdict: NEEDS_EVIDENCE — replacement testing supports the repair, but the excerpt does not establish that real native receipts settle correctly or that the missing pilot is disjoint.\nDo: Confirm the missing pilot’s scope, then run a controlled native-receipt check without formal assignment; retain the interrupted Oracle episode and all unknown holds.\nVerify: A matching real native receipt settles exactly once through replacement and exit reconciliation; unreported costs remain unknown, including Oracle’s 14 receipts and $0.2949285 in holds. Before formal assignment, check the modified registration and controls.\nRisk: The truncated test result leaves the treatment of the unreported attempt uncertain.",
+      "receipt": {
+        "effort": "high",
+        "model": "gpt-6.1-terra",
+        "output_cap": 8192,
+        "provider_id": "resp_006e0fffbb8c83cf016b0e0f5cfb8887d08a9294ea2ee45055",
+        "status": "completed",
+        "usage": {
+          "input_tokens": 387,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 199,
+          "output_tokens_details": {
+            "reasoning_tokens": 60
+          },
+          "total_tokens": 586
+        }
+      },
+      "usd": 0.001382
+    },
+    {
+      "status": "invalid_advice",
+      "advice": "Verdict: NEEDS_EVIDENCE: Callback replay supports receipt recovery, but the cut excerpt does not establish the scope or safeguards of a separate cost-forecast pilot.\nDo: Review the complete pilot proposal and receipt-format evidence; retain the interrupted Oracle episode, all 14 unknown receipts, and the $0.2949285 reservation.\nVerify: Confirm the proposed pilot’s scope and controls, including its exclusion from formal assignment, against the full evidence.\nRisk Formal: assignment must remain blocked until registration is frozen, controls pass, a forecast is available, and separate authorization is granted.",
+      "receipt": {
+        "effort": "high",
+        "model": "gpt-6.1-terra",
+        "output_cap": 8192,
+        "provider_id": "resp_00739ce4c7ec8d55016b0e0faa893087d0801f2ea24731a031",
+        "status": "completed",
+        "usage": {
+          "input_tokens": 387,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 183,
+          "output_tokens_details": {
+            "reasoning_tokens": 60
+          },
+          "total_tokens": 570
+        }
+      },
+      "usd": 0.001302
+    }
+  ],
+  "live_native_replay": {
+    "test": "real native receipt metadata replayed through isolated Docker replacement",
+    "native_row_sha256": "54e7e49668df76a289b2ee6f2e49634c170fb6c83757ef03c69b7060a0347c20",
+    "distinct_containers": true,
+    "matching_original_receipt": true,
+    "idempotent_after_replacement_and_final_reconciliation": true,
+    "unreported_reservation_retained": true,
+    "shared_gateway_restarted": false
+  },
+  "pilot_scope_check": {
+    "excluded_from_registered_repair_source": true,
+    "registered_repair_source_sha256": "cb02c213b1bdf198af2366a9b2e4de9137f939967f6b40c21bb742ea7282215a",
+    "confirmation_manifest_unblinded": false,
+    "confirmation_commitment_verified_as_bytes": true
+  }
+}

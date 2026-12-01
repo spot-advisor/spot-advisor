@@ -27,6 +27,8 @@ uv venv --python 3.13 eval/runs/peer251/pal-venv
 
 Install `mcp>=1.19,<2` and PAL's own `requirements.txt` in the PAL environment. Install the MCP client library in the driving Python environment for live PAL calls. Put each peer's home and session data outside the participant checkout. The harness writes only to its ignored run directory. Its local bridge forwards generations to Subroute, adds a per-attempt receipt tag, bounds output, and reserves the applicable USD amount in SQLite. The gateway's native terminal callback records provider model, effort, ID, cap and token counts. Missing evidence retains its reservation.
 
+The bridge follows gateway receipt logs throughout each client session and settles matching receipts immediately, then reconciles again on exit. The follower reconnects if the container is replaced; it does not fabricate a receipt if a log disappears before capture. An interrupted pilot and its outstanding holds are documented in the collection recovery plan. To test replacement without touching the shared gateway, preinstall `python:3.12-alpine` and opt in to `tests/test_peer251.py::test_receipt_follower_with_real_container_replacement` by setting `SPOT_ADVISOR_DOCKER_TEST=1`.
+
 Oracle's pinned CLI accepts the chosen model through a recognized profile and its local `apiModel` override. The bridge rejects an outbound request whose model differs from the registered route, and the native receipt records the effective model.
 
 ## Sources, graders and pilots

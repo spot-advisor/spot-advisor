@@ -10,4 +10,8 @@ The [release review](rc2-advisor-review.json) contains the three Terra Advisor r
 
 The earlier release candidate's routing guidance was corrected in both public releases after the model-policy change. The [correction receipt](routing-correction-20261130.json) records the before and after body hashes; the historical benchmark observations remain intact.
 
+An interrupted Oracle pilot exposed a gateway-log recovery gap. Its 14 unresolved receipts retain $0.2949285 in reservations. The [recovery record](receipt-recovery.json) contains the Advisor decision, an isolated Docker replacement test and a live receipt captured before its client session closed.
+
+The [revised registration](registration-receipt-recovery.json) pins the receipt collector and recovery plan. The original split commitments are unchanged and the confirmation assignment remains sealed.
+
 No formal family has been scored. The pilot forecast is incomplete, and the independent confirmation split remains sealed.
