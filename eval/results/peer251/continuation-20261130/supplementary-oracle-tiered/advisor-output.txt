@@ -1,0 +1,18 @@
+Treat `old` as **`recent` with the final tid order reversed before pagination**. Keep the existing sorted-set reads and comparators.
+
+In `src/topics/sorted.js`, normalize the sort at the start of `Topics.getSortedTopics`, without mutating the caller’s options:
+
+```js
+Topics.getSortedTopics = async function (options) {
+	const oldestFirst = options.sort === 'old';
+	const params = oldestFirst ? { ...options, sort: 'recent' } : options;
+
+	// Keep the existing candidate selection, filtering, and sortTids call.
+	// Once tids is in its final order, hand it to getTopics:
+	return await getTopics(oldestFirst ? tids.slice().reverse() : tids, params);
+};
+```
+
+This makes the global, tag, and category paths use the same indexes and select the same candidates as `recent`. Reversing **after** `sortTids` also covers the all-time global fast path, where no comparator runs. Unlike negating `sortRecent`, reversing produces the exact inverse even when topics share a `lastposttime`.
+
+Leave the field fetch and `getTopics` slicing unchanged. Because reversal happens before slicing, `start` and `stop` apply to the oldest-first list, and `stop: -1` returns all remaining candidates within the existing query limits. Ascending sorted-set reads would change *which* topics are selected when a read is capped, rather than just reversing their order.

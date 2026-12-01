@@ -1,0 +1,33 @@
+{
+  "revision": "human-workflow-f45d991e19b2",
+  "plan_sha256": "f45d991e19b2bd4593c814057d2ff3c5866358d757e2e27c91cb982cc16578b6",
+  "candidate_commit": "c1fe73f8a74d7d8d8bbdf742760be221e01f1f7d",
+  "packet_sha256": "4d682c33d29d6026ca1f40d03f9c52bb4c24f5fccb61f23cafa4a452d6985e26",
+  "verdict": "ACCEPT",
+  "advice": "Verdict: ACCEPT — approve the human-workflow plan and frozen packet for pre-collection use. The labeled Codex example shows how an engineer delegates a repository repair and receives a verified result or exception without a required UI step.\nDo: Luna should run the packet’s `oracle-tiered` repair case after checking the packet digest, advisor route and available budget.\nVerify: Require packet SHA256 `4d682c33d29d6026ca1f40d03f9c52bb4c24f5fccb61f23cafa4a452d6985e26` and the Sol High route for `oracle-tiered`. Keep paid costs, open holds and new commitments within $15. Record the outcome in `episode.json` and `grade.json` with settled receipts, or report the exception.\nRisk: The prior 173 tests and 20 settled receipts establish neither human time saved nor a 90% automation rate. Count handoff-free cases only when handoff status is recorded.",
+  "receipt": {
+    "effort": "high",
+    "model": "gpt-6.2-astra",
+    "output_cap": 8192,
+    "provider_id": "resp_07e9f0f8f56e3258016b0e27d9503087d0b9932ebee0556848",
+    "status": "completed",
+    "usage": {
+      "input_tokens": 1205,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 520,
+      "output_tokens_details": {
+        "reasoning_tokens": 308
+      },
+      "total_tokens": 1725
+    }
+  },
+  "usd": 0.03044,
+  "scope": "Human workflow and two remaining forecast pilots; no human time or 90% claim is established."
+}

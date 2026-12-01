@@ -1,0 +1,17 @@
+{
+  "base_commit": "c1fe73f8a74d7d8d8bbdf742760be221e01f1f7d",
+  "source_sha256_lf": {
+    "eval/peer251/report.py": "1fb82ab28f03caf112f97c70563d3937d783baf3e1c51b8391c35336dbb9ebe0",
+    "eval/peer251/delivery.py": "db74c89219448ca4c0650e487d9faefe0bc39e52ccaca6cacb7517bce8d40035",
+    "eval/peer251/subroute.py": "3da6eca10f43b1c780c46cfc1ab7313cb4e6b5245ea1e2f39beefa09f5f2ad28",
+    "eval/peer251/meter.py": "f948e62af8833a82785ddc7b2bc8fb27daed7bd31fc31880120a1098c3fb0055",
+    "eval/peer251/study.py": "bf3482f64fc7e1b7be71cc4f9b651c2a83622602669e8f591d6f491d6d4c748f",
+    "docs/plans/spot-advisor-2.5.1-incomplete-recovery.md": "6010e54d09cdb279a9c51db4331be8cb53f41adfc0d8daa98e271dd7de4f91b4"
+  },
+  "artifact_sha256": {
+    "pilot.json": "d7e296b507d81f51a61b9a38cada55983d82d1458af4663dc6704416013d6cf6",
+    "summary.json": "41b21b1ce098745b49f1ad462e1d932444d00dedcc08660db33a9440a0f9042b",
+    "controls.json": "da3d49387980d0df8bdec05129e61076d9f613d86c77a37334a7b8b37f4bb42c"
+  },
+  "scope": "Pre-formal pilot snapshot; not a model-quality or human-time conclusion."
+}

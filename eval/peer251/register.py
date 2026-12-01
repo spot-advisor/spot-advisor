@@ -9,9 +9,11 @@ import random
 import subprocess
 from pathlib import Path
 
+from .delivery import DELIVERY_POLICY
 from .meter import ASTRA, LUNA, POLICY_MODELS, ROOT
 from .score import CORE
 from .sources import BANK, cases
+from .subroute import LUNA_CAP
 
 SEED = 251
 REVISION = "66f92766bba642462d4bbe5479e83f91f9211862"
@@ -121,6 +123,8 @@ def materialize(source, sources, images, output):
         ROOT / "docs/plans/spot-advisor-2.5.1-benchmark.md",
         ROOT / "docs/plans/spot-advisor-2.5.1-collection-recovery.md",
         ROOT / "docs/plans/spot-advisor-2.5.1-astra-parity-amendment.md",
+        ROOT / "docs/plans/spot-advisor-2.5.1-human-workflow-amendment.md",
+        ROOT / "docs/plans/spot-advisor-2.5.1-incomplete-recovery.md",
         ROOT / "skills/advisor/scripts/ask_expert.py",
         ROOT / "skills/advisor/SKILL.md",
         ROOT / "eval/run.py",
@@ -132,6 +136,8 @@ def materialize(source, sources, images, output):
         "executor_model": LUNA,
         "advisor_model": ASTRA,
         "policy_models": POLICY_MODELS,
+        "executor_output_ceiling": LUNA_CAP,
+        "delivery_policy": DELIVERY_POLICY,
         "families": 64,
         "primary_episodes": 192,
         "secondary_episodes": 36,

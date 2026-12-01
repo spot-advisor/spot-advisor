@@ -1,0 +1,7 @@
+{
+  "candidate_commit": "c1fe73f8a74d7d8d8bbdf742760be221e01f1f7d",
+  "previous_candidate_commit": "55627ebd51586280c6ac149432d223071c3c7824",
+  "previous_packet_sha256": "33bfe80b500546bf7bbec85609c1c781223fb0151d455aca3cc0ccc366c5e15e",
+  "completed_spot_pilot_receipts_sha256": "e00de6d29a5c9bb1a55b3d927344432c4c8e7bf1f09ff8b5b485830b09a84ced",
+  "completed_spot_pilot_grade_sha256": "d644ed2c906309b71e4ecedcc327e825646aca2778b8ae4a132b42e9d345a8ca"
+}

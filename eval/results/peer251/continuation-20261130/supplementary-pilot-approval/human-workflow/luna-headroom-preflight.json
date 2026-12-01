@@ -1,0 +1,35 @@
+{
+  "base_commit": "c1fe73f8a74d7d8d8bbdf742760be221e01f1f7d",
+  "source_sha256_lf": {
+    "eval/peer251/subroute.py": "3da6eca10f43b1c780c46cfc1ab7313cb4e6b5245ea1e2f39beefa09f5f2ad28",
+    "eval/peer251/clients.py": "1676d671ba290611ccae0f43a575c655fb9ba9b3c8c76b1eb792c5ad664bc2ca",
+    "eval/peer251/meter.py": "f948e62af8833a82785ddc7b2bc8fb27daed7bd31fc31880120a1098c3fb0055",
+    "docs/plans/spot-advisor-2.5.1-incomplete-recovery.md": "6010e54d09cdb279a9c51db4331be8cb53f41adfc0d8daa98e271dd7de4f91b4"
+  },
+  "answer": "`len([])` is `0` — an empty list has no elements.",
+  "receipt": {
+    "effort": "max",
+    "model": "gpt-6-luna",
+    "output_cap": 32768,
+    "provider_id": "resp_017e0cc6d69ba42f016b0e3130c2d887d09ea42e678797a906",
+    "status": "completed",
+    "usage": {
+      "input_tokens": 23,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 44,
+      "output_tokens_details": {
+        "reasoning_tokens": 22
+      },
+      "total_tokens": 67
+    }
+  },
+  "usd": 2.43e-05,
+  "scope": "One live route and ceiling check; not a model-quality or formal-study result."
+}

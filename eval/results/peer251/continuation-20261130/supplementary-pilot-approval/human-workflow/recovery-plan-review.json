@@ -1,0 +1,31 @@
+{
+  "revision": "recovery-plan-6010e54d09cd",
+  "plan_sha256": "6010e54d09cdb279a9c51db4331be8cb53f41adfc0d8daa98e271dd7de4f91b4",
+  "verdict": "ACCEPT",
+  "advice": "Verdict: ACCEPT — approve the plan and checks for `recovery-plan-6010e54d09cd`, not an implementation or tier promotion. The labeled Codex example serves the engineer’s repair workflow without requiring a UI, preserves the timed passing-patch endpoint, and makes no human-time or 90% savings claim.\nDo: Luna should implement the registered archive replay as the first regression test, without redispatching a paid request.\nVerify: Replay must report patch passed, terminal incomplete, not submitted, not delivered, 24 settled receipts, and no formal score. Test incomplete and failed terminals without partial tool execution or automatic retry; check full-ceiling reservations, retained unknown holds, and blocked unfunded dispatches. Score delivery separately: only a timely passing patch with a clean terminal and explicit submission qualifies.\nRisk: The higher ceiling can increase holds and cost without ensuring completion. Preregister any recovery pilot before collection; do not promote a tier without matched delivery evidence.",
+  "receipt": {
+    "effort": "high",
+    "model": "gpt-6.2-astra",
+    "output_cap": 8192,
+    "provider_id": "resp_08f3dbb9890b8ea5016b0e2d7cf95487d0914f86cde75e4bb7",
+    "status": "completed",
+    "usage": {
+      "input_tokens": 1040,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 292,
+      "output_tokens_details": {
+        "reasoning_tokens": 89
+      },
+      "total_tokens": 1332
+    }
+  },
+  "usd": 0.02,
+  "scope": "Recovery plan only; implementation, final QA and recovery pilot authorization remain pending."
+}

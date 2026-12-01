@@ -1,0 +1,82 @@
+{
+  "revision": "incomplete-64d678b31550",
+  "verdict": "ACTION",
+  "advice": "Verdict: ACTION — Plan Candidate A before another pilot. It addresses delivery and scoring without treating a passing patch as a completed assignment or making Astra the routine fallback.\nDo: Luna should prepare one recovery change set: separate patch, terminal, and submission status; report incomplete attempts; reserve budget before dispatch at the proposed higher Max cap; and recompute the cost and capacity forecast.\nVerify: Replay the registered receipt locally through the reporter: show `patch passed`, `incomplete`, `submitted=false`, and no formal score. Retain all 24 settlements without retry. Test that insufficient budget blocks dispatch, then preregister a new pilot with its cap, budget, delivery criteria, and advisor routing that reserves Astra for critical cases.\nRisk: Output reached 8192/8192, but the gateway did not establish why the stream ended. More headroom may raise holds and costs without fixing submission; this pilot establishes no advisor-tier quality result.",
+  "advisor_receipt": {
+    "effort": "high",
+    "model": "gpt-6.2-astra",
+    "output_cap": 8192,
+    "provider_id": "resp_0bde577fffc38313016b0e2c8eb3cc87d0a6589135bdc1ed1c",
+    "status": "completed",
+    "usage": {
+      "input_tokens": 666,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 194,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 860
+    }
+  },
+  "advisor_usd": 0.013088,
+  "endpoint_verdict": "ACTION",
+  "endpoint_advice": "Verdict: ACTION — Register Option A. Keep the existing repair endpoint for comparability, but require delivered success as a separate quality gate when selecting an advisor tier.\nDo: Before any formal run, have Luna register the same rules for every arm: repair success means a passing patch within the time limit; delivered success additionally requires a clean terminal exit and confirmed submission. Record patch, terminal and submission status separately.\nVerify: Luna should compare the registration with the existing endpoint and score the pilot from its test, timing, terminal and submission records. Passing tests count toward repair success only if timely; the terminal error and absent submission rule out delivered success.\nRisk: The pilot does not establish when Astra is needed. That trigger requires formal comparisons across tiers using both outcomes.",
+  "endpoint_receipt": {
+    "effort": "high",
+    "model": "gpt-6.2-astra",
+    "output_cap": 8192,
+    "provider_id": "resp_0096c6d5bffc1188016b0e2ceb965087d0810a955dd15ee037",
+    "status": "completed",
+    "usage": {
+      "input_tokens": 531,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 423,
+      "output_tokens_details": {
+        "reasoning_tokens": 265
+      },
+      "total_tokens": 954
+    }
+  },
+  "endpoint_advisor_usd": 0.021168,
+  "incomplete_receipt": {
+    "effort": "max",
+    "model": "gpt-6-luna",
+    "output_cap": 8192,
+    "provider_id": "resp_08f6b4c1b0b98517016b0e2b44269887d0a5131ba2522e7a3f",
+    "status": "incomplete",
+    "usage": {
+      "input_tokens": 35112,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 8192,
+      "output_tokens_details": {
+        "reasoning_tokens": 1534
+      },
+      "total_tokens": 43304
+    }
+  },
+  "incomplete_usd": 0.0076072,
+  "episode_sha256": "64d678b31550ab20379082975fc0db174695b750081ceabff8dfcce090e946b9",
+  "gateway_matched_log_sha256": "f5c545f286e214cbf58a582c7ee35e12d42677736e702eb98d705291eccd6118",
+  "scope": "Recovery decision only; a new plan, checks and separate authorization are required before another pilot."
+}

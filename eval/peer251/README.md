@@ -9,6 +9,14 @@ python -B -m eval.peer251.report
 python -B -m pytest -q -p no:cacheprovider tests/test_peer251.py
 ```
 
+Approved pilot input bytes are also packaged for offline integrity replay. Pass the installed R&D workflow checker's path; the command reconstructs the bytes in a temporary directory and does not call a model:
+
+```sh
+python -B -m eval.peer251.replay_frozen_bundle eval/results/peer251/continuation-20261130/calibration-astra-approval/frozen-inputs.json --checker <rd-workflow>/scripts/study_integrity.py
+```
+
+The output reports the packet hashes, frozen artifact counts and, when included, reconciled assignment counts. A checksum mismatch, unsafe archive path or failed integrity check returns an error. The bundles contain only the disjoint public pilots, not the sealed confirmation assignment.
+
 ## Real clients
 
 Install the Oracle package in the ignored study directory. Clone the named sources to the matching subdirectories of `eval/runs/peer251/` and check out their registered revisions. The clients check revisions before running. For Second Opinion, the runner sends a blind task and patch to the installed Claude Code counterpart, then requires a shell action and a nonempty review summary before submission. The retained trace supports review of whether the findings were actually checked. The earlier release's counterpart-style pilot did not enforce those steps.
@@ -60,3 +68,7 @@ Episodes and Docker controls take a shared nonblocking study lock. An unqualifie
 Before moving to another formal arm, the runner checks the action trace, that every recorded dispatch has a settled, correctly routed provider receipt and that no dispatch is missing from the episode. An unknown receipt stops the family until it is reconciled; resuming uses the saved episode rather than dispatching it again.
 
 The amended cost forecast excludes interrupted or unclosed pilots and requires completed native receipts on the registered model and effort. Their known costs and outstanding holds remain in the full pilot ledger even when the episode cannot supply a forecast cell. For each advisor cell, the estimate adds five times the higher of its compulsory-consultation calibration and its full observed pilot advisor spend to the pilot total. Astra forecasts require Astra calibrations for fixed arms and Sol calibrations for policy arms, because the assigned policy decisions include both Terra and the higher-priced Sol tier. This deliberately double-counts observed consultations and remains an estimate, not a guaranteed ceiling.
+
+The [incomplete-response recovery plan](../../docs/plans/spot-advisor-2.5.1-incomplete-recovery.md) retains the original timed patch endpoint and reports clean, submitted delivery separately. A Luna Max executor now reserves a 32,768-token output ceiling before dispatch; a conflicting explicit ceiling is rejected rather than silently changed. Terminal incomplete or failed events do not execute partial tool calls or trigger an automatic retry. New forecast exports add an explicit allowance for additional executor output across the observed call count. More calls or different inputs can still exceed that estimate; the live ledger enforces the actual bucket limits.
+
+New primary reports include delivery outcomes and recorded handoff information separately from the original patch-based gates. The main delivery report is sealed before confirmation. `eval.peer251.delivery.paired_delivery_gate` compares a caller-supplied, registered family set and leaves missing outcomes or an absent successful baseline unresolved. A no-loss result describes only that matched sample; selecting a tier still requires a separately registered, sufficiently powered comparison and review. Human monitoring and time saved remain unmeasured unless captured independently.

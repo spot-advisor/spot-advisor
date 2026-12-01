@@ -10,8 +10,9 @@ import random
 from collections import Counter
 from pathlib import Path
 
+from .delivery import delivery_fields, delivery_summary, paired_delivery_gate
 from .meter import ASTRA, LUNA, SCALE, charge
-from .subroute import RAW_ID
+from .subroute import LUNA_CAP, RAW_ID
 
 CORE = ("solo", "spot", "oracle")
 METRICS = ("total_usd", "advisor_tokens", "advisor_usd")
@@ -190,6 +191,7 @@ def score(roster, episodes, receipts, evidence_dir):
         if hashlib.sha256(output.read_bytes()).hexdigest() != e["output_sha256"]:
             raise ValueError("Submitted artifact differs from the blind grade")
         total = tokens = frontier = executors = advisors = 0
+        native_receipts = []
         for attempt in e["attempts"]:
             log = ledger[attempt]
             if attempt in spent or (log["family"], log["arm"]) != key:
@@ -203,9 +205,12 @@ def score(roster, episodes, receipts, evidence_dir):
             if receipt["provider_id"] in ids:
                 raise ValueError("Duplicated provider ID")
             ids.add(receipt["provider_id"])
+            native_receipts.append(receipt)
             model = receipt["model"]
             if (model, receipt["effort"]) not in {(LUNA, "max"), (ASTRA, "high")}:
                 raise ValueError("Unmatched primary route")
+            if model == LUNA and receipt.get("output_cap") != LUNA_CAP:
+                raise ValueError("Executor receipt differs from the registered output ceiling")
             amount = charge(model, receipt["usage"])
             total += amount
             if model == ASTRA:
@@ -222,6 +227,19 @@ def score(roster, episodes, receipts, evidence_dir):
             or not 0 <= e["opportunities"] <= 5
         ):
             raise ValueError("Invalid executor/advisor dispatch or opportunity count")
+        if "artifact_passed" in e and (type(e["artifact_passed"]) is not bool or e["artifact_passed"] != grade["success"]):
+            raise ValueError("Artifact outcome differs from its blind grade")
+        if family["domain"] == "repair" and "patch_passed" in e and (type(e["patch_passed"]) is not bool or e["patch_passed"] != grade["success"]):
+            raise ValueError("Patch outcome differs from its blind grade")
+        if e.get("terminal_provider_id") and e["terminal_provider_id"] not in {r["provider_id"] for r in native_receipts}:
+            raise ValueError("Terminal provider ID is absent from the settled receipts")
+        delivery = delivery_fields(
+            {**e, "observed_grade": success, "artifact_passed": grade["success"],
+             "patch_passed": grade["success"] if family["domain"] == "repair" else None},
+            native_receipts,
+        )
+        if "delivered_success" in e and (type(e["delivered_success"]) is not bool or e["delivered_success"] != delivery["delivered_success"]):
+            raise ValueError("Delivered outcome differs from terminal, submission or grade evidence")
         rows.append(
             {
                 **family,
@@ -232,6 +250,7 @@ def score(roster, episodes, receipts, evidence_dir):
                 "total_usd": total / SCALE,
                 "advisor_tokens": tokens,
                 "advisor_usd": frontier / SCALE,
+                **delivery,
             }
         )
     if seen_cells != expected or spent != set(ledger):
@@ -266,9 +285,20 @@ def score(roster, episodes, receipts, evidence_dir):
                             Counter(r["first_action"] for r in arm_rows)
                         ),
                     }
+    delivery = {}
+    for split in ("main", "confirmation"):
+        group = [row for row in rows if row["split"] == split]
+        assigned = sorted({row["family"] for row in group})
+        delivery[split] = {
+            "outcomes": delivery_summary(group, CORE),
+            "spot_vs_solo": paired_delivery_gate(group, "spot", "solo", assigned),
+            "spot_vs_oracle": paired_delivery_gate(group, "spot", "oracle", assigned),
+            "scope": "Matched observations only; tier selection needs its own registered comparison.",
+        }
     return {
         "results": results,
         "strata": strata,
+        "delivery": delivery,
         "passed_primary_gates": all(r["pass"] for r in results.values()),
         "episodes": rows,
     }

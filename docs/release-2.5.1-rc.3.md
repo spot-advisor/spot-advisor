@@ -21,6 +21,8 @@ These [registered calibration records](../eval/results/peer251/continuation-2026
 
 A separate [tiered Spot NodeBB pilot](../eval/results/peer251/continuation-20261130/supplementary-spot-tiered/README.md) passed 173 upstream tests for $0.04697646 with one Sol consultation. Human time saved and supervision were not measured; this pilot does not establish a matched quality advantage.
 
+The corresponding [tiered Oracle pilot](../eval/results/peer251/continuation-20261130/supplementary-oracle-tiered/README.md) also passed 173 tests for $0.04626144. Spot used 1,858 advisor tokens and Oracle 3,076; these single-run figures do not establish a general winner. A separate [Second Opinion attempt](../eval/results/peer251/continuation-20261130/supplementary-pilot-approval/human-workflow/incomplete-run/README.md) produced a passing patch but ended incomplete before submission. The candidate now reports patch quality and delivered success separately, reserves a 32,768-token Luna Max output ceiling, and retains the interrupted attempt. A separately approved recovery pilot and final QA remain open.
+
 No formal family has been scored. The registered 64-family comparison, independent confirmation, peer reconciliation and population-level quality and cost claims remain open. This candidate does not establish a general winner. The latest stable release remains v2.4.0 until the registered gates pass.
 
 ## 中文说明
@@ -32,3 +34,5 @@ No formal family has been scored. The registered 64-family comparison, independe
 真实预检已验证五种对照路径使用 Astra High、执行端使用 Luna Max；完整 Second Opinion 后续处理仍待验证。64 个正式任务族尚未评分，独立确认集继续封存。当前仍是候选版，正式排名和稳定版发布须等待登记的质量、成本与复核门槛。[预检回执](../eval/results/peer251/continuation-20261130/preflight-astra.json)
 
 另一个 tiered Spot 的 NodeBB 试点通过了 173 项上游测试，费用为 $0.04697646；人工耗时和监督次数尚未测量，不能据此声称省下多少人工工作量。[试点回执](../eval/results/peer251/continuation-20261130/supplementary-spot-tiered/README.md)
+
+同任务的 tiered Oracle 试点也通过 173 项测试，费用为 $0.04626144；Spot 和 Oracle 分别使用 1,858 和 3,076 个顾问 token。Second Opinion 的一次尝试虽然补丁通过测试，但在提交前中断。候选版现分别记录补丁结果和实际交付，并为 Luna Max 预留 32,768 个输出 token；恢复试点和最终验收仍待完成。[Oracle 回执](../eval/results/peer251/continuation-20261130/supplementary-oracle-tiered/README.md) · [中断记录](../eval/results/peer251/continuation-20261130/supplementary-pilot-approval/human-workflow/incomplete-run/README.md)

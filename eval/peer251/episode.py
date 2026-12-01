@@ -11,7 +11,7 @@ import time
 from contextlib import ExitStack
 from pathlib import Path
 
-from .clients import VENDOR, consult, responses
+from .clients import VENDOR, TerminalResponseError, consult, responses
 from .meter import ASTRA, LUNA, POLICY_MODELS, ROOT
 from .serial import serial_evaluation
 from .sources import CACHE, Index, cases, snapshot, verify
@@ -155,6 +155,8 @@ def execute(
     answer = None
     wall = 300 if src else 900
     error = None
+    terminal_status = "unknown"
+    terminal_reason = terminal_provider_id = None
     n_advice = 0
     review_received = False
     review_checked = False
@@ -241,9 +243,15 @@ def execute(
                         domain, name != "solo" and n_advice < 5, review_received
                     ),
                 )
+                terminal_status = "completed"
             except Exception as exc:
                 error = type(exc).__name__ + ": " + str(exc)[:160]
+                terminal_status = exc.status if isinstance(exc, TerminalResponseError) else "error"
+                if isinstance(exc, TerminalResponseError):
+                    terminal_reason, terminal_provider_id = exc.reason, exc.provider_id
                 break
+            dispatches_before = None
+            interrupted = False
             try:
                 act = action(reply)
                 kind = act["action"]
@@ -272,6 +280,7 @@ def execute(
                         review_checked = True
                 elif kind == "consult" and name != "solo" and n_advice < 5:
                     n_advice += 1
+                    dispatches_before = sum("tag" in item for item in advcalls)
                     prompt = (
                         goal
                         + "\nQuestion: "
@@ -382,11 +391,24 @@ def execute(
                 subprocess.SubprocessError,
             ) as exc:
                 result = {"action_error": str(exc)[:550]}
+                if isinstance(exc, TerminalResponseError) or (
+                    dispatches_before is not None
+                    and sum("tag" in item for item in advcalls) > dispatches_before
+                ):
+                    error = type(exc).__name__ + ": " + str(exc)[:160]
+                    terminal_status = exc.status if isinstance(exc, TerminalResponseError) else "error"
+                    if isinstance(exc, TerminalResponseError):
+                        terminal_reason, terminal_provider_id = exc.reason, exc.provider_id
+                    interrupted = True
             event = {"action": act, "observation": result}
             journal.append(event)
             transcript.append(event)
             write(folder / "actions.json", journal)
+            if interrupted:
+                break
         elapsed = time.monotonic() - started
+        if answer is None and error is None and elapsed >= wall:
+            terminal_status = "timeout"
         if src:
             output = json.dumps(
                 answer or {}, sort_keys=True, ensure_ascii=False
@@ -432,7 +454,14 @@ def execute(
             (folder / "grade.json").read_bytes()
         ).hexdigest(),
         "success": bool(accepted and elapsed <= wall),
+        "artifact_passed": bool(accepted),
+        "patch_passed": bool(accepted) if not src else None,
+        "terminal_status": terminal_status,
+        "terminal_reason": terminal_reason,
+        "terminal_provider_id": terminal_provider_id,
         "submitted": answer is not None,
+        "delivered_success": bool(accepted and elapsed <= wall and answer is not None and error is None and terminal_status == "completed"),
+        "human_handoff": None,
         "error": error,
         "verdict": verdict,
     }
@@ -477,6 +506,13 @@ def main():
                 for k in (
                     "arm",
                     "success",
+                    "artifact_passed",
+                    "patch_passed",
+                    "terminal_status",
+                    "terminal_reason",
+                    "submitted",
+                    "delivered_success",
+                    "human_handoff",
                     "verdict",
                     "opportunities",
                     "elapsed_seconds",

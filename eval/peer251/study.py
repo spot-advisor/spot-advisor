@@ -12,12 +12,13 @@ from uuid import uuid4
 
 from .clients import VENDOR
 from .controls import repair_controls_pass
+from .delivery import DELIVERY_POLICY, delivery_fields, delivery_summary, paired_delivery_gate
 from .episode import PILOT_REPAIR, execute, write
 from .meter import ASTRA, BUCKETS, LUNA, POLICY_MODELS, ROOT, SCALE, Ledger, charge
 from .register import sha
 from .score import CORE, contrast, qualified_grade
 from .serial import serial_evaluation
-from .subroute import RAW_ID
+from .subroute import LUNA_CAP, RAW_ID
 
 
 def load(path):
@@ -103,6 +104,8 @@ def proof(lock, approval, split):
     if (
         (reg.get("executor_model"), reg.get("advisor_model")) != (LUNA, ASTRA)
         or reg.get("policy_models") != POLICY_MODELS
+        or reg.get("executor_output_ceiling") != LUNA_CAP
+        or reg.get("delivery_policy") != DELIVERY_POLICY
     ):
         raise ValueError("Registration does not match the matched model routes")
     data = load(approval)
@@ -125,8 +128,11 @@ def proof(lock, approval, split):
     for name in ("pilot.json", "controls.json"):
         if sha((evidence / name).read_bytes()) != data["controls"].get(name):
             raise ValueError("Changed control or pilot evidence")
-    if load(evidence / "pilot.json").get("forecast_advisor_model") != ASTRA:
-        raise ValueError("Pilot forecast uses a different advisor model")
+    pilot = load(evidence / "pilot.json")
+    if (pilot.get("forecast_advisor_model") != ASTRA
+            or pilot.get("delivery_reporting_version") != 1
+            or pilot.get("executor_output_ceiling") != LUNA_CAP):
+        raise ValueError("Pilot forecast uses a different model, delivery schema or executor ceiling")
     controls = load(evidence / "controls.json")
     lookups = controls["controls-lookup"]
     repair = controls["controls-pilot"]
@@ -212,6 +218,15 @@ def selected_grade(folder, episode, family):
     adjusted["success"] = grade["success"] and episode["elapsed_seconds"] <= (
         300 if family["domain"] == "lookup" else 900
     )
+    if "artifact_passed" in adjusted:
+        adjusted["artifact_passed"] = grade["success"]
+    if "patch_passed" in adjusted:
+        adjusted["patch_passed"] = grade["success"] if family["domain"] == "repair" else None
+    if "delivered_success" in adjusted:
+        adjusted["delivered_success"] = bool(
+            adjusted["success"] and adjusted.get("submitted") is True
+            and adjusted.get("error") is None and adjusted.get("terminal_status") == "completed"
+        )
     return chosen, adjusted, qualified_grade(grade, adjusted, family)
 
 
@@ -243,6 +258,7 @@ def require_episode_receipts(bucket, family, arm, episode, advisor_model):
             or receipt.get("model") != row["model"]
             or receipt.get("effort") != row["effort"]
             or receipt.get("provider_id") != row["provider_id"]
+            or (role == "executor" and receipt.get("output_cap") != LUNA_CAP)
             or not RAW_ID.fullmatch(receipt.get("provider_id", ""))
             or receipt.get("status") not in {"completed", "incomplete", "failed"}
             or charge(receipt["model"], receipt["usage"]) != row["paid"]
@@ -265,6 +281,11 @@ def require_episode_receipts(bucket, family, arm, episode, advisor_model):
 
 def require_episode_trace(folder, episode):
     trace = load(folder / "actions.json")
+    if (
+        trace == [] and episode.get("first_action") == "" and episode.get("opportunities") == 0
+        and episode.get("error") and episode.get("terminal_status") in {"incomplete", "failed", "error"}
+    ):
+        return
     if (
         not isinstance(trace, list)
         or not trace
@@ -299,6 +320,8 @@ def run_family(lock, approval, split, family, source, secondary):
             )
         if episode.get("closed") is not True or episode.get("arm") != arm:
             raise ValueError("Cannot continue from an incomplete assigned episode")
+        if episode.get("error") and episode.get("terminal_status") not in {"incomplete", "failed", "error", "timeout"}:
+            raise ValueError("Cannot continue from an uncertain terminal outcome")
         selected_grade(folder, episode, row)
         require_episode_trace(folder, episode)
         advisor_model = (
@@ -380,7 +403,8 @@ def seal(lock, approval):
                 or not episode["attempts"]
             ):
                 raise ValueError("Cannot seal an incomplete main episode")
-            grade, _, success = selected_grade(folder, episode, row)
+            grade, scored_episode, success = selected_grade(folder, episode, row)
+            grade_data = load(grade)
             digest = sha(grade.read_bytes())
             output = folder / (
                 "model.patch" if row["domain"] == "repair" else "submission.json"
@@ -415,11 +439,13 @@ def seal(lock, approval):
                 )
             total = frontier = tokens = 0
             executors = advisors = 0
+            native_receipts = []
             for attempt in episode["attempts"]:
                 r = ledger[attempt]
                 if attempt in spent or r["paid"] is None:
                     raise ValueError("Missing or duplicate main receipt")
                 receipt = json.loads(r["receipt"])
+                native_receipts.append(receipt)
                 role = "executor" if receipt["model"] == LUNA else "advisor"
                 if (
                     (receipt["model"], receipt["effort"])
@@ -428,6 +454,7 @@ def seal(lock, approval):
                     or r["effort"] != receipt["effort"]
                     or r["provider_id"] != receipt["provider_id"]
                     or r["client"] != f"{row['family']}/{arm}/{role}"
+                    or (role == "executor" and receipt.get("output_cap") != LUNA_CAP)
                     or not RAW_ID.fullmatch(receipt["provider_id"])
                 ):
                     raise ValueError("Main receipt differs from the assigned route")
@@ -450,6 +477,15 @@ def seal(lock, approval):
                 raise ValueError(
                     "Invalid executor/advisor dispatch or opportunity count"
                 )
+            delivery = delivery_fields(
+                {**scored_episode, "observed_grade": success, "artifact_passed": grade_data["success"],
+                 "patch_passed": grade_data["success"] if row["domain"] == "repair" else None},
+                native_receipts,
+            )
+            if scored_episode.get("terminal_provider_id") and scored_episode["terminal_provider_id"] not in {r["provider_id"] for r in native_receipts}:
+                raise ValueError("Terminal provider ID is absent from the settled receipts")
+            if "delivered_success" in scored_episode and (type(scored_episode["delivered_success"]) is not bool or scored_episode["delivered_success"] != delivery["delivered_success"]):
+                raise ValueError("Delivered outcome differs from terminal, submission or grade evidence")
             scored.append(
                 {
                     "family": row["family"],
@@ -459,13 +495,20 @@ def seal(lock, approval):
                     "total_usd": total / SCALE,
                     "advisor_usd": frontier / SCALE,
                     "advisor_tokens": tokens,
+                    **delivery,
                 }
             )
     if spent != set(ledger):
         raise ValueError("Unassigned main dispatches")
+    assigned = sorted({row["family"] for row in scored})
+    delivery = {"outcomes": delivery_summary(scored, CORE),
+                "spot_vs_solo": paired_delivery_gate(scored, "spot", "solo", assigned),
+                "spot_vs_oracle": paired_delivery_gate(scored, "spot", "oracle", assigned),
+                "scope": "Matched observations only; tier selection needs its own registered comparison."}
     for name, value in (
         ("main-receipts.json", list(ledger.values())),
         ("main-score.json", contrast(scored, "main")),
+        ("main-delivery.json", delivery),
     ):
         artifact = lock / name
         write(artifact, value)

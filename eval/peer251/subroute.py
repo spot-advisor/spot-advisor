@@ -18,6 +18,7 @@ from .meter import ADVISOR_MODELS, CARD, LUNA, Ledger
 
 UPSTREAM = "127.0.0.1:4000"
 CAP = 8192
+LUNA_CAP = 32768
 ALLOWED = {"/v1/responses", "/v1/chat/completions", "/v1/messages"}
 RAW_ID = re.compile(r"resp_[0-9a-f]{20,96}\Z")
 GATEWAY_CONTAINER = "subroute-gateway-1"
@@ -158,11 +159,16 @@ class ReceiptFollower:
 
 @contextmanager
 def metered_client(
-    ledger_path, bucket, client, model, *, output_cap=CAP, deadline=None
+    ledger_path, bucket, client, model, *, output_cap=None, deadline=None
 ):
     """Give a single peer one loopback base URL. Each HTTP generation gets its own durable hold."""
     if model not in {LUNA, *ADVISOR_MODELS} or model not in CARD["models"]:
         raise ValueError("Unregistered model")
+    output_cap = (LUNA_CAP if model == LUNA else CAP) if output_cap is None else output_cap
+    if type(output_cap) is not int or output_cap <= 0:
+        raise ValueError("Output ceiling must be a positive integer")
+    if model == LUNA and output_cap != LUNA_CAP:
+        raise ValueError("Luna Max requires its registered 32768-token output ceiling")
     effort = "max" if model == LUNA else "high"
     since = datetime.now(timezone.utc).isoformat()
     audit = []
@@ -218,9 +224,17 @@ def metered_client(
                         raise ValueError("Conflicting Chat effort")
                     body["reasoning_effort"] = effort
                     field = "max_completion_tokens"
-                limit = min(output_cap, body.get(field) or output_cap)
-                if path.endswith("/chat/completions") and body.get("max_tokens"):
-                    limit = min(limit, body.pop("max_tokens"))
+                requested = body.get(field)
+                if path.endswith("/chat/completions") and "max_tokens" in body:
+                    legacy = body.pop("max_tokens")
+                    if requested is not None and requested != legacy:
+                        raise ValueError("Conflicting output ceilings")
+                    requested = legacy
+                if requested is not None and (type(requested) is not int or requested <= 0):
+                    raise ValueError("Output ceiling must be a positive integer")
+                if model == LUNA and requested is not None and requested != output_cap:
+                    raise ValueError("Luna Max requires its registered 32768-token output ceiling")
+                limit = min(output_cap, requested) if requested is not None else output_cap
                 body[field] = limit
                 if path.endswith("/responses"):
                     body["store"] = False

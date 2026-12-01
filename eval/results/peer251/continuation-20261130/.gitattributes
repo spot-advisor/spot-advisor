@@ -3,5 +3,9 @@ calibration-astra-approval/** -text whitespace=cr-at-eol
 calibration-astra/** -text whitespace=cr-at-eol
 supplementary-pilot-approval/** -text whitespace=cr-at-eol
 supplementary-spot-tiered/** -text whitespace=cr-at-eol
+supplementary-oracle-tiered/** -text whitespace=cr-at-eol
+recovery-forecast/** -text whitespace=cr-at-eol
 # This is an immutable captured diff, including its original context whitespace.
 supplementary-spot-tiered/model.patch -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab,cr-at-eol
+supplementary-oracle-tiered/model.patch -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab,cr-at-eol
+supplementary-pilot-approval/**/model.patch -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab,cr-at-eol

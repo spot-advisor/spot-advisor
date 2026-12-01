@@ -1,0 +1,60 @@
+diff --git a/src/topics/sorted.js b/src/topics/sorted.js
+index c2bbe8d7c..ae8269b9d 100644
+--- a/src/topics/sorted.js
++++ b/src/topics/sorted.js
+@@ -11,7 +11,9 @@ const meta = require('../meta');
+ const plugins = require('../plugins');
+ 
+ module.exports = function (Topics) {
+-	Topics.getSortedTopics = async function (params) {
++	Topics.getSortedTopics = async function (options) {
++		const oldestFirst = options.sort === 'old';
++		const params = oldestFirst ? { ...options, sort: 'recent' } : options;
+ 		const data = {
+ 			nextStart: 0,
+ 			topicCount: 0,
+@@ -31,6 +33,9 @@ module.exports = function (Topics) {
+ 		data.tids = await getTids(params);
+ 		data.tids = await sortTids(data.tids, params);
+ 		data.tids = await filterTids(data.tids.slice(0, meta.config.recentMaxTopics), params);
++		if (oldestFirst) {
++			data.tids.reverse();
++		}
+ 		data.topicCount = data.tids.length;
+ 		data.topics = await getTopics(data.tids, params);
+ 		data.nextStart = params.stop + 1;
+diff --git a/test/topics.js b/test/topics.js
+index 3eadd1aad..18b46ae93 100644
+--- a/test/topics.js
++++ b/test/topics.js
+@@ -2641,6 +2641,30 @@ describe('Topic\'s', () => {
+ 				done();
+ 			});
+ 		});
++
++		it('should return old topics as the reverse of recent and honor pagination', async () => {
++			const params = {
++				cids: [topic.categoryId],
++				uid: topic.userId,
++				start: 0,
++				stop: -1,
++				filter: '',
++			};
++			const recent = await topics.getSortedTopics({ ...params, sort: 'recent' });
++			const old = await topics.getSortedTopics({ ...params, sort: 'old' });
++			const recentTids = recent.topics.map(t => t.tid);
++			const oldTids = old.topics.map(t => t.tid);
++
++			assert.deepStrictEqual(oldTids, recentTids.reverse());
++
++			const paginated = await topics.getSortedTopics({
++				...params,
++				sort: 'old',
++				start: 1,
++				stop: 2,
++			});
++			assert.deepStrictEqual(paginated.topics.map(t => t.tid), oldTids.slice(1, 3));
++		});
+ 	});
+ 
+ 	describe('scheduled topics', () => {

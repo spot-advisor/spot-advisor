@@ -1,0 +1,19 @@
+{
+  "bundle": "frozen-inputs.tar.gz",
+  "bundle_sha256": "678c9fee30c303098482bceacc5786564bce84f8a7caf46f7b0a4795a256b5ac",
+  "files": 26,
+  "packets": {
+    "eval/results/peer251/continuation-20261130/calibration-astra-approval/astra-packet.json": "f648b20864a80ef923aa83bacd16e990aa8077bd9de39422edb26bdcb550f873",
+    "eval/results/peer251/continuation-20261130/calibration-astra-approval/sol-packet.json": "ccda85dd248aac2f4573fad1181c670caaab16900d19aa190b1160f268a2e4e9"
+  },
+  "runs": {
+    "eval/results/peer251/continuation-20261130/calibration-astra-approval/astra-packet.json": {
+      "run": "eval/results/peer251/continuation-20261130/calibration-astra/astra-run.json",
+      "receipts": "eval/results/peer251/continuation-20261130/calibration-astra/astra-receipts.jsonl"
+    },
+    "eval/results/peer251/continuation-20261130/calibration-astra-approval/sol-packet.json": {
+      "run": "eval/results/peer251/continuation-20261130/calibration-astra/sol-run.json",
+      "receipts": "eval/results/peer251/continuation-20261130/calibration-astra/sol-receipts.jsonl"
+    }
+  }
+}

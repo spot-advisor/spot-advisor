@@ -64,6 +64,17 @@ def child_env():
     }
 
 
+class TerminalResponseError(RuntimeError):
+    """A terminal failed or incomplete response must never execute partial output."""
+
+    def __init__(self, status, reason=None, provider_id=None):
+        self.status = status
+        self.reason = reason if isinstance(reason, str) and re.fullmatch(r"[A-Za-z0-9_.-]{1,80}", reason) else None
+        self.provider_id = provider_id if isinstance(provider_id, str) and re.fullmatch(r"resp_[0-9a-f]{20,96}", provider_id) else None
+        detail = f" ({self.reason})" if self.reason else ""
+        super().__init__(f"Response {status}{detail}; no partial action was executed")
+
+
 def responses(base, model, text, instruction, *, timeout=75, tools=None):
     body = {
         "model": model,
@@ -88,6 +99,12 @@ def responses(base, model, text, instruction, *, timeout=75, tools=None):
             event = json.loads(line[6:])
             if event.get("type") == "response.output_text.delta":
                 visible.append(event["delta"])
+            if event.get("type") in {"response.incomplete", "response.failed"}:
+                final = event.get("response") if isinstance(event.get("response"), dict) else {}
+                status = "incomplete" if event["type"] == "response.incomplete" else "failed"
+                detail = final.get("incomplete_details") if status == "incomplete" else final.get("error")
+                detail = detail if isinstance(detail, dict) else {}
+                raise TerminalResponseError(status, detail.get("reason") or detail.get("code"), final.get("id"))
             if event.get("type") == "response.completed":
                 final = event["response"]
                 if tools:

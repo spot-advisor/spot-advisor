@@ -1,0 +1,649 @@
+{
+  "source_commit": "c1fe73f8a74d7d8d8bbdf742760be221e01f1f7d",
+  "plan_packet_sha256": "4d682c33d29d6026ca1f40d03f9c52bb4c24f5fccb61f23cafa4a452d6985e26",
+  "arm": "second-opinion",
+  "patch_passed": true,
+  "submitted": false,
+  "delivery_completed": false,
+  "upstream_tests": 173,
+  "error": "RuntimeError: Subroute stream did not complete",
+  "original_episode_success_field": true,
+  "total_usd": 0.29442868,
+  "receipts": [
+    {
+      "dispatch_id": "938cb2c0d5d1498482f6ad1078a79128",
+      "role": "executor",
+      "usd": 0.0001227,
+      "effort": "max",
+      "model": "gpt-6-luna",
+      "output_cap": 8192,
+      "provider_id": "resp_09062840d992b1bc016b0e29b3139c87d0895c5f6d1c703445",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 822,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 81,
+        "output_tokens_details": {
+          "reasoning_tokens": 41
+        },
+        "total_tokens": 903
+      }
+    },
+    {
+      "dispatch_id": "70d83b780cf64a0da7f346970c72a261",
+      "role": "executor",
+      "usd": 0.0002932,
+      "effort": "max",
+      "model": "gpt-6-luna",
+      "output_cap": 8192,
+      "provider_id": "resp_08c4bc7820e22ffd016b0e29b7834887d0ab3427184779bb81",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 2097,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 167,
+        "output_tokens_details": {
+          "reasoning_tokens": 117
+        },
+        "total_tokens": 2264
+      }
+    },
+    {
+      "dispatch_id": "3d4cfa83103745508c3194078a610918",
+      "role": "executor",
+      "usd": 0.0005641,
+      "effort": "max",
+      "model": "gpt-6-luna",
+      "output_cap": 8192,
+      "provider_id": "resp_004d1c01eb7979ff016b0e29bed44087d09f206302b4ad6366",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 4571,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 214,
+        "output_tokens_details": {
+          "reasoning_tokens": 155
+        },
+        "total_tokens": 4785
+      }
+    },
+    {
+      "dispatch_id": "dcffded7e333451bb46f64cc86095516",
+      "role": "executor",
+      "usd": 0.0007674,
+      "effort": "max",
+      "model": "gpt-6-luna",
+      "output_cap": 8192,
+      "provider_id": "resp_01f9ab9da8608813016b0e29c7e8dc87d09107860c6d4b05bd",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 6694,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 196,
+        "output_tokens_details": {
+          "reasoning_tokens": 134
+        },
+        "total_tokens": 6890
+      }
+    },
+    {
+      "dispatch_id": "f385ba465abc4bf2b608c2bec8dfa5be",
+      "role": "executor",
+      "usd": 0.0010707,
+      "effort": "max",
+      "model": "gpt-6-luna",
+      "output_cap": 8192,
+      "provider_id": "resp_0d09a54a3dac1d78016b0e29d18a2087d0b35ed4570c8a855d",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 8957,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 350,
+        "output_tokens_details": {
+          "reasoning_tokens": 294
+        },
+        "total_tokens": 9307
+      }
+    },
+    {
+      "dispatch_id": "8d062627d4e54a84811cf45bf0146bcb",
+      "role": "executor",
+      "usd": 0.0012684,
+      "effort": "max",
+      "model": "gpt-6-luna",
+      "output_cap": 8192,
+      "provider_id": "resp_0853c1aec46e87d3016b0e29dc2a0c87d0bfd1e985204f9c12",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 11319,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 273,
+        "output_tokens_details": {
+          "reasoning_tokens": 170
+        },
+        "total_tokens": 11592
+      }
+    },
+    {
+      "dispatch_id": "0b54fb3f16ee4fe1927e9a6e1b9bacea",
+      "role": "executor",
+      "usd": 0.0015017,
+      "effort": "max",
+      "model": "gpt-6-luna",
+      "output_cap": 8192,
+      "provider_id": "resp_09baeeeaf76ecfe0016b0e29e79d5c87d09ebffb9c32ec94e2",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 13577,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 288,
+        "output_tokens_details": {
+          "reasoning_tokens": 213
+        },
+        "total_tokens": 13865
+      }
+    },
+    {
+      "dispatch_id": "bd2279f8844147968a62375cabe2271c",
+      "role": "executor",
+      "usd": 0.0017367,
+      "effort": "max",
+      "model": "gpt-6-luna",
+      "output_cap": 8192,
+      "provider_id": "resp_0f4910f7fe40ed98016b0e29efeb3087d09ee0bd9fb817ea04",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 15802,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 313,
+        "output_tokens_details": {
+          "reasoning_tokens": 134
+        },
+        "total_tokens": 16115
+      }
+    },
+    {
+      "dispatch_id": "e321edc6abc349e7a51fa97e84f0b6ca",
+      "role": "advisor",
+      "usd": 0.032336,
+      "effort": "high",
+      "model": "gpt-6.2-astra",
+      "output_cap": 8192,
+      "provider_id": "resp_0a57e35f4e0edb83016b0e2a18b7f487d083d56e93ee33c9af",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 3902,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 28,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 3930
+      }
+    },
+    {
+      "dispatch_id": "d05d913dd41941ca81428b33af5784de",
+      "role": "advisor",
+      "usd": 0.034024,
+      "effort": "high",
+      "model": "gpt-6.2-astra",
+      "output_cap": 8192,
+      "provider_id": "resp_01dcc93b492a4b3a016b0e2a21eb6887d0987f44632c63eadf",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 3948,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 61,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 4009
+      }
+    },
+    {
+      "dispatch_id": "92c2f77dd81641019030ce86d1f4016b",
+      "role": "advisor",
+      "usd": 0.033512,
+      "effort": "high",
+      "model": "gpt-6.2-astra",
+      "output_cap": 8192,
+      "provider_id": "resp_0f73af467af41e82016b0e2a24df4c87d0a771ebfc2bf759c3",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 4039,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 30,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 4069
+      }
+    },
+    {
+      "dispatch_id": "5cdb1dffa5a64278b1cf12fa7c4ec4b2",
+      "role": "advisor",
+      "usd": 0.036608,
+      "effort": "high",
+      "model": "gpt-6.2-astra",
+      "output_cap": 8192,
+      "provider_id": "resp_0f00722dada4b349016b0e2a2e153887d08c111473e39a8fdd",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 4256,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 64,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 4320
+      }
+    },
+    {
+      "dispatch_id": "f082d66fc38544bdaa8a343f5e3085fe",
+      "role": "advisor",
+      "usd": 0.053056,
+      "effort": "high",
+      "model": "gpt-6.2-astra",
+      "output_cap": 8192,
+      "provider_id": "resp_065ec358ae7212ce016b0e2a3167ac87d08197da128f072c54",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 6332,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 60,
+        "output_tokens_details": {
+          "reasoning_tokens": 15
+        },
+        "total_tokens": 6392
+      }
+    },
+    {
+      "dispatch_id": "f50a371f0971418894638308b778e211",
+      "role": "advisor",
+      "usd": 0.06388,
+      "effort": "high",
+      "model": "gpt-6.2-astra",
+      "output_cap": 8192,
+      "provider_id": "resp_071a2e725135f36c016b0e2a37560c87d09cb339ab96187395",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 6650,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 267,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 6917
+      }
+    },
+    {
+      "dispatch_id": "b64727c6fa134e60a038329a1bb2cbfd",
+      "role": "executor",
+      "usd": 0.0018338,
+      "effort": "max",
+      "model": "gpt-6-luna",
+      "output_cap": 8192,
+      "provider_id": "resp_0cf626495d2aa973016b0e2a3fe16487d0bef710789bad45d8",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 16258,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 416,
+        "output_tokens_details": {
+          "reasoning_tokens": 334
+        },
+        "total_tokens": 16674
+      }
+    },
+    {
+      "dispatch_id": "ff38f9099b8d4113b476f594174687a3",
+      "role": "executor",
+      "usd": 0.0019354,
+      "effort": "max",
+      "model": "gpt-6-luna",
+      "output_cap": 8192,
+      "provider_id": "resp_0fd31de5b6cc5702016b0e2a4bcf1487d0bf863a0fe530e987",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 18414,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 188,
+        "output_tokens_details": {
+          "reasoning_tokens": 133
+        },
+        "total_tokens": 18602
+      }
+    },
+    {
+      "dispatch_id": "921c4593a4e04f49805123f05518241a",
+      "role": "executor",
+      "usd": 0.0022253,
+      "effort": "max",
+      "model": "gpt-6-luna",
+      "output_cap": 8192,
+      "provider_id": "resp_0face36e8860e38b016b0e2a5a206487d0b8571f08993c8db6",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 20523,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 346,
+        "output_tokens_details": {
+          "reasoning_tokens": 283
+        },
+        "total_tokens": 20869
+      }
+    },
+    {
+      "dispatch_id": "9a2b2b5845c242a2bcbd326851993e61",
+      "role": "executor",
+      "usd": 0.0033244,
+      "effort": "max",
+      "model": "gpt-6-luna",
+      "output_cap": 8192,
+      "provider_id": "resp_0ffd9833bfe09486016b0e2a63b42487d08a7516d2df2cf29a",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 22219,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 2205,
+        "output_tokens_details": {
+          "reasoning_tokens": 2128
+        },
+        "total_tokens": 24424
+      }
+    },
+    {
+      "dispatch_id": "7351ac1a80aa462b9d47fc64a92d2be5",
+      "role": "executor",
+      "usd": 0.0025152,
+      "effort": "max",
+      "model": "gpt-6-luna",
+      "output_cap": 8192,
+      "provider_id": "resp_04344515d8f7a46b016b0e2a955b6487d084903450a1bad816",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 24252,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 180,
+        "output_tokens_details": {
+          "reasoning_tokens": 131
+        },
+        "total_tokens": 24432
+      }
+    },
+    {
+      "dispatch_id": "18ae448bdd504c588ea2e9a637d6b850",
+      "role": "executor",
+      "usd": 0.0030983,
+      "effort": "max",
+      "model": "gpt-6-luna",
+      "output_cap": 8192,
+      "provider_id": "resp_06f2935337bf96ff016b0e2a9e8ae887d08b0f26f34a0c1448",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 26418,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 913,
+        "output_tokens_details": {
+          "reasoning_tokens": 796
+        },
+        "total_tokens": 27331
+      }
+    },
+    {
+      "dispatch_id": "e73b984967894be1b26796d44facf508",
+      "role": "executor",
+      "usd": 0.0035757,
+      "effort": "max",
+      "model": "gpt-6-luna",
+      "output_cap": 8192,
+      "provider_id": "resp_0ceb7942e10ac01a016b0e2ab19fc487d08dec49e7bb0d0033",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 28597,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 1432,
+        "output_tokens_details": {
+          "reasoning_tokens": 1304
+        },
+        "total_tokens": 30029
+      }
+    },
+    {
+      "dispatch_id": "f2c5062751774861bfe920620bde9a0d",
+      "role": "executor",
+      "usd": 0.00201178,
+      "effort": "max",
+      "model": "gpt-6-luna",
+      "output_cap": 8192,
+      "provider_id": "resp_0b36a7a85f562f72016b0e2acc95c887d09f883d7ba06c62d6",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 30907,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 21888
+        },
+        "output_tokens": 1782,
+        "output_tokens_details": {
+          "reasoning_tokens": 1680
+        },
+        "total_tokens": 32689
+      }
+    },
+    {
+      "dispatch_id": "697d51c997a14f11b5c0fafdba492020",
+      "role": "executor",
+      "usd": 0.0055607,
+      "effort": "max",
+      "model": "gpt-6-luna",
+      "output_cap": 8192,
+      "provider_id": "resp_0ef7defc0642d987016b0e2af0364087d09eca78fec2c09a79",
+      "status": "completed",
+      "usage": {
+        "input_tokens": 33137,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 4494,
+        "output_tokens_details": {
+          "reasoning_tokens": 3648
+        },
+        "total_tokens": 37631
+      }
+    },
+    {
+      "dispatch_id": "322324a62efa463b8544e6c6cedde8f7",
+      "role": "executor",
+      "usd": 0.0076072,
+      "effort": "max",
+      "model": "gpt-6-luna",
+      "output_cap": 8192,
+      "provider_id": "resp_08f6b4c1b0b98517016b0e2b44269887d0a5131ba2522e7a3f",
+      "status": "incomplete",
+      "usage": {
+        "input_tokens": 35112,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 8192,
+        "output_tokens_details": {
+          "reasoning_tokens": 1534
+        },
+        "total_tokens": 43304
+      }
+    }
+  ],
+  "artifact_sha256": {
+    "actions.json": "0797baa387d4c9add8d6d8f098b47ab66759126e660c8ff1f092ecb87d1899c7",
+    "episode.json": "64d678b31550ab20379082975fc0db174695b750081ceabff8dfcce090e946b9",
+    "grade.json": "6e0d2a698a4d76ed407cf89bd38db9643e00ce03357b97ae3d6e4c7ca84c187d",
+    "model.patch": "a93933a41002c6340219bbf35206742cb2914df37a6d3e61965f7810f216f558",
+    "verifier-counts.json": "8d6f63aec14631234f68ed6fd52b2f7dfa161ae3b6cf7764651b944d20fe0417"
+  },
+  "human_baseline_minutes": null,
+  "human_remaining_minutes": null,
+  "human_progress_checks": null,
+  "human_handoffs": null
+}

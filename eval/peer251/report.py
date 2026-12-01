@@ -9,11 +9,12 @@ from pathlib import Path
 
 from .clients import VENDOR
 from .controls import repair_controls_pass
-from .meter import ADVISOR_MODELS, ASTRA, LUNA, POLICY_MODELS, ROOT, SCALE, TERRA, Ledger, charge
+from .delivery import delivery_fields
+from .meter import ADVISOR_MODELS, ASTRA, CARD, LUNA, POLICY_MODELS, ROOT, SCALE, TERRA, Ledger, charge
 from .register import sha
 from .study import pilot_forecast
 from .meter import BUCKETS
-from .subroute import RAW_ID
+from .subroute import LUNA_CAP, RAW_ID
 
 ARCHIVE = ROOT / "eval/results/peer251"
 
@@ -108,8 +109,22 @@ def expected_advisor(record, forecast_model):
     return forecast_model
 
 
+def executor_headroom_usd(rows, ceiling):
+    """Allowance for more output on the observed executor call count, not a hard forecast cap."""
+    if type(ceiling) is not int or ceiling <= 0:
+        raise ValueError("Missing or invalid executor output ceiling")
+    rate = CARD["models"][LUNA]["output"]
+    nano = sum(
+        int(max(0, ceiling - row["receipt"]["usage"]["output_tokens"]) * rate * (SCALE // 1_000_000))
+        for row in rows if row.get("receipt") and row["receipt"].get("model") == LUNA
+    )
+    return nano / SCALE
+
+
 def replay(archive):
     data = json.loads((archive / "pilot.json").read_bytes())
+    if data.get("delivery_reporting_version") not in (None, 1):
+        raise ValueError("Unknown delivery-reporting version")
     all_rows = data["attempts"]
     ids = [r["id"] for r in all_rows]
     provider = [r["receipt"]["provider_id"] for r in all_rows if r["receipt"]]
@@ -149,6 +164,11 @@ def replay(archive):
             }
             | amount
         )
+        if data.get("delivery_reporting_version") == 1:
+            summary[-1].update(delivery_fields(e, [r.get("receipt") for r in rows]))
+            summary[-1]["projected_additional_executor_headroom_usd"] = executor_headroom_usd(
+                rows, data.get("executor_output_ceiling")
+            )
         if (
             e["run"].startswith("native-")
             and e["grade_qualified"]
@@ -178,7 +198,10 @@ def replay(archive):
                 {
                     "domain": e["domain"],
                     "arm": e["arm"],
-                    "usd": amount["known_usd"],
+                    "usd": amount["known_usd"] + (
+                        executor_headroom_usd(rows, data.get("executor_output_ceiling"))
+                        if data.get("delivery_reporting_version") == 1 else 0
+                    ),
                     "observed_advisor_usd": amount["known_advisor_usd"],
                     "complete_receipts": True,
                 }
@@ -329,6 +352,8 @@ def export(run, archive, forecast_model=ASTRA):
         e["grade_qualified"] = good_source if e["domain"] == "lookup" else good_repair
         e["run"] = f.parent.name
         grade = json.loads((f.parent / "grade.json").read_bytes())
+        e["artifact_passed"] = grade.get("success")
+        e["patch_passed"] = grade.get("success") if e["domain"] == "repair" else None
         if (
             e["output_sha256"] != grade["output_sha256"]
             or sha((f.parent / "grade.json").read_bytes()) != e["grade_sha256"]
@@ -357,6 +382,8 @@ def export(run, archive, forecast_model=ASTRA):
                 ):
                     raise ValueError("Regrade covers a different pilot artifact")
                 e["original_verdict"] = e["verdict"]
+                e["artifact_passed"] = revised.get("success")
+                e["patch_passed"] = revised.get("success")
                 e["regrade_sha256"] = sha((graded / "grade.json").read_bytes())
                 e["observed_grade"] = revised["success"] and e["elapsed_seconds"] <= 900
                 e["verdict"] = revised["verdict"]
@@ -416,6 +443,8 @@ def export(run, archive, forecast_model=ASTRA):
         archive / "pilot.json",
         {
             "rate_card": "eval/tier25/rates.json",
+            "delivery_reporting_version": 1,
+            "executor_output_ceiling": LUNA_CAP,
             "forecast_advisor_model": forecast_model,
             "formal_assigned": 0,
             "formal_scored": 0,
