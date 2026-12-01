@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import tarfile
 
 from .meter import ASTRA, CARD, LUNA, ROOT, SCALE, charge
 from .report import matched_receipt, replay
@@ -58,7 +59,16 @@ def build(archive):
          (run["settings"].get("model"), run["settings"].get("effort"),
           run["settings"].get("executor"), run["settings"].get("executor_effort"))
          == (ASTRA, "high", LUNA, "max"), "The frozen roster or requested model routes do not match")
-    need(packet["files"]["eval/tier25/rates.json"] == digest(ROOT / "eval/tier25/rates.json"),
+    bundle = approval_dir / "frozen-inputs.tar.gz"
+    manifest = load(approval_dir / "frozen-inputs.json")
+    need(digest(bundle) == manifest["bundle_sha256"], "The frozen calibration bundle changed")
+    with tarfile.open(bundle, mode="r:gz") as frozen:
+        member = frozen.getmember("eval/tier25/rates.json")
+        need(member.isfile() and member.size <= 100_000, "The frozen rate card is invalid")
+        saved_rate = frozen.extractfile(member).read()
+    current_rate = (ROOT / "eval/tier25/rates.json").read_bytes()
+    need(hashlib.sha256(saved_rate).hexdigest() == packet["files"]["eval/tier25/rates.json"]
+         and saved_rate.replace(b"\r\n", b"\n") == current_rate.replace(b"\r\n", b"\n"),
          "The current rate card differs from the approved calibration")
     raw = load(archive / "pilot.json")
     mapping = load(parent / "supplementary-pilot-approval/human-workflow/recovery-pilot/collection/finding-mapping.json")

@@ -6,6 +6,7 @@ import shutil
 
 import pytest
 
+from eval.peer251 import quick_report
 from eval.peer251.quick_report import DEFAULT, build
 
 
@@ -18,6 +19,18 @@ def test_recorded_calibration_replays_and_keeps_the_unfavorable_comparison():
     assert rows["spot"]["total_usd"] == 0.0086425 and rows["spot"]["advisor_tokens"] == 483
     assert report["spot_compared_with"]["oracle"]["advisor_tokens_saved_percent"] < 0
     assert report["general_winner_established"] is False and report["human_time_saved"] is None
+
+
+def test_approved_rate_card_allows_checkout_line_endings_but_rejects_content_change(tmp_path, monkeypatch):
+    original = quick_report.ROOT / "eval/tier25/rates.json"
+    target = tmp_path / "eval/tier25/rates.json"
+    target.parent.mkdir(parents=True)
+    target.write_bytes(original.read_bytes().replace(b"\r\n", b"\n"))
+    monkeypatch.setattr(quick_report, "ROOT", tmp_path)
+    assert len(build(DEFAULT)["rows"]) == 6
+    target.write_bytes(target.read_bytes().replace(b'"as_of"', b'"changed"'))
+    with pytest.raises(ValueError, match="rate card differs"):
+        build(DEFAULT)
 
 
 def copy_evidence(tmp_path):
