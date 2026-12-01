@@ -1,0 +1,262 @@
+{
+  "action_trace_sha256": "3994f4db0837d68abe23e5adb654b9798d7d8bfe56d32e8f1b637c4eb3066ce7",
+  "branch_results_sha256": "4f7ccffc7cbb86e15fc37408d51291cda69e09ac8c701719ec86c0e3033da11a",
+  "calibration_sha256": "8dcc5a5b3e85ef5d163f48a6a668e05e3db3b01d4cc44e423d14c206b311089a",
+  "finding_rows": [
+    {
+      "finding": "1. **High — `src/topics/sorted.js:58`, `src/topics/sorted.js:66`, `src/topics/sorted.js:88`:** With `sort: 'old'`, global and tag queries read `topics:old`, and category-only queries read `cid:<cid>:tids:old`. Those are not the indexes maintained for last reply time. As a result, global and tag lists can be empty, and category lists can omit all unpinned topics. These paths need to read the same indexes as `recent`, but in ascending order **before** applying the result limit. Reversing an already-limited recent list would return the wrong page.",
+      "executor_checks": [
+        {
+          "action_index": 10,
+          "kind": "executor source or diff inspection",
+          "exit": 0,
+          "observed_lines": [
+            "\t\t\ttids = await db.getSortedSetRevRange(`topics:${params.sort}`, 0, meta.config.recentMaxTopics - 1);",
+            "\t\t\ttids = await db.getSortedSetRevRange(`topics:${params.sort}`, 0, meta.config.recentMaxTopics - 1);"
+          ]
+        },
+        {
+          "action_index": 11,
+          "kind": "executor source or diff inspection",
+          "exit": 0,
+          "observed_lines": [
+            "src/topics/recent.js:76:\t\t\tawait db.sortedSetAdd('topics:recent', data.timestamp, data.tid);",
+            "src/topics/tools.js:169:\t\t\tpromises.push(db.sortedSetAdd(`cid:${topicData.cid}:tids:pinned`, Date.now(), tid));"
+          ]
+        },
+        {
+          "action_index": 16,
+          "kind": "executor source or diff inspection",
+          "exit": 0,
+          "observed_lines": [
+            "+\t\t\tconst set = params.sort === 'old' ? 'topics:recent' : `topics:${params.sort}`;",
+            "+\t\tconst getIntersect = params.sort === 'old' ? db.getSortedSetIntersect : db.getSortedSetRevIntersect;"
+          ]
+        }
+      ],
+      "disposition_action": 26,
+      "independent_post_submission_results": [
+        {
+          "name": "global",
+          "expected": [
+            1,
+            2
+          ],
+          "actual": []
+        },
+        {
+          "name": "tag",
+          "expected": [
+            1,
+            2
+          ],
+          "actual": []
+        },
+        {
+          "name": "global",
+          "expected": [
+            1,
+            2
+          ],
+          "actual": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "tag",
+          "expected": [
+            1,
+            2
+          ],
+          "actual": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "finding": "2. **High — `src/topics/sorted.js:106`:** The in-memory sorter falls back to `sortRecent` for `old`. Even when candidate selection succeeds, as with a category-and-tag query or a watched list, topics are sorted newest first. The page bounds are then applied to that descending list, so even `stop: -1` returns the opposite of the requested order.",
+      "executor_checks": [
+        {
+          "action_index": 10,
+          "kind": "executor source or diff inspection",
+          "exit": 0,
+          "observed_lines": [
+            "\t\tlet sortFn = sortRecent;",
+            "\t\treturn b.lastposttime - a.lastposttime;"
+          ]
+        },
+        {
+          "action_index": 16,
+          "kind": "executor source or diff inspection",
+          "exit": 0,
+          "observed_lines": [
+            "+\t\t\tsortFn = sortOld;",
+            "+\t\treturn a.lastposttime - b.lastposttime;"
+          ]
+        }
+      ],
+      "disposition_action": 26,
+      "independent_post_submission_results": [
+        {
+          "name": "watched",
+          "expected": [
+            1,
+            2
+          ],
+          "actual": [
+            3,
+            2
+          ]
+        },
+        {
+          "name": "watched",
+          "expected": [
+            1,
+            2
+          ],
+          "actual": [
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  ],
+  "submitted_disposition": "Implemented `sort: 'old'` in `src/topics/sorted.js`: global and tag listings read the existing last-post-time index in ascending order, category listings read the recent index ascending, and the in-memory sorter compares `lastposttime` oldest-first. Existing vote/post-count/pinned sort fields and the existing pagination slicing, including `stop: -1`, remain intact; `recent`, `posts`, and `votes` behavior is unchanged.\n\nIndependent review findings: the reviewer identified that old listings previously selected nonexistent/wrong sort indexes for global, tag, and category paths, and that the in-memory fallback sorted newest-first. I verified these issues against the checkout and addressed both. No findings remain disputed.\n\nChecks: targeted ESLint on `src/topics/sorted.js` passed; `git diff --check` passed; `npm test -- --grep 'sorted topics'` passed (1 test) after starting Redis. An initial full `npm test` attempt could not connect because Redis was not running.",
+  "calibrations": [
+    {
+      "arm": "spot",
+      "run": "calibration-astra-spot",
+      "tests": 12,
+      "success": true,
+      "native_routes": [
+        {
+          "model": "gpt-6-luna",
+          "effort": "max",
+          "provider_id": "resp_0373e0f811a8bbf6016b0e21c23ce887d08654cc5ffc8cddd4"
+        },
+        {
+          "model": "gpt-6-luna",
+          "effort": "max",
+          "provider_id": "resp_0aceb4c397e5c251016b0e21da2cd487d0a4bc3f9d472abd61"
+        },
+        {
+          "model": "gpt-6.2-astra",
+          "effort": "high",
+          "provider_id": "resp_021d375eb8fbbdb8016b0e21d308d487d0a9981e0a2425674f"
+        }
+      ],
+      "scope": "Compulsory-consultation calibration"
+    },
+    {
+      "arm": "oracle",
+      "run": "calibration-astra-oracle",
+      "tests": 12,
+      "success": true,
+      "native_routes": [
+        {
+          "model": "gpt-6-luna",
+          "effort": "max",
+          "provider_id": "resp_0097dd65e9850839016b0e21f0f31487d0933791efcf09ac62"
+        },
+        {
+          "model": "gpt-6-luna",
+          "effort": "max",
+          "provider_id": "resp_0811226b29f104cb016b0e2205ab7887d0a1d922b7870d664b"
+        },
+        {
+          "model": "gpt-6.2-astra",
+          "effort": "high",
+          "provider_id": "resp_0f56874ff6c804fb016b0e22000f2087d0ae287d5963fc16c5"
+        }
+      ],
+      "scope": "Compulsory-consultation calibration"
+    },
+    {
+      "arm": "pal",
+      "run": "calibration-astra-pal",
+      "tests": 12,
+      "success": true,
+      "native_routes": [
+        {
+          "model": "gpt-6-luna",
+          "effort": "max",
+          "provider_id": "resp_0238c64b099c455e016b0e2211749887d0b3c3ef1814c33753"
+        },
+        {
+          "model": "gpt-6-luna",
+          "effort": "max",
+          "provider_id": "resp_04f3991c3472340e016b0e222b755c87d08fc218ce9f72dd32"
+        },
+        {
+          "model": "gpt-6.2-astra",
+          "effort": "high",
+          "provider_id": "resp_0306b32b963c4ef2016b0e2223057c87d0ab14eaa9789f0ccd"
+        }
+      ],
+      "scope": "Compulsory-consultation calibration"
+    },
+    {
+      "arm": "history",
+      "run": "calibration-astra-history",
+      "tests": 12,
+      "success": true,
+      "native_routes": [
+        {
+          "model": "gpt-6-luna",
+          "effort": "max",
+          "provider_id": "resp_03add16b6c05c95d016b0e223e784487d0afc222037b1fb1b9"
+        },
+        {
+          "model": "gpt-6-luna",
+          "effort": "max",
+          "provider_id": "resp_07554900381427da016b0e224edf5487d0812bb57513295d04"
+        },
+        {
+          "model": "gpt-6.2-astra",
+          "effort": "high",
+          "provider_id": "resp_0dffbebe2f8f56fd016b0e2248dad087d0b374ca77c429d8d5"
+        }
+      ],
+      "scope": "Compulsory-consultation calibration"
+    },
+    {
+      "arm": "second-opinion",
+      "run": "calibration-astra-second-opinion",
+      "tests": 12,
+      "success": true,
+      "native_routes": [
+        {
+          "model": "gpt-6-luna",
+          "effort": "max",
+          "provider_id": "resp_003f71291b977945016b0e2261e8c887d08cb1d726ce75473c"
+        },
+        {
+          "model": "gpt-6-luna",
+          "effort": "max",
+          "provider_id": "resp_0a824d5400d9a1e0016b0e227ed17887d0bb5ca7de98858c1e"
+        },
+        {
+          "model": "gpt-6.2-astra",
+          "effort": "high",
+          "provider_id": "resp_05ddfe160f71fb67016b0e2270369487d0889ea22ce0911c42"
+        },
+        {
+          "model": "gpt-6.2-astra",
+          "effort": "high",
+          "provider_id": "resp_0cf035f2161df280016b0e227246b087d08830b12b96d344cd"
+        },
+        {
+          "model": "gpt-6.2-astra",
+          "effort": "high",
+          "provider_id": "resp_0e208df067fa6775016b0e2278928487d09442f1da0cb80b7a"
+        }
+      ],
+      "scope": "Counterpart calibration only"
+    }
+  ],
+  "scope": "Executor source checks and its disposition are historical; branch behavior was checked independently after submission."
+}

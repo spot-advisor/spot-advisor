@@ -1,0 +1,19 @@
+{
+  "exit": 0,
+  "reward": "1",
+  "upstream_results": 173,
+  "matched_tests": {
+    "fail_to_pass": {
+      "assigned": 1,
+      "passed": 1,
+      "failed": 0,
+      "missing": 0
+    },
+    "pass_to_pass": {
+      "assigned": 172,
+      "passed": 172,
+      "failed": 0,
+      "missing": 0
+    }
+  }
+}

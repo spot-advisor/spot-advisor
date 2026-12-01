@@ -1,0 +1,17 @@
+{
+  "settings": {
+    "model": "gpt-6-luna",
+    "effort": "max",
+    "executor_output_ceiling": 32768,
+    "advisors": {
+      "second-opinion": "gpt-6.2-astra"
+    },
+    "advisor_effort": "high",
+    "seed": "unseeded",
+    "timeout_seconds": 900,
+    "max_opportunities": 5,
+    "bucket": "pilot",
+    "pilot_allowance_usd": 15
+  },
+  "schedule_sha256": "5755a2b0d48c9dacb3d2d0f39adf009f5ed165536ec3e279cc3b6f3858c8f33e"
+}

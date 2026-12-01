@@ -1,0 +1,22 @@
+{
+  "patch_sha256": "f83a11fa6006afdc2ca8b3929309dc4bf9cc1841c5696aa6543709f91a5f02b8",
+  "passed": true,
+  "verdict": "passed",
+  "upstream_results": 173,
+  "matched_tests": {
+    "fail_to_pass": {
+      "assigned": 1,
+      "passed": 1,
+      "failed": 0,
+      "missing": 0
+    },
+    "pass_to_pass": {
+      "assigned": 172,
+      "passed": 172,
+      "failed": 0,
+      "missing": 0
+    }
+  },
+  "matches_original_counts": true,
+  "scope": "Independent fresh-container regrade of the saved pilot patch; no new model request."
+}

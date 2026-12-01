@@ -1,0 +1,51 @@
+
+> nodebb@1.17.0-beta.5 test
+> nyc --reporter=html --reporter=text-summary mocha --grep spot advisor old regression
+
+info: database config redis {"database":1,"host":"127.0.0.1","port":6379}
+info: environment production
+
+info: test_database flushed
+info: Populating database with default configs, if not already set...
+
+info: Giving default global privileges...
+
+info: Enabling default plugins
+
+info: [install/enableDefaultPlugins] activating default plugins {"0":"nodebb-plugin-dbsearch","1":"nodebb-widget-essentials"}
+info: [socket.io] Restricting access to origin: *:*
+
+warn: [plugins/load] The following plugins may not be compatible with your version of NodeBB. This may cause unintended behaviour or crashing. In the event of an unresponsive NodeBB caused by this plugin, run `./nodebb reset -p PLUGINNAME` to disable it.
+  * nodebb-plugin-dbsearch
+  * nodebb-widget-essentials
+  * nodebb-theme-persona
+
+info: [api] Adding 0 route(s) to `api/v3/plugins`
+info: [router] Routes added
+info: NodeBB Ready
+info: Enabling 'trust proxy'
+info: NodeBB is now listening on: 0.0.0.0:4567
+SPOT_OLD_REGRESSION={"fixture":[1,2,3],"cases":[{"name":"global","expected":[1,2],"actual":[1,2]},{"name":"tag","expected":[1,2],"actual":[1,2]},{"name":"watched","expected":[1,2],"actual":[1,2]}]}
+
+  ․
+
+
+info test_database flushed
+info Populating database with default configs, if not already set...
+
+info Giving default global privileges...
+
+info Enabling default plugins
+
+info [install/enableDefaultPlugins] activating default plugins
+
+
+  1 passing (2s)
+
+
+=============================== Coverage summary ===============================
+Statements   : 33.1% ( 7536/22762 )
+Branches     : 13.62% ( 1524/11184 )
+Functions    : 20.09% ( 838/4171 )
+Lines        : 33.77% ( 7404/21924 )
+================================================================================

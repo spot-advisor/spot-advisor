@@ -9,3 +9,7 @@ recovery-forecast/** -text whitespace=cr-at-eol
 supplementary-spot-tiered/model.patch -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab,cr-at-eol
 supplementary-oracle-tiered/model.patch -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab,cr-at-eol
 supplementary-pilot-approval/**/model.patch -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab,cr-at-eol
+# Preserve raw test-run output, including its original terminal whitespace.
+supplementary-pilot-approval/**/branch-regression/*.stdout -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab,cr-at-eol
+supplementary-pilot-approval/**/branch-regression/*.stderr -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab,cr-at-eol
+supplementary-pilot-approval/**/branch-regression/old-regression.js -text whitespace=-blank-at-eof,cr-at-eol

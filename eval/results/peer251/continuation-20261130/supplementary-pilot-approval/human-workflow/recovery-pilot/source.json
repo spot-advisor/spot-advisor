@@ -1,0 +1,18 @@
+{
+  "candidate_commit": "1550d734b7fd75743347881a7de838aac008dcd7",
+  "swe_revision": "66f92766bba642462d4bbe5479e83f91f9211862",
+  "pilot_family": "instance_NodeBB__NodeBB-05f2236193f407cf8e2072757fbd6bb170bc13f0-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e",
+  "image_tag": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_NodeBB__NodeBB-05f2236193f407cf8e2072757fbd6bb170bc13f0-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e",
+  "image_id": "sha256:1c0a198f4584d61e37040d0e8d71c6129e2e49d6de4c0c84d06c71037667593b",
+  "image_repo_digests": [
+    "ghcr.io/scaleapi/swe-bench_pro-v2@sha256:1c0a198f4584d61e37040d0e8d71c6129e2e49d6de4c0c84d06c71037667593b"
+  ],
+  "peer_commits": {
+    "oracle": "0a064e7b604df933f84e64f0b5a69f1b178dee78",
+    "pal": "7afc7c1cc96e23992c8f105f960132c657883bb1",
+    "second-opinion": "d73fea96a33821bfc75e097d832eeb421057545c"
+  },
+  "previous_packet_sha256": "4d682c33d29d6026ca1f40d03f9c52bb4c24f5fccb61f23cafa4a452d6985e26",
+  "prior_failed_receipts_sha256": "4c291c49ae8760bbf6d00eef7be8190b841674d42ff7c84e196aa3ad519d4d30",
+  "executor_output_ceiling": 32768
+}

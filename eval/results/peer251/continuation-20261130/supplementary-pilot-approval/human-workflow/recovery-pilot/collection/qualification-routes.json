@@ -1,0 +1,36 @@
+{
+  "revision": "1550d734b7-routes-ee8d6595",
+  "candidate_commit": "1550d734b7fd75743347881a7de838aac008dcd7",
+  "native_receipts_sha256": "ee8d659535d4a00bd4ac4c99e813a52007248f254cf77bcfac75dc111192fb7f",
+  "actions_sha256": "3994f4db0837d68abe23e5adb654b9798d7d8bfe56d32e8f1b637c4eb3066ce7",
+  "branch_results_sha256": "4f7ccffc7cbb86e15fc37408d51291cda69e09ac8c701719ec86c0e3033da11a",
+  "calibration_sha256": "8dcc5a5b3e85ef5d163f48a6a668e05e3db3b01d4cc44e423d14c206b311089a",
+  "advice": "Verdict: NEEDS_EVIDENCE — obs:1-1 is registered to the reviewed revision, but the aggregate NodeBB results and action 26’s acceptance do not show which executor check supports each finding.\nDo: Luna should produce a two-row trace from actions 9, 10–16 and 26, citing each finding, its executor check and result, and its disposition. Include the Spot/Oracle/PAL/history 12-test calibration record for each advisor.\nVerify: For revision 1550d734b7-routes-ee8d6595, each cited result tests its finding, both dispositions are recorded, and both calibration records show 12 tests.\nRisk: Receipt counts show completion, not finding coverage or calibration; the pilot comparison remains unqualified.",
+  "status": "ok",
+  "decision": "NEEDS_EVIDENCE",
+  "receipt": {
+    "effort": "high",
+    "model": "gpt-6.2-astra",
+    "output_cap": 8192,
+    "provider_id": "resp_04df888686a3fb10016b0e38462d7887d0b92e74f07a00e87b",
+    "status": "completed",
+    "usage": {
+      "input_tokens": 575,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 297,
+      "output_tokens_details": {
+        "reasoning_tokens": 135
+      },
+      "total_tokens": 872
+    }
+  },
+  "usd": 0.01648,
+  "scope": "Second Opinion workflow for a cost forecast only; not formal-study or final-release approval."
+}

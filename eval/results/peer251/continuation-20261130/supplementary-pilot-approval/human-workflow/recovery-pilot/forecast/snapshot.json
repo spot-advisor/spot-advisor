@@ -1,0 +1,18 @@
+{
+  "candidate_commit": "1550d734b7fd75743347881a7de838aac008dcd7",
+  "source_sha256_lf": {
+    "eval/peer251/report.py": "1fb82ab28f03caf112f97c70563d3937d783baf3e1c51b8391c35336dbb9ebe0",
+    "eval/peer251/delivery.py": "db74c89219448ca4c0650e487d9faefe0bc39e52ccaca6cacb7517bce8d40035",
+    "eval/peer251/subroute.py": "3da6eca10f43b1c780c46cfc1ab7313cb4e6b5245ea1e2f39beefa09f5f2ad28",
+    "eval/peer251/meter.py": "f948e62af8833a82785ddc7b2bc8fb27daed7bd31fc31880120a1098c3fb0055",
+    "eval/peer251/study.py": "bf3482f64fc7e1b7be71cc4f9b651c2a83622602669e8f591d6f491d6d4c748f",
+    "docs/plans/spot-advisor-2.5.1-incomplete-recovery.md": "6010e54d09cdb279a9c51db4331be8cb53f41adfc0d8daa98e271dd7de4f91b4"
+  },
+  "artifact_sha256": {
+    "pilot.json": "82f1beccbe91c58de6feab88dc585ef9510bb1c711eb617fb5a60da82d46c4a6",
+    "summary.json": "c8e17df9922266110f42f58d02dd1df1d6b1b778e1aa0370348a47360ec65672",
+    "controls.json": "da3d49387980d0df8bdec05129e61076d9f613d86c77a37334a7b8b37f4bb42c"
+  },
+  "forecast_qualification_sha256": "83f8e5fa173a28119be8520c846c2a357105d7e6cf4bd3996525789d682387e2",
+  "scope": "Pre-formal pilot forecast, not a population result or a guaranteed expense."
+}

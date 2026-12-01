@@ -1,0 +1,33 @@
+{
+  "revision": "1550d734b7-map-d659f964",
+  "candidate_commit": "1550d734b7fd75743347881a7de838aac008dcd7",
+  "finding_mapping_sha256": "d659f9642678e4375ed1266700296323af3c385e897ba8763f09daaff1d3922e",
+  "advice": "Verdict: ACCEPT for the pilot forecast. The observation registered to revision 1550d734b7-map-d659f964 shows both findings were checked and accepted.\nDo: None for this delivery.\nVerify: For F1, actions 10–11 show `topics:sort` versus `topics:recent`; action 16 sets recent/ascending. For F2, action 16 changes `b-a` to `a-b`. Independent NodeBB tests failed before the changes and passed after. Action 26 accepted both findings.\nRisk: The five Luna Max/Astra High calibrations support a pilot forecast, not a claim of complete paired coverage. Second Opinion covered only its counterpart, and the 27 Luna and 6 Astra recovery receipts do not establish paired runs for every tool.",
+  "status": "ok",
+  "decision": "ACCEPT",
+  "receipt": {
+    "effort": "high",
+    "model": "gpt-6.2-astra",
+    "output_cap": 8192,
+    "provider_id": "resp_0b41170416288200016b0e388b8d3087d0b9880b3772e8188a",
+    "status": "completed",
+    "usage": {
+      "input_tokens": 582,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 525,
+      "output_tokens_details": {
+        "reasoning_tokens": 360
+      },
+      "total_tokens": 1107
+    }
+  },
+  "usd": 0.025656,
+  "scope": "Second Opinion workflow for a cost forecast only; not formal-study or final-release approval."
+}

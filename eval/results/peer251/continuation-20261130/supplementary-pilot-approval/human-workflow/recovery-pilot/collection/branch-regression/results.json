@@ -1,0 +1,107 @@
+{
+  "fixture_sha256": "92769a20764b73b5b3e746e0dfe95e49e20b5d3bf898ee502b60d43c91c81aef",
+  "patch_sha256": "f83a11fa6006afdc2ca8b3929309dc4bf9cc1841c5696aa6543709f91a5f02b8",
+  "image": "ghcr.io/scaleapi/swe-bench_pro-v2:instance_NodeBB__NodeBB-05f2236193f407cf8e2072757fbd6bb170bc13f0-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e",
+  "command": "npm test -- --grep 'spot advisor old regression'",
+  "before": {
+    "exit": 1,
+    "module_sha256": "9326965e399178029db84d4dcf1592481bb1f8eaed9692297a4a13e7f043f22d",
+    "stdout_sha256": "741564bb8e69edaa43f3dcaa37929305279b12a6cdd477d9739ac2df9373857e",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "observations": {
+      "fixture": [
+        1,
+        2,
+        3
+      ],
+      "cases": [
+        {
+          "name": "global",
+          "expected": [
+            1,
+            2
+          ],
+          "actual": []
+        },
+        {
+          "name": "tag",
+          "expected": [
+            1,
+            2
+          ],
+          "actual": []
+        },
+        {
+          "name": "watched",
+          "expected": [
+            1,
+            2
+          ],
+          "actual": [
+            3,
+            2
+          ]
+        }
+      ]
+    }
+  },
+  "after": {
+    "exit": 0,
+    "module_sha256": "67c53ff4ecb178b17e2e73a6d8f2dcc5b348327af3b871a2ac8ec8d6de876118",
+    "stdout_sha256": "1317b527fadb5a5b855a2946f36e97e7ff843b559bbd97af24cea9b7d0a5d863",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "observations": {
+      "fixture": [
+        1,
+        2,
+        3
+      ],
+      "cases": [
+        {
+          "name": "global",
+          "expected": [
+            1,
+            2
+          ],
+          "actual": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "tag",
+          "expected": [
+            1,
+            2
+          ],
+          "actual": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "watched",
+          "expected": [
+            1,
+            2
+          ],
+          "actual": [
+            1,
+            2
+          ]
+        }
+      ]
+    }
+  },
+  "mapping": {
+    "wrong_global_and_tag_indexes": [
+      "global",
+      "tag"
+    ],
+    "newest_first_watched_ordering": [
+      "watched"
+    ],
+    "recorded_disposition_action": 26
+  },
+  "scope": "Independent deterministic NodeBB/Redis verification after the recorded executor submission; not an additional executor action."
+}
