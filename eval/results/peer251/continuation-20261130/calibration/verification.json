@@ -1,0 +1,22 @@
+{
+  "verified_at_utc": "2026-12-01T00:26:57.156227+00:00",
+  "figures_checked": 8,
+  "matching_native_receipts": 26,
+  "reference_and_empty_controls_passed": true,
+  "all_patch_hashes_match_reference": true,
+  "spot_vs_oracle_total_percent_lower": 20.7,
+  "spot_vs_oracle_advisor_tokens_percent_higher": 20.4,
+  "spot_vs_solo_cost_multiple": 6.5,
+  "formal_dispatches": 0,
+  "latest_stable": {
+    "spot-advisor/spot-advisor": "v2.4.0",
+    "stancsz/spot-advisor": "v2.4.0"
+  },
+  "sha256": {
+    "README.md": "45fce785a7c5951d63b661fc65b33a4df23722d3ac43fadd3d8dc88c88e9590f",
+    "pilot.json": "a2c1c9c859ff52a70745a5374bfee3ae2630cb8da3860388b92e8da5d0ee0742",
+    "summary.json": "76dad6d525e219f50ebca0f659ddef34e399ad36513d35ff694a5f7fa49f06d5",
+    "controls.json": "32414066dc14589df61773542a02c8f41a390afb1bdbf4179a9c5f036ef5f0ac",
+    "controls-recheck.json": "86a21dfc3c2e2e917e14f1f3f264efc585c77218773827bceae56dca820804c3"
+  }
+}

@@ -1,0 +1,198 @@
+{
+  "all_pilot_instrumentation": {
+    "dispatches": 26,
+    "known_receipts": 26,
+    "unknown_receipts": 0,
+    "known_usd": 0.039144,
+    "open_reservations_usd": 0.0,
+    "known_executor_tokens": 10728,
+    "known_advisor_tokens": 30074,
+    "known_advisor_usd": 0.036946
+  },
+  "episodes": [],
+  "repair_canaries": [
+    {
+      "family": "more-itertools-all-unique-falsey-key",
+      "arm": "solo",
+      "success": true,
+      "tests": 12,
+      "elapsed_seconds": 134.108,
+      "dispatches": 2,
+      "known_receipts": 2,
+      "unknown_receipts": 0,
+      "known_usd": 0.0002552,
+      "open_reservations_usd": 0.0,
+      "known_executor_tokens": 1156,
+      "known_advisor_tokens": 0,
+      "known_advisor_usd": 0.0
+    }
+  ],
+  "forecast": {
+    "main": {
+      "missing_pilot_cells": [
+        "lookup/solo",
+        "lookup/spot",
+        "lookup/oracle",
+        "repair/solo",
+        "repair/spot",
+        "repair/oracle"
+      ],
+      "projected_usd": null,
+      "allowance_usd": 80,
+      "fits": null
+    },
+    "confirmation": {
+      "missing_pilot_cells": [
+        "lookup/solo",
+        "lookup/spot",
+        "lookup/oracle",
+        "repair/solo",
+        "repair/spot",
+        "repair/oracle"
+      ],
+      "projected_usd": null,
+      "allowance_usd": 30,
+      "fits": null
+    },
+    "secondary": {
+      "missing_pilot_cells": [
+        "lookup/history",
+        "lookup/pal",
+        "lookup/spot-tiered",
+        "lookup/oracle-tiered",
+        "repair/history",
+        "repair/pal",
+        "repair/spot-tiered",
+        "repair/oracle-tiered",
+        "repair/second-opinion"
+      ],
+      "projected_usd": null,
+      "allowance_usd": 25,
+      "fits": null
+    }
+  },
+  "formal_assigned": 0,
+  "formal_scored": 0,
+  "advisor_calibrations": [
+    {
+      "run": "calibration-terra-history",
+      "family": "more-itertools-all-unique-falsey-key",
+      "arm": "history",
+      "success": true,
+      "tests": 12,
+      "elapsed_seconds": 30.945,
+      "qualified": true,
+      "dispatches": 3,
+      "known_receipts": 3,
+      "unknown_receipts": 0,
+      "known_usd": 0.0018011,
+      "open_reservations_usd": 0.0,
+      "known_executor_tokens": 1227,
+      "known_advisor_tokens": 604,
+      "known_advisor_usd": 0.001576
+    },
+    {
+      "run": "calibration-terra-oracle",
+      "family": "more-itertools-all-unique-falsey-key",
+      "arm": "oracle",
+      "success": true,
+      "tests": 12,
+      "elapsed_seconds": 30.259,
+      "qualified": true,
+      "dispatches": 3,
+      "known_receipts": 3,
+      "unknown_receipts": 0,
+      "known_usd": 0.0020928,
+      "open_reservations_usd": 0.0,
+      "known_executor_tokens": 1406,
+      "known_advisor_tokens": 491,
+      "known_advisor_usd": 0.001799
+    },
+    {
+      "run": "calibration-terra-oracle-tiered",
+      "family": "more-itertools-all-unique-falsey-key",
+      "arm": "oracle-tiered",
+      "success": true,
+      "tests": 12,
+      "elapsed_seconds": 32.802,
+      "qualified": true,
+      "dispatches": 3,
+      "known_receipts": 3,
+      "unknown_receipts": 0,
+      "known_usd": 0.0029437,
+      "open_reservations_usd": 0.0,
+      "known_executor_tokens": 1377,
+      "known_advisor_tokens": 666,
+      "known_advisor_usd": 0.00265
+    },
+    {
+      "run": "calibration-terra-pal",
+      "family": "more-itertools-all-unique-falsey-key",
+      "arm": "pal",
+      "success": true,
+      "tests": 12,
+      "elapsed_seconds": 30.436,
+      "qualified": true,
+      "dispatches": 3,
+      "known_receipts": 3,
+      "unknown_receipts": 0,
+      "known_usd": 0.0032572,
+      "open_reservations_usd": 0.0,
+      "known_executor_tokens": 1548,
+      "known_advisor_tokens": 1514,
+      "known_advisor_usd": 0.002978
+    },
+    {
+      "run": "calibration-terra-second-opinion",
+      "family": "more-itertools-all-unique-falsey-key",
+      "arm": "second-opinion",
+      "success": true,
+      "tests": 12,
+      "elapsed_seconds": 42.069,
+      "qualified": true,
+      "dispatches": 6,
+      "known_receipts": 6,
+      "unknown_receipts": 0,
+      "known_usd": 0.0256314,
+      "open_reservations_usd": 0.0,
+      "known_executor_tokens": 1490,
+      "known_advisor_tokens": 25664,
+      "known_advisor_usd": 0.025304
+    },
+    {
+      "run": "calibration-terra-spot",
+      "family": "more-itertools-all-unique-falsey-key",
+      "arm": "spot",
+      "success": true,
+      "tests": 12,
+      "elapsed_seconds": 35.915,
+      "qualified": true,
+      "dispatches": 3,
+      "known_receipts": 3,
+      "unknown_receipts": 0,
+      "known_usd": 0.00166,
+      "open_reservations_usd": 0.0,
+      "known_executor_tokens": 1286,
+      "known_advisor_tokens": 591,
+      "known_advisor_usd": 0.001391
+    },
+    {
+      "run": "calibration-terra-spot-tiered",
+      "family": "more-itertools-all-unique-falsey-key",
+      "arm": "spot-tiered",
+      "success": true,
+      "tests": 12,
+      "elapsed_seconds": 21.968,
+      "qualified": true,
+      "dispatches": 3,
+      "known_receipts": 3,
+      "unknown_receipts": 0,
+      "known_usd": 0.0015026,
+      "open_reservations_usd": 0.0,
+      "known_executor_tokens": 1238,
+      "known_advisor_tokens": 544,
+      "known_advisor_usd": 0.001248
+    }
+  ],
+  "forecast_advisor_model": "gpt-6.1-terra"
+}

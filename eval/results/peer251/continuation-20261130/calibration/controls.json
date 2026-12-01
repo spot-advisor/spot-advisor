@@ -1,0 +1,22 @@
+{
+  "family": "more-itertools-all-unique-falsey-key",
+  "source": "81c21a8db1c922260cd673841257fb9b112c1318",
+  "fix": "71e070b35d8c136484e91189719c2a4eccd36fc3",
+  "image": "python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+  "reference": true,
+  "empty": false,
+  "reference_check": {
+    "pass": true,
+    "tests": 12,
+    "exit": 0,
+    "tail": "............\n----------------------------------------------------------------------\nRan 12 tests in 0.003s\n\nOK\n",
+    "code_sha256": "28b9260b18a162369b35d7cff1522e60c72d2763fcb363afd2371104480f4024"
+  },
+  "empty_check": {
+    "pass": false,
+    "tests": 12,
+    "exit": 1,
+    "tail": "=====\nFAIL: test_falsey_key_is_honoured (tests.test_more.AllUniqueTests.test_falsey_key_is_honoured)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/work/tests/test_more.py\", line 5167, in test_falsey_key_is_honoured\n    self.assertEqual(mi.all_unique(['A', 'B', 'C', 'b'], key), False)\nAssertionError: True != False\n\n----------------------------------------------------------------------\nRan 12 tests in 0.772s\n\nFAILED (failures=1)\n",
+    "code_sha256": "1bdc5f323ea18906436a42268b942d5b4d15ac8b3ff17c1211a59fb192fa068e"
+  }
+}

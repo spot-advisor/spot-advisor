@@ -13,7 +13,7 @@ from uuid import uuid4
 from .clients import VENDOR
 from .controls import repair_controls_pass
 from .episode import PILOT_REPAIR, execute, write
-from .meter import LUNA, ROOT, SCALE, TERRA, Ledger, charge
+from .meter import BUCKETS, LUNA, ROOT, SCALE, TERRA, Ledger, charge
 from .register import sha
 from .score import CORE, contrast, qualified_grade
 from .serial import serial_evaluation
@@ -70,6 +70,32 @@ def pilot_forecast(episodes, allowances):
             "fits": None if missing else point <= allowances[bucket],
         }
     return rows
+
+
+def validate_live_budgets(path):
+    """Check the live ledger, including unresolved holds, against every frozen bucket."""
+    if not path.is_file():
+        raise ValueError("Study ledger is missing")
+    ledger = Ledger(path)
+    try:
+        rows = ledger.rows()
+    finally:
+        ledger.db.close()
+    totals = {bucket: 0 for bucket in BUCKETS}
+    for row in rows:
+        hold, paid = row["hold"], row["paid"]
+        if (
+            row["bucket"] not in totals
+            or type(hold) is not int
+            or hold < 0
+            or (paid is not None and (type(paid) is not int or paid < 0 or paid > hold))
+            or (paid is None) != (row["receipt"] is None)
+        ):
+            raise ValueError("Study ledger contains an invalid settlement or hold")
+        totals[row["bucket"]] += hold if paid is None else paid
+    if any(amount > BUCKETS[bucket] * SCALE for bucket, amount in totals.items()):
+        raise ValueError("Live study reservations exceed a frozen budget bucket")
+    return totals
 
 
 def proof(lock, approval, split):
@@ -138,6 +164,7 @@ def proof(lock, approval, split):
         b["fits"] is True for b in forecast.values()
     ):
         raise ValueError("Collection lacks passing controls or a complete forecast")
+    validate_live_budgets(VENDOR / "ledger.db")
     if split == "confirmation":
         sealed = load(lock / "main-seal.json")
         if (
@@ -185,6 +212,66 @@ def selected_grade(folder, episode, family):
     return chosen, adjusted, qualified_grade(grade, adjusted, family)
 
 
+def require_episode_receipts(bucket, family, arm, episode):
+    """Do not dispatch the next assigned arm while this episode has unknown costs."""
+    attempts = episode.get("attempts")
+    if not isinstance(attempts, list) or not attempts or len(set(attempts)) != len(attempts):
+        raise ValueError("Episode is missing unique dispatch records")
+    prefix = f"{family}/{arm}/"
+    ledger = Ledger(VENDOR / "ledger.db")
+    try:
+        rows = [
+            r for r in ledger.rows()
+            if r["bucket"] == bucket and r["client"].startswith(prefix)
+        ]
+    finally:
+        ledger.db.close()
+    if {r["id"] for r in rows} != set(attempts):
+        raise ValueError("Episode dispatches do not match its ledger")
+    executors = advisors = 0
+    for row in rows:
+        if row["paid"] is None or not row["receipt"]:
+            raise ValueError("Episode has an unsettled provider receipt")
+        receipt = json.loads(row["receipt"])
+        role = "executor" if row["model"] == LUNA else "advisor"
+        if (
+            (row["model"], row["effort"]) not in {(LUNA, "max"), (TERRA, "high")}
+            or row["client"] != prefix + role
+            or receipt.get("model") != row["model"]
+            or receipt.get("effort") != row["effort"]
+            or receipt.get("provider_id") != row["provider_id"]
+            or not RAW_ID.fullmatch(receipt.get("provider_id", ""))
+            or receipt.get("status") not in {"completed", "incomplete", "failed"}
+            or charge(receipt["model"], receipt["usage"]) != row["paid"]
+        ):
+            raise ValueError("Episode receipt differs from its assigned route or cost")
+        if role == "executor":
+            executors += 1
+        else:
+            advisors += 1
+    opportunities = episode.get("opportunities")
+    if (
+        not executors
+        or type(opportunities) is not int
+        or not 0 <= opportunities <= 5
+        or (arm == "solo" and (advisors or opportunities))
+        or (advisors and not opportunities)
+    ):
+        raise ValueError("Episode has an invalid executor or advisor dispatch")
+
+
+def require_episode_trace(folder, episode):
+    trace = load(folder / "actions.json")
+    if (
+        not isinstance(trace, list)
+        or not trace
+        or trace[0]["action"]["action"] != episode.get("first_action")
+        or sum(x["action"]["action"] == "consult" for x in trace)
+        != episode.get("opportunities")
+    ):
+        raise ValueError("Episode action trace is incomplete or inconsistent")
+
+
 def run_family(lock, approval, split, family, source, secondary):
     by_id = {r["family"]: r for r in proof(lock, approval, split)}
     row = by_id[family]
@@ -210,6 +297,8 @@ def run_family(lock, approval, split, family, source, secondary):
         if episode.get("closed") is not True or episode.get("arm") != arm:
             raise ValueError("Cannot continue from an incomplete assigned episode")
         selected_grade(folder, episode, row)
+        require_episode_trace(folder, episode)
+        require_episode_receipts(bucket, family, arm, episode)
 
 
 @serial_evaluation

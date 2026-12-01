@@ -1,0 +1,61 @@
+{
+  "verification_sha256": "7e6e8bc5dd83c9412e9f1827159c164bbe01517c1aaff6c2f3a21694d3e8a3bb",
+  "rounds": [
+    {
+      "status": "ok",
+      "advice": "Verdict: NEEDS_EVIDENCE before publication: the observations support a limited prerelease note, but the stated receipt checks establish route matching, not that every displayed figure matches the receipts.\nDo: Check the displayed figures against native receipts, then retain the latest stable release marker and explicitly frame the note as a single-repair calibration—not a general winner or quality comparison.\nVerify: Confirm each cost, token count, pass result, and derived percentage against the receipts, and confirm the stable marker is unchanged.\nRisk: The separately run solo baseline, unverified full Second Opinion workflow, unscored family, sealed confirmation, and frozen API-equivalent—not invoiced—costs limit interpretation and must be disclosed.",
+      "receipt": {
+        "effort": "high",
+        "model": "gpt-6.1-terra",
+        "output_cap": 8192,
+        "provider_id": "resp_0c98999c7e52a5dd016b0e13b9539887d08351c30508e48aa6",
+        "status": "completed",
+        "usage": {
+          "input_tokens": 442,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 293,
+          "output_tokens_details": {
+            "reasoning_tokens": 145
+          },
+          "total_tokens": 735
+        }
+      },
+      "usd": 0.001907
+    },
+    {
+      "status": "ok",
+      "advice": "Verdict: ACCEPT—the reported receipt checks and explicit limits support publishing the bounded note.\nDo: Publish it with the v2.4.0 stable markers and existing caveats intact.\nVerify: Check the published rendering retains both stable markers, all verified figures, and the stated limits without claiming a general winner.\nRisk: Readers may overgeneralize from a single repair despite the caveats.",
+      "receipt": {
+        "effort": "high",
+        "model": "gpt-6.1-terra",
+        "output_cap": 8192,
+        "provider_id": "resp_03591a4317c0914a016b0e145f8f8487d0acfd28a158e4fbf9",
+        "status": "completed",
+        "usage": {
+          "input_tokens": 441,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 150,
+          "output_tokens_details": {
+            "reasoning_tokens": 66
+          },
+          "total_tokens": 591
+        }
+      },
+      "usd": 0.001191
+    }
+  ]
+}

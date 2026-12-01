@@ -6,12 +6,18 @@ Two [serialized NodeBB control pairs](serial-controls.json) each accepted the re
 
 Five [real-client route checks](preflight-terra.json) completed on Terra 6.1 High. Four text clients answered the same inline question. The Claude Code counterpart read a local sample. The 12 native receipts include the first text checks, which lacked the file content, and total $0.0186558 in API equivalents. This preflight establishes client connectivity and accounting.
 
+The [one-repair calibration](calibration/README.md) compares native USD and advisor-token receipts for Luna alone and seven consultation paths on the same 12-test regression. Its [figure checks](calibration/verification.json) and [Advisor review](calibration/advisor-review.json) support a bounded prerelease note. It is a cost observation, not evidence of a general winner.
+
+The calibration verification hashes use the LF-normalized UTF-8 Git blob bytes. A checkout that converts line endings should normalize them before comparing hashes.
+
 The [release review](rc2-advisor-review.json) contains the three Terra Advisor rounds and native usage receipts for the exact release candidate. The first two rounds requested more release evidence. The final round accepted publication after both drafts and the stable release markers were checked.
 
 The earlier release candidate's routing guidance was corrected in both public releases after the model-policy change. The [correction receipt](routing-correction-20261130.json) records the before and after body hashes; the historical benchmark observations remain intact.
 
-An interrupted Oracle pilot exposed a gateway-log recovery gap. Its 14 unresolved receipts retain $0.2949285 in reservations. The [recovery record](receipt-recovery.json) contains the Advisor decision, an isolated Docker replacement test and a live receipt captured before its client session closed.
+An interrupted Oracle pilot exposed a gateway-log recovery gap. Its 14 unresolved receipts retain $0.2949285 in reservations. The [recovery record](receipt-recovery.json) contains the Advisor decision, an isolated Docker replacement test and a live receipt captured before its client session closed. The [native receipt metadata](native-receipt-replay.json) matches the replay digest in that record.
 
-The [revised registration](registration-receipt-recovery.json) pins the receipt collector and recovery plan. The original split commitments are unchanged and the confirmation assignment remains sealed.
+The successful recovery pilot passed all 173 tests with complete native receipts. Its advisor cost exceeded the simple calibration, so the [Advisor-reviewed forecast amendment](forecast-advisor-review.json) incorporates observed pilot advisor spend as well as the calibration.
+
+The [receipt-recovery registration](registration-receipt-recovery.json) pins the collector change. The later [forecast and ledger-guard registration](registration-forecast-guards.json) also pins the strengthened forecast, control-record preservation and pre-dispatch checks. The original split commitments are unchanged and the confirmation assignment remains sealed.
 
 No formal family has been scored. The pilot forecast is incomplete, and the independent confirmation split remains sealed.

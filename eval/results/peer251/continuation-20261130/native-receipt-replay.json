@@ -1,0 +1,24 @@
+{
+  "tag": "4f5902a5895b46b2aba8cc25936453d6",
+  "id": "resp_bGl0ZWxsbTpjdXN0b21fbGxtX3Byb3ZpZGVyOm9wZW5haTttb2RlbF9pZDpOb25lO3Jlc3BvbnNlX2lkOnJlc3BfMDY3NTNhNDU2YTk4ZTFmZjAxNmIwZTBlYjAyMzc0ODdkMDliY2ViZTljNzFiOGVjZjI=",
+  "model": "gpt-6.1-terra",
+  "effort": "high",
+  "usage": {
+    "input_tokens": 24,
+    "input_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_30m_tokens": 0,
+        "ttl_12h_tokens": 0
+      }
+    },
+    "output_tokens": 5,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 29
+  },
+  "status": "completed",
+  "max_output_tokens": 8192
+}

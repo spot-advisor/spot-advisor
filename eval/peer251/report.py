@@ -13,6 +13,7 @@ from .meter import LUNA, ROOT, SCALE, TERRA, Ledger, charge
 from .register import sha
 from .study import pilot_forecast
 from .meter import BUCKETS
+from .subroute import RAW_ID
 
 ARCHIVE = ROOT / "eval/results/peer251"
 
@@ -80,6 +81,27 @@ def totals(attempts):
     }
 
 
+def matched_receipt(row, advisor_model):
+    """Only completed native receipts on the registered model and effort can forecast spend."""
+    receipt = row.get("receipt") or {}
+    model = receipt.get("model")
+    if model not in {LUNA, advisor_model}:
+        return False
+    effort = "max" if model == LUNA else "high"
+    cap = receipt.get("output_cap")
+    return (
+        row.get("requested_model") == model
+        and row.get("requested_effort") == effort
+        and receipt.get("effort") == effort
+        and receipt.get("status") == "completed"
+        and isinstance(receipt.get("provider_id"), str)
+        and bool(RAW_ID.fullmatch(receipt["provider_id"]))
+        and type(cap) is int
+        and cap > 0
+        and receipt["usage"]["output_tokens"] <= cap
+    )
+
+
 def replay(archive):
     data = json.loads((archive / "pilot.json").read_bytes())
     all_rows = data["attempts"]
@@ -127,8 +149,10 @@ def replay(archive):
             and (
                 forecast_model is None
                 or (
-                    all(
-                        r["receipt"]["model"] in {LUNA, forecast_model}
+                    e.get("closed") is True
+                    and not e.get("error")
+                    and all(
+                        matched_receipt(r, forecast_model)
                         and r["client"].endswith(
                             "/executor" if r["receipt"]["model"] == LUNA else "/advisor"
                         )
@@ -146,6 +170,7 @@ def replay(archive):
                     "domain": e["domain"],
                     "arm": e["arm"],
                     "usd": amount["known_usd"],
+                    "observed_advisor_usd": amount["known_advisor_usd"],
                     "complete_receipts": True,
                 }
             )
@@ -186,7 +211,7 @@ def replay(archive):
             and amount["known_advisor_tokens"] > 0
             and amount["known_advisor_usd"] > 0
             and all(
-                r["receipt"]["model"] in {LUNA, forecast_model}
+                matched_receipt(r, forecast_model)
                 and r["client"].endswith(
                     "/executor" if r["receipt"]["model"] == LUNA else "/advisor"
                 )
@@ -212,7 +237,11 @@ def replay(archive):
             {
                 **cell,
                 "usd": cell["usd"]
-                + (5 * advisor_costs[cell["arm"]] if cell["arm"] != "solo" else 0),
+                + (
+                    5 * max(advisor_costs[cell["arm"]], cell["observed_advisor_usd"])
+                    if cell["arm"] != "solo"
+                    else 0
+                ),
             }
             for cell in cells
             if cell["arm"] == "solo" or cell["arm"] in advisor_costs

@@ -48,6 +48,25 @@ def test_peer_review_requires_a_check_and_a_summary():
     assert not is_review("Not logged in. I could not review the repository.")
 
 
+def test_canary_controls_preserve_existing_records_and_honor_output(tmp_path, monkeypatch):
+    from eval.peer251 import repair_canary
+
+    existing = tmp_path / "controls.json"
+    existing.write_bytes(b"original control\n")
+    with pytest.raises(FileExistsError, match="new --output"):
+        repair_canary.controls.__wrapped__(tmp_path)
+    assert existing.read_bytes() == b"original control\n"
+    seen = []
+
+    def controls(folder):
+        seen.append(folder)
+        return {"reference": True, "empty": False, "reference_check": {"tests": 12}}
+
+    monkeypatch.setattr(repair_canary, "controls", controls)
+    monkeypatch.setattr(sys, "argv", ["repair_canary", "controls", "--output", str(tmp_path / "new")])
+    assert repair_canary.main() == 0 and seen == [tmp_path / "new"]
+
+
 def test_oracle_profile_pins_the_permitted_model(tmp_path, monkeypatch):
     from eval.peer251 import clients
 
@@ -179,6 +198,54 @@ def test_family_stops_before_next_arm_when_grader_is_unqualified(tmp_path, monke
     assert calls == ["solo"]
 
 
+def test_family_stops_on_unknown_receipt_and_resumes_without_a_retry(tmp_path, monkeypatch):
+    from eval.peer251 import study
+
+    family = {
+        "family": "example",
+        "domain": "repair",
+        "arms": ["solo", "spot", "oracle"],
+        "secondary_arms": [],
+    }
+    monkeypatch.setattr(study, "proof", lambda *_: [family])
+    monkeypatch.setattr(study, "selected_grade", lambda *_: None)
+    monkeypatch.setattr(study, "VENDOR", tmp_path)
+    calls = []
+
+    def execute(family_id, arm, folder, **_):
+        calls.append(arm)
+        folder.mkdir(parents=True)
+        db = meter.Ledger(tmp_path / "ledger.db")
+        tag = db.reserve("main", f"{family_id}/{arm}/executor", meter.LUNA, "max", 1000, 8192)
+        db.db.close()
+        episode = {
+            "closed": True,
+            "arm": arm,
+            "attempts": [tag],
+            "opportunities": 0,
+            "first_action": "shell",
+        }
+        (folder / "actions.json").write_text(
+            json.dumps([{"action": {"action": "shell"}, "observation": {}}]),
+            encoding="utf-8",
+        )
+        (folder / "episode.json").write_text(json.dumps(episode), encoding="utf-8")
+        return episode
+
+    monkeypatch.setattr(study, "execute", execute)
+    with pytest.raises(ValueError, match="unsettled provider receipt"):
+        study.run_family(tmp_path, tmp_path / "approval", "main", "example", tmp_path, False)
+    assert calls == ["solo"]
+    db = meter.Ledger(tmp_path / "ledger.db")
+    tag = db.rows()[0]["id"]
+    assert db.rows()[0]["paid"] is None
+    db.settle(tag, {**receipt("a"), "model": meter.LUNA, "effort": "max"})
+    db.db.close()
+    with pytest.raises(ValueError, match="unsettled provider receipt"):
+        study.run_family(tmp_path, tmp_path / "approval", "main", "example", tmp_path, False)
+    assert calls == ["solo", "spot"]
+
+
 def test_regrade_selection_preserves_the_episode_and_checks_its_digest(tmp_path):
     from eval.peer251.study import selected_grade
 
@@ -260,6 +327,8 @@ def test_quiet_pilot_forecast_requires_a_metered_advisor_calibration(
         return {
             "id": key,
             "client": client,
+            "requested_model": model,
+            "requested_effort": "max" if model == meter.LUNA else "high",
             "receipt": native,
             "settled_nano_usd": meter.charge(model, native["usage"]),
             "reserved_nano_usd": meter.charge(model, native["usage"]),
@@ -275,6 +344,8 @@ def test_quiet_pilot_forecast_requires_a_metered_advisor_calibration(
         "family": "pilot",
         "domain": "lookup",
         "arm": "spot",
+        "closed": True,
+        "error": None,
         "observed_grade": True,
         "grade_qualified": True,
         "opportunities": 0,
@@ -314,6 +385,37 @@ def test_quiet_pilot_forecast_requires_a_metered_advisor_calibration(
         attempts[0]["settled_nano_usd"] + 5 * attempts[2]["settled_nano_usd"]
     ) / meter.SCALE
     assert captured[0]["usd"] == pytest.approx(expected)
+    expensive = record("pilot-advisor", "native-lookup-spot/advisor", meter.TERRA, "d")
+    u = expensive["receipt"]["usage"]
+    u["output_tokens"] += 200
+    u["total_tokens"] = u["input_tokens"] + u["output_tokens"]
+    expensive["settled_nano_usd"] = meter.charge(meter.TERRA, u)
+    expensive["reserved_nano_usd"] = expensive["settled_nano_usd"]
+    data["attempts"].append(expensive)
+    data["episodes"][0]["attempts"].append("pilot-advisor")
+    data["episodes"][0]["opportunities"] = 1
+    path.write_text(json.dumps(data), encoding="utf-8")
+    captured.clear()
+    report.replay(tmp_path)
+    expected = (
+        attempts[0]["settled_nano_usd"] + 6 * expensive["settled_nano_usd"]
+    ) / meter.SCALE
+    assert captured[0]["usd"] == pytest.approx(expected)
+    data["attempts"].pop()
+    data["episodes"][0]["attempts"].pop()
+    data["episodes"][0]["opportunities"] = 0
+    data["episodes"][0]["error"] = "RuntimeError: interrupted stream"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    captured.clear()
+    report.replay(tmp_path)
+    assert captured == []
+    data["episodes"][0]["error"] = None
+    data["attempts"][0]["receipt"]["effort"] = "medium"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    captured.clear()
+    report.replay(tmp_path)
+    assert captured == []
+    data["attempts"][0]["receipt"]["effort"] = "max"
     data["advisor_calibrations"][0]["advisor_returned"] = False
     path.write_text(json.dumps(data), encoding="utf-8")
     captured.clear()
@@ -338,6 +440,8 @@ def test_study_approval_requires_two_matching_control_runs(tmp_path, monkeypatch
         "splits": {"main": hashlib.sha256(main).hexdigest()},
     }
     monkeypatch.setattr(study, "validate_inputs", lambda _: registration)
+    monkeypatch.setattr(study, "VENDOR", tmp_path)
+    meter.Ledger(tmp_path / "ledger.db").db.close()
     matched = {
         "fail_to_pass": {"assigned": 1, "passed": 1, "failed": 0},
         "pass_to_pass": {"assigned": 2, "passed": 2, "failed": 0},
@@ -469,6 +573,22 @@ def test_reservation_keeps_unknown_attempts_and_rejects_wrong_effort(tmp_path):
         ledger.settle(key, receipt("b"))
     assert ledger.rows()[0]["paid"] == 338_500
     assert meter.Ledger(tmp_path / "ledger.db").rows()[0]["paid"] == 338_500
+
+
+def test_live_budget_check_counts_unknown_holds_and_requires_the_ledger(tmp_path, monkeypatch):
+    from eval.peer251.study import validate_live_budgets
+
+    path = tmp_path / "ledger.db"
+    with pytest.raises(ValueError, match="ledger is missing"):
+        validate_live_budgets(path)
+    db = meter.Ledger(path)
+    db.reserve("pilot", "test", meter.TERRA, "high", 1000, 8192)
+    hold = db.rows()[0]["hold"]
+    db.db.close()
+    assert validate_live_budgets(path)["pilot"] == hold
+    monkeypatch.setitem(meter.BUCKETS, "pilot", 0.000001)
+    with pytest.raises(ValueError, match="exceed a frozen budget"):
+        validate_live_budgets(path)
 
 
 def test_receipt_follower_survives_replacement_and_preserves_missing_holds(

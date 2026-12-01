@@ -136,6 +136,8 @@ def grade(code):
 @serial_evaluation
 def controls(folder):
     folder.mkdir(parents=True, exist_ok=True)
+    if (folder / "controls.json").exists():
+        raise FileExistsError("Control record already exists; choose a new --output directory")
     gold = grade(git("show", REFERENCE + ":" + FILE))
     empty = grade(git("show", BASE + ":" + FILE))
     result = {
@@ -275,7 +277,7 @@ def main():
     )
     args = p.parse_args()
     if args.arm == "controls":
-        r = controls(VENDOR / "controls-more-itertools")
+        r = controls(args.output or VENDOR / "controls-more-itertools")
         print(r["reference"], r["empty"], r["reference_check"]["tests"])
         return int(not r["reference"] or r["empty"])
     r = run(args.arm, args.output or VENDOR / ("active-canary-" + args.arm))

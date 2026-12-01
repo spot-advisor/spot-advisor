@@ -1,5 +1,4 @@
 {
-  "date": "2026-11-30",
   "formal_families_assigned": 0,
   "interrupted_pilot": {
     "arm": "oracle",
@@ -149,5 +148,7 @@
     "registered_repair_source_sha256": "cb02c213b1bdf198af2366a9b2e4de9137f939967f6b40c21bb742ea7282215a",
     "confirmation_manifest_unblinded": false,
     "confirmation_commitment_verified_as_bytes": true
-  }
+  },
+  "incident_date_utc": "2026-11-30",
+  "recovery_evidence_date_utc": "2026-12-01"
 }
