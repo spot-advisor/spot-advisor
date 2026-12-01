@@ -1,0 +1,7 @@
+# Preserve the exact bytes covered by provider receipts and approved packet hashes.
+calibration-astra-approval/** -text whitespace=cr-at-eol
+calibration-astra/** -text whitespace=cr-at-eol
+supplementary-pilot-approval/** -text whitespace=cr-at-eol
+supplementary-spot-tiered/** -text whitespace=cr-at-eol
+# This is an immutable captured diff, including its original context whitespace.
+supplementary-spot-tiered/model.patch -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab,cr-at-eol

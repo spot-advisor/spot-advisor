@@ -1,0 +1,14 @@
+[
+  {
+    "id": "native-repair-spot-tiered-astra",
+    "arm": "spot-tiered"
+  },
+  {
+    "id": "native-repair-oracle-tiered-astra",
+    "arm": "oracle-tiered"
+  },
+  {
+    "id": "native-repair-second-opinion-astra",
+    "arm": "second-opinion"
+  }
+]

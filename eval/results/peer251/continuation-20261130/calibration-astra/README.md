@@ -21,4 +21,4 @@ Replay costs and the forecast without model calls:
 python -B -m eval.peer251.report --archive eval/results/peer251/continuation-20261130/calibration-astra
 ```
 
-The currently available pilot forecast fits the main and confirmation budgets, but three supplementary repair cells are still missing. A forecast is not a spending guarantee; prior unresolved holds remain in the ledger. No formal family has been scored and the confirmation assignment remains sealed.
+At the time of this snapshot, the pilot forecast fit the main and confirmation budgets, but three supplementary repair cells were still missing. The later [tiered Spot pilot](../supplementary-spot-tiered/README.md) fills one of those cells. A forecast is not a spending guarantee; prior unresolved holds remain in the ledger. No formal family has been scored and the confirmation assignment remains sealed.

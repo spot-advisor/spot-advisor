@@ -10,7 +10,9 @@ The subsequent [Astra and Luna preflight](preflight-astra.json) records five rea
 
 The [one-repair calibration](calibration/README.md) compares native USD and advisor-token receipts for Luna alone and seven consultation paths on the same 12-test regression. Its [figure checks](calibration/verification.json) and [Advisor review](calibration/advisor-review.json) support a bounded prerelease note. It is a cost observation, not evidence of a general winner.
 
-The later [Astra and Sol calibration](calibration-astra/README.md) records seven pre-registered client paths on that repair, with an earlier Luna-only baseline. Its [plan approval and frozen packets](calibration-astra-approval/approval.json) precede collection; all seven assignments were reconciled against actual model receipts. Three supplementary repair pilot cells are still missing from the forecast.
+The later [Astra and Sol calibration](calibration-astra/README.md) records seven pre-registered client paths on that repair, with an earlier Luna-only baseline. Its [plan approval and frozen packets](calibration-astra-approval/approval.json) precede collection; all seven assignments were reconciled against actual model receipts. At that snapshot, three supplementary repair pilot cells were missing from the forecast.
+
+The first [supplementary Spot pilot](supplementary-spot-tiered/README.md) has since passed all 173 upstream tests and retained its settled receipts. Two supplementary cells remain. The [human-workflow amendment](../../../../docs/plans/spot-advisor-2.5.1-human-workflow-amendment.md) records the intended operator-replacement workflow and the human effort measures that are not yet available.
 
 The calibration verification hashes use the LF-normalized UTF-8 Git blob bytes. A checkout that converts line endings should normalize them before comparing hashes.
 
