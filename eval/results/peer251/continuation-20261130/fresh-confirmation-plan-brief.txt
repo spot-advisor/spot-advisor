@@ -1,0 +1,5 @@
+Public bank 64 minus public main 48 reveals the intended holdout if valid. Preserve original registration; original file remains unopened. No formal cases scored.
+Retain 48 main families and 36 supplementary cells. Before selection freeze >=32 eligible fresh families per domain, each >=8 routine and >=24 nonroutine, excluding original and pilot/historic cases. Review sources, controls and near-duplicates. Pools are not yet qualified.
+A local curator secretly selects 2 routine and 6 nonroutine per domain with OS randomness; no redraw after commitment. A dated salted digest binds private selection and sources; never expose selection to participants before main seal.
+HMAC actual main and confirmation IDs with the same secret, publish only the main mapping; check real disjointness and controls privately. Run study_integrity.py on the actual 192-cell roster. Reveal private mapping for independent replay after main seal.
+Keep Luna Max/Astra High, primary gates, failures, and $15/$80/$25/$30 buckets. Failed selected controls abort registration. Require exact packet approval before dispatch; this review covers preparation implementation only.

@@ -1,0 +1,33 @@
+{
+  "candidate_commit": "01473617a8fd1a49c39e6635648a50ad0dc9e6c8",
+  "revision": "01473617a8-fresh-plan-eeb60a4f1c",
+  "plan_sha256": "eeb60a4f1c971dfe351eab0a4a8870c7d8d3094a8954b12240e3e5ededfa00fc",
+  "brief_sha256": "b6d9bb22d38a8ee00922ce0bbf8a1ed05e093a8b2d6fb262374d7f3e7eb03722",
+  "decision": "ACCEPT",
+  "advice": "Verdict: ACCEPT for implementation only. The example has all three labels—Caller and request, Invocation, and Expected result—and its core steps require no UI.\nDo: Implement the `prepare` command with fail-closed checks for pool eligibility, controls, privacy, budget and unresolved design. Leave the original confirmation unopened and its registration unchanged.\nVerify: A failed check must block registration, not trigger a redraw. On success, `study_integrity.py` must pass on the actual 192-cell roster, with 48 main and 16 fresh confirmation families verified disjoint privately and no confirmation identities disclosed.\nRisk: The fresh pools are not yet qualified, and no packet has been validated. Dispatch and formal collection require separate approval of the exact packet.",
+  "receipt": {
+    "effort": "high",
+    "model": "gpt-6.2-astra",
+    "output_cap": 8192,
+    "provider_id": "resp_0f6adb117ec8098f016b0e439fa19087d09a13eeef6077d596",
+    "status": "completed",
+    "usage": {
+      "input_tokens": 1091,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 464,
+      "output_tokens_details": {
+        "reasoning_tokens": 308
+      },
+      "total_tokens": 1555
+    }
+  },
+  "usd": 0.027288,
+  "scope": "Preparation planning only; not authorization for formal collection."
+}
