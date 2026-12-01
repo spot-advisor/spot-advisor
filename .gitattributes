@@ -9,3 +9,5 @@
 /eval/results/peer251/continuation-20261130/holdout-inference/** -text whitespace=cr-at-eol
 /docs/plans/spot-advisor-2.5.1-fresh-confirmation.md text eol=lf
 /eval/results/peer251/continuation-20261130/fresh-confirmation-plan-* -text whitespace=cr-at-eol
+/docs/plans/spot-advisor-2.5.1-quick-evidence.md text eol=lf
+/eval/results/peer251/continuation-20261130/quick-evidence-plan-* -text whitespace=cr-at-eol

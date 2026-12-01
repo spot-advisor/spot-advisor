@@ -1,0 +1,33 @@
+{
+  "candidate_commit": "e42c2097b5f1f3c2de5cc65fcb19dcedb30ca106",
+  "revision": "e42c2097b5-quick-plan-dfc76a63ab",
+  "plan_sha256": "dfc76a63ab78887c12f1ed4a6ac062b8e4f984d857a7acd7a890a4eb8f3e8637",
+  "brief_sha256": "9fb668678c542ebaeeabfdd531ecfa8ad744414358384bb92214dc45efdbb5b7",
+  "decision": "ACCEPT",
+  "advice": "Verdict: ACCEPT the implementation plan, not the release. The example has all three labels—Caller and request, Invocation, Expected result—and requires no UI.\nDo: Luna should implement the JSON replay against the existing approved archive, without collecting new runs or changing the registration.\nVerify: Run the cited CLI. Require one solo and five advisor completions for the same 12-test repair, with exact total API-equivalent USD and advisor input-plus-output tokens traceable to receipts. Verify Luna Max and Astra High before labeling a path matched; exit nonzero on missing or inconsistent evidence. Retain prior failures, keep Sol results separate, and require all product QA, exact-candidate final QA and three independent Advisor reviews before prerelease.\nRisk: Equal test passes show completion of this repair, not better quality. Solo ran earlier, consultation was compulsory for advisor paths, and human time was unmeasured. Cost and token differences support sample-specific comparisons, not a general value ranking.",
+  "receipt": {
+    "effort": "high",
+    "model": "gpt-6.2-astra",
+    "output_cap": 8192,
+    "provider_id": "resp_022b08150560ea29016b0e45f9c00887d0ac1b142f638e4a00",
+    "status": "completed",
+    "usage": {
+      "input_tokens": 1002,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 457,
+      "output_tokens_details": {
+        "reasoning_tokens": 255
+      },
+      "total_tokens": 1459
+    }
+  },
+  "usd": 0.026296,
+  "scope": "Quick evidence reporting plan only; final QA and release approval remain open."
+}

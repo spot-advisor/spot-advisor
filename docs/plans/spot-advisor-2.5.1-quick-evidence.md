@@ -1,0 +1,16 @@
+# 2.5.1 quick evidence and prerelease plan
+
+The human workflow is a software engineer delegating a small repair or authoritative lookup to a coding agent and receiving a verified result. The user now wants a rough, useful score and USD/frontier-token comparison without waiting for the full 64-family study. Reuse the recorded disjoint pilots; do not run or claim a formal comparison. The original study and holdout records remain unchanged.
+
+**Caller and request:** Codex: “Show me which advisor paths completed the same recorded repair, how much each cost, and what the measurements do and do not establish.”
+
+**Invocation:** `python -B -m eval.peer251.quick_report --archive eval/results/peer251/continuation-20261130/calibration-astra`
+
+**Expected result:** A machine-readable report replays the recorded 12-test repair's completed baseline and five Astra advisor paths from settled native receipts, including success, total API-equivalent USD, advisor input-plus-output tokens, and observed differences. Missing, inconsistent, mismatched-model or unqualified evidence produces an actionable error. The agent can check the linked artifacts and exit status without a UI.
+
+## Decision and evidence
+
+1. Freeze and review this reporting plan before implementation. Reuse the approved calibration packet, recorded canary outputs, native receipts and frozen rate card; run the applicable pre-study integrity replay again before summarizing. Do not treat the earlier solo baseline as simultaneous with the five compulsory-consultation runs. On the 12-test case the Second Opinion row is its review counterpart, not a complete reconciled Second Opinion workflow. Treat the one-case comparisons as observations, not evidence of a general winner or average savings.
+2. Calculate every displayed number from committed artifacts. Report success as the recorded 12-test outcome and describe USD as API-equivalent on the dated rate card, not a subscription invoice. Show both total USD and advisor input-plus-output tokens, including reasoning and cached input. Show the no-advisor baseline even when it is cheaper, and identify any comparison where Spot used more tokens or cost more.
+3. Separately describe the observed NodeBB pilot: Spot and Oracle tiered paths both used Luna Max plus Sol High and passed the same 173 upstream tests. Their historical runs are not the requested Astra comparison; report their actual total and advisor costs and tokens without mixing them into the Astra table. Record the Second Opinion Astra recovery and its earlier incomplete attempt as separate workflow observations, not as matched numerical evidence against the Sol runs. Human baseline minutes, intervention and handoffs remain unmeasured.
+4. Run the normal agent example and repository checks on the exact candidate, then obtain revision-bound Spot Advisor final QA, including three independent reviews required by the R&D workflow. Publish a 2.5.1 prerelease only if the product and release checks pass. The latest stable release remains v2.4.0: the preregistered population-level quality and cost gates were not run and no stable comparative superiority is established. Preserve the failed or incomplete pilot outcomes, unresolved reservations, and confirmation identity-inference finding in the release evidence.
