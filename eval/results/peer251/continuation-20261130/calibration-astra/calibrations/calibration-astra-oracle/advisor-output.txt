@@ -1,0 +1,22 @@
+Yes. In `all_unique`, `None` means “no key”; a callable’s truth value should not affect whether it is applied. Only the loop header needs to change:
+
+```diff
+-    for element in map(key, iterable) if key else iterable:
++    for element in map(key, iterable) if key is not None else iterable:
+```
+
+This preserves the public API and leaves `key=None` iterating over the original elements. The existing set/list fallback still handles unhashable elements, whether original or mapped.
+
+A regression test can cover both the falsey callable and an unhashable mapped value:
+
+```python
+class FalseyKey:
+    def __bool__(self):
+        return False
+
+    def __call__(self, value):
+        return [value.lower()]
+
+assert all_unique(["A", "a"], key=None)
+assert not all_unique(["A", "a"], key=FalseyKey())
+```

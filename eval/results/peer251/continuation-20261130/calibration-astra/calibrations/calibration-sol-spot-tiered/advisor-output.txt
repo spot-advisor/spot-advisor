@@ -1,0 +1,4 @@
+Verdict: ACCEPT changing the guard to `key is not None` because the current truthiness check skips a supplied falsey callable.
+Do: Add a regression with a falsey callable that maps `1` and `2` to the same key, then change only the guard.
+Verify: Confirm the regression returns `True` before the fix and `False` after it; check that `key=None` still returns `True` for `[[], [1]]` and `False` for `[[], []]`.
+Risk: None identified; the signature and set/list fallback remain unchanged.

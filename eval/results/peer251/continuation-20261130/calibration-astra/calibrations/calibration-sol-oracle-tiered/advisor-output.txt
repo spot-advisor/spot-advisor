@@ -1,0 +1,21 @@
+Yes. In `more_itertools/more.py`, make `None` the only value that disables key application:
+
+```diff
+-    for element in map(key, iterable) if key else iterable:
++    for element in map(key, iterable) if key is not None else iterable:
+```
+
+This leaves the public signature and the existing handling of unhashable values unchanged. A regression test can cover both a falsy callable and unhashable key results:
+
+```python
+def test_all_unique_with_falsy_key():
+    class FalsyKey:
+        def __bool__(self):
+            return False
+
+        def __call__(self, value):
+            return [abs(value)]
+
+    assert not all_unique([1, -1], key=FalsyKey())
+    assert all_unique([1, -1], key=None)
+```

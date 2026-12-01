@@ -1,0 +1,22 @@
+[
+  {
+    "id": "calibration-astra-spot",
+    "arm": "spot"
+  },
+  {
+    "id": "calibration-astra-oracle",
+    "arm": "oracle"
+  },
+  {
+    "id": "calibration-astra-pal",
+    "arm": "pal"
+  },
+  {
+    "id": "calibration-astra-history",
+    "arm": "history"
+  },
+  {
+    "id": "calibration-astra-second-opinion",
+    "arm": "second-opinion"
+  }
+]

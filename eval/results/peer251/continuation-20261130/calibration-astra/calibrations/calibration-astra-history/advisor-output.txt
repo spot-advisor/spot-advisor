@@ -1,0 +1,19 @@
+**Action:** Yes. Replace the loop header with:
+```python
+for element in map(key, iterable) if key is not None else iterable:
+```
+Only `None` bypasses the key. This preserves the public API, early exit, and existing handling of unhashable values.
+
+**Check:** Add a regression test with a falsey callable that returns unhashable keys:
+```python
+def test_all_unique_falsey_key():
+    class LowerKey:
+        def __bool__(self):
+            return False
+
+        def __call__(self, value):
+            return [value.lower()]
+
+    assert all_unique("Aa", key=None)
+    assert not all_unique("Aa", key=LowerKey())
+```

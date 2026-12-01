@@ -1,0 +1,10 @@
+[
+  {
+    "id": "calibration-sol-spot-tiered",
+    "arm": "spot-tiered"
+  },
+  {
+    "id": "calibration-sol-oracle-tiered",
+    "arm": "oracle-tiered"
+  }
+]

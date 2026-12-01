@@ -10,6 +10,8 @@ The subsequent [Astra and Luna preflight](preflight-astra.json) records five rea
 
 The [one-repair calibration](calibration/README.md) compares native USD and advisor-token receipts for Luna alone and seven consultation paths on the same 12-test regression. Its [figure checks](calibration/verification.json) and [Advisor review](calibration/advisor-review.json) support a bounded prerelease note. It is a cost observation, not evidence of a general winner.
 
+The later [Astra and Sol calibration](calibration-astra/README.md) records seven pre-registered client paths on that repair, with an earlier Luna-only baseline. Its [plan approval and frozen packets](calibration-astra-approval/approval.json) precede collection; all seven assignments were reconciled against actual model receipts. Three supplementary repair pilot cells are still missing from the forecast.
+
 The calibration verification hashes use the LF-normalized UTF-8 Git blob bytes. A checkout that converts line endings should normalize them before comparing hashes.
 
 Both published RC2 notes include the bounded calibration and downloadable evidence. The [release update record](calibration/release-update.json) records their body and asset hashes; the RC2 tag and latest stable marker were left unchanged.

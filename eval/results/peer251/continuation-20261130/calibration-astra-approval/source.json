@@ -1,0 +1,15 @@
+{
+  "candidate_commit": "3c4592d3bb024b1d58ec75d4564ee7d513a06c9a",
+  "peer_commits": {
+    "oracle": "0a064e7b604df933f84e64f0b5a69f1b178dee78",
+    "pal": "7afc7c1cc96e23992c8f105f960132c657883bb1",
+    "second-opinion": "d73fea96a33821bfc75e097d832eeb421057545c"
+  },
+  "executor": "gpt-6-luna",
+  "executor_effort": "max",
+  "advisor_effort": "high",
+  "oracle_package_version": "0.23.1",
+  "repair_base": "81c21a8db1c922260cd673841257fb9b112c1318",
+  "repair_reference": "71e070b35d8c136484e91189719c2a4eccd36fc3",
+  "image": "python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016"
+}

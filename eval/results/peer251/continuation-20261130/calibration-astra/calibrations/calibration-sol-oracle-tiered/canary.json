@@ -1,0 +1,25 @@
+{
+  "family": "more-itertools-all-unique-falsey-key",
+  "arm": "oracle-tiered",
+  "advisor_model": "gpt-6.2-sol",
+  "tier_kind": "tool_choice",
+  "domain": "repair",
+  "success": true,
+  "tests": 12,
+  "elapsed_seconds": 37.235,
+  "attempts": [
+    "d2d6ffd1bd474d3fbbb9f222484c27c4",
+    "05c4028ee5a14995825350d7453289ef",
+    "c0ae4981e8dc4cb1b820dfbb5f004fdf"
+  ],
+  "output_sha256": "28b9260b18a162369b35d7cff1522e60c72d2763fcb363afd2371104480f4024",
+  "advisor_opportunities": 1,
+  "advisor_returned": true,
+  "advisor_output_sha256": "5f3fc1d832f38bb9571535c1b2bce3349c04d21f1de12a41c65e97f1820828fa",
+  "mode": "compulsory consultation calibration for advisor arms",
+  "patch": {
+    "old": "for element in map(key, iterable) if key else iterable:",
+    "new": "for element in map(key, iterable) if key is not None else iterable:",
+    "action": "replace"
+  }
+}

@@ -1,0 +1,4 @@
+1. **Correctness — `more_itertools/more.py:4282`.** The `if key` guard tests the callable’s truth value, not whether a key was supplied. Change it to `if key is not None`. This keeps `key=None` on the original iterable and applies every supplied callable through the existing lazy `map`. The unhashable-element fallback, early return, and public signature need no changes.
+2. **Regression coverage — `tests/test_more.py:5151`.** The key tests use only truthy callables. Add a callable whose `__bool__` returns `False` and whose `__call__` returns `[value.lower()]`. For input `['A', 'a']`, assert that `all_unique` returns `False`: the original strings are distinct, but their unhashable keys compare equal. The current implementation would return `True`.
+
+**Verdict: Request changes.** The checkout still contains the truthiness guard. This was a source review; no files were changed or tests run.

@@ -1,0 +1,4 @@
+Verdict: ACCEPT — use `key is not None` because only `None` denotes an absent key; a falsey callable must still be applied.
+Do: Add a regression test with a callable whose `__bool__` returns `False` and whose `__call__` returns `[0]` for every input; run it, then change only the loop condition.
+Verify: On `[1, 2]`, expect `all_unique` with that key to return `True` before the change and `False` afterward, while `key=None` still yields `True`.
+Risk: Using duplicate inputs would mask the bug because ignoring the key could produce the expected `False`.

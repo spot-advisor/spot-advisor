@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "plan": "docs/plans/spot-advisor-2.5.1-astra-calibration.md",
+  "files": {
+    "docs/plans/spot-advisor-2.5.1-astra-calibration.md": "65d9d26da7132cf2073132d7de60d8f9ad1985ef1a6a3b129ac73a965919e27e",
+    "eval/peer251/repair_canary.py": "f1571d4883785c8d382f18e53534faf9b3020f5b31c7c1cd8dbe98642515e0ed",
+    "eval/peer251/episode.py": "a1dba0e8838568a8f015992e766e1c38ca703a415461d71005e423f1c0d7fbd6",
+    "eval/peer251/clients.py": "5922da64f639e7ef809de5257ee9fbd9dc7a389e7215626c33c72439c83dbfa5",
+    "eval/peer251/meter.py": "f948e62af8833a82785ddc7b2bc8fb27daed7bd31fc31880120a1098c3fb0055",
+    "eval/peer251/subroute.py": "0ad162a08b09a0d60b297bbb2d2d3ddedf1574d56185d6d2f7603a8775a11f4d",
+    "eval/peer251/serial.py": "62dfd53c52c9f9a8ab50414d2290a536a128d13843fecbb01320afa5c88acd71",
+    "skills/advisor/scripts/ask_expert.py": "24a886a6892f0537a4ad9ca9d5233d7cf57414d1d3211ac30ef59104bc13e012",
+    "eval/tier25/rates.json": "f89a31b0492ffeb6ca385d01da86145854a72e915f70a46b0062e4a625c633c7",
+    "eval/runs/peer251/controls-more-itertools/controls.json": "32414066dc14589df61773542a02c8f41a390afb1bdbf4179a9c5f036ef5f0ac",
+    "eval/runs/peer251/active-canary-solo/canary.json": "bc012df8ac564e4109d5d281b28d59c0bc6b06ef7941fe8f8d34351a9b85bd29",
+    "eval/results/peer251/continuation-20261130/calibration/pilot.json": "a2c1c9c859ff52a70745a5374bfee3ae2630cb8da3860388b92e8da5d0ee0742",
+    "eval/runs/peer251/vendor/node_modules/@steipete/oracle/package.json": "c601619d3e0d099d8dd85927bbd90199915bf6fe63c0e4ac964516c17c4e93db",
+    "eval/runs/peer251/vendor/node_modules/@steipete/oracle/dist/bin/oracle-cli.js": "36468b1a09ae7caaada4f04c99e0a9883bd2857631332ea0ab1c4a6b7bc34d22",
+    "eval/runs/peer251/pal/server.py": "1a863d5e5d168b8adb6d565129711e0a498288f3cd0d39d20828bbc292091d3e",
+    "eval/runs/peer251/second-opinion/skills/second-opinion/SKILL.md": "9c7d23f3a5641f91c68c0bed526ad7da0283da638dd4280092ea3e6af7c33d5d",
+    "eval/runs/peer251/calibration-registration-astra/source.json": "7957b0b4536a7d21be674efec3eda8af16468e9a1043d0a5c412346a2cc302eb",
+    "eval/runs/peer251/calibration-registration-astra/sol-roster.json": "e564d3027851039fd022ca59655664fa2a80a5a59f83dac3b9eefc9a35976a61"
+  },
+  "collection": {
+    "roster": "eval/runs/peer251/calibration-registration-astra/sol-roster.json",
+    "settings": {
+      "model": "gpt-6.2-sol",
+      "effort": "high",
+      "executor": "gpt-6-luna",
+      "executor_effort": "max",
+      "seed": "unseeded",
+      "timeout_seconds": 900,
+      "bucket": "pilot",
+      "pilot_allowance_usd": 15
+    },
+    "effective_model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "settings": {
+    "model": "gpt-6.2-astra",
+    "effort": "high",
+    "executor": "gpt-6-luna",
+    "executor_effort": "max",
+    "seed": "unseeded",
+    "timeout_seconds": 900,
+    "bucket": "pilot",
+    "pilot_allowance_usd": 15
+  },
+  "schedule_sha256": "a1d36f7555c7da5951d2be3242674f5fa34e6e60923a7967b77ecd8e7e157854"
+}

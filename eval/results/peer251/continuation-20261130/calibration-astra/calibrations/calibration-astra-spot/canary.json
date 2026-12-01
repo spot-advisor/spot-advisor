@@ -1,0 +1,25 @@
+{
+  "family": "more-itertools-all-unique-falsey-key",
+  "arm": "spot",
+  "advisor_model": "gpt-6.2-astra",
+  "tier_kind": null,
+  "domain": "repair",
+  "success": true,
+  "tests": 12,
+  "elapsed_seconds": 37.336,
+  "attempts": [
+    "b5a2e30d26c14c61919573a000bec750",
+    "351b3cdeb1bf4f5185bc421ec1f11444",
+    "6849980af8094328a9460d7839714141"
+  ],
+  "output_sha256": "28b9260b18a162369b35d7cff1522e60c72d2763fcb363afd2371104480f4024",
+  "advisor_opportunities": 1,
+  "advisor_returned": true,
+  "advisor_output_sha256": "6782c782bc075224289026a1c2929117096c44a16861d76a8078ca7765d4ff65",
+  "mode": "compulsory consultation calibration for advisor arms",
+  "patch": {
+    "old": "for element in map(key, iterable) if key else iterable:",
+    "new": "for element in map(key, iterable) if key is not None else iterable:",
+    "action": "replace"
+  }
+}

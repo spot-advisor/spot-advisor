@@ -1,0 +1,36 @@
+{
+  "revision": "calibration-65d9d26da713",
+  "plan_sha256": "65d9d26da7132cf2073132d7de60d8f9ad1985ef1a6a3b129ac73a965919e27e",
+  "candidate_commit": "3c4592d3bb024b1d58ec75d4564ee7d513a06c9a",
+  "packets_sha256": {
+    "astra": "f648b20864a80ef923aa83bacd16e990aa8077bd9de39422edb26bdcb550f873",
+    "sol": "ccda85dd248aac2f4573fad1181c670caaab16900d19aa190b1160f268a2e4e9"
+  },
+  "verdict": "ACCEPT",
+  "advice": "Verdict: ACCEPT — I approve the pre-collection plan for `calibration-65d9d26da713` and packets Astra `f648b20864a80ef923aa83bacd16e990aa8077bd9de39422edb26bdcb550f873` and Sol `ccda85dd248aac2f4573fad1181c670caaab16900d19aa190b1160f268a2e4e9`. The labeled Codex example gives a headless Oracle command; no core step requires a UI.\nDo: Have Luna run the pre-dispatch integrity checker with the native Spot Advisor approval receipt for both hashes.\nVerify: Before collection, require a checker pass binding both approved hashes to unchanged inputs: Luna Max executes all arms, Astra High advises the five peer arms, and Sol High advises only the two separate tiered arms.\nRisk: Approval covers the plan and hashes only. Final QA, repair outcomes, terminal route and cost reconciliation, and the pilot forecast remain pending.",
+  "receipt": {
+    "effort": "high",
+    "model": "gpt-6.2-astra",
+    "output_cap": 8192,
+    "provider_id": "resp_05f7edb169ee814a016b0e2183057087d09368f01aa02df39b",
+    "status": "completed",
+    "usage": {
+      "input_tokens": 1235,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 312,
+      "output_tokens_details": {
+        "reasoning_tokens": 92
+      },
+      "total_tokens": 1547
+    }
+  },
+  "usd": 0.02236,
+  "scope": "Calibration plan and named frozen packets only; QA and results remain pending."
+}
