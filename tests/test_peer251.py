@@ -246,6 +246,22 @@ def test_family_stops_on_unknown_receipt_and_resumes_without_a_retry(tmp_path, m
     assert calls == ["solo", "spot"]
 
 
+def test_formal_episode_rejects_an_unmatched_advisor_model(tmp_path, monkeypatch):
+    from eval.peer251 import study
+
+    monkeypatch.setattr(study, "VENDOR", tmp_path)
+    db = meter.Ledger(tmp_path / "ledger.db")
+    executor = db.reserve("main", "example/spot/executor", meter.LUNA, "max", 1000, 8192)
+    advisor = db.reserve("main", "example/spot/advisor", meter.TERRA, "high", 1000, 8192)
+    db.settle(executor, {**receipt("a"), "model": meter.LUNA, "effort": "max"})
+    db.settle(advisor, receipt("b"))
+    db.db.close()
+    episode = {"attempts": [executor, advisor], "opportunities": 1}
+    with pytest.raises(ValueError, match="assigned route"):
+        study.require_episode_receipts("main", "example", "spot", episode, meter.ASTRA)
+    study.require_episode_receipts("main", "example", "spot", episode, meter.TERRA)
+
+
 def test_regrade_selection_preserves_the_episode_and_checks_its_digest(tmp_path):
     from eval.peer251.study import selected_grade
 
@@ -421,6 +437,84 @@ def test_quiet_pilot_forecast_requires_a_metered_advisor_calibration(
     captured.clear()
     report.replay(tmp_path)
     assert captured == []
+    data["advisor_calibrations"][0]["advisor_returned"] = True
+    data["forecast_advisor_model"] = meter.ASTRA
+    path.write_text(json.dumps(data), encoding="utf-8")
+    captured.clear()
+    assert not report.replay(tmp_path)["advisor_calibrations"][0]["qualified"]
+    assert captured == []  # Historical Terra advice cannot forecast an Astra arm.
+
+
+def test_policy_forecast_uses_its_registered_effective_model(tmp_path, monkeypatch):
+    from eval.peer251 import report
+
+    def record(tag, client, model, provider):
+        native = {**receipt(provider), "model": model, "effort": "max" if model == meter.LUNA else "high"}
+        amount = meter.charge(model, native["usage"])
+        return {"id": tag, "client": client, "requested_model": model,
+                "requested_effort": native["effort"], "receipt": native,
+                "settled_nano_usd": amount, "reserved_nano_usd": amount}
+
+    attempts = [
+        record("exec", "native-policy/executor", meter.LUNA, "a"),
+        record("advisor", "native-policy/advisor", meter.SOL, "b"),
+        record("cal-exec", "calibration-sol-spot-tiered/executor", meter.LUNA, "c"),
+        record("cal-advisor", "calibration-sol-spot-tiered/advisor", meter.SOL, "d"),
+    ]
+    episode = {"run": "native-policy", "family": "pilot", "domain": "repair", "arm": "spot-tiered",
+               "advisor_model": meter.SOL, "tier_kind": "tool_choice", "closed": True, "error": None,
+               "observed_grade": True, "grade_qualified": True, "opportunities": 1,
+               "first_action": "shell", "elapsed_seconds": 10, "attempts": ["exec", "advisor"]}
+    calibration = {"run": "calibration-sol-spot-tiered", "family": "canary", "arm": "spot-tiered",
+                   "advisor_model": meter.SOL, "tier_kind": "tool_choice", "success": True,
+                   "tests": 12, "elapsed_seconds": 20, "advisor_opportunities": 1,
+                   "advisor_returned": True, "advisor_output_sha256": "a" * 64,
+                   "attempts": ["cal-exec", "cal-advisor"]}
+    data = {"attempts": attempts, "episodes": [episode], "repair_canaries": [],
+            "advisor_calibrations": [calibration], "forecast_advisor_model": meter.ASTRA,
+            "formal_assigned": 0, "formal_scored": 0}
+    path = tmp_path / "pilot.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    captured = []
+    monkeypatch.setattr(report, "pilot_forecast", lambda rows, _: captured.extend(rows) or {})
+    assert report.replay(tmp_path)["advisor_calibrations"][0]["qualified"]
+    assert len(captured) == 1 and captured[0]["arm"] == "spot-tiered"
+    fixed = json.loads(json.dumps(data))
+    fixed["episodes"][0].update(arm="spot", advisor_model=meter.ASTRA, tier_kind=None)
+    fixed["advisor_calibrations"][0].update(
+        arm="spot", run="calibration-astra-spot", advisor_model=meter.ASTRA, tier_kind=None
+    )
+    for row in fixed["attempts"]:
+        if row["client"].startswith("calibration-sol-spot-tiered/"):
+            row["client"] = row["client"].replace("calibration-sol-spot-tiered/", "calibration-astra-spot/")
+        if row["client"].endswith("/advisor"):
+            row["requested_model"] = row["receipt"]["model"] = meter.ASTRA
+            row["settled_nano_usd"] = meter.charge(meter.ASTRA, row["receipt"]["usage"])
+            row["reserved_nano_usd"] = row["settled_nano_usd"]
+    path.write_text(json.dumps(fixed), encoding="utf-8")
+    captured.clear()
+    assert report.replay(tmp_path)["advisor_calibrations"][0]["qualified"]
+    assert len(captured) == 1 and captured[0]["arm"] == "spot"
+    data["episodes"][0]["advisor_model"] = meter.TERRA
+    path.write_text(json.dumps(data), encoding="utf-8")
+    captured.clear()
+    report.replay(tmp_path)
+    assert captured == []
+    data["episodes"][0]["advisor_model"] = meter.SOL
+    data["advisor_calibrations"][0]["tier_kind"] = "single_check"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    captured.clear()
+    assert not report.replay(tmp_path)["advisor_calibrations"][0]["qualified"]
+    assert captured == []
+    data["advisor_calibrations"][0]["advisor_model"] = meter.TERRA
+    cheaper = data["attempts"][-1]
+    cheaper["requested_model"] = cheaper["receipt"]["model"] = meter.TERRA
+    cheaper["settled_nano_usd"] = meter.charge(meter.TERRA, cheaper["receipt"]["usage"])
+    cheaper["reserved_nano_usd"] = cheaper["settled_nano_usd"]
+    path.write_text(json.dumps(data), encoding="utf-8")
+    captured.clear()
+    assert not report.replay(tmp_path)["advisor_calibrations"][0]["qualified"]
+    assert captured == []  # The assigned policy set also includes the higher Sol tier.
 
 
 def test_study_approval_requires_two_matching_control_runs(tmp_path, monkeypatch):
@@ -435,7 +529,8 @@ def test_study_approval_requires_two_matching_control_runs(tmp_path, monkeypatch
     (lock / "main.json").write_bytes(main)
     registration = {
         "executor_model": meter.LUNA,
-        "advisor_model": meter.TERRA,
+        "advisor_model": meter.ASTRA,
+        "policy_models": meter.POLICY_MODELS,
         "source_sha256": {"source": "digest"},
         "splits": {"main": hashlib.sha256(main).hexdigest()},
     }
@@ -471,14 +566,14 @@ def test_study_approval_requires_two_matching_control_runs(tmp_path, monkeypatch
     }
     (evidence / "controls.json").write_text(json.dumps(controls), encoding="utf-8")
     (evidence / "pilot.json").write_text(
-        json.dumps({"forecast_advisor_model": meter.TERRA}), encoding="utf-8"
+        json.dumps({"forecast_advisor_model": meter.ASTRA}), encoding="utf-8"
     )
     forecast = {name: {"fits": True} for name in ("main", "secondary", "confirmation")}
     monkeypatch.setattr(report, "replay", lambda _: {"forecast": forecast})
     approval = {
         "registration_sha256": study.fingerprint(lock / "registration.json"),
         "verdict": "ACCEPT",
-        "advisor_receipt": receipt(),
+        "advisor_receipt": {**receipt(), "model": meter.ASTRA},
         "evidence_dir": "evidence",
         "controls": {
             name: hashlib.sha256((evidence / name).read_bytes()).hexdigest()
@@ -490,6 +585,11 @@ def test_study_approval_requires_two_matching_control_runs(tmp_path, monkeypatch
     path = tmp_path / "approval.json"
     path.write_text(json.dumps(approval), encoding="utf-8")
     assert study.proof(lock, path, "main") == []
+    approval["advisor_receipt"]["model"] = meter.TERRA
+    path.write_text(json.dumps(approval), encoding="utf-8")
+    with pytest.raises(ValueError, match="Missing critical Advisor receipt"):
+        study.proof(lock, path, "main")
+    approval["advisor_receipt"]["model"] = meter.ASTRA
     approval["control_repeats"] = ["first", "first"]
     path.write_text(json.dumps(approval), encoding="utf-8")
     with pytest.raises(ValueError, match="Repeated serialized controls"):

@@ -18,11 +18,13 @@
 
 当执行模型反复使用同一组搜索词时，多问一个模型是否值得，取决于它能否给出更好的下一步。Spot Advisor 让执行模型把证据压缩成一个问题，向 frontier 模型请教，再亲自执行并核实建议。
 
-**2.5.1 候选版。** 可以在同一个本地网关比较 Luna Max 单独执行，以及搭配 Spot、Oracle、PAL 和 Claude Code counterpart 风格评审的表现。每次调用都可核对实际模型、推理档位、frontier 原始 token 和美元费用。本版记录了带引用的查询预测试和一个用上游测试验收的代码修复。64 个任务族的正式比较有独立发布门槛。[实测结果](eval/results/peer251/README.md) · [实验方案](docs/plans/spot-advisor-2.5.1-benchmark.md) · [发布说明](docs/release-2.5.1-rc.2.md)
+**2.5.1 候选版。** 可以在同一个本地网关比较 Luna Max 单独执行，以及搭配 Spot、Oracle、PAL 和 Claude Code counterpart 风格评审的表现。每次调用都可核对实际模型、推理档位、frontier 原始 token 和美元费用。本版记录了带引用的查询预测试和一个用上游测试验收的代码修复。64 个任务族的正式比较有独立发布门槛。[实测结果](eval/results/peer251/README.md) · [实验方案](docs/plans/spot-advisor-2.5.1-benchmark.md) · [发布说明](docs/release-2.5.1-rc.3.md)
 
-连续两次搜索仍有相同证据缺口时，可以向 Advisor 询问下一条查询词、来源或操作，再由执行模型验证。选用 `--review-profile deep` 后，每个评审批次有五次调用，用尽后可显式扩至十次、十五次。候选版使用 Terra 作为顾问，关键决策会核对模型回执。[配置实测](docs/plans/spot-advisor-2.5-balanced-defaults.md) · [稳定版 v2.4.0](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.4.0)
+连续两次搜索仍有相同证据缺口时，可以向 Advisor 询问下一条查询词、来源或操作，再由执行模型验证。选用 `--review-profile deep` 后，每个评审批次有五次调用，用尽后可显式扩至十次、十五次。固定路由默认使用 Terra；宿主可为可信的关键决策配置 Astra。此前的质量门槛尚未通过，因此分层路由仍需显式选择。[配置实测](docs/plans/spot-advisor-2.5-balanced-defaults.md) · [稳定版 v2.4.0](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.4.0)
 
-运行 <code>npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.5.1-rc.2 --skill advisor</code> 安装预发布版。用已安装脚本的 `--doctor` 查看实际版本。[离线预览](#离线试一试) · [终端演示](demo/README.md)
+下一步是完成登记的 64 任务族对照：只有同任务比较和封存确认集都达到预设质量及成本门槛，才能宣称普遍优势。
+
+运行 <code>npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.5.1-rc.3 --skill advisor</code> 安装预发布版。用已安装脚本的 `--doctor` 查看实际版本。[离线预览](#离线试一试) · [终端演示](demo/README.md)
 
 ![Spot Advisor 一次已记录演示的视觉回放：复现问题、预览材料、咨询一次、应用小改动并验证。此图不是实时屏幕录像。](demo/spot-advisor-demo.zh-CN.gif)
 
@@ -49,15 +51,15 @@ flowchart TB
 
 ## 离线试一试
 
-装好 Git 和 Python 后，克隆仓库并运行预览。如果已经克隆过，在仓库根目录运行最后一行即可。
+给 Codex 或 Claude Code 这个任务：“针对下面 `False` 覆盖值的问题运行 Spot Advisor 预览，返回材料，并确认没有调用模型。”装好 Git 和 Python 后，智能体可运行以下命令；如果已有仓库，在根目录运行最后一行即可。
 
 ~~~sh
-git clone --depth 1 --branch v2.5.1-rc.2 https://github.com/spot-advisor/spot-advisor.git
+git clone --depth 1 --branch v2.5.1-rc.3 https://github.com/spot-advisor/spot-advisor.git
 cd spot-advisor
 python skills/advisor/scripts/ask_expert.py --preview --protocol v2 --question "配置测试期望得到 False，却读到了默认值。代码使用 overrides.get(name) or defaults[name]。该怎么改，怎么验证？"
 ~~~
 
-输出里的 <code>packet</code> 字段会显示问题、约束和验证目标。预览在本地运行，不会调用模型，也不需要账号或 API 密钥。
+检查 JSON 中的 `status: preview`、`live_requests: 0` 和空的 `attempts` 列表。`packet` 字段包含问题、约束和验证目标；预览不需要账号或 API 密钥。
 
 ## 一次咨询会返回什么
 
@@ -77,6 +79,8 @@ python skills/advisor/scripts/ask_expert.py --preview --protocol v2 --question "
 在 Codex、Claude Code 或其他兼容环境中[安装技能](docs/install.md)，再给编程智能体一个具体的决策点：
 
 > 用 Spot Advisor 看一下这个失败的测试。先确认目标断言确实执行、相关依赖可用。如果本地检查后仍有两个不同的合理下一步，预览包含失败信息和两种方案的精简材料。只问一个会影响下一次修改的问题，然后在本地验证建议。
+
+可按[示例步骤](demo/README.md)复现完整任务：智能体运行失败的 unittest，调用非交互式 Advisor CLI，应用并检查修改，再运行 `python -m unittest -v`。成功时，Advisor 返回 `ok`，四项示例测试全部通过；路由不可用或模型不匹配时应报告失败，不能当成有效建议。
 
 - **Codex** 可以使用现有的 Codex 登录发起文本咨询。
 - **Claude Code** 可以通过已登录的本地 CLI 发起文本咨询。

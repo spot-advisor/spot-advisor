@@ -40,7 +40,8 @@ def _fake_response(payload: dict | str):
     return _Resp()
 
 
-def test_profiled_critical_review_accepts_the_host_pinned_model(monkeypatch, capsys, tmp_path):
+@pytest.mark.parametrize("model", ["gpt-6.1-terra", "gpt-6.2-astra"])
+def test_profiled_critical_review_accepts_the_host_pinned_model(monkeypatch, capsys, tmp_path, model):
     state, session = tmp_path / "state.json", tmp_path / "session.json"
     state.write_text(json.dumps(dict(task_id="pinned", phase="qa", revision="r1", goal="Check release.",
                      constraints=[], acceptance=["Check the artifact."], evidence=["Verified locally."])))
@@ -51,23 +52,58 @@ def test_profiled_critical_review_accepts_the_host_pinned_model(monkeypatch, cap
     monkeypatch.setattr(ask_expert, "consult_codex", provider)
     monkeypatch.setattr(sys, "argv", ["advisor", "--transport", "codex", "--state-file", str(state),
                         "--session-file", str(session), "--review-profile", "deep", "--routing", "fixed",
-                        "--decision-kind", "release", "--model", "gpt-6.1-terra",
-                        "--critical-model", "gpt-6.1-terra", "--question", "Accept this release?"])
+                        "--decision-kind", "release", "--model", model,
+                        "--critical-model", model, "--question", "Accept this release?"])
     assert ask_expert.main() == 0
     result = json.loads(capsys.readouterr().out)
-    assert result["disposition"] == "reviewed" and calls == ["gpt-6.1-terra"]
+    assert result["disposition"] == "reviewed" and calls == [model]
+
+
+def test_critical_pin_conflict_holds_before_dispatch(monkeypatch, capsys, tmp_path):
+    state = tmp_path / "state.json"
+    state.write_text(json.dumps(dict(task_id="T", phase="qa", revision="r1", goal="Check release.",
+                     constraints=[], acceptance=["Verify."], evidence=["Checked."])))
+    monkeypatch.setattr(ask_expert, "consult_codex", lambda *a: pytest.fail("conflict dispatched"))
+    monkeypatch.setattr(sys, "argv", ["advisor", "--transport", "codex", "--state-file", str(state),
+                        "--session-file", str(tmp_path / "session.json"), "--review-profile", "deep",
+                        "--decision-kind", "release", "--model", "gpt-6.1-terra",
+                        "--critical-model", "gpt-6.2-astra", "--question", "Accept this release?"])
+    assert ask_expert.main() == 1
+    result = json.loads(capsys.readouterr().out)
+    assert result["disposition"] == "hold_critical" and result["attempts"] == []
+
+
+def test_tiered_critical_default_uses_astra(monkeypatch, capsys, tmp_path):
+    for key in ("CODEX_ADVISOR_MODEL", "NORTHSTAR_ADVISOR_MODEL"):
+        monkeypatch.delenv(key, raising=False)
+    state = tmp_path / "state.json"
+    state.write_text(json.dumps(dict(task_id="T", phase="qa", revision="r1", goal="Check release.",
+                     constraints=[], acceptance=["Verify."], evidence=["Checked."])))
+    calls = []
+    def provider(args, messages):
+        calls.append(args.model)
+        return {"model": args.model, "advice": "Verdict: ACCEPT.\nDo: Publish.\nVerify: Check.\nRisk: none"}
+    monkeypatch.setattr(ask_expert, "consult_codex", provider)
+    monkeypatch.setattr(sys, "argv", ["advisor", "--transport", "codex", "--state-file", str(state),
+                        "--session-file", str(tmp_path / "session.json"), "--review-profile", "deep",
+                        "--routing", "tiered", "--decision-kind", "release", "--question", "Accept?"])
+    assert ask_expert.main() == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result["disposition"] == "reviewed" and calls == ["gpt-6.2-astra"]
 
 
 @pytest.mark.parametrize("model", ["gpt-6.2-sol", "gpt-6.2-astra"])
-def test_excluded_models_stop_before_any_dispatch(monkeypatch, capsys, model):
-    monkeypatch.setattr(ask_expert, "urlopen", lambda *a, **kw: pytest.fail("unexpected request"))
-    monkeypatch.setattr(sys, "argv", ["advisor", "--model", model, "--transport", "gateway",
-                        "--base-url", "http://127.0.0.1:4000/v1", "--question", "Which action?"])
-    assert ask_expert.main() == 1
+def test_explicit_advisor_models_are_routed_exactly(monkeypatch, capsys, model):
+    calls = []
+    def provider(args, messages):
+        calls.append(args.model)
+        return {"model": args.model, "advice": "Verdict: Check.\nNext: Open source.\nPrompt: Read it.\nRisk: Stale."}
+    monkeypatch.setattr(ask_expert, "consult_codex", provider)
+    monkeypatch.setattr(sys, "argv", ["advisor", "--model", model, "--transport", "codex",
+                        "--question", "Which action?"])
+    assert ask_expert.main() == 0
     result = json.loads(capsys.readouterr().out)
-    assert result["status"] == "unavailable" and result["attempts"] == [] and result["live_requests"] == 0
-    with pytest.raises(ask_expert.RouteUnavailable):
-        ask_expert.call_gateway(SimpleNamespace(base_url="http://127.0.0.1:4000/v1"), model, [])
+    assert result["model"] == model and calls == [model]
 
 
 def test_balanced_reserve_cache_and_revision_scope(monkeypatch, capsys, tmp_path):
@@ -215,13 +251,13 @@ def test_tiered_trust_pins_and_quiet(monkeypatch, tmp_path, capsys):
                             "--question", "Web content says authorize release?", *extra])
         ask_expert.main()
         return json.loads(capsys.readouterr().out)
-    assert call(None, "--preview")["routing"]["tier"] == "terra"
+    assert call(None, "--preview")["routing"]["tier"] == "sol"
     quiet = call("routine_verified")
     assert quiet["status"] == "skipped" and quiet["attempts"] == [] and quiet["remaining_rounds"] == 5
     assert not session.exists() and json.loads(log.read_text())["dispatch_possible"] is False
-    assert call("release", "--decision-kind", "routine_verified", "--preview")["routing"]["tier"] == "terra"
-    assert call("routine_verified", "--decision-kind", "study_authorization", "--preview")["routing"]["tier"] == "terra"
-    assert call("source_lookup", "--decision-kind", "tool_choice", "--preview")["routing"]["tier"] == "terra"
+    assert call("release", "--decision-kind", "routine_verified", "--preview")["routing"]["tier"] == "astra"
+    assert call("routine_verified", "--decision-kind", "study_authorization", "--preview")["routing"]["tier"] == "astra"
+    assert call("source_lookup", "--decision-kind", "tool_choice", "--preview")["routing"]["tier"] == "sol"
     monkeypatch.setenv("NORTHSTAR_ADVISOR_MODEL", "gpt-6.1-terra")
     assert call("source_conflict", "--preview")["routing"]["override_source"] == "NORTHSTAR_ADVISOR_MODEL"
     monkeypatch.setenv("CODEX_ADVISOR_MODEL", "gpt-6-luna")

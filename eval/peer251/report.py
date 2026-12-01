@@ -9,7 +9,7 @@ from pathlib import Path
 
 from .clients import VENDOR
 from .controls import repair_controls_pass
-from .meter import LUNA, ROOT, SCALE, TERRA, Ledger, charge
+from .meter import ADVISOR_MODELS, ASTRA, LUNA, POLICY_MODELS, ROOT, SCALE, TERRA, Ledger, charge
 from .register import sha
 from .study import pilot_forecast
 from .meter import BUCKETS
@@ -102,6 +102,12 @@ def matched_receipt(row, advisor_model):
     )
 
 
+def expected_advisor(record, forecast_model):
+    if record["arm"].endswith("-tiered") and record.get("tier_kind") is not None:
+        return POLICY_MODELS.get(record["tier_kind"])
+    return forecast_model
+
+
 def replay(archive):
     data = json.loads((archive / "pilot.json").read_bytes())
     all_rows = data["attempts"]
@@ -125,6 +131,7 @@ def replay(archive):
         if set(e["attempts"]) != expected:
             raise ValueError("Episode omitted a dispatch")
         amount = totals(rows)
+        expected_model = expected_advisor(e, forecast_model)
         summary.append(
             {
                 k: e[k]
@@ -151,8 +158,10 @@ def replay(archive):
                 or (
                     e.get("closed") is True
                     and not e.get("error")
+                    and expected_model in ADVISOR_MODELS
+                    and e.get("advisor_model") in (None, expected_model)
                     and all(
-                        matched_receipt(r, forecast_model)
+                        matched_receipt(r, expected_model)
                         and r["client"].endswith(
                             "/executor" if r["receipt"]["model"] == LUNA else "/advisor"
                         )
@@ -197,21 +206,36 @@ def replay(archive):
         run = c["run"]
         if (
             not rows
-            or not run.startswith("calibration-terra-" + c["arm"])
+            or not re.fullmatch(
+                r"calibration-(?:terra|sol|astra)-" + re.escape(c["arm"]) + r"(?:-retry\d+)?",
+                run,
+            )
             or any(r["client"].split("/")[0] != run for r in rows)
             or {r["id"] for r in all_rows if r["client"].split("/")[0] == run}
             != set(c["attempts"])
         ):
             raise ValueError("Calibration omitted or crossed a dispatch")
         amount = totals(rows)
+        expected_model = expected_advisor(c, forecast_model)
         qualified = (
             c["advisor_opportunities"] == 1
             and c.get("advisor_returned") is True
+            and (
+                forecast_model != ASTRA
+                or bool(re.fullmatch(r"[0-9a-f]{64}", c.get("advisor_output_sha256") or ""))
+            )
+            and expected_model in ADVISOR_MODELS
+            and c.get("advisor_model") in (None, expected_model)
+            and (
+                forecast_model != ASTRA
+                or not c["arm"].endswith("-tiered")
+                or expected_model == POLICY_MODELS["tool_choice"]
+            )
             and amount["unknown_receipts"] == 0
             and amount["known_advisor_tokens"] > 0
             and amount["known_advisor_usd"] > 0
             and all(
-                matched_receipt(r, forecast_model)
+                matched_receipt(r, expected_model)
                 and r["client"].endswith(
                     "/executor" if r["receipt"]["model"] == LUNA else "/advisor"
                 )
@@ -260,7 +284,7 @@ def replay(archive):
     return result
 
 
-def export(run, archive):
+def export(run, archive, forecast_model=ASTRA):
     archive.mkdir(parents=True, exist_ok=True)
     rows = []
     for r in Ledger(run / "ledger.db").rows():
@@ -381,15 +405,18 @@ def export(run, archive):
         json.loads(p.read_bytes())
         for p in sorted(run.glob("active-canary-*/canary.json"))
     ]
-    calibrations = [
-        json.loads(p.read_bytes()) | {"run": p.parent.name}
-        for p in sorted(run.glob("calibration-terra-*/canary.json"))
-    ]
+    calibrations = []
+    for p in sorted(run.glob("calibration-*/canary.json")):
+        calibration = json.loads(p.read_bytes()) | {"run": p.parent.name}
+        output_hash = calibration.get("advisor_output_sha256")
+        if output_hash and sha((p.parent / "advisor-output.txt").read_bytes()) != output_hash:
+            raise ValueError("Calibration advice differs from its saved digest")
+        calibrations.append(calibration)
     write(
         archive / "pilot.json",
         {
             "rate_card": "eval/tier25/rates.json",
-            "forecast_advisor_model": TERRA,
+            "forecast_advisor_model": forecast_model,
             "formal_assigned": 0,
             "formal_scored": 0,
             "attempts": rows,
@@ -406,9 +433,10 @@ def main():
     parser.add_argument("--export", action="store_true")
     parser.add_argument("--run", type=Path, default=VENDOR)
     parser.add_argument("--archive", type=Path, default=ARCHIVE)
+    parser.add_argument("--advisor-model", choices=(TERRA, ASTRA), default=ASTRA)
     args = parser.parse_args()
     if args.export:
-        export(args.run, args.archive)
+        export(args.run, args.archive, args.advisor_model)
     result = replay(args.archive)
     if result != json.loads((args.archive / "summary.json").read_bytes()):
         raise ValueError("Published summary differs from replay")

@@ -14,6 +14,17 @@ CARD = json.loads((ROOT / "eval/tier25/rates.json").read_bytes(), parse_float=De
 BUCKETS = {"pilot": 15, "main": 80, "secondary": 25, "confirmation": 30}
 LUNA = "gpt-6-luna"
 TERRA = "gpt-6.1-terra"
+SOL = "gpt-6.2-sol"
+ASTRA = "gpt-6.2-astra"
+ADVISOR_MODELS = frozenset({TERRA, SOL, ASTRA})
+POLICY_MODELS = {
+    "query_rewrite": TERRA,
+    "source_lookup": TERRA,
+    "single_check": TERRA,
+    "tool_choice": SOL,
+    "source_conflict": SOL,
+    "study_authorization": ASTRA,
+}
 # Store amounts in integer nano-USD. The smallest registered token price is $0.00000001.
 SCALE = 1_000_000_000
 
@@ -84,7 +95,7 @@ class Ledger:
         )
 
     def reserve(self, bucket, client, model, effort, input_ceiling, output_ceiling):
-        if model not in {LUNA, TERRA}:
+        if model not in {LUNA, *ADVISOR_MODELS}:
             raise ValueError("Model is not permitted for this study")
         if effort != ("max" if model == LUNA else "high"):
             raise ValueError("Unregistered effort")

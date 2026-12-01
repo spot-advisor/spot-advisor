@@ -2,7 +2,13 @@
 
 The user requested Luna Max executors and a common latest Astra High advisor for the comparison against other tools. A later repository instruction temporarily restricted new advisor calls to Terra; on 2026-12-01 the user replaced those repository instructions. No formal family has been assigned or scored. Restore the originally requested matched-model standard before formal collection, and retain the Terra continuation as separately labelled historical evidence.
 
-**Review synopsis:** Fixed peers use Luna Max and Astra 6.2 High via Subroute; Terra handles ordinary host advice, Astra trusted critical decisions and tiers stay opt-in. Keep 64 assigned families, the $150 bucket limits and sealed confirmation. After implementation and before formal work, test exact routes, failure holds, native receipts and positive/negative controls; verify budgets, run an agent task, and obtain revision-bound Advisor QA plus separate study authorization.
+**Plan:** Fixed peers use Luna Max and Astra 6.2 High via Subroute. Host: Terra ordinary, Astra critical; tiers opt-in. Keep 64 families, $150 and sealed confirmation. After implementation check routes, holds, receipts, controls and budget, then obtain revision-bound QA and study authorization.
+
+**Caller and request:** Codex: “Use Oracle with Luna Max and Astra to fix and verify the falsey-key bug.”
+**Invocation:** `python -B -m eval.peer251.repair_canary oracle --output eval/runs/peer251/oracle-example`
+**Expected result:** `oracle-example/canary.json` reports `success=true`, `tests=12` and Astra; the ledger has settled Luna Max and Astra High receipts. No UI is required.
+
+The equivalent Spot run replaces `oracle` with `spot` and uses a new output directory. The calling agent can also invoke the core advisor directly with `python skills/advisor/scripts/ask_expert.py --protocol v2 --transport gateway --base-url http://127.0.0.1:4000/v1 --model gpt-6.1-terra --question "Fix overrides.get(name) or defaults[name] for False?"`; check `status=ok`, the provider receipt and a separately run falsey-override test.
 
 ## Boundaries
 

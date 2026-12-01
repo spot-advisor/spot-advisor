@@ -17,7 +17,7 @@ from pathlib import Path
 
 from .clients import VENDOR, consult, responses
 from .episode import action, write
-from .meter import LUNA, TERRA
+from .meter import ASTRA, LUNA, SOL
 from .serial import serial_evaluation
 from .subroute import metered_client
 
@@ -160,7 +160,7 @@ def run(arm, folder):
     if (checks["reference"], checks["empty"]) != (True, False):
         raise ValueError("Cannot meter an active repair with an unqualified grader")
     folder.mkdir(parents=True, exist_ok=False)
-    model = TERRA
+    model = SOL if arm.endswith("-tiered") else ASTRA
     peer = arm.removesuffix("-tiered")
     code = git("show", BASE + ":" + FILE).decode()
     snippet = function_text(code)
@@ -212,6 +212,7 @@ def run(arm, folder):
             )
             if not note.strip():
                 raise ValueError("The advisor returned no calibration advice")
+            (folder / "advisor-output.txt").write_bytes(note.encode("utf-8"))
         tool = [
             {
                 "type": "function",
@@ -249,6 +250,8 @@ def run(arm, folder):
     record = {
         "family": checks["family"],
         "arm": arm,
+        "advisor_model": None if peer == "solo" else model,
+        "tier_kind": "tool_choice" if arm.endswith("-tiered") else None,
         "domain": "repair",
         "success": valid and result["pass"] and elapsed <= 900,
         "tests": result["tests"],
@@ -257,6 +260,9 @@ def run(arm, folder):
         "output_sha256": result["code_sha256"],
         "advisor_opportunities": int(peer != "solo"),
         "advisor_returned": bool(note.strip()),
+        "advisor_output_sha256": (
+            hashlib.sha256(note.encode("utf-8")).hexdigest() if note else None
+        ),
         "mode": "compulsory consultation calibration for advisor arms",
         "patch": patch,
     }

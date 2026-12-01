@@ -1,5 +1,7 @@
 # 2.5.1 collection recovery
 
+This document records the 2026-11-30 Terra-only continuation and its preserved evidence. The later [matched-model parity amendment](spot-advisor-2.5.1-astra-parity-amendment.md) supersedes its model choice for new formal collection; the controls, costs, unknown holds and recovery safeguards remain in force.
+
 The published 2.5.1 release candidate records a disjoint lookup, a real eight-arm repair canary and the blocked formal comparison. The [registered comparison](spot-advisor-2.5.1-benchmark.md) remains the target. Its 64 families, arm assignments, sealed confirmation split, rate card, time limits and USD budgets stay in force.
 
 The 2026-11-30 model constraint changes the advisor route before any formal episode has been assigned. All new executor calls use Luna Max and all new advisor calls use Terra 6.1 High through Subroute. The pilot, formal study and critical authorization use the same exact permitted advisor model. The two policy-labelled supplementary arms now compare their caller policies on that common model. Earlier pilot observations remain historical evidence and do not qualify advisor-enabled cost forecasts for the amended route. Routine episodes that made no advisor call remain eligible when their executor receipts and verifier are complete.

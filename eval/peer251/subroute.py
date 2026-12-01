@@ -14,7 +14,7 @@ from http.client import HTTPConnection, HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
-from .meter import CARD, LUNA, TERRA, Ledger
+from .meter import ADVISOR_MODELS, CARD, LUNA, Ledger
 
 UPSTREAM = "127.0.0.1:4000"
 CAP = 8192
@@ -161,7 +161,7 @@ def metered_client(
     ledger_path, bucket, client, model, *, output_cap=CAP, deadline=None
 ):
     """Give a single peer one loopback base URL. Each HTTP generation gets its own durable hold."""
-    if model not in {LUNA, TERRA} or model not in CARD["models"]:
+    if model not in {LUNA, *ADVISOR_MODELS} or model not in CARD["models"]:
         raise ValueError("Unregistered model")
     effort = "max" if model == LUNA else "high"
     since = datetime.now(timezone.utc).isoformat()

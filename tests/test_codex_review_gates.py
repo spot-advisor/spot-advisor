@@ -203,15 +203,19 @@ print(json.dumps(dict(status='ok', disposition='reviewed', task_id=s['task_id'],
     folder = tmp_path / "pinned"
     subprocess.run([sys.executable, str(ADAPTER / "install.py"), "--codex-home", str(folder),
                     "--advisor", str(advisor), "--review-profile", "deep", "--routing", "fixed",
-                    "--model", "gpt-6.1-terra", "--critical-model", "gpt-6.1-terra"], check=True)
+                    "--model", "gpt-6.1-terra", "--critical-model", "gpt-6.2-astra"], check=True)
     script = folder / "hooks/spot_advisor/review_gate.py"
     config = json.loads(script.with_name("settings.json").read_text())
-    assert config["model"] == config["critical_model"] == "gpt-6.1-terra"
+    assert config["model"] == "gpt-6.1-terra" and config["critical_model"] == "gpt-6.2-astra"
     context = event(script, "PreToolUse", command=f"python '{script.as_posix()}' context")
     key = context["hookSpecificOutput"]["updatedInput"]["command"].split()[-1]
+    ordinary = subprocess.run([sys.executable, str(script), "review", key, "plan", "lookup", "match",
+                               "Check source?", "--decision-kind", "source_lookup"], capture_output=True, text=True)
+    assert ordinary.returncode == 0 and json.loads(ordinary.stdout)["model"] == "gpt-6.1-terra"
     good = subprocess.run([sys.executable, str(script), "review", key, "qa", "goal", "match",
                            "Approve?", "--decision-kind", "release"], capture_output=True, text=True)
     assert good.returncode == 0 and json.loads(good.stdout)["disposition"] == "reviewed"
+    assert json.loads(good.stdout)["model"] == "gpt-6.2-astra"
     bad = subprocess.run([sys.executable, str(script), "review", key, "qa", "other", "wrong",
                           "Approve?", "--decision-kind", "release"], capture_output=True, text=True)
     assert bad.returncode == 1

@@ -9,7 +9,7 @@ import random
 import subprocess
 from pathlib import Path
 
-from .meter import LUNA, ROOT, TERRA
+from .meter import ASTRA, LUNA, POLICY_MODELS, ROOT
 from .score import CORE
 from .sources import BANK, cases
 
@@ -120,6 +120,7 @@ def materialize(source, sources, images, output):
         ROOT / "eval/tier25/rates.json",
         ROOT / "docs/plans/spot-advisor-2.5.1-benchmark.md",
         ROOT / "docs/plans/spot-advisor-2.5.1-collection-recovery.md",
+        ROOT / "docs/plans/spot-advisor-2.5.1-astra-parity-amendment.md",
         ROOT / "skills/advisor/scripts/ask_expert.py",
         ROOT / "skills/advisor/SKILL.md",
         ROOT / "eval/run.py",
@@ -129,7 +130,8 @@ def materialize(source, sources, images, output):
     registration = {
         "seed": SEED,
         "executor_model": LUNA,
-        "advisor_model": TERRA,
+        "advisor_model": ASTRA,
+        "policy_models": POLICY_MODELS,
         "families": 64,
         "primary_episodes": 192,
         "secondary_episodes": 36,

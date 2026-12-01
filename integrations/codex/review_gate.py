@@ -220,8 +220,12 @@ def review_packet(args, task_dir):
                "--question", args.question]
         if args.review_limit is not None:
             cmd.extend(["--review-limit", str(args.review_limit)])
-        if config.get("model"):
-            cmd.extend(["--model", config["model"]])
+        selected_model = (
+            (config.get("critical_model") or config.get("model"))
+            if profile and critical else config.get("model")
+        )
+        if selected_model:
+            cmd.extend(["--model", selected_model])
         if config.get("critical_model"):
             cmd.extend(["--critical-model", config["critical_model"]])
         if profile:

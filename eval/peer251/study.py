@@ -13,7 +13,7 @@ from uuid import uuid4
 from .clients import VENDOR
 from .controls import repair_controls_pass
 from .episode import PILOT_REPAIR, execute, write
-from .meter import BUCKETS, LUNA, ROOT, SCALE, TERRA, Ledger, charge
+from .meter import ASTRA, BUCKETS, LUNA, POLICY_MODELS, ROOT, SCALE, Ledger, charge
 from .register import sha
 from .score import CORE, contrast, qualified_grade
 from .serial import serial_evaluation
@@ -100,8 +100,11 @@ def validate_live_budgets(path):
 
 def proof(lock, approval, split):
     reg = validate_inputs(lock)
-    if (reg.get("executor_model"), reg.get("advisor_model")) != (LUNA, TERRA):
-        raise ValueError("Registration does not match the permitted model routes")
+    if (
+        (reg.get("executor_model"), reg.get("advisor_model")) != (LUNA, ASTRA)
+        or reg.get("policy_models") != POLICY_MODELS
+    ):
+        raise ValueError("Registration does not match the matched model routes")
     data = load(approval)
     if (
         data.get("registration_sha256") != fingerprint(lock / "registration.json")
@@ -111,7 +114,7 @@ def proof(lock, approval, split):
     receipt = data["advisor_receipt"]
     if (
         (receipt.get("model"), receipt.get("effort"), receipt.get("status"))
-        != (TERRA, "high", "completed")
+        != (ASTRA, "high", "completed")
         or not RAW_ID.fullmatch(receipt.get("provider_id", ""))
         or not charge(receipt["model"], receipt["usage"])
     ):
@@ -122,7 +125,7 @@ def proof(lock, approval, split):
     for name in ("pilot.json", "controls.json"):
         if sha((evidence / name).read_bytes()) != data["controls"].get(name):
             raise ValueError("Changed control or pilot evidence")
-    if load(evidence / "pilot.json").get("forecast_advisor_model") != TERRA:
+    if load(evidence / "pilot.json").get("forecast_advisor_model") != ASTRA:
         raise ValueError("Pilot forecast uses a different advisor model")
     controls = load(evidence / "controls.json")
     lookups = controls["controls-lookup"]
@@ -212,7 +215,7 @@ def selected_grade(folder, episode, family):
     return chosen, adjusted, qualified_grade(grade, adjusted, family)
 
 
-def require_episode_receipts(bucket, family, arm, episode):
+def require_episode_receipts(bucket, family, arm, episode, advisor_model):
     """Do not dispatch the next assigned arm while this episode has unknown costs."""
     attempts = episode.get("attempts")
     if not isinstance(attempts, list) or not attempts or len(set(attempts)) != len(attempts):
@@ -235,7 +238,7 @@ def require_episode_receipts(bucket, family, arm, episode):
         receipt = json.loads(row["receipt"])
         role = "executor" if row["model"] == LUNA else "advisor"
         if (
-            (row["model"], row["effort"]) not in {(LUNA, "max"), (TERRA, "high")}
+            (row["model"], row["effort"]) not in {(LUNA, "max"), (advisor_model, "high")}
             or row["client"] != prefix + role
             or receipt.get("model") != row["model"]
             or receipt.get("effort") != row["effort"]
@@ -298,7 +301,11 @@ def run_family(lock, approval, split, family, source, secondary):
             raise ValueError("Cannot continue from an incomplete assigned episode")
         selected_grade(folder, episode, row)
         require_episode_trace(folder, episode)
-        require_episode_receipts(bucket, family, arm, episode)
+        advisor_model = (
+            POLICY_MODELS[row.get("tier_kind", "tool_choice")]
+            if arm.endswith("-tiered") else ASTRA
+        )
+        require_episode_receipts(bucket, family, arm, episode, advisor_model)
 
 
 @serial_evaluation
@@ -416,7 +423,7 @@ def seal(lock, approval):
                 role = "executor" if receipt["model"] == LUNA else "advisor"
                 if (
                     (receipt["model"], receipt["effort"])
-                    not in {(LUNA, "max"), (TERRA, "high")}
+                    not in {(LUNA, "max"), (ASTRA, "high")}
                     or r["model"] != receipt["model"]
                     or r["effort"] != receipt["effort"]
                     or r["provider_id"] != receipt["provider_id"]

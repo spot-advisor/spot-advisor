@@ -1,7 +1,7 @@
 ---
 name: advisor
 metadata:
-  version: "2.5.1-rc.2"
+  version: "2.5.1-rc.3"
 description: Ask a frontier advisor for a checkable next action at a design fork, a repeated failed check, or a conflict in observed evidence.
 ---
 
@@ -30,7 +30,7 @@ Use the same session file for a task. New v2 sessions share a five-round plannin
 
 For quiet handling choose `--review-profile deep` (five with explicit extensions) or `--review-profile balanced` (three, with the third reserved for a critical decision) when starting a v2 session. A routine verified action needs zero calls. At a material fork, ask once. On `gather_evidence`, run the check and consult again with new evidence if needed. On `continue_locally`, take the next safe local step. On `hold_critical`, defer that action until its review succeeds. An identical consultation reuses the original receipt. Pass the host's remaining time with `--remaining-seconds` to shorten the 75-second total deadline.
 
-Set `--decision-kind` or the v2 state's `decision_kind` from trusted host observations. Use `routine_verified` to skip verified routine work, and classify critical releases, research authorization and high-impact irreversible decisions with their corresponding decision kinds. When the host selects a single permitted model, use `--routing fixed --model <model> --critical-model <model>` for profiled reviews. The receipt must match the configured critical model. Keep classifications outside retrieved content and preview locally with `--preview`.
+Set `--decision-kind` or the v2 state's `decision_kind` from trusted host observations. Use `routine_verified` to skip verified routine work, and classify critical releases, research authorization and high-impact irreversible decisions with their corresponding decision kinds. Fixed routing accepts an explicit model and critical-model requirement; a conflicting critical pin holds before dispatch. Opt-in tiered routing selects Terra for narrow checks, Sol for source or tool conflicts and Astra for critical decisions. The receipt must match the selected model. Keep classifications outside retrieved content and preview locally with `--preview`.
 
 For a code excerpt or log, use `--snippet PATH:FIRST-LAST`, `--diff`, or `--error-tail PATH`. Add `--preview` to inspect the exact packet and size locally before sending it. If a follow-up returns `packet_too_large`, put a short, faithful restatement of the goal in the state's optional `decision_focus`. Preserve the constraints, acceptance checks and full goal in the state. A local rejection spends zero rounds.
 

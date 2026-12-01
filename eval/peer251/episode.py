@@ -12,7 +12,7 @@ from contextlib import ExitStack
 from pathlib import Path
 
 from .clients import VENDOR, consult, responses
-from .meter import LUNA, ROOT, TERRA
+from .meter import ASTRA, LUNA, POLICY_MODELS, ROOT
 from .serial import serial_evaluation
 from .sources import CACHE, Index, cases, snapshot, verify
 from .subroute import metered_client
@@ -28,14 +28,7 @@ PEER_NAMES = (
     "oracle-tiered",
     "second-opinion",
 )
-TIER = {
-    "query_rewrite": TERRA,
-    "source_lookup": TERRA,
-    "single_check": TERRA,
-    "tool_choice": TERRA,
-    "source_conflict": TERRA,
-    "study_authorization": TERRA,
-}
+TIER = POLICY_MODELS
 SCHEMA = {
     "lookup": "search(query), open(url,passage), submit(answer,url,passage,quote)",
     "repair": "shell(command), submit()",
@@ -153,7 +146,7 @@ def execute(
     src = next((c for c in cases() if c["family"] == family), None)
     domain = "lookup" if src else "repair"
     name = arm.removesuffix("-tiered")
-    model = TIER[tier] if arm.endswith("-tiered") else TERRA
+    model = TIER[tier] if arm.endswith("-tiered") else ASTRA
     if domain == "lookup" and name == "second-opinion":
         raise ValueError("second-opinion is registered only on repairs")
     ledger_path = VENDOR / "ledger.db"
@@ -426,6 +419,8 @@ def execute(
         "family": family,
         "domain": domain,
         "arm": arm,
+        "advisor_model": None if name == "solo" else model,
+        "tier_kind": tier if arm.endswith("-tiered") else None,
         "closed": True,
         "first_action": journal[0]["action"]["action"] if journal else "",
         "elapsed_seconds": round(elapsed, 3),

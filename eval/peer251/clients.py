@@ -13,7 +13,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-from .meter import ROOT, TERRA
+from .meter import ASTRA, ROOT
 
 VENDOR = ROOT / "eval/runs/peer251"
 PINS = {
@@ -157,7 +157,7 @@ def consult(
     prompt,
     base,
     folder,
-    model=TERRA,
+    model=ASTRA,
     *,
     deadline=None,
     workspace=None,

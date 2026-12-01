@@ -2,7 +2,6 @@
 import argparse
 import json
 import os
-import re
 from pathlib import Path
 import subprocess
 import sys
@@ -31,9 +30,6 @@ def atomic_write(path, data):
 def install(home, advisor, review_profile=None, routing=None, model=None, critical_model=None):
     if not advisor.is_file():
         raise ValueError("Supply the installed ask_expert.py with --advisor.")
-    for value in (model, critical_model):
-        if value and re.search(r"(?:^|[-_/.:])(sol|astra)(?:$|[-_/.:])", value, re.IGNORECASE):
-            raise ValueError("The configured model is excluded by the host policy.")
     path = home / "hooks.json"
     before = path.read_bytes() if path.exists() else None
     config = json.loads(before) if before is not None else {}

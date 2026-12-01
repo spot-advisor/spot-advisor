@@ -31,7 +31,7 @@ from uuid import uuid4
 
 
 MAX_PACKET_CHARS = 4_000
-SKILL_VERSION = "2.5.1-rc.2"
+SKILL_VERSION = "2.5.1-rc.3"
 MAX_DELTA_CONTEXT_CHARS = 350
 MAX_DELTA_PACKET_CHARS = 1_000
 MAX_EVIDENCE_CHARS = 1_200
@@ -48,16 +48,16 @@ MAX_INPUT_TOKENS = 32_000
 MAX_CODEX_REQUEST_BYTES = 24_000
 MAX_CODEX_VISION_REQUEST_BYTES = 2_000_000
 CODEX_API_BASE_URL = "https://chatgpt.com/backend-api/codex"
-TIER_MODELS = {"terra": "gpt-6.1-terra"}
+TIER_MODELS = {"terra": "gpt-6.1-terra", "sol": "gpt-6.2-sol", "astra": "gpt-6.2-astra"}
 DIRECT_CODEX_MODELS = frozenset({*TIER_MODELS.values(), "gpt-6-luna"})
-ROUTING_VERSION = "2.5.1-rc.2"
+ROUTING_VERSION = "2.5.1-rc.3"
 CRITICAL_DECISIONS = frozenset({"release", "study_authorization", "high_impact_irreversible"})
 DECISION_TIERS = {
     "routine_verified": "quiet",
     "query_rewrite": "terra", "source_lookup": "terra", "single_check": "terra",
-    "screenshot_check": "terra", "source_conflict": "terra", "tool_choice": "terra",
-    "ordinary": "terra", "release": "terra", "study_authorization": "terra",
-    "high_impact_irreversible": "terra",
+    "screenshot_check": "terra", "source_conflict": "sol", "tool_choice": "sol",
+    "ordinary": "sol", "release": "astra", "study_authorization": "astra",
+    "high_impact_irreversible": "astra",
 }
 
 
@@ -91,10 +91,6 @@ class GenerationError(RuntimeError):
         self.receipt = receipt or {}
 
 
-def excluded_model(model):
-    return bool(model and re.search(r"(?:^|[-_/.:])(sol|astra)(?:$|[-_/.:])", model, re.IGNORECASE))
-
-
 def select_route(mode, cli_kind=None, state_kind=None, model=None):
     """Decide locally using only caller-owned labels. Never inspect evidence or prompts."""
     for kind in (cli_kind, state_kind):
@@ -113,8 +109,6 @@ def select_route(mode, cli_kind=None, state_kind=None, model=None):
     error = None
     if tier == "quiet":
         selected, reason = None, "caller verified sufficient evidence"
-    elif excluded_model(pin):
-        error = "The requested model is excluded by the host policy."
     elif mode == "tiered" and kind in CRITICAL_DECISIONS and pin and pin != selected:
         error = "The critical tier requires its exact configured model. The explicit pin conflicts."
     elif pin:
@@ -409,8 +403,6 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--stop-after-tokens", type=int,
                         help="Persist a session threshold that stops additional rounds once reached.")
     args = parser.parse_args()
-    if excluded_model(args.critical_model):
-        parser.error("The configured critical model is excluded by the host policy.")
     args.model_pin = args.model
     args.route = select_route(args.routing, args.decision_kind, model=args.model_pin)
     args.model = args.route["requested_model"]
@@ -1139,8 +1131,6 @@ def expert_api_key(base_url: str) -> str | None:
 
 
 def call_gateway(args: argparse.Namespace, model: str, messages: list[dict]) -> dict:
-    if excluded_model(model):
-        raise RouteUnavailable("The requested model is excluded by the host policy.")
     if not getattr(args, "base_url", None) or not str(args.base_url).strip():
         raise AdvisorGatewayUnavailable(
             "Advisor API base URL is not configured; set EXPERTS_BASE_URL or pass --base-url."
@@ -1441,8 +1431,6 @@ def consult_claude(
     fallback_reason: str | None = None,
 ) -> dict:
     """Send one bounded, tool-free text consultation via the local Claude Code CLI."""
-    if excluded_model(getattr(args, "model", None)):
-        raise RouteUnavailable("The requested model is excluded by the host policy.")
     claude_bin = shutil.which("claude")
     if not claude_bin:
         raise RouteUnavailable("Claude Code CLI (`claude`) was not found on PATH.")
@@ -1712,7 +1700,9 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
     if exact_route(args) or args.route["error"]:
         error = args.route["error"]
         routine = args.route["decision_kind"] == "routine_verified"
-        required_model = getattr(args, "critical_model", None) or TIER_MODELS["terra"]
+        required_model = getattr(args, "critical_model", None) or TIER_MODELS[
+            "astra" if mode == "tiered" else "terra"
+        ]
         if args.review_profile and critical and args.model != required_model:
             error = "A critical review requires the configured exact model receipt."
         if args.model and getattr(args, "transport", None) == "claude":

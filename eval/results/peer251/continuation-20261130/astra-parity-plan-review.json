@@ -1,0 +1,176 @@
+{
+  "reviewed_commit": "327232efefe2f73ecf0885f9236b7a3dfa2155e1",
+  "plan_sha256_lf": "fa28742eb84f459aedf6f059af85746cf2c06bea565c65821b8a4c99d69afd73",
+  "result": "ACTION: implement the reviewed plan, then run the specified checks and separate study authorization.",
+  "rounds": [
+    {
+      "status": "ok",
+      "advice": "Verdict: NEEDS_EVIDENCE — The observation supports keeping tiered routing opt-in, but does not establish the acceptance checks or a single implementation choice.\nDo: Review the artifact for revision 23c7e50e and collect the peer receipts, routing/failure specification, roster and publication records, controls, tests, final revision and Advisor QA.\nVerify: Confirm every fixed peer used Luna Max and verified Astra High through subroute; check model versions, routine-cost and critical-escalation behavior, unavailable-route handling, unchanged families/budget/confirmation commitments, and the stated quality regression and promotion gate.\nRisk: Receipts and implementation checks are not shown; the observation offers conflicting default options, and its artifact digest alone does not verify their contents.",
+      "receipt": {
+        "effort": "high",
+        "model": "gpt-6.1-terra",
+        "output_cap": 8192,
+        "provider_id": "resp_00e9d80cf3f10f16016b0e1838f5b487d0b70b74b263a47b2e",
+        "status": "completed",
+        "usage": {
+          "input_tokens": 807,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 216,
+          "output_tokens_details": {
+            "reasoning_tokens": 58
+          },
+          "total_tokens": 1023
+        }
+      },
+      "usd": 0.001887
+    },
+    {
+      "status": "ok",
+      "advice": "Verdict: NEEDS_EVIDENCE — The observation is registered to this revision, but does not establish all acceptance conditions or the Luna Max requirement.\nDo: Provide the reviewed plan artifact and verification results for revision b2fbe4b4d, including lines for peer-tool routing through Luna Max + Astra, routes, holds, receipts, controls, 64 families, and budgets.\nVerify: Match the artifact to its recorded SHA-256, then check each listed requirement against the artifact and results; the observation log’s SHA-256 need not match the artifact’s.\nRisk: The current observation confirms only part of the plan; the remaining conditions may be missing or contradicted.",
+      "receipt": {
+        "effort": "high",
+        "model": "gpt-6.1-terra",
+        "output_cap": 8192,
+        "provider_id": "resp_04c40bd3075a3805016b0e18842a0487d0bd4d0d4d707ddf64",
+        "status": "completed",
+        "usage": {
+          "input_tokens": 519,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 191,
+          "output_tokens_details": {
+            "reasoning_tokens": 48
+          },
+          "total_tokens": 710
+        }
+      },
+      "usd": 0.001474
+    },
+    {
+      "status": "ok",
+      "advice": "Verdict: NEEDS_EVIDENCE — The cited plan line supports the proposed model routing, but does not establish the other checks or preservation of the roster and budgets.\nDo: Provide the reviewed revision’s lines covering the roster, budgets, Terra/Astra roles, tier opt-in timing, 64 families, $150, confirmation seal, and the post-implementation test plan for routes, failures, controls and receipts.\nVerify: Check those lines against revision b2bfe4b4d and the acceptance criteria; after implementation, verify native receipts and the route, failure and control tests, including the latest available Astra model at High through Subroute.\nRisk: The excerpt alone cannot establish whether the full plan preserves all required details or whether the effective routes work.",
+      "receipt": {
+        "effort": "high",
+        "model": "gpt-6.1-terra",
+        "output_cap": 8192,
+        "provider_id": "resp_064e74af708a8bce016b0e18ae85d087d0b0cfd903cb7fcab7",
+        "status": "completed",
+        "usage": {
+          "input_tokens": 521,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 237,
+          "output_tokens_details": {
+            "reasoning_tokens": 78
+          },
+          "total_tokens": 758
+        }
+      },
+      "usd": 0.001706
+    },
+    {
+      "status": "ok",
+      "advice": "Verdict: NEEDS_EVIDENCE — The synopsis does not establish that routes, holds, controls, and receipts will be verified **after implementation**.\nDo: Provide the plan lines for the post-implementation verification and final QA steps for revision 02c644519.\nVerify: Confirm those lines explicitly cover all four acceptance items after implementation, while retaining the requested Luna Max + Astra routing for peers’ tools.\nRisk: Final QA is mentioned, but its timing and coverage of each acceptance item are not established by the cited synopsis.",
+      "receipt": {
+        "effort": "high",
+        "model": "gpt-6.1-terra",
+        "output_cap": 8192,
+        "provider_id": "resp_03e9392064863313016b0e18da113c87d088443de783031653",
+        "status": "completed",
+        "usage": {
+          "input_tokens": 533,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 216,
+          "output_tokens_details": {
+            "reasoning_tokens": 103
+          },
+          "total_tokens": 749
+        }
+      },
+      "usd": 0.001613
+    },
+    {
+      "status": "ok",
+      "advice": "Verdict: NEEDS_EVIDENCE — The synopsis is revision-bound, but it does not show the plan text or completed post-implementation checks.\nDo: Provide revision 327232efe’s plan lines covering the peer-tool routes and the required post-implementation checks; provide the check results when implementation is complete.\nVerify: Confirm the plan specifies Luna Max + Astra for the other party’s tools, then verify routes, holds, controls and receipts after implementation.\nRisk: Post-implementation results cannot yet support delivery acceptance; the question is approval to implement, not approval of completed work.",
+      "receipt": {
+        "effort": "high",
+        "model": "gpt-6.1-terra",
+        "output_cap": 8192,
+        "provider_id": "resp_0d68e74da95657e6016b0e190448f887d08ba434635d9a85ad",
+        "status": "completed",
+        "usage": {
+          "input_tokens": 524,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 304,
+          "output_tokens_details": {
+            "reasoning_tokens": 181
+          },
+          "total_tokens": 828
+        }
+      },
+      "usd": 0.002044
+    },
+    {
+      "status": "ok",
+      "advice": "Verdict: ACTION — The reviewed plan calls for implementation before testing and formal work.\nDo: Implement the fixed-peer Subroute configuration using Luna Max and Astra 6.2 High, preserving the reviewed budget, tier and confirmation constraints.\nVerify: After implementation, test routes, failure holds, native receipts, positive and negative controls, and budgets; run an agent task and obtain revision-bound Advisor QA and separate study authorization before formal work.\nRisk: The evidence is a synopsis; implementation details must be checked against the full reviewed plan.",
+      "receipt": {
+        "effort": "high",
+        "model": "gpt-6.1-terra",
+        "output_cap": 8192,
+        "provider_id": "resp_0a4ce7364f78d156016b0e19740eac87d0ba116b65f45e0660",
+        "status": "completed",
+        "usage": {
+          "input_tokens": 517,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 245,
+          "output_tokens_details": {
+            "reasoning_tokens": 133
+          },
+          "total_tokens": 762
+        }
+      },
+      "usd": 0.001742
+    }
+  ],
+  "note": "Initial local preview errors did not dispatch. The final decision used the same session with an explicit ten-round limit."
+}

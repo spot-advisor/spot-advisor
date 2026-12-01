@@ -18,11 +18,13 @@
 
 When a coding agent keeps searching the same terms, another model call only helps if it changes the next action. Spot Advisor lets the agent send one compact question to a frontier model, then execute and verify the suggested step itself.
 
-**2.5.1 release candidate.** Compare Luna Max alone, Spot, Oracle, PAL and a Claude Code counterpart-style review through the same local gateway and verify the model, reasoning effort, raw frontier tokens and USD for each call. The release includes a cited-lookup pilot and an upstream repair control. The 64-family comparison has its own release gates. [Measured results](eval/results/peer251/README.md) · [Study plan](docs/plans/spot-advisor-2.5.1-benchmark.md) · [Release notes](docs/release-2.5.1-rc.2.md)
+**2.5.1 release candidate.** Compare Luna Max alone, Spot, Oracle, PAL and a Claude Code counterpart-style review through the same local gateway and verify the model, reasoning effort, raw frontier tokens and USD for each call. The release includes a cited-lookup pilot and an upstream repair control. The 64-family comparison has its own release gates. [Measured results](eval/results/peer251/README.md) · [Study plan](docs/plans/spot-advisor-2.5.1-benchmark.md) · [Release notes](docs/release-2.5.1-rc.3.md)
 
-When two searches leave the same gap, ask for a better query, source or action and verify the result. Select `--review-profile deep` for five calls per pool with explicit extensions to ten and fifteen. The candidate uses Terra as the advisor and verifies its model receipt for critical decisions. [Profile results](docs/plans/spot-advisor-2.5-balanced-defaults.md) · [Stable v2.4.0](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.4.0)
+When two searches leave the same gap, ask for a better query, source or action and verify the result. Select `--review-profile deep` for five calls per pool with explicit extensions to ten and fifteen. Fixed routing defaults to Terra; a host can configure Astra for trusted critical decisions. Tiered routing remains opt-in because its earlier quality gate was not met. [Profile results](docs/plans/spot-advisor-2.5-balanced-defaults.md) · [Stable v2.4.0](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.4.0)
 
-Install the prerelease with <code>npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.5.1-rc.2 --skill advisor</code>. Run the installed caller with `--doctor` to check its version. [Offline preview](#try-it-offline) · [Terminal demo](demo/README.md)
+The next test is the registered 64-family comparison: it must show the required quality and cost margins on matched tasks and a sealed confirmation set before a general advantage can be claimed.
+
+Install the prerelease with <code>npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.5.1-rc.3 --skill advisor</code>. Run the installed caller with `--doctor` to check its version. [Offline preview](#try-it-offline) · [Terminal demo](demo/README.md)
 
 ![A visual replay of the recorded Spot Advisor demo: reproduce a bug, preview a packet, ask once, apply a small fix, and verify it. This is not a live screen recording.](demo/spot-advisor-demo.gif)
 
@@ -49,15 +51,15 @@ The skill does not inspect your repository on its own. Your coding agent selects
 
 ## Try it offline
 
-With Git and Python installed, clone the repository and run the preview. If you already have the checkout, run the last line from its root.
+Give Codex or Claude Code this task: “Run the Spot Advisor preview for the `False` override bug below. Return the packet and verify that it made no model calls.” With Git and Python installed, the agent can run the following. If the checkout already exists, run the last line from its root.
 
 ~~~sh
-git clone --depth 1 --branch v2.5.1-rc.2 https://github.com/spot-advisor/spot-advisor.git
+git clone --depth 1 --branch v2.5.1-rc.3 https://github.com/spot-advisor/spot-advisor.git
 cd spot-advisor
 python skills/advisor/scripts/ask_expert.py --preview --protocol v2 --question "A config test expects False but gets the default. The code uses overrides.get(name) or defaults[name]. What should I change and how should I check it?"
 ~~~
 
-Read the <code>packet</code> field to see the question, constraints, and verification target. The preview runs locally, makes zero model calls, and needs no account or API key.
+Check that the JSON reports `status: preview`, `live_requests: 0` and an empty `attempts` list. Its `packet` contains the question, constraints and verification target. The preview needs no account or API key.
 
 ## See one consultation
 
@@ -77,6 +79,8 @@ That answer gives the executor a specific edit and targeted checks, while surfac
 [Install the skill](docs/install.md) in Codex, Claude Code, or another supported host. Give your coding agent a concrete decision:
 
 > Use Spot Advisor on this failing test. Confirm the intended assertion ran and its dependencies are available. If two plausible next steps remain after local checks, preview a short packet with the failure and both options. Ask one question that would change your next edit, then verify the recommendation locally.
+
+For a reproducible live task, follow the [fixture walkthrough](demo/README.md): the agent runs the failing unittest, invokes the noninteractive advisor CLI, applies the checked edit, and reruns `python -m unittest -v`. A successful result has an `ok` advisor response and four passing fixture tests; an unavailable or mismatched route must be reported rather than treated as advice.
 
 - **Codex** can use an existing Codex login for text consultations.
 - **Claude Code** can use its signed-in local CLI for text consultations.

@@ -5,7 +5,7 @@ Install these two user-level hooks when you want Codex to consult at a material 
 Install the [advisor skill](../../docs/install.md), then run this from the checkout:
 
 ~~~sh
-python integrations/codex/install.py --review-profile deep
+python integrations/codex/install.py --review-profile deep --routing fixed --model gpt-6.1-terra --critical-model gpt-6.2-astra
 ~~~
 
 The installer appends a PreToolUse registration and a Stop registration to the user's Codex hooks.json. Existing handlers, including Second Brain, retain their positions. Reinstalling the same configuration is safe. Use --advisor PATH or --codex-home DIR for another installation. Open /hooks in Codex, inspect the two Spot Advisor entries, and trust their definitions. Start a fresh session to verify the effective configuration.
@@ -20,11 +20,11 @@ python '/absolute/path/to/review_gate.py' review GATE_ID qa 'Find the current no
 
 Use `routine_verified` when the answer has already been checked. At an unresolved search term, source or tool choice, ask once and verify the returned action. `gather_evidence` asks the executor for a local check. `continue_locally` returns control after an ordinary failure. The underlying CLI status and exit code remain available in the result. Repeated requests with the same evidence reuse their original consultation.
 
-For a release, study authorization or irreversible high-impact action, pass the corresponding trusted `--decision-kind`. The executor must require an affirmative Astra review before acting. The hook also checks the stored hold on covered mutations. If hook context is unavailable, the adapter returns `critical_disposition: hold_critical`. A host that needs a human can add `--needs-user permission`, `information` or `decision`. Report actual resolution with `--user-resolved` on the same decision. The stored hold survives repeated hook calls and reconnects to that turn. Safe reads and review commands remain available.
+For a release, study authorization or irreversible high-impact action, pass the corresponding trusted `--decision-kind`. The executor must require an affirmative review from the configured critical model before acting. The hook also checks the stored hold on covered mutations. If hook context is unavailable, the adapter returns `critical_disposition: hold_critical`. A host that needs a human can add `--needs-user permission`, `information` or `decision`. Report actual resolution with `--user-resolved` on the same decision. The stored hold survives repeated hook calls and reconnects to that turn. Safe reads and review commands remain available.
 
 Use the installer option `--review-profile balanced` for a three-call pool with the last slot reserved for critical work. A shorter host deadline can be passed on a review with `--remaining-seconds N`. [Study and rollout decision](../../docs/plans/spot-advisor-2.5-balanced-defaults.md)
 
-To pin one host-approved model for every review, install with `--routing fixed --model <model> --critical-model <model>`. Critical review receipts must match that exact model.
+For fixed Terra advice with Astra for trusted critical decisions, install with `--routing fixed --model gpt-6.1-terra --critical-model gpt-6.2-astra`. The adapter selects the critical model before dispatch for those decisions; critical receipts must match it exactly. Set both flags to the same model to pin all reviews to one model.
 
 ## Original plan and QA gates
 

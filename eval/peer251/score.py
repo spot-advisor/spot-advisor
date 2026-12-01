@@ -10,7 +10,7 @@ import random
 from collections import Counter
 from pathlib import Path
 
-from .meter import LUNA, SCALE, TERRA, charge
+from .meter import ASTRA, LUNA, SCALE, charge
 from .subroute import RAW_ID
 
 CORE = ("solo", "spot", "oracle")
@@ -204,11 +204,11 @@ def score(roster, episodes, receipts, evidence_dir):
                 raise ValueError("Duplicated provider ID")
             ids.add(receipt["provider_id"])
             model = receipt["model"]
-            if (model, receipt["effort"]) not in {(LUNA, "max"), (TERRA, "high")}:
+            if (model, receipt["effort"]) not in {(LUNA, "max"), (ASTRA, "high")}:
                 raise ValueError("Unmatched primary route")
             amount = charge(model, receipt["usage"])
             total += amount
-            if model == TERRA:
+            if model == ASTRA:
                 advisors += 1
                 tokens += receipt["usage"]["total_tokens"]
                 frontier += amount

@@ -1,0 +1,65 @@
+{
+  "scope": "Planning only; the invocation, QA and study authorization are not yet verified.",
+  "rounds": [
+    {
+      "revision": "plan-25021241c16c",
+      "plan_sha256": "25021241c16ce2dbf10cd7ded01dc0d91bea1d33844c038577ba1959fbc5d9e6",
+      "verdict": "REWORK",
+      "advice": "Verdict: REWORK — The example at plan:7–9 invokes Terra only; it does not show the requested Luna Max + Astra run for the other party’s tool.\nDo: Revise the plan to include an executable example using Luna Max and Astra on that tool, plus any required UI step.\nVerify: Check the revised artifact against the requested scope and confirm that neither the example nor a required UI step is missing.\nRisk: The available excerpt does not establish whether a UI step is required or how Luna Max and Astra are invoked.",
+      "receipt": {
+        "effort": "high",
+        "model": "gpt-6.1-terra",
+        "output_cap": 8192,
+        "provider_id": "resp_0765f7df9b4fe279016b0e1f188c2087d08fba2ecb9830f666",
+        "status": "completed",
+        "usage": {
+          "input_tokens": 578,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 177,
+          "output_tokens_details": {
+            "reasoning_tokens": 62
+          },
+          "total_tokens": 755
+        }
+      },
+      "usd": 0.001463
+    },
+    {
+      "revision": "plan-abea01e6c691",
+      "plan_sha256": "abea01e6c6917481f6b625e4b0a11999d6d7dfe46c6eea28e2dc1cd5da8dabc4",
+      "verdict": "ACCEPT",
+      "advice": "Verdict: ACCEPT — the registered revision includes an example and specifies that no UI is required.\nDo: None.\nVerify: The example names Luna Max and Astra, gives an Oracle invocation, and states the expected test result and receipts.\nRisk: QA remains pending; the stated results are expectations, not verified execution results.",
+      "receipt": {
+        "effort": "high",
+        "model": "gpt-6.1-terra",
+        "output_cap": 8192,
+        "provider_id": "resp_06ad1c8724ba90ee016b0e1f4a2b3487d0a3bd1198efc1a165",
+        "status": "completed",
+        "usage": {
+          "input_tokens": 574,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 184,
+          "output_tokens_details": {
+            "reasoning_tokens": 114
+          },
+          "total_tokens": 758
+        }
+      },
+      "usd": 0.001494
+    }
+  ]
+}
