@@ -31,6 +31,8 @@ The bridge follows gateway receipt logs throughout each client session and settl
 
 Oracle's pinned CLI accepts the chosen model through a recognized profile and its local `apiModel` override. The bridge rejects an outbound request whose model differs from the registered route, and the native receipt records the effective model.
 
+The [recorded Astra preflight](../results/peer251/continuation-20261130/preflight-astra.json) includes exact client revisions and native receipts. To repeat a peer check in a prepared study directory, run `python -B eval/peer251/preflight-astra.py oracle new-run` (replace `oracle` with `spot`, `pal`, `history`, or `second-opinion`); it creates a new ignored folder and uses the pilot budget. A fresh study directory can check the executor with `python -B eval/peer251/preflight-luna.py`. These checks make real paid requests.
+
 ## Sources, graders and pilots
 
 Use the pinned [SWE-bench Pro source](https://github.com/scaleapi/SWE-bench_Pro-os/tree/66f92766bba642462d4bbe5479e83f91f9211862). The custody directory and hidden graders must stay outside the executor's workspace. Download source snapshots before grading and keep their raw bytes. Each source has an official URL and a digest. A later fetch of a changing documentation page may need the archived snapshot to match.

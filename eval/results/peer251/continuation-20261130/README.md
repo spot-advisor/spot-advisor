@@ -6,6 +6,8 @@ Two [serialized NodeBB control pairs](serial-controls.json) each accepted the re
 
 Five [real-client route checks](preflight-terra.json) completed on Terra 6.1 High. Four text clients answered the same inline question. The Claude Code counterpart read a local sample. The 12 native receipts include the first text checks, which lacked the file content, and total $0.0186558 in API equivalents. This preflight establishes client connectivity and accounting.
 
+The subsequent [Astra and Luna preflight](preflight-astra.json) records five real peer paths on Astra 6.2 High and the executor on Luna Max, with eight settled native receipts totalling $0.1119553. The Second Opinion route read a local sample; this connectivity check does not establish that its later findings are acted on correctly.
+
 The [one-repair calibration](calibration/README.md) compares native USD and advisor-token receipts for Luna alone and seven consultation paths on the same 12-test regression. Its [figure checks](calibration/verification.json) and [Advisor review](calibration/advisor-review.json) support a bounded prerelease note. It is a cost observation, not evidence of a general winner.
 
 The calibration verification hashes use the LF-normalized UTF-8 Git blob bytes. A checkout that converts line endings should normalize them before comparing hashes.
