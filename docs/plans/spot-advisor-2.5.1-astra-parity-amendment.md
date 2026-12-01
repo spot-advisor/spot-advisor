@@ -2,6 +2,8 @@
 
 The user requested Luna Max executors and a common latest Astra High advisor for the comparison against other tools. A later repository instruction temporarily restricted new advisor calls to Terra; on 2026-12-01 the user replaced those repository instructions. No formal family has been assigned or scored. Restore the originally requested matched-model standard before formal collection, and retain the Terra continuation as separately labelled historical evidence.
 
+**Review synopsis:** Fixed peers use Luna Max and Astra 6.2 High via Subroute; Terra handles ordinary host advice, Astra trusted critical decisions and tiers stay opt-in. Keep 64 assigned families, the $150 bucket limits and sealed confirmation. Before formal work, verify effective routes, failure holds, native receipts, positive/negative controls, budgets and separate Advisor authorization; after implementation, run an agent task and revision-bound final QA.
+
 ## Boundaries
 
 - Keep the 64 previously committed families, arm order, split commitments, sealed confirmation assignment, rate card, time limits, original USD buckets and statistical gates. Do not expose confirmation tasks before the main seal.
