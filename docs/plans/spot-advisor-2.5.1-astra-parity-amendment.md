@@ -10,9 +10,13 @@ The user requested Luna Max executors and a common latest Astra High advisor for
 - A completed Luna-only pilot with matching prompts, verifier, executor receipt and time limit can inform both forecasts. Terra-advised observations do not become Astra-advised observations. Preserve all earlier attempts, costs and unknown holds.
 - Re-enable host-configurable model routing without discarding the receipt collector, critical-decision gate, replay, grader and budget safeguards added during the Terra continuation. A changed model policy requires a new pre-formal registration and revision-bound authorization.
 
-## Decision before implementation
+## Proposed default and acceptance
 
-Review the default routing and critical-decision policy with the Advisor. The earlier tiered experiment saved measured cost but missed one first action in 20 matched families, so it did not meet its zero-regression promotion rule. Do not assert that tiered routing preserves quality or make it a universal default on that evidence. Preserve the option for callers to pin an exact model and make any critical-model override explicit and verifiable.
+Use fixed Terra for ordinary profiled advice in the configured host, with an explicit Astra critical-model setting for caller-classified releases, study authorization and irreversible high-impact decisions. The host chooses its configured critical model instead of its ordinary model before constructing a critical request; an explicitly pinned CLI model that conflicts with the configured critical model must hold. A critical decision must retain its route in the machine-readable result and require a matching affirmative receipt. Report conflicts or unavailable routes without silently switching providers or retrying a possible paid dispatch. Keep the verified quiet-five review profile and its explicit ten and fifteen extensions.
+
+Restore tiered routing as an opt-in: Terra for narrow checks, Sol for source conflicts or tool choice, and Astra for trusted critical decisions. The earlier tiered experiment saved measured cost but missed one first action in 20 matched families, so it did not meet its zero-regression promotion rule. Do not assert that tiered routing preserves quality or make it a universal default on that evidence.
+
+Before adoption, verify quiet work performs no call, ordinary and critical requests select the documented exact models, a mismatched or unavailable critical route holds rather than silently falling back, and existing sessions and explicit pins retain their documented semantics. Run the advisor and host-integration suites, an agent's end-to-end lookup or tool-choice task, and a failing-route case. Verify the installed configuration and native provider receipts. Any model-quality claim requires a matched, held-out comparison rather than this routing test.
 
 ## Evidence and gates
 
