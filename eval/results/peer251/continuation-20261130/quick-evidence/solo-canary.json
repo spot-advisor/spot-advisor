@@ -1,0 +1,20 @@
+{
+  "family": "more-itertools-all-unique-falsey-key",
+  "arm": "solo",
+  "domain": "repair",
+  "success": true,
+  "tests": 12,
+  "elapsed_seconds": 134.108,
+  "attempts": [
+    "0443283c0d8c4e36bff0955f514a010f",
+    "948e60299353406bb85cf9fae9c14ff0"
+  ],
+  "output_sha256": "28b9260b18a162369b35d7cff1522e60c72d2763fcb363afd2371104480f4024",
+  "advisor_opportunities": 0,
+  "mode": "compulsory consultation calibration for advisor arms",
+  "patch": {
+    "old": "for element in map(key, iterable) if key else iterable:",
+    "new": "for element in map(key, iterable) if key is not None else iterable:",
+    "action": "replace"
+  }
+}

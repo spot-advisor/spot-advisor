@@ -22,7 +22,9 @@ When a coding agent keeps searching the same terms, another model call only help
 
 When two searches leave the same gap, ask for a better query, source or action and verify the result. Select `--review-profile deep` for five calls per pool with explicit extensions to ten and fifteen. Fixed routing defaults to Terra; a host can configure Astra for trusted critical decisions. Tiered routing remains opt-in because its earlier quality gate was not met. [Profile results](docs/plans/spot-advisor-2.5-balanced-defaults.md) · [Stable v2.4.0](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.4.0)
 
-The next test is the registered 64-family comparison: it must show the required quality and cost margins on matched tasks and a sealed confirmation set before a general advantage can be claimed.
+On one 12-test repair, the Luna Max plus Astra High paths all produced the same passing output. Spot cost $0.0086425 versus Oracle's $0.0092560, but used 483 advisor tokens versus Oracle's 351. Luna alone cost $0.0002552. These are single-run pilot observations, with compulsory advisor calls and an earlier solo run; they do not establish a general advantage. [Reproduce the comparison](eval/results/peer251/continuation-20261130/quick-evidence/README.md)
+
+The next research step is a separately registered non-inferable confirmation set and the matched quality and cost gates. The original intended confirmation identities are inferable from public files if its split is valid, so formal collection is on hold. [Integrity finding](eval/results/peer251/continuation-20261130/holdout-inference/README.md)
 
 Install the prerelease with <code>npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.5.1-rc.3 --skill advisor</code>. Run the installed caller with `--doctor` to check its version. [Offline preview](#try-it-offline) · [Terminal demo](demo/README.md)
 

@@ -1,5 +1,7 @@
 # Astra and Sol repair calibration
 
+Later integrity review found that the original confirmation identities are [inferable from public files](../holdout-inference/README.md) if its split is valid. The confirmation file was not opened; the earlier reference to a sealed assignment below describes file access, not identity secrecy.
+
 Seven pre-registered compulsory consultations and an earlier Luna-only baseline used the same public more-itertools falsey-key repair and the same 12-test verifier. All eight passed. The model and token figures come from settled native receipts in `pilot.json`, repriced with the frozen rate card. Amounts are API equivalents, not subscription invoices; advisor tokens include input and output, including reasoning output. This is one repair family, not a population-level ranking or savings estimate. The Second Opinion row measures its review counterpart, not a reconciled full workflow.
 
 | Run | Total API-equivalent USD | Advisor tokens |

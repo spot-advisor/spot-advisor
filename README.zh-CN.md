@@ -22,7 +22,9 @@
 
 连续两次搜索仍有相同证据缺口时，可以向 Advisor 询问下一条查询词、来源或操作，再由执行模型验证。选用 `--review-profile deep` 后，每个评审批次有五次调用，用尽后可显式扩至十次、十五次。固定路由默认使用 Terra；宿主可为可信的关键决策配置 Astra。此前的质量门槛尚未通过，因此分层路由仍需显式选择。[配置实测](docs/plans/spot-advisor-2.5-balanced-defaults.md) · [稳定版 v2.4.0](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.4.0)
 
-下一步是完成登记的 64 任务族对照：只有同任务比较和封存确认集都达到预设质量及成本门槛，才能宣称普遍优势。
+在一项包含 12 个测试的修复中，Luna Max 搭配 Astra High 的各路径都得到同一个通过测试的结果。Spot 费用是 $0.0086425，Oracle 是 $0.0092560；Spot 使用了 483 个顾问 token，Oracle 是 351 个。Luna 独立执行的费用是 $0.0002552。每条路径只有一次试点，顾问咨询是强制的，独立执行发生得更早，不能据此宣称普遍优势。[复现比较](eval/results/peer251/continuation-20261130/quick-evidence/README.md)
+
+下一步研究需要另行登记无法从公开文件推断的确认集，并完成同任务的质量和成本门槛。若原分组有效，其预期确认集身份可以从公开文件推断，因此正式实验仍暂停。[完整性发现](eval/results/peer251/continuation-20261130/holdout-inference/README.md)
 
 运行 <code>npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.5.1-rc.3 --skill advisor</code> 安装预发布版。用已安装脚本的 `--doctor` 查看实际版本。[离线预览](#离线试一试) · [终端演示](demo/README.md)
 
