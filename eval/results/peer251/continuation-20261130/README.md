@@ -10,6 +10,8 @@ The [one-repair calibration](calibration/README.md) compares native USD and advi
 
 The calibration verification hashes use the LF-normalized UTF-8 Git blob bytes. A checkout that converts line endings should normalize them before comparing hashes.
 
+Both published RC2 notes include the bounded calibration and downloadable evidence. The [release update record](calibration/release-update.json) records their body and asset hashes; the RC2 tag and latest stable marker were left unchanged.
+
 The [release review](rc2-advisor-review.json) contains the three Terra Advisor rounds and native usage receipts for the exact release candidate. The first two rounds requested more release evidence. The final round accepted publication after both drafts and the stable release markers were checked.
 
 The earlier release candidate's routing guidance was corrected in both public releases after the model-policy change. The [correction receipt](routing-correction-20261130.json) records the before and after body hashes; the historical benchmark observations remain intact.
@@ -18,6 +20,6 @@ An interrupted Oracle pilot exposed a gateway-log recovery gap. Its 14 unresolve
 
 The successful recovery pilot passed all 173 tests with complete native receipts. Its advisor cost exceeded the simple calibration, so the [Advisor-reviewed forecast amendment](forecast-advisor-review.json) incorporates observed pilot advisor spend as well as the calibration.
 
-The [receipt-recovery registration](registration-receipt-recovery.json) pins the collector change. The later [forecast and ledger-guard registration](registration-forecast-guards.json) also pins the strengthened forecast, control-record preservation and pre-dispatch checks. The original split commitments are unchanged and the confirmation assignment remains sealed.
+The [receipt-recovery registration](registration-receipt-recovery.json) pins the collector change. The later [forecast and ledger-guard registration](registration-forecast-guards.json) also pins the strengthened forecast, control-record preservation and pre-dispatch checks. After the repository instructions were replaced, the [parity restoration plan](../../../../docs/plans/spot-advisor-2.5.1-astra-parity-amendment.md) records the next pre-formal step toward the user's originally requested Astra comparison. The original split commitments are unchanged and the confirmation assignment remains sealed.
 
 No formal family has been scored. The pilot forecast is incomplete, and the independent confirmation split remains sealed.

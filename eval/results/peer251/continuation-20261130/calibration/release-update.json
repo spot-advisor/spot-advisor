@@ -1,0 +1,17 @@
+{
+  "release": "v2.5.1-rc.2",
+  "updated_at_utc": "2026-12-01T00:32:33.574715+00:00",
+  "evidence_commit": "762aebcc0b3f3348aad71f055cb21401a240394d",
+  "body_before_sha256": "a990c9015e4c9afd0e3bd6735fc46cf53922fa68b9a16fd3e965e6126371f4b4",
+  "body_after_sha256": "961603557c6fb6ce7fd43369d92e7e23407653ed122d214e67192e418f2a8716",
+  "body_normalization": "UTF-8 with LF line endings",
+  "asset_sha256": {
+    "calibration-pilot.json": "a2c1c9c859ff52a70745a5374bfee3ae2630cb8da3860388b92e8da5d0ee0742",
+    "calibration-summary.json": "76dad6d525e219f50ebca0f659ddef34e399ad36513d35ff694a5f7fa49f06d5",
+    "calibration-controls.json": "32414066dc14589df61773542a02c8f41a390afb1bdbf4179a9c5f036ef5f0ac",
+    "calibration-controls-recheck.json": "86a21dfc3c2e2e917e14f1f3f264efc585c77218773827bceae56dca820804c3",
+    "calibration-verification.json": "7e6e8bc5dd83c9412e9f1827159c164bbe01517c1aaff6c2f3a21694d3e8a3bb",
+    "calibration-advisor-review.json": "39101182021a09cf255e83ab7946323329d33ee407fe78df322284f502640974"
+  },
+  "stable_latest_unchanged": "v2.4.0"
+}
