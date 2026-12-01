@@ -18,6 +18,8 @@
 
 When a coding agent keeps searching the same terms, another model call only helps if it changes the next action. Spot Advisor lets the agent send one compact question to a frontier model, then execute and verify the suggested step itself.
 
+**New 2.5.1 paper.** Tiered advice cost 80.27% less on 20 observed pairs. One first-action regression stopped the study even though both arms completed 17 tasks. [Read the paper (PDF)](https://github.com/spot-advisor/spot-advisor/releases/download/paper-2.5.1-v1/paper.pdf) · [Reproduce both tables](paper/manuscript251/README.md)
+
 **2.5.1 release candidate.** Preview the evidence that goes to the advisor, get a concrete next action, and verify it locally. [Measured results](eval/results/peer251/README.md) · [Study plan](docs/plans/spot-advisor-2.5.1-benchmark.md) · [Release notes](docs/release-2.5.1-rc.3.md)
 
 ![Spot Advisor highlights: choosing a new search after two attempts, verifying real advice about a falsey key, and the cost of one passing repair.](docs/assets/readme-highlights.en.gif)

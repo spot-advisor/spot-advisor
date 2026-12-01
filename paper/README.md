@@ -1,5 +1,9 @@
 # Spot Advisor research
 
+The **[2.5.1 routing paper and reproduction guide](manuscript251/README.md)** examines one first-action regression in a stopped paired study and a separate six-workflow upstream repair. [Download the repository preprint (PDF)](https://github.com/spot-advisor/spot-advisor/releases/download/paper-2.5.1-v1/paper.pdf).
+
+The **[completed 2.4 multimodal manuscript](manuscript24/README.md)** studies how handoff format affects verified final files and includes its standalone source package.
+
 The [2.4 evidence draft and reproduction guide](compression24/README.md) covers matched text, image and speech tasks. Its LaTeX entry point and generated tables are separate from the earlier repair manuscript below.
 
 *When Is Frontier Advice Worth Asking For?* is a working manuscript by **Stan Chen**. It examines when a coding agent should ask for one frontier-model judgment and how the resulting workflow changes independent verification, elapsed time, token use, and estimated cost.

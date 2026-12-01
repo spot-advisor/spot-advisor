@@ -18,6 +18,8 @@
 
 当执行模型反复使用同一组搜索词时，多问一个模型是否值得，取决于它能否给出更好的下一步。Spot Advisor 让执行模型把证据压缩成一个问题，向 frontier 模型请教，再亲自执行并核实建议。
 
+**2.5.1 新论文。** 在已观察的 20 对任务中，分档咨询的 API 等价费用低了 80.27%。两组都完成了 17 项任务，但分档组有一次首步动作退化，触发了预先登记的停止条件。[阅读论文（PDF）](https://github.com/spot-advisor/spot-advisor/releases/download/paper-2.5.1-v1/paper.pdf) · [复现两张结果表](paper/manuscript251/README.md)
+
 **2.5.1 候选版。** 执行模型可以预览要发给顾问的证据，拿到具体的下一步，再在本地验证。 [实测结果](eval/results/peer251/README.md) · [实验方案](docs/plans/spot-advisor-2.5.1-benchmark.md) · [发布说明](docs/release-2.5.1-rc.3.md)
 
 ![Spot Advisor 演示：两次搜索无进展后调整查询，核实关于假值 key 的真实建议，并查看这次修复的费用。](docs/assets/readme-highlights.zh-CN.gif)

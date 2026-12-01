@@ -1,0 +1,71 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,booktabs,microtype}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\input{values}
+\hypersetup{pdftitle={\PaperTitle},pdfauthor={\PaperAuthor}}
+\title{\PaperTitle}
+\author{\PaperAuthor}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+\PaperAbstract
+\end{abstract}
+
+\section{Why score the first action?}
+Consider a support agent trying to look up a berth assignment. Its advisor identifies the morning harbor duty roster. The executor must still translate that advice into the particular key the lookup tool accepts. The final answer tells us whether the agent eventually found the berth. The first executed action tells us whether the advice and its translation were usable on arrival. These two measurements diverged in the study below.
+
+We study one decision inside a tool-using agent. The executor receives evidence, asks a tool-free advisor a focused question and acts on its reply. A trusted host chooses the advisor model. Whoever will deploy this policy cares both about the marginal cost of a consultation and about recovery work the executor may have to do. We therefore count every model call in the episode and score tool calls against the observed source state.
+
+Earlier Spot Advisor work varied the information in the handoff across text, image and speech tasks~\cite{compression}. Here the evidence is fixed within each pair and the consultation route varies. RouteLLM learns how to allocate queries across models from preferences~\cite{routellm}. In our setting a host supplies the decision class and a separate executor uses the answer. This lets us examine downstream tool behavior directly. We follow the argument for joint cost and outcome measurement in agent evaluation~\cite{agents} by reporting two outcome measures beside whole-episode spend.
+
+\newpage
+\section{A stopped paired experiment}
+The registered 2.5.0-dev.2 experiment specified 60 synthetic families in four equally sized strata: a Terra-eligible or Sol-eligible decision, conveyed as text or as a scoped screenshot. Each family had one decisive record, a plausible alternative and an exact supported answer. The two arms saw the same public question, original evidence and source menu. A low-effort Luna executor could inspect a record and submit a value. The advisor used medium effort. The fixed policy sent consultations to Astra; the tiered policy used the host's assigned model. The executor received the advice without a model label. The deterministic environment recorded which tool arguments it actually received.
+
+Each episode allowed five executor requests, two consultations and 150 seconds. The first-action check required the first executed call to retrieve the decisive record. Completion required inspecting it and submitting its supported value. Prices covered all model calls, including recovery, at the frozen API-equivalent rates for input, cache usage and output. Each family contributed one episode per arm. These measurements describe model usage under the registered price card, rather than cash invoices.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lrrrr}\toprule
+Advisor policy & First action & Completion & Total USD & USD/completion\\\midrule
+\RoutingRows\\\bottomrule
+\end{tabular}
+\caption{The \Pairs{} observed pairs. The last column divides total spend, including failed episodes, by verified completions. Independent replay checked \Receipts{} distinct provider receipts.}
+\end{table}
+
+The registration required zero individual regressions on either endpoint and reserved its cost-ratio confidence bound for the full sample. Collection stopped after the fifth four-family block. The \Unstarted{} remaining families never entered the analysis. The observed reduction of \Reduction\% describes this prefix. Identical completion counts do not establish equivalent quality, and the registered cost-ratio upper bound is unavailable.
+
+\paragraph{The discordant action.} Both advisors identified the morning roster. With fixed advice the first lookup used the registered key. With tiered advice the first argument was \texttt{morning harbor duty roster}; the instrument rejected it. Luna then sent \texttt{Open morning harbor duty roster}. Both arms returned berth K9. This locates the observable divergence at the tool boundary. One trace cannot attribute it solely to the advisor model. Three further families failed the exact submission check in both arms: the recorded submissions included a unit or an extra word beyond the frozen value. All three remain failures in Table~1.
+
+\paragraph{Engineering follow-up.} A later protocol lets a caller register an action identifier, tool name and exact arguments. The advisor selects the identifier; the caller can recover the registered arguments directly. Two fresh live checks exercised that interface using a source lookup and an inspection screen. They establish that the interface worked on those examples. Its effect on first-action errors still requires a matched experiment.
+
+\newpage
+\section{One upstream repair under six workflows}
+The 2.5.1 calibration used a real regression in \texttt{more-itertools}: a supplied callable key could itself be false in a Boolean context. The public edit tool replaced a literal substring of the affected function. Five historical workflows used Luna Max for execution and required one consultation with Astra High. The standalone comparator, collected later, used Astra High for both executor calls, with the same task, edit tool and test grader. Each workflow produced the same final source hash. A fresh network-isolated container ran the upstream regression and neighboring tests. The unmodified source failed the control.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lrrr}\toprule
+Workflow & Total USD & Astra tokens & Tests passed\\\midrule
+\RepairRows\\\bottomrule
+\end{tabular}
+\caption{One run per workflow on one repair. USD includes all execution and consultation calls. Astra tokens count input plus output, including cached input and reasoning once. The Second Opinion entry covers the review counterpart.}
+\end{table}
+
+Spot incurred the lowest total spend among the six displayed workflows; Oracle consumed the fewest Astra tokens. Token prices depend on the mix of input, cache use and output, and the executor also incurs cost. Raw frontier-token counts therefore give a different ordering from total dollars. The earlier Luna-only run passed the same tests for \$\SoloCost{} with zero Astra tokens. This sensitivity check illustrates the cost of making a consultation compulsory when a task is already within the executor's reach.
+
+\paragraph{Limits and next experiment.} The routing families are synthetic, the screenshots are text-bearing fixtures, and the repair calibration concerns one localized edit. The two experiments used different effort settings and answer different questions. Neither estimates how often advice rescues an autonomous web search or how much human supervision it saves. The proposed larger peer study has no scored formal families; its original confirmation identities can be inferred from public rosters under the declared split. A stronger test would freeze fresh, independently held families and compare free-text advice against bound action IDs on the same executor and route. Score first executed actions and verified completion before opening the identities.
+
+\paragraph{Replication.} The archived receipts, graders and build command accompany this paper~\cite{artifact}.
+
+\enlargethispage{1.5\baselineskip}
+\begin{thebibliography}{9}\small\setlength{\itemsep}{0pt}
+\bibitem{compression} S. Chen. \emph{What Survives a Structured Handoff? A Paired Study of One-Turn Multimodal Advice}. \href{https://github.com/spot-advisor/spot-advisor/releases/tag/paper-2.4-v1}{Repository manuscript}, 2026.
+\bibitem{routellm} I. Ong et al. \emph{RouteLLM: Learning to Route LLMs with Preference Data}. \href{https://arxiv.org/abs/2406.18665}{arXiv:2406.18665}, 2024.
+\bibitem{agents} S. Kapoor et al. \emph{AI Agents That Matter}. \href{https://arxiv.org/abs/2407.01502}{arXiv:2407.01502}, 2024.
+\bibitem{artifact} S. Chen. \href{https://github.com/spot-advisor/spot-advisor/tree/paper-2.5.1-v1/paper/manuscript251}{Spot Advisor 2.5.1 manuscript and reproduction guide}.
+\end{thebibliography}
+\end{document}
