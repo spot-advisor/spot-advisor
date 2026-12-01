@@ -18,17 +18,43 @@
 
 当执行模型反复使用同一组搜索词时，多问一个模型是否值得，取决于它能否给出更好的下一步。Spot Advisor 让执行模型把证据压缩成一个问题，向 frontier 模型请教，再亲自执行并核实建议。
 
-**2.5.1 候选版。** 可以在同一个本地网关比较 Luna Max 单独执行，以及搭配 Spot、Oracle、PAL 和 Claude Code counterpart 风格评审的表现。每次调用都可核对实际模型、推理档位、frontier 原始 token 和美元费用。本版记录了带引用的查询预测试和一个用上游测试验收的代码修复。64 个任务族的正式比较有独立发布门槛。[实测结果](eval/results/peer251/README.md) · [实验方案](docs/plans/spot-advisor-2.5.1-benchmark.md) · [发布说明](docs/release-2.5.1-rc.3.md)
+**2.5.1 候选版。** 执行模型可以预览要发给顾问的证据，拿到具体的下一步，再在本地验证。 [实测结果](eval/results/peer251/README.md) · [实验方案](docs/plans/spot-advisor-2.5.1-benchmark.md) · [发布说明](docs/release-2.5.1-rc.3.md)
+
+![Spot Advisor 演示：两次搜索无进展后调整查询，核实关于假值 key 的真实建议，并查看这次修复的费用。](docs/assets/readme-highlights.zh-CN.gif)
 
 连续两次搜索仍有相同证据缺口时，可以向 Advisor 询问下一条查询词、来源或操作，再由执行模型验证。选用 `--review-profile deep` 后，每个评审批次有五次调用，用尽后可显式扩至十次、十五次。固定路由默认使用 Terra；宿主可为可信的关键决策配置 Astra。此前的质量门槛尚未通过，因此分层路由仍需显式选择。[配置实测](docs/plans/spot-advisor-2.5-balanced-defaults.md) · [稳定版 v2.4.0](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.4.0)
 
-在一项包含 12 个测试的修复中，Luna Max 搭配 Astra High 的各路径都得到同一个通过测试的结果。Spot 费用是 $0.0086425，Oracle 是 $0.0092560；Spot 使用了 483 个顾问 token，Oracle 是 351 个。Luna 独立执行的费用是 $0.0002552。每条路径只有一次试点，顾问咨询是强制的，独立执行发生得更早，不能据此宣称普遍优势。[复现比较](eval/results/peer251/continuation-20261130/quick-evidence/README.md)
+## 同一个修复任务，六种做法
+
+六种方式都通过了相同的 12 项测试。Spot 使用 **483 个 Astra tokens**，总费用 **$0.0086425**；Astra 独立执行使用 **985 个**，费用 **$0.0132560**。Oracle 使用的 Astra tokens 最少（351 个）。
+
+![单次修复对照；下方可展开六行完整数据。](docs/assets/readme-comparison.zh-CN.png)
+
+<details>
+<summary>展开并复制比较表</summary>
+
+| 工作流 | 总费用（USD） | 前沿模型 tokens | 通过测试 |
+| --- | ---: | ---: | ---: |
+| Spot Advisor | $0.0086425 | 483 | 12/12 |
+| Oracle | $0.0092560 | 351 | 12/12 |
+| PAL | $0.0204817 | 1,421 | 12/12 |
+| 完整历史咨询 | $0.0091197 | 512 | 12/12 |
+| Second Opinion（仅审查环节） | $0.1206935 | 13,764 | 12/12 |
+| Astra 独立执行 | $0.0132560 | 985 | 12/12 |
+
+</details>
+
+每种方式在这项修复上各运行一次。五条历史路径由 Luna Max 执行，均要求咨询 Astra 6.2 High。随后补测的独立执行路径由 Astra 6.2 High 完成两次调用。总费用按同一 API 等价费率计算所有调用；前沿模型 tokens 统计 Astra 的全部输入与输出。Second Opinion 仅覆盖审查环节。 [Astra 原始回执](eval/results/peer251/continuation-20261130/astra-only/native-receipts.json) · [独立测试结果](eval/results/peer251/continuation-20261130/astra-only/regrade.json) · [历史修复记录](eval/results/peer251/continuation-20261130/quick-evidence/README.md)
+
+在 [2.5.1 README 分支](https://github.com/spot-advisor/spot-advisor/tree/release/2.5.1-rc.3)的仓库根目录离线复算六行数据。
+
+```sh
+python -B -m eval.peer251.quick_report --archive eval/results/peer251/continuation-20261130/calibration-astra --view readme
+```
 
 下一步研究需要另行登记无法从公开文件推断的确认集，并完成同任务的质量和成本门槛。若原分组有效，其预期确认集身份可以从公开文件推断，因此正式实验仍暂停。[完整性发现](eval/results/peer251/continuation-20261130/holdout-inference/README.md)
 
 运行 <code>npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.5.1-rc.3 --skill advisor</code> 安装预发布版。用已安装脚本的 `--doctor` 查看实际版本。[离线预览](#离线试一试) · [终端演示](demo/README.md)
-
-![Spot Advisor 一次已记录演示的视觉回放：复现问题、预览材料、咨询一次、应用小改动并验证。此图不是实时屏幕录像。](demo/spot-advisor-demo.zh-CN.gif)
 
 ## 什么时候值得问
 

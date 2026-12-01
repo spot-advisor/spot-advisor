@@ -1,0 +1,6 @@
+{
+  "packet_sha256": "ab5f36225fb940a71ad7d65f74c235e29dc9c217403773946e4200770177f5c6",
+  "request_id": "resp_06f3d9521c2724d0016b0e6285029487d09acc44cfeb57160f",
+  "advice": "Verdict: ACCEPT for dispatch as a case-level README comparison.\nNext: Verify the packet digest; run the isolated Astra assignment and fresh regrade; reproduce the six-row README view with the specified invocation.\nPrompt: Trace each reported cost, frontier-token count and test result to its receipt or test record; retain incomplete rows and mark unsupported metrics unknown.\nRisk: Stop if the new Astra run can see historical outputs.",
+  "model": "gpt-6.2-astra"
+}

@@ -12,3 +12,4 @@
 /docs/plans/spot-advisor-2.5.1-quick-evidence.md text eol=lf
 /eval/results/peer251/continuation-20261130/quick-evidence-plan-* -text whitespace=cr-at-eol
 /eval/results/peer251/continuation-20261130/quick-evidence/** -text whitespace=cr-at-eol
+/eval/results/peer251/continuation-20261130/astra-only/*.json* -text whitespace=cr-at-eol

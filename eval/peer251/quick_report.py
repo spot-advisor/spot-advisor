@@ -141,12 +141,71 @@ def build(archive):
             "human_time_saved": None}
 
 
+def readme_view(archive):
+    """Count all Astra usage, including its work as a standalone executor."""
+    historical = build(archive)
+    pilot = load(archive / "pilot.json")
+    attempts = {r["id"]: r["receipt"] for r in pilot["attempts"] if r["receipt"]}
+    canaries = {r["arm"]: r for r in pilot["advisor_calibrations"]
+                if r["run"] == "calibration-astra-" + r["arm"]}
+    rows = []
+    for metric in historical["rows"]:
+        arm = metric["arm"]
+        if arm == "solo":
+            continue
+        record = canaries[arm]
+        rows.append({"arm": arm, "success": metric["success"], "tests_passed": metric["tests_passed"],
+                     "total_usd": metric["total_usd"], "frontier_tokens": metric["advisor_tokens"],
+                     "provider_ids": [attempts[k]["provider_id"] for k in record["attempts"]],
+                     "regrade": "../quick-evidence/fresh-container-regrade.json"})
+
+    directory = archive.parent / "astra-only"
+    for name, expected in load(directory / "evidence.json").items():
+        need(digest(directory / name) == expected, f"The Astra-only evidence changed: {name}")
+    approval = load(directory / "approval.json")
+    packet = load(directory / "packet.json")
+    run = load(directory / "run.json")
+    need(approval["packet_sha256"] == digest(directory / "packet.json")
+         and approval["advice"].startswith("Verdict: ACCEPT")
+         and RAW_ID.fullmatch(approval["request_id"]), "Missing Astra-only dispatch approval")
+    collection = packet["collection"]
+    need(collection["settings"] == run["settings"] and
+         run["schedule_sha256"] == digest(directory / "roster.json") == packet["files"][collection["roster"]],
+         "The Astra-only assignment differs from registration")
+    record = load(directory / "canary.json")
+    native = load(directory / "native-receipts.json")
+    terminal = load(directory / "terminal.jsonl")
+    regrade = load(directory / "regrade.json")
+    need(record["arm"] == "astra-only" and record["family"] == FAMILY
+         and record["advisor_opportunities"] == 0 and record["advisor_model"] is None
+         and record["output_sha256"] == regrade["code_sha256"]
+         and terminal["model"] == ASTRA and terminal["done"] is True
+         and json.loads(terminal["text"]) == record["patch"], "Astra-only outcome mismatch")
+    ids = [r["provider_id"] for r in native]
+    need(len(set(ids)) == len(native) == len(record["attempts"]) == 2
+         and set(ids).isdisjoint(i for row in rows for i in row["provider_ids"])
+         and ids == terminal["provider_ids"] and all(RAW_ID.fullmatch(i) for i in ids)
+         and {r["attempt"] for r in native} == set(record["attempts"])
+         and all((r["model"], r["effort"], r["status"], r["output_cap"])
+                 == (ASTRA, "high", "completed", 32768) for r in native),
+         "Expected two distinct, settled Astra High executor requests")
+    rows.append({"arm": "astra-only", "success": record["success"] and regrade["pass"],
+                 "tests_passed": regrade["tests"] if regrade["pass"] else None,
+                 "total_usd": sum(charge(ASTRA, r["usage"]) for r in native) / SCALE,
+                 "frontier_tokens": sum(r["usage"]["total_tokens"] for r in native),
+                 "provider_ids": ids, "regrade": "../astra-only/regrade.json"})
+    return {"scope": "One repair. Five historical compulsory-advice runs and one new Astra-only run.",
+            "second_opinion_scope": historical["second_opinion_scope"], "rate_card": historical["rate_card"],
+            "rows": rows, "general_winner_established": False, "human_time_saved": None}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", type=Path, default=DEFAULT)
+    parser.add_argument("--view", choices=("archive", "readme"), default="archive")
     args = parser.parse_args()
     try:
-        result = build(args.archive)
+        result = readme_view(args.archive) if args.view == "readme" else build(args.archive)
     except (ValueError, OSError, KeyError, TypeError, StopIteration) as error:
         parser.exit(1, json.dumps({"status": "blocked", "error": str(error)}) + "\n")
     print(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False))

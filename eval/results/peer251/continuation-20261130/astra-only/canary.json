@@ -1,0 +1,24 @@
+{
+  "family": "more-itertools-all-unique-falsey-key",
+  "arm": "astra-only",
+  "advisor_model": null,
+  "tier_kind": null,
+  "domain": "repair",
+  "success": true,
+  "tests": 12,
+  "elapsed_seconds": 15.63,
+  "attempts": [
+    "0dfc98d326fa4fd4834b8857ba50a622",
+    "7b8fb2ef636c4b65828301086b2e4507"
+  ],
+  "output_sha256": "28b9260b18a162369b35d7cff1522e60c72d2763fcb363afd2371104480f4024",
+  "advisor_opportunities": 0,
+  "advisor_returned": false,
+  "advisor_output_sha256": null,
+  "mode": "compulsory consultation calibration for advisor arms",
+  "patch": {
+    "old": "if key else iterable:",
+    "new": "if key is not None else iterable:",
+    "action": "replace"
+  }
+}

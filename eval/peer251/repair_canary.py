@@ -31,6 +31,7 @@ GOAL = (
 )
 ARMS = (
     "solo",
+    "astra-only",
     "spot",
     "oracle",
     "history",
@@ -161,6 +162,8 @@ def run(arm, folder):
         raise ValueError("Cannot meter an active repair with an unqualified grader")
     folder.mkdir(parents=True, exist_ok=False)
     model = SOL if arm.endswith("-tiered") else ASTRA
+    executor = ASTRA if arm == "astra-only" else LUNA
+    solo = arm in {"solo", "astra-only"}
     peer = arm.removesuffix("-tiered")
     code = git("show", BASE + ":" + FILE).decode()
     snippet = function_text(code)
@@ -173,19 +176,20 @@ def run(arm, folder):
         archive(public)
         base, calls = stack.enter_context(
             metered_client(
-                ledger, "pilot", folder.name + "/executor", LUNA, deadline=deadline
+                ledger, "pilot", folder.name + "/executor", executor,
+                output_cap=32768, deadline=deadline
             )
         )
         question = responses(
             base,
-            LUNA,
+            executor,
             task,
             "Identify the concrete decision to check. Write a question and relevant code evidence in at most 550 characters.",
         )
         context = GOAL + "\nLuna's question and evidence:\n" + question[:750]
         advisor_calls = []
         note = ""
-        if peer != "solo":
+        if not solo:
             advisor, advisor_calls = stack.enter_context(
                 metered_client(
                     ledger, "pilot", folder.name + "/advisor", model, deadline=deadline
@@ -232,7 +236,7 @@ def run(arm, folder):
         patch = action(
             responses(
                 base,
-                LUNA,
+                executor,
                 task + "\nLocal analysis: " + question + "\nAdvisor: " + note,
                 "Use the replace tool for the smallest correct source edit.",
                 tools=tool,
@@ -250,7 +254,7 @@ def run(arm, folder):
     record = {
         "family": checks["family"],
         "arm": arm,
-        "advisor_model": None if peer == "solo" else model,
+        "advisor_model": None if solo else model,
         "tier_kind": "tool_choice" if arm.endswith("-tiered") else None,
         "domain": "repair",
         "success": valid and result["pass"] and elapsed <= 900,
@@ -258,7 +262,7 @@ def run(arm, folder):
         "elapsed_seconds": round(elapsed, 3),
         "attempts": tags,
         "output_sha256": result["code_sha256"],
-        "advisor_opportunities": int(peer != "solo"),
+        "advisor_opportunities": int(not solo),
         "advisor_returned": bool(note.strip()),
         "advisor_output_sha256": (
             hashlib.sha256(note.encode("utf-8")).hexdigest() if note else None

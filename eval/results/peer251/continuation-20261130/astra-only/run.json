@@ -1,0 +1,11 @@
+{
+  "settings": {
+    "model": "gpt-6.2-astra",
+    "effort": "high",
+    "executor_output_cap": 32768,
+    "calls": 2,
+    "deadline_seconds": 900,
+    "advisor_calls": 0
+  },
+  "schedule_sha256": "07a414765a51f9cb00417c7cbe9e22a8f7005cdb30c75d0abbc71c3a138e6aca"
+}

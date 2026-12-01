@@ -18,17 +18,43 @@
 
 When a coding agent keeps searching the same terms, another model call only helps if it changes the next action. Spot Advisor lets the agent send one compact question to a frontier model, then execute and verify the suggested step itself.
 
-**2.5.1 release candidate.** Compare Luna Max alone, Spot, Oracle, PAL and a Claude Code counterpart-style review through the same local gateway and verify the model, reasoning effort, raw frontier tokens and USD for each call. The release includes a cited-lookup pilot and an upstream repair control. The 64-family comparison has its own release gates. [Measured results](eval/results/peer251/README.md) · [Study plan](docs/plans/spot-advisor-2.5.1-benchmark.md) · [Release notes](docs/release-2.5.1-rc.3.md)
+**2.5.1 release candidate.** Preview the evidence that goes to the advisor, get a concrete next action, and verify it locally. [Measured results](eval/results/peer251/README.md) · [Study plan](docs/plans/spot-advisor-2.5.1-benchmark.md) · [Release notes](docs/release-2.5.1-rc.3.md)
+
+![Spot Advisor highlights: choosing a new search after two attempts, verifying real advice about a falsey key, and the cost of one passing repair.](docs/assets/readme-highlights.en.gif)
 
 When two searches leave the same gap, ask for a better query, source or action and verify the result. Select `--review-profile deep` for five calls per pool with explicit extensions to ten and fifteen. Fixed routing defaults to Terra; a host can configure Astra for trusted critical decisions. Tiered routing remains opt-in because its earlier quality gate was not met. [Profile results](docs/plans/spot-advisor-2.5-balanced-defaults.md) · [Stable v2.4.0](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.4.0)
 
-On one 12-test repair, the Luna Max plus Astra High paths all produced the same passing output. Spot cost $0.0086425 versus Oracle's $0.0092560, but used 483 advisor tokens versus Oracle's 351. Luna alone cost $0.0002552. These are single-run pilot observations, with compulsory advisor calls and an earlier solo run; they do not establish a general advantage. [Reproduce the comparison](eval/results/peer251/continuation-20261130/quick-evidence/README.md)
+## Six ways to fix the same bug
+
+All six workflows passed the same 12 tests. Spot used **483 Astra tokens** and cost **$0.0086425** in total. Astra running alone used **985** and cost **$0.0132560**. Oracle used the fewest Astra tokens (351).
+
+![One-run repair comparison. The expandable table below contains all six rows.](docs/assets/readme-comparison.en.png)
+
+<details>
+<summary>Read or copy the comparison table</summary>
+
+| Workflow | Total USD | Frontier tokens | Tests passed |
+| --- | ---: | ---: | ---: |
+| Spot Advisor | $0.0086425 | 483 | 12/12 |
+| Oracle | $0.0092560 | 351 | 12/12 |
+| PAL | $0.0204817 | 1,421 | 12/12 |
+| Full history | $0.0091197 | 512 | 12/12 |
+| Second Opinion (review counterpart) | $0.1206935 | 13,764 | 12/12 |
+| Astra only | $0.0132560 | 985 | 12/12 |
+
+</details>
+
+Each workflow ran once on this repair. The five historical runs paired Luna Max with Astra 6.2 High and required a consultation. The later Astra-only run used Astra 6.2 High for both executor calls. Total USD prices all calls at the same API-equivalent rates. Frontier tokens count all Astra input and output. Second Opinion covers its review counterpart. [Native Astra receipts](eval/results/peer251/continuation-20261130/astra-only/native-receipts.json) · [Independent test result](eval/results/peer251/continuation-20261130/astra-only/regrade.json) · [Historical repair evidence](eval/results/peer251/continuation-20261130/quick-evidence/README.md)
+
+From the root of the [2.5.1 README branch](https://github.com/spot-advisor/spot-advisor/tree/release/2.5.1-rc.3), replay the six rows offline.
+
+```sh
+python -B -m eval.peer251.quick_report --archive eval/results/peer251/continuation-20261130/calibration-astra --view readme
+```
 
 The next research step is a separately registered non-inferable confirmation set and the matched quality and cost gates. The original intended confirmation identities are inferable from public files if its split is valid, so formal collection is on hold. [Integrity finding](eval/results/peer251/continuation-20261130/holdout-inference/README.md)
 
 Install the prerelease with <code>npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.5.1-rc.3 --skill advisor</code>. Run the installed caller with `--doctor` to check its version. [Offline preview](#try-it-offline) · [Terminal demo](demo/README.md)
-
-![A visual replay of the recorded Spot Advisor demo: reproduce a bug, preview a packet, ask once, apply a small fix, and verify it. This is not a live screen recording.](demo/spot-advisor-demo.gif)
 
 ## When to use it
 

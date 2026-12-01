@@ -1,0 +1,1 @@
+{"id": "readme-astra-only-1", "done": true, "model": "gpt-6.2-astra", "text": "{\"old\": \"if key else iterable:\", \"new\": \"if key is not None else iterable:\", \"action\": \"replace\"}", "provider_ids": ["resp_00878989a4e842ad016b0e628e5fec87d082699248ef0276db", "resp_084d65de28f4b71e016b0e62947adc87d096730e1cf2f94e28"]}

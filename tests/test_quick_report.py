@@ -66,3 +66,23 @@ def test_mismatched_effective_effort_is_not_reported_as_matched(tmp_path):
     mapping_path.write_text(json.dumps(mapping), encoding="utf-8")
     with pytest.raises(ValueError, match="matched completed model receipts"):
         build(archive)
+
+
+def test_readme_comparison_counts_astra_executor_tokens_and_excludes_luna_only():
+    rows = quick_report.readme_view(DEFAULT)["rows"]
+    assert [row["arm"] for row in rows] == [*quick_report.ARMS, "astra-only"]
+    assert (rows[-1]["total_usd"], rows[-1]["frontier_tokens"]) == (0.013256, 985)
+    assert (rows[0]["total_usd"], rows[0]["frontier_tokens"]) == (0.0086425, 483)
+    assert all(row["tests_passed"] == 12 and row["provider_ids"] for row in rows)
+
+
+def test_changed_astra_only_receipt_fails_closed(tmp_path):
+    archive, _ = copy_evidence(tmp_path)
+    directory = archive.parent / "astra-only"
+    shutil.copytree(DEFAULT.parent / directory.name, directory)
+    path = directory / "native-receipts.json"
+    native = json.loads(path.read_bytes())
+    native[0]["effort"] = "medium"
+    path.write_text(json.dumps(native), encoding="utf-8")
+    with pytest.raises(ValueError, match="evidence changed"):
+        quick_report.readme_view(archive)

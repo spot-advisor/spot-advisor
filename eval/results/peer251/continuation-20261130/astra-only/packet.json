@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "plan": "docs/plans/spot-advisor-2.5.1-readme-comparison.md",
+  "files": {
+    "eval/peer251/repair_canary.py": "97e27371dc75110d96cfb5d5b598ab71319fcfa73c5d8568affdf01ca2037258",
+    "docs/plans/spot-advisor-2.5.1-readme-comparison.md": "35dd3d5322221e8fa309b5b0eb58e49b5e9714908275bf7038f3b8c0217755b2",
+    "eval/results/peer251/continuation-20261130/astra-only/roster.json": "07a414765a51f9cb00417c7cbe9e22a8f7005cdb30c75d0abbc71c3a138e6aca",
+    "eval/results/peer251/continuation-20261130/astra-only/controls.json": "32414066dc14589df61773542a02c8f41a390afb1bdbf4179a9c5f036ef5f0ac",
+    "eval/tier25/rates.json": "f89a31b0492ffeb6ca385d01da86145854a72e915f70a46b0062e4a625c633c7",
+    "eval/peer251/subroute.py": "3da6eca10f43b1c780c46cfc1ab7313cb4e6b5245ea1e2f39beefa09f5f2ad28",
+    "eval/peer251/clients.py": "1676d671ba290611ccae0f43a575c655fb9ba9b3c8c76b1eb792c5ad664bc2ca",
+    "eval/peer251/meter.py": "f948e62af8833a82785ddc7b2bc8fb27daed7bd31fc31880120a1098c3fb0055",
+    "eval/peer251/episode.py": "ab8a79d21491eeab75b8483389c516d639da9f3389e65894778815e5127497ba",
+    "eval/peer251/serial.py": "62dfd53c52c9f9a8ab50414d2290a536a128d13843fecbb01320afa5c88acd71",
+    "eval/results/peer251/continuation-20261130/calibration-astra/pilot.json": "8dcc5a5b3e85ef5d163f48a6a668e05e3db3b01d4cc44e423d14c206b311089a",
+    "eval/results/peer251/continuation-20261130/quick-evidence/fresh-container-regrade.json": "f35d982cbe1438dc422e761a05721a39f64f33a9fac84817d4d7927fbd9cdcfa"
+  },
+  "collection": {
+    "roster": "eval/results/peer251/continuation-20261130/astra-only/roster.json",
+    "settings": {
+      "model": "gpt-6.2-astra",
+      "effort": "high",
+      "executor_output_cap": 32768,
+      "calls": 2,
+      "deadline_seconds": 900,
+      "advisor_calls": 0
+    },
+    "effective_model": "gpt-6.2-astra"
+  }
+}
