@@ -1,0 +1,13 @@
+{
+  "candidate_commit": "8b50602a952bd1a485a708afff60de928a5e89dd",
+  "packet_sha256": "53d5bbe8f9c30112ab61b6d50884a1faacbb1dd1f54347d8daa3f670211d549b",
+  "artifacts": {
+    "checker-result.json": "33306c107024df917de5ff1453b6151df05ea4599cc9462badfebc9fc42ffe3c",
+    "main-precheck-packet.json": "53d5bbe8f9c30112ab61b6d50884a1faacbb1dd1f54347d8daa3f670211d549b",
+    "main-precheck.json": "88d163b9c6a57f5688aa9ff41317cf040c48b8afefd1750a6ecf32a9d23d03a5",
+    "main-roster.json": "52d6906696962db7875958b0858a23f4b0846ab5cb119af5c2a81e747545adea",
+    "model-config.json": "e1328e6c5c6afd1049fe78f4902456973042d192e7c710ea58873dd1345ee42b",
+    "registration.json": "6b70940935dd8102894e5844a0c2ac7cb35c7685258146b872d847db3d9c4c9e"
+  },
+  "scope": "Main-only integrity evidence. The confirmation roster remains sealed; no formal dispatch is authorized."
+}

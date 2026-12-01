@@ -1,0 +1,17 @@
+{
+  "main_families": 48,
+  "lookup_families": 24,
+  "repair_families": 24,
+  "primary_cells": 144,
+  "secondary_cells": 36,
+  "arms_per_family": [
+    "solo",
+    "spot",
+    "oracle"
+  ],
+  "main_sha256": "e3d32e508b29ec6dbac336b817c358ffff2fe51fb8050848f8e04d7e3c414de3",
+  "confirmation_commitment_sha256": "d1ab8849d27b652aae9b765ee186ad6616ee2c62bd860c6029988b49cad7774b",
+  "confirmation_contents_opened": false,
+  "confirmation_uniqueness": "unverified until main seal",
+  "scope": "Main structure and opaque confirmation digest only; not the complete design check."
+}

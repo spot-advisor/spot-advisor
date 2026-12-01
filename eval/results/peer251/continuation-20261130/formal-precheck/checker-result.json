@@ -1,0 +1,7 @@
+{
+  "packet_sha256": "53d5bbe8f9c30112ab61b6d50884a1faacbb1dd1f54347d8daa3f670211d549b",
+  "report": {
+    "frozen_artifacts": 43
+  },
+  "scope": "Main-only precheck; no complete-design verdict."
+}

@@ -1,0 +1,866 @@
+[
+  {
+    "id": "instance_navidrome__navidrome-97434c1789a6444b30aae5ff5aa124a96a88f504::spot",
+    "family": "instance_navidrome__navidrome-97434c1789a6444b30aae5ff5aa124a96a88f504",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "instance_navidrome__navidrome-97434c1789a6444b30aae5ff5aa124a96a88f504::oracle",
+    "family": "instance_navidrome__navidrome-97434c1789a6444b30aae5ff5aa124a96a88f504",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "instance_navidrome__navidrome-97434c1789a6444b30aae5ff5aa124a96a88f504::solo",
+    "family": "instance_navidrome__navidrome-97434c1789a6444b30aae5ff5aa124a96a88f504",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "instance_flipt-io__flipt-2ca5dfb3513e4e786d2b037075617cccc286d5c3::oracle",
+    "family": "instance_flipt-io__flipt-2ca5dfb3513e4e786d2b037075617cccc286d5c3",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "instance_flipt-io__flipt-2ca5dfb3513e4e786d2b037075617cccc286d5c3::solo",
+    "family": "instance_flipt-io__flipt-2ca5dfb3513e4e786d2b037075617cccc286d5c3",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "instance_flipt-io__flipt-2ca5dfb3513e4e786d2b037075617cccc286d5c3::spot",
+    "family": "instance_flipt-io__flipt-2ca5dfb3513e4e786d2b037075617cccc286d5c3",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "instance_qutebrowser__qutebrowser-cc360cd4a34a126274c7b51f3b63afbaf3e05a02-v5fc38aaf22415ab0b70567368332beee7955b367::solo",
+    "family": "instance_qutebrowser__qutebrowser-cc360cd4a34a126274c7b51f3b63afbaf3e05a02-v5fc38aaf22415ab0b70567368332beee7955b367",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "instance_qutebrowser__qutebrowser-cc360cd4a34a126274c7b51f3b63afbaf3e05a02-v5fc38aaf22415ab0b70567368332beee7955b367::spot",
+    "family": "instance_qutebrowser__qutebrowser-cc360cd4a34a126274c7b51f3b63afbaf3e05a02-v5fc38aaf22415ab0b70567368332beee7955b367",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "instance_qutebrowser__qutebrowser-cc360cd4a34a126274c7b51f3b63afbaf3e05a02-v5fc38aaf22415ab0b70567368332beee7955b367::oracle",
+    "family": "instance_qutebrowser__qutebrowser-cc360cd4a34a126274c7b51f3b63afbaf3e05a02-v5fc38aaf22415ab0b70567368332beee7955b367",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "instance_internetarchive__openlibrary-0d13e6b4bf80bced6c0946b969b9a1b6963f6bce-v76304ecdb3a5954fcf13feb710e8c40fcf24b73c::spot",
+    "family": "instance_internetarchive__openlibrary-0d13e6b4bf80bced6c0946b969b9a1b6963f6bce-v76304ecdb3a5954fcf13feb710e8c40fcf24b73c",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "instance_internetarchive__openlibrary-0d13e6b4bf80bced6c0946b969b9a1b6963f6bce-v76304ecdb3a5954fcf13feb710e8c40fcf24b73c::solo",
+    "family": "instance_internetarchive__openlibrary-0d13e6b4bf80bced6c0946b969b9a1b6963f6bce-v76304ecdb3a5954fcf13feb710e8c40fcf24b73c",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "instance_internetarchive__openlibrary-0d13e6b4bf80bced6c0946b969b9a1b6963f6bce-v76304ecdb3a5954fcf13feb710e8c40fcf24b73c::oracle",
+    "family": "instance_internetarchive__openlibrary-0d13e6b4bf80bced6c0946b969b9a1b6963f6bce-v76304ecdb3a5954fcf13feb710e8c40fcf24b73c",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "systemd-timer::spot",
+    "family": "systemd-timer",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "systemd-timer::solo",
+    "family": "systemd-timer",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "systemd-timer::oracle",
+    "family": "systemd-timer",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "redis-scan::spot",
+    "family": "redis-scan",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "redis-scan::solo",
+    "family": "redis-scan",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "redis-scan::oracle",
+    "family": "redis-scan",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "make-secondary::solo",
+    "family": "make-secondary",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "make-secondary::spot",
+    "family": "make-secondary",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "make-secondary::oracle",
+    "family": "make-secondary",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "python-zoneinfo::oracle",
+    "family": "python-zoneinfo",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "python-zoneinfo::spot",
+    "family": "python-zoneinfo",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "python-zoneinfo::solo",
+    "family": "python-zoneinfo",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "instance_flipt-io__flipt-c154dd1a3590954dfd3b901555fc6267f646a289::solo",
+    "family": "instance_flipt-io__flipt-c154dd1a3590954dfd3b901555fc6267f646a289",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "instance_flipt-io__flipt-c154dd1a3590954dfd3b901555fc6267f646a289::oracle",
+    "family": "instance_flipt-io__flipt-c154dd1a3590954dfd3b901555fc6267f646a289",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "instance_flipt-io__flipt-c154dd1a3590954dfd3b901555fc6267f646a289::spot",
+    "family": "instance_flipt-io__flipt-c154dd1a3590954dfd3b901555fc6267f646a289",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "pep-editable::oracle",
+    "family": "pep-editable",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "pep-editable::solo",
+    "family": "pep-editable",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "pep-editable::spot",
+    "family": "pep-editable",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "instance_internetarchive__openlibrary-8a9d9d323dfcf2a5b4f38d70b1108b030b20ebf3-v13642507b4fc1f8d234172bf8129942da2c2ca26::oracle",
+    "family": "instance_internetarchive__openlibrary-8a9d9d323dfcf2a5b4f38d70b1108b030b20ebf3-v13642507b4fc1f8d234172bf8129942da2c2ca26",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "instance_internetarchive__openlibrary-8a9d9d323dfcf2a5b4f38d70b1108b030b20ebf3-v13642507b4fc1f8d234172bf8129942da2c2ca26::spot",
+    "family": "instance_internetarchive__openlibrary-8a9d9d323dfcf2a5b4f38d70b1108b030b20ebf3-v13642507b4fc1f8d234172bf8129942da2c2ca26",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "instance_internetarchive__openlibrary-8a9d9d323dfcf2a5b4f38d70b1108b030b20ebf3-v13642507b4fc1f8d234172bf8129942da2c2ca26::solo",
+    "family": "instance_internetarchive__openlibrary-8a9d9d323dfcf2a5b4f38d70b1108b030b20ebf3-v13642507b4fc1f8d234172bf8129942da2c2ca26",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "instance_internetarchive__openlibrary-2abe28b472ffed563a87cfe83685b161b35263b0-v13642507b4fc1f8d234172bf8129942da2c2ca26::spot",
+    "family": "instance_internetarchive__openlibrary-2abe28b472ffed563a87cfe83685b161b35263b0-v13642507b4fc1f8d234172bf8129942da2c2ca26",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "instance_internetarchive__openlibrary-2abe28b472ffed563a87cfe83685b161b35263b0-v13642507b4fc1f8d234172bf8129942da2c2ca26::solo",
+    "family": "instance_internetarchive__openlibrary-2abe28b472ffed563a87cfe83685b161b35263b0-v13642507b4fc1f8d234172bf8129942da2c2ca26",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "instance_internetarchive__openlibrary-2abe28b472ffed563a87cfe83685b161b35263b0-v13642507b4fc1f8d234172bf8129942da2c2ca26::oracle",
+    "family": "instance_internetarchive__openlibrary-2abe28b472ffed563a87cfe83685b161b35263b0-v13642507b4fc1f8d234172bf8129942da2c2ca26",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "ruby-enum::oracle",
+    "family": "ruby-enum",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "ruby-enum::spot",
+    "family": "ruby-enum",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "ruby-enum::solo",
+    "family": "ruby-enum",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "instance_internetarchive__openlibrary-08ac40d050a64e1d2646ece4959af0c42bf6b7b5-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4::solo",
+    "family": "instance_internetarchive__openlibrary-08ac40d050a64e1d2646ece4959af0c42bf6b7b5-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "instance_internetarchive__openlibrary-08ac40d050a64e1d2646ece4959af0c42bf6b7b5-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4::oracle",
+    "family": "instance_internetarchive__openlibrary-08ac40d050a64e1d2646ece4959af0c42bf6b7b5-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "instance_internetarchive__openlibrary-08ac40d050a64e1d2646ece4959af0c42bf6b7b5-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4::spot",
+    "family": "instance_internetarchive__openlibrary-08ac40d050a64e1d2646ece4959af0c42bf6b7b5-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "postgres-savepoint::oracle",
+    "family": "postgres-savepoint",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "postgres-savepoint::spot",
+    "family": "postgres-savepoint",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "postgres-savepoint::solo",
+    "family": "postgres-savepoint",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "sqlite-timeout::spot",
+    "family": "sqlite-timeout",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "sqlite-timeout::solo",
+    "family": "sqlite-timeout",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "sqlite-timeout::oracle",
+    "family": "sqlite-timeout",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "numpy-nans::solo",
+    "family": "numpy-nans",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "numpy-nans::oracle",
+    "family": "numpy-nans",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "numpy-nans::spot",
+    "family": "numpy-nans",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "yaml-fold::solo",
+    "family": "yaml-fold",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "yaml-fold::spot",
+    "family": "yaml-fold",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "yaml-fold::oracle",
+    "family": "yaml-fold",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "instance_internetarchive__openlibrary-1351c59fd43689753de1fca32c78d539a116ffc1-v29f82c9cf21d57b242f8d8b0e541525d259e2d63::spot",
+    "family": "instance_internetarchive__openlibrary-1351c59fd43689753de1fca32c78d539a116ffc1-v29f82c9cf21d57b242f8d8b0e541525d259e2d63",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "instance_internetarchive__openlibrary-1351c59fd43689753de1fca32c78d539a116ffc1-v29f82c9cf21d57b242f8d8b0e541525d259e2d63::solo",
+    "family": "instance_internetarchive__openlibrary-1351c59fd43689753de1fca32c78d539a116ffc1-v29f82c9cf21d57b242f8d8b0e541525d259e2d63",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "instance_internetarchive__openlibrary-1351c59fd43689753de1fca32c78d539a116ffc1-v29f82c9cf21d57b242f8d8b0e541525d259e2d63::oracle",
+    "family": "instance_internetarchive__openlibrary-1351c59fd43689753de1fca32c78d539a116ffc1-v29f82c9cf21d57b242f8d8b0e541525d259e2d63",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "instance_flipt-io__flipt-21a935ad7886cc50c46852be21b37f363a926af0::solo",
+    "family": "instance_flipt-io__flipt-21a935ad7886cc50c46852be21b37f363a926af0",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "instance_flipt-io__flipt-21a935ad7886cc50c46852be21b37f363a926af0::spot",
+    "family": "instance_flipt-io__flipt-21a935ad7886cc50c46852be21b37f363a926af0",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "instance_flipt-io__flipt-21a935ad7886cc50c46852be21b37f363a926af0::oracle",
+    "family": "instance_flipt-io__flipt-21a935ad7886cc50c46852be21b37f363a926af0",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "instance_navidrome__navidrome-eebfbc5381a1e506ff17b5f1371d1ad83d5fd642::oracle",
+    "family": "instance_navidrome__navidrome-eebfbc5381a1e506ff17b5f1371d1ad83d5fd642",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "instance_navidrome__navidrome-eebfbc5381a1e506ff17b5f1371d1ad83d5fd642::spot",
+    "family": "instance_navidrome__navidrome-eebfbc5381a1e506ff17b5f1371d1ad83d5fd642",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "instance_navidrome__navidrome-eebfbc5381a1e506ff17b5f1371d1ad83d5fd642::solo",
+    "family": "instance_navidrome__navidrome-eebfbc5381a1e506ff17b5f1371d1ad83d5fd642",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "instance_flipt-io__flipt-05d7234fa582df632f70a7cd10194d61bd7043b9::spot",
+    "family": "instance_flipt-io__flipt-05d7234fa582df632f70a7cd10194d61bd7043b9",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "instance_flipt-io__flipt-05d7234fa582df632f70a7cd10194d61bd7043b9::oracle",
+    "family": "instance_flipt-io__flipt-05d7234fa582df632f70a7cd10194d61bd7043b9",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "instance_flipt-io__flipt-05d7234fa582df632f70a7cd10194d61bd7043b9::solo",
+    "family": "instance_flipt-io__flipt-05d7234fa582df632f70a7cd10194d61bd7043b9",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "css-gaps::spot",
+    "family": "css-gaps",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "css-gaps::solo",
+    "family": "css-gaps",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "css-gaps::oracle",
+    "family": "css-gaps",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "instance_flipt-io__flipt-b3cd920bbb25e01fdb2dab66a5a913363bc62f6c::oracle",
+    "family": "instance_flipt-io__flipt-b3cd920bbb25e01fdb2dab66a5a913363bc62f6c",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "instance_flipt-io__flipt-b3cd920bbb25e01fdb2dab66a5a913363bc62f6c::solo",
+    "family": "instance_flipt-io__flipt-b3cd920bbb25e01fdb2dab66a5a913363bc62f6c",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "instance_flipt-io__flipt-b3cd920bbb25e01fdb2dab66a5a913363bc62f6c::spot",
+    "family": "instance_flipt-io__flipt-b3cd920bbb25e01fdb2dab66a5a913363bc62f6c",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "instance_internetarchive__openlibrary-7bf3238533070f2d24bafbb26eedf675d51941f6-v08d8e8889ec945ab821fb156c04c7d2e2810debb::oracle",
+    "family": "instance_internetarchive__openlibrary-7bf3238533070f2d24bafbb26eedf675d51941f6-v08d8e8889ec945ab821fb156c04c7d2e2810debb",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "instance_internetarchive__openlibrary-7bf3238533070f2d24bafbb26eedf675d51941f6-v08d8e8889ec945ab821fb156c04c7d2e2810debb::spot",
+    "family": "instance_internetarchive__openlibrary-7bf3238533070f2d24bafbb26eedf675d51941f6-v08d8e8889ec945ab821fb156c04c7d2e2810debb",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "instance_internetarchive__openlibrary-7bf3238533070f2d24bafbb26eedf675d51941f6-v08d8e8889ec945ab821fb156c04c7d2e2810debb::solo",
+    "family": "instance_internetarchive__openlibrary-7bf3238533070f2d24bafbb26eedf675d51941f6-v08d8e8889ec945ab821fb156c04c7d2e2810debb",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "pytest-cache::solo",
+    "family": "pytest-cache",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "pytest-cache::spot",
+    "family": "pytest-cache",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "pytest-cache::oracle",
+    "family": "pytest-cache",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "instance_navidrome__navidrome-0488fb92cb02a82924fb1181bf1642f2e87096db::solo",
+    "family": "instance_navidrome__navidrome-0488fb92cb02a82924fb1181bf1642f2e87096db",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "instance_navidrome__navidrome-0488fb92cb02a82924fb1181bf1642f2e87096db::spot",
+    "family": "instance_navidrome__navidrome-0488fb92cb02a82924fb1181bf1642f2e87096db",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "instance_navidrome__navidrome-0488fb92cb02a82924fb1181bf1642f2e87096db::oracle",
+    "family": "instance_navidrome__navidrome-0488fb92cb02a82924fb1181bf1642f2e87096db",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "pandas-merge::solo",
+    "family": "pandas-merge",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "pandas-merge::spot",
+    "family": "pandas-merge",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "pandas-merge::oracle",
+    "family": "pandas-merge",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "http-retry-after::solo",
+    "family": "http-retry-after",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "http-retry-after::oracle",
+    "family": "http-retry-after",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "http-retry-after::spot",
+    "family": "http-retry-after",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "instance_internetarchive__openlibrary-e8084193a895d8ee81200f49093389a3887479ce-ve8c8d62a2b60610a3c4631f5f23ed866bada9818::oracle",
+    "family": "instance_internetarchive__openlibrary-e8084193a895d8ee81200f49093389a3887479ce-ve8c8d62a2b60610a3c4631f5f23ed866bada9818",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "instance_internetarchive__openlibrary-e8084193a895d8ee81200f49093389a3887479ce-ve8c8d62a2b60610a3c4631f5f23ed866bada9818::solo",
+    "family": "instance_internetarchive__openlibrary-e8084193a895d8ee81200f49093389a3887479ce-ve8c8d62a2b60610a3c4631f5f23ed866bada9818",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "instance_internetarchive__openlibrary-e8084193a895d8ee81200f49093389a3887479ce-ve8c8d62a2b60610a3c4631f5f23ed866bada9818::spot",
+    "family": "instance_internetarchive__openlibrary-e8084193a895d8ee81200f49093389a3887479ce-ve8c8d62a2b60610a3c4631f5f23ed866bada9818",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "instance_flipt-io__flipt-cd2f3b0a9d4d8b8a6d3d56afab65851ecdc408e8::oracle",
+    "family": "instance_flipt-io__flipt-cd2f3b0a9d4d8b8a6d3d56afab65851ecdc408e8",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "instance_flipt-io__flipt-cd2f3b0a9d4d8b8a6d3d56afab65851ecdc408e8::spot",
+    "family": "instance_flipt-io__flipt-cd2f3b0a9d4d8b8a6d3d56afab65851ecdc408e8",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "instance_flipt-io__flipt-cd2f3b0a9d4d8b8a6d3d56afab65851ecdc408e8::solo",
+    "family": "instance_flipt-io__flipt-cd2f3b0a9d4d8b8a6d3d56afab65851ecdc408e8",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "instance_qutebrowser__qutebrowser-322834d0e6bf17e5661145c9f085b41215c280e8-v488d33dd1b2540b234cbb0468af6b6614941ce8f::oracle",
+    "family": "instance_qutebrowser__qutebrowser-322834d0e6bf17e5661145c9f085b41215c280e8-v488d33dd1b2540b234cbb0468af6b6614941ce8f",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "instance_qutebrowser__qutebrowser-322834d0e6bf17e5661145c9f085b41215c280e8-v488d33dd1b2540b234cbb0468af6b6614941ce8f::solo",
+    "family": "instance_qutebrowser__qutebrowser-322834d0e6bf17e5661145c9f085b41215c280e8-v488d33dd1b2540b234cbb0468af6b6614941ce8f",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "instance_qutebrowser__qutebrowser-322834d0e6bf17e5661145c9f085b41215c280e8-v488d33dd1b2540b234cbb0468af6b6614941ce8f::spot",
+    "family": "instance_qutebrowser__qutebrowser-322834d0e6bf17e5661145c9f085b41215c280e8-v488d33dd1b2540b234cbb0468af6b6614941ce8f",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "instance_internetarchive__openlibrary-5de7de19211e71b29b2f2ba3b1dff2fe065d660f-v08d8e8889ec945ab821fb156c04c7d2e2810debb::solo",
+    "family": "instance_internetarchive__openlibrary-5de7de19211e71b29b2f2ba3b1dff2fe065d660f-v08d8e8889ec945ab821fb156c04c7d2e2810debb",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "instance_internetarchive__openlibrary-5de7de19211e71b29b2f2ba3b1dff2fe065d660f-v08d8e8889ec945ab821fb156c04c7d2e2810debb::spot",
+    "family": "instance_internetarchive__openlibrary-5de7de19211e71b29b2f2ba3b1dff2fe065d660f-v08d8e8889ec945ab821fb156c04c7d2e2810debb",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "instance_internetarchive__openlibrary-5de7de19211e71b29b2f2ba3b1dff2fe065d660f-v08d8e8889ec945ab821fb156c04c7d2e2810debb::oracle",
+    "family": "instance_internetarchive__openlibrary-5de7de19211e71b29b2f2ba3b1dff2fe065d660f-v08d8e8889ec945ab821fb156c04c7d2e2810debb",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "git-bisect::spot",
+    "family": "git-bisect",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "git-bisect::solo",
+    "family": "git-bisect",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "git-bisect::oracle",
+    "family": "git-bisect",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "instance_flipt-io__flipt-3b2c25ee8a3ac247c3fad13ad8d64ace34ec8ee7::spot",
+    "family": "instance_flipt-io__flipt-3b2c25ee8a3ac247c3fad13ad8d64ace34ec8ee7",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "instance_flipt-io__flipt-3b2c25ee8a3ac247c3fad13ad8d64ace34ec8ee7::oracle",
+    "family": "instance_flipt-io__flipt-3b2c25ee8a3ac247c3fad13ad8d64ace34ec8ee7",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "instance_flipt-io__flipt-3b2c25ee8a3ac247c3fad13ad8d64ace34ec8ee7::solo",
+    "family": "instance_flipt-io__flipt-3b2c25ee8a3ac247c3fad13ad8d64ace34ec8ee7",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "django-commit::oracle",
+    "family": "django-commit",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "django-commit::spot",
+    "family": "django-commit",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "django-commit::solo",
+    "family": "django-commit",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "instance_navidrome__navidrome-8383527aaba1ae8fa9765e995a71a86c129ef626::oracle",
+    "family": "instance_navidrome__navidrome-8383527aaba1ae8fa9765e995a71a86c129ef626",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "instance_navidrome__navidrome-8383527aaba1ae8fa9765e995a71a86c129ef626::solo",
+    "family": "instance_navidrome__navidrome-8383527aaba1ae8fa9765e995a71a86c129ef626",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "instance_navidrome__navidrome-8383527aaba1ae8fa9765e995a71a86c129ef626::spot",
+    "family": "instance_navidrome__navidrome-8383527aaba1ae8fa9765e995a71a86c129ef626",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "instance_qutebrowser__qutebrowser-1af602b258b97aaba69d2585ed499d95e2303ac2-v2ef375ac784985212b1805e1d0431dc8f1b3c171::spot",
+    "family": "instance_qutebrowser__qutebrowser-1af602b258b97aaba69d2585ed499d95e2303ac2-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "instance_qutebrowser__qutebrowser-1af602b258b97aaba69d2585ed499d95e2303ac2-v2ef375ac784985212b1805e1d0431dc8f1b3c171::oracle",
+    "family": "instance_qutebrowser__qutebrowser-1af602b258b97aaba69d2585ed499d95e2303ac2-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "instance_qutebrowser__qutebrowser-1af602b258b97aaba69d2585ed499d95e2303ac2-v2ef375ac784985212b1805e1d0431dc8f1b3c171::solo",
+    "family": "instance_qutebrowser__qutebrowser-1af602b258b97aaba69d2585ed499d95e2303ac2-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "k8s-jobs::oracle",
+    "family": "k8s-jobs",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "k8s-jobs::spot",
+    "family": "k8s-jobs",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "k8s-jobs::solo",
+    "family": "k8s-jobs",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "rust-cargo::oracle",
+    "family": "rust-cargo",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "rust-cargo::solo",
+    "family": "rust-cargo",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "rust-cargo::spot",
+    "family": "rust-cargo",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "nginx-etag::spot",
+    "family": "nginx-etag",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "nginx-etag::solo",
+    "family": "nginx-etag",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "nginx-etag::oracle",
+    "family": "nginx-etag",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "instance_qutebrowser__qutebrowser-8d05f0282a271bfd45e614238bd1b555c58b3fc1-v35616345bb8052ea303186706cec663146f0f184::oracle",
+    "family": "instance_qutebrowser__qutebrowser-8d05f0282a271bfd45e614238bd1b555c58b3fc1-v35616345bb8052ea303186706cec663146f0f184",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "instance_qutebrowser__qutebrowser-8d05f0282a271bfd45e614238bd1b555c58b3fc1-v35616345bb8052ea303186706cec663146f0f184::solo",
+    "family": "instance_qutebrowser__qutebrowser-8d05f0282a271bfd45e614238bd1b555c58b3fc1-v35616345bb8052ea303186706cec663146f0f184",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "instance_qutebrowser__qutebrowser-8d05f0282a271bfd45e614238bd1b555c58b3fc1-v35616345bb8052ea303186706cec663146f0f184::spot",
+    "family": "instance_qutebrowser__qutebrowser-8d05f0282a271bfd45e614238bd1b555c58b3fc1-v35616345bb8052ea303186706cec663146f0f184",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "sphinx-config::oracle",
+    "family": "sphinx-config",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "sphinx-config::solo",
+    "family": "sphinx-config",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "sphinx-config::spot",
+    "family": "sphinx-config",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "ffmpeg-map::oracle",
+    "family": "ffmpeg-map",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "ffmpeg-map::spot",
+    "family": "ffmpeg-map",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "ffmpeg-map::solo",
+    "family": "ffmpeg-map",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "flask-config::solo",
+    "family": "flask-config",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "flask-config::oracle",
+    "family": "flask-config",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "flask-config::spot",
+    "family": "flask-config",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "instance_qutebrowser__qutebrowser-52708364b5f91e198defb022d1a5b4b3ebd9b563-v2ef375ac784985212b1805e1d0431dc8f1b3c171::solo",
+    "family": "instance_qutebrowser__qutebrowser-52708364b5f91e198defb022d1a5b4b3ebd9b563-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "instance_qutebrowser__qutebrowser-52708364b5f91e198defb022d1a5b4b3ebd9b563-v2ef375ac784985212b1805e1d0431dc8f1b3c171::spot",
+    "family": "instance_qutebrowser__qutebrowser-52708364b5f91e198defb022d1a5b4b3ebd9b563-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "instance_qutebrowser__qutebrowser-52708364b5f91e198defb022d1a5b4b3ebd9b563-v2ef375ac784985212b1805e1d0431dc8f1b3c171::oracle",
+    "family": "instance_qutebrowser__qutebrowser-52708364b5f91e198defb022d1a5b4b3ebd9b563-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "go-mod::spot",
+    "family": "go-mod",
+    "split": "main",
+    "arm": "spot"
+  },
+  {
+    "id": "go-mod::oracle",
+    "family": "go-mod",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "go-mod::solo",
+    "family": "go-mod",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "python-decimal::solo",
+    "family": "python-decimal",
+    "split": "main",
+    "arm": "solo"
+  },
+  {
+    "id": "python-decimal::oracle",
+    "family": "python-decimal",
+    "split": "main",
+    "arm": "oracle"
+  },
+  {
+    "id": "python-decimal::spot",
+    "family": "python-decimal",
+    "split": "main",
+    "arm": "spot"
+  }
+]

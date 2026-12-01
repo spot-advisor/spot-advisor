@@ -1,0 +1,33 @@
+{
+  "revision": "formal-plan-ad93578daa74",
+  "candidate_commit": "8b50602a952bd1a485a708afff60de928a5e89dd",
+  "plan_sha256": "ad93578daa74a8e699718ea3b73160bcd79a1920d60ed5d4f0f872e16f6013d6",
+  "advice": "Verdict: NEEDS_EVIDENCE. Plan lines 3–7 give a labeled, UI-free invocation with an artifact check. Integrity line 1 does not establish that a main-only roster check meets the full-design standard.\nDo: Luna should submit the exact revision to the R&D integrity authority for a written ruling on plan line 13. Include the checker report for the real 144-cell main roster, the sealed commitment digest check, and the locked configuration showing each peer tool uses Luna Max + Astra.\nVerify: Before any formal assignment, require a passing main report, a digest match, verified peer configurations, a ruling permitting the deferred check, and an approval record accepting that exact packet. If permitted, check the real 192-cell design after the main analysis is frozen and before confirmation assignment or combined scoring.\nRisk: A digest match does not establish confirmation uniqueness. If staging is denied, revise before collection; do not unseal or invent identities. Pilot costs are forecasts, 17 receipts remain unresolved, and human time, handoff rate and a 90% reduction remain unmeasured.",
+  "status": "ok",
+  "decision": "NEEDS_EVIDENCE",
+  "receipt": {
+    "effort": "high",
+    "model": "gpt-6.2-astra",
+    "output_cap": 8192,
+    "provider_id": "resp_03fbfb79d9a076de016b0e3a4961c487d09e656271ea4d0334",
+    "status": "completed",
+    "usage": {
+      "input_tokens": 1144,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 300,
+      "output_tokens_details": {
+        "reasoning_tokens": 73
+      },
+      "total_tokens": 1444
+    }
+  },
+  "usd": 0.021152,
+  "scope": "Planning and staged integrity method only; not authorization for a formal study packet."
+}

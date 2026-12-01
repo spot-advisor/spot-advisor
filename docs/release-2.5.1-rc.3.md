@@ -23,7 +23,7 @@ A separate [tiered Spot NodeBB pilot](../eval/results/peer251/continuation-20261
 
 The corresponding [tiered Oracle pilot](../eval/results/peer251/continuation-20261130/supplementary-oracle-tiered/README.md) also passed 173 tests for $0.04626144. Spot used 1,858 advisor tokens and Oracle 3,076; these single-run figures do not establish a general winner. A separate [Second Opinion attempt](../eval/results/peer251/continuation-20261130/supplementary-pilot-approval/human-workflow/incomplete-run/README.md) produced a passing patch but ended incomplete before submission. The candidate reports patch quality and delivered success separately and reserves a 32,768-token Luna Max output ceiling. A separately registered [recovery pilot](../eval/results/peer251/continuation-20261130/supplementary-pilot-approval/human-workflow/recovery-pilot/collection/README.md) delivered and passed 173 tests for $0.31383076, with 29,692 advisor tokens; the earlier failure remains visible. Independent checks covered the review's global, tag and watched findings. Advisor accepted this workflow for a pilot forecast, not a population-level ranking. Final QA remains open.
 
-No formal family has been scored. The registered 64-family comparison, independent confirmation, peer reconciliation and population-level quality and cost claims remain open. This candidate does not establish a general winner. The latest stable release remains v2.4.0 until the registered gates pass.
+No formal family has been scored. A [main-only precheck](../eval/results/peer251/continuation-20261130/formal-precheck/README.md) verified 48 families and 144 assigned cells, but did not verify the sealed confirmation design. Advisor has held formal collection until a compliant seal-preserving full-design check and exact authorization are available. The registered 64-family comparison, independent confirmation and population-level quality and cost claims remain open. This candidate does not establish a general winner. The latest stable release remains v2.4.0 until the registered gates pass.
 
 ## 中文说明
 
@@ -31,7 +31,7 @@ No formal family has been scored. The registered 64-family comparison, independe
 
 同一个有 12 项上游测试的修复中，Luna 单独执行花费 $0.0002552；强制咨询一次时，Spot/Astra 花费 $0.0086425、Oracle/Astra 花费 $0.0092560。这个样本中 Spot 的总费用较低，但顾问 token 较多（483 对 351）。上表也列出 PAL、全历史、Second Opinion 审查端和 Sol 分层路径。所有运行都通过测试，但这是单个试点任务，不能证明整体质量或普遍节省。费用按固定 API 费率折算，不是订阅账单。[新校准回执](../eval/results/peer251/continuation-20261130/calibration-astra/README.md) · [此前 Terra 回执](../eval/results/peer251/continuation-20261130/calibration/README.md)
 
-真实预检已验证五种对照路径使用 Astra High、执行端使用 Luna Max；完整 Second Opinion 后续处理仍待验证。64 个正式任务族尚未评分，独立确认集继续封存。当前仍是候选版，正式排名和稳定版发布须等待登记的质量、成本与复核门槛。[预检回执](../eval/results/peer251/continuation-20261130/preflight-astra.json)
+真实预检已验证五种对照路径使用 Astra High、执行端使用 Luna Max。主实验预检核对了 48 个任务族和 144 个单元，但尚未验证封存确认集的完整设计；Advisor 要求先解决这一问题并授权后才能开跑。64 个正式任务族尚未评分，独立确认集继续封存。当前仍是候选版，正式排名和稳定版发布须等待登记的质量、成本与复核门槛。[预检回执](../eval/results/peer251/continuation-20261130/preflight-astra.json) · [完整性预检](../eval/results/peer251/continuation-20261130/formal-precheck/README.md)
 
 另一个 tiered Spot 的 NodeBB 试点通过了 173 项上游测试，费用为 $0.04697646；人工耗时和监督次数尚未测量，不能据此声称省下多少人工工作量。[试点回执](../eval/results/peer251/continuation-20261130/supplementary-spot-tiered/README.md)
 

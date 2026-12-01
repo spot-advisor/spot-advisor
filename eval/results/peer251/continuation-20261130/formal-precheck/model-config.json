@@ -1,0 +1,145 @@
+{
+  "candidate_commit": "8b50602a952bd1a485a708afff60de928a5e89dd",
+  "executor": "gpt-6-luna",
+  "executor_effort": "max",
+  "executor_output_ceiling": 32768,
+  "fixed_advisor": "gpt-6.2-astra",
+  "advisor_effort": "high",
+  "policy_models": {
+    "query_rewrite": "gpt-6.1-terra",
+    "source_lookup": "gpt-6.1-terra",
+    "single_check": "gpt-6.1-terra",
+    "tool_choice": "gpt-6.2-sol",
+    "source_conflict": "gpt-6.2-sol",
+    "study_authorization": "gpt-6.2-astra"
+  },
+  "calibration_sha256": "8dcc5a5b3e85ef5d163f48a6a668e05e3db3b01d4cc44e423d14c206b311089a",
+  "peer_calibrations": [
+    {
+      "arm": "spot",
+      "calibration": "calibration-astra-spot",
+      "tests": 12,
+      "native": [
+        {
+          "model": "gpt-6-luna",
+          "effort": "max",
+          "provider_id": "resp_0373e0f811a8bbf6016b0e21c23ce887d08654cc5ffc8cddd4"
+        },
+        {
+          "model": "gpt-6-luna",
+          "effort": "max",
+          "provider_id": "resp_0aceb4c397e5c251016b0e21da2cd487d0a4bc3f9d472abd61"
+        },
+        {
+          "model": "gpt-6.2-astra",
+          "effort": "high",
+          "provider_id": "resp_021d375eb8fbbdb8016b0e21d308d487d0a9981e0a2425674f"
+        }
+      ],
+      "scope": "Compulsory-consultation calibration"
+    },
+    {
+      "arm": "oracle",
+      "calibration": "calibration-astra-oracle",
+      "tests": 12,
+      "native": [
+        {
+          "model": "gpt-6-luna",
+          "effort": "max",
+          "provider_id": "resp_0097dd65e9850839016b0e21f0f31487d0933791efcf09ac62"
+        },
+        {
+          "model": "gpt-6-luna",
+          "effort": "max",
+          "provider_id": "resp_0811226b29f104cb016b0e2205ab7887d0a1d922b7870d664b"
+        },
+        {
+          "model": "gpt-6.2-astra",
+          "effort": "high",
+          "provider_id": "resp_0f56874ff6c804fb016b0e22000f2087d0ae287d5963fc16c5"
+        }
+      ],
+      "scope": "Compulsory-consultation calibration"
+    },
+    {
+      "arm": "pal",
+      "calibration": "calibration-astra-pal",
+      "tests": 12,
+      "native": [
+        {
+          "model": "gpt-6-luna",
+          "effort": "max",
+          "provider_id": "resp_0238c64b099c455e016b0e2211749887d0b3c3ef1814c33753"
+        },
+        {
+          "model": "gpt-6-luna",
+          "effort": "max",
+          "provider_id": "resp_04f3991c3472340e016b0e222b755c87d08fc218ce9f72dd32"
+        },
+        {
+          "model": "gpt-6.2-astra",
+          "effort": "high",
+          "provider_id": "resp_0306b32b963c4ef2016b0e2223057c87d0ab14eaa9789f0ccd"
+        }
+      ],
+      "scope": "Compulsory-consultation calibration"
+    },
+    {
+      "arm": "history",
+      "calibration": "calibration-astra-history",
+      "tests": 12,
+      "native": [
+        {
+          "model": "gpt-6-luna",
+          "effort": "max",
+          "provider_id": "resp_03add16b6c05c95d016b0e223e784487d0afc222037b1fb1b9"
+        },
+        {
+          "model": "gpt-6-luna",
+          "effort": "max",
+          "provider_id": "resp_07554900381427da016b0e224edf5487d0812bb57513295d04"
+        },
+        {
+          "model": "gpt-6.2-astra",
+          "effort": "high",
+          "provider_id": "resp_0dffbebe2f8f56fd016b0e2248dad087d0b374ca77c429d8d5"
+        }
+      ],
+      "scope": "Compulsory-consultation calibration"
+    },
+    {
+      "arm": "second-opinion",
+      "calibration": "calibration-astra-second-opinion",
+      "tests": 12,
+      "native": [
+        {
+          "model": "gpt-6-luna",
+          "effort": "max",
+          "provider_id": "resp_003f71291b977945016b0e2261e8c887d08cb1d726ce75473c"
+        },
+        {
+          "model": "gpt-6-luna",
+          "effort": "max",
+          "provider_id": "resp_0a824d5400d9a1e0016b0e227ed17887d0bb5ca7de98858c1e"
+        },
+        {
+          "model": "gpt-6.2-astra",
+          "effort": "high",
+          "provider_id": "resp_05ddfe160f71fb67016b0e2270369487d0889ea22ce0911c42"
+        },
+        {
+          "model": "gpt-6.2-astra",
+          "effort": "high",
+          "provider_id": "resp_0cf035f2161df280016b0e227246b087d08830b12b96d344cd"
+        },
+        {
+          "model": "gpt-6.2-astra",
+          "effort": "high",
+          "provider_id": "resp_0e208df067fa6775016b0e2278928487d09442f1da0cb80b7a"
+        }
+      ],
+      "scope": "Counterpart calibration"
+    }
+  ],
+  "scope": "Model routes and individual pilot calibrations; not full paired coverage."
+}

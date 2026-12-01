@@ -1,0 +1,34 @@
+{
+  "revision": "integrity-53d5bbe8f9c3",
+  "candidate_commit": "8b50602a952bd1a485a708afff60de928a5e89dd",
+  "main_precheck_packet_sha256": "53d5bbe8f9c30112ab61b6d50884a1faacbb1dd1f54347d8daa3f670211d549b",
+  "standard_sha256": "b8e46eea347f543a723183beb8b401bf9243819c2515bd28ef51537462249e6d",
+  "advice": "Verdict: REWORK — hold collection. For integrity-53d5bbe8f9c3, obs:1-1 reports 43 passing main-packet file hashes and a matching sealed confirmation digest. Neither verifies the complete 64-family design required by standard:1-1.\nDo: Luna should request a written R&D ruling on a seal-preserving pre-collection check against the exact packet, including how the required reviewer inspections can occur without revealing confirmation identities or contents.\nVerify: Before dispatch, require exact packet approval backed by results tied to the committed bytes: unique string row IDs, declared design and family/split/level fields (branches if applicable), counts, disjoint family IDs and all cells per family; reviewer findings on near-duplicates, control power and claim fit; collection.model_digest if exposed.\nRisk: The main packet lacks the design field, and confirmation uniqueness is untested. A ruling permitting deferred checks is not a full-design pass; if no compliant sealed check is available, keep the hold.",
+  "status": "ok",
+  "decision": "REWORK",
+  "receipt": {
+    "effort": "high",
+    "model": "gpt-6.2-astra",
+    "output_cap": 8192,
+    "provider_id": "resp_07345597f054986f016b0e3b61c2f887d08ac75e9e8742cddd",
+    "status": "completed",
+    "usage": {
+      "input_tokens": 874,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 211,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 1085
+    }
+  },
+  "usd": 0.015432,
+  "scope": "Independent Spot Advisor interpretation of local R&D instructions; not an external authority or permission to collect."
+}

@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "plan": "docs/plans/spot-advisor-2.5.1-formal-authorization.md",
+  "files": {
+    "eval/peer251/clients.py": "1676d671ba290611ccae0f43a575c655fb9ba9b3c8c76b1eb792c5ad664bc2ca",
+    "eval/peer251/controls.py": "a0ac26cd89cb2e34df604ee8d54f7f1c10a03e637f14847cb11c5d53ac97700a",
+    "eval/peer251/delivery.py": "db74c89219448ca4c0650e487d9faefe0bc39e52ccaca6cacb7517bce8d40035",
+    "eval/peer251/episode.py": "ab8a79d21491eeab75b8483389c516d639da9f3389e65894778815e5127497ba",
+    "eval/peer251/meter.py": "f948e62af8833a82785ddc7b2bc8fb27daed7bd31fc31880120a1098c3fb0055",
+    "eval/peer251/preflight-astra.py": "52433103bd6a0351caabf9197d955ed82efd60177bd3ca088f7aad48c64d7e9d",
+    "eval/peer251/preflight-luna.py": "56fbc740c695d16a8638eec006ae30240f97b076c10f49b11043414418713190",
+    "eval/peer251/register.py": "5fc9899d7188b279346827f0d0a973e2976647bbcca9bc57c90b49a8673f83ed",
+    "eval/peer251/repair_canary.py": "f1571d4883785c8d382f18e53534faf9b3020f5b31c7c1cd8dbe98642515e0ed",
+    "eval/peer251/replay_frozen_bundle.py": "84ab16475bedf1055fbb9adb5d23fe339407c6fff3900a095a89da90ed4ee193",
+    "eval/peer251/report.py": "1fb82ab28f03caf112f97c70563d3937d783baf3e1c51b8391c35336dbb9ebe0",
+    "eval/peer251/score.py": "7b4be8fc2d2bacc90264124cb303d7a5812406c5bb1e712bf980a2ef6f2f0939",
+    "eval/peer251/serial.py": "62dfd53c52c9f9a8ab50414d2290a536a128d13843fecbb01320afa5c88acd71",
+    "eval/peer251/sources.py": "dd514e84b0a6dc6293ec1498e7e590685ad984393a92dfee17d330ad9ff96e6d",
+    "eval/peer251/study.py": "bf3482f64fc7e1b7be71cc4f9b651c2a83622602669e8f591d6f491d6d4c748f",
+    "eval/peer251/subroute.py": "3da6eca10f43b1c780c46cfc1ab7313cb4e6b5245ea1e2f39beefa09f5f2ad28",
+    "eval/peer251/verifier.py": "4f08900e4e96f5f998688a701a8fca7c71937c2435bda6cefa545987cc08eeec",
+    "eval/peer251/web_smoke.py": "6284128fa3ab7ae29851b623c11622c34312435049b20f438d678d9fd04d04a0",
+    "eval/peer251/lookup.tsv": "1058580107c57996223817a86f9993eb258280de75508c29f23d37d104b31c5f",
+    "eval/peer251/repairs.json": "cb02c213b1bdf198af2366a9b2e4de9137f939967f6b40c21bb742ea7282215a",
+    "eval/tier25/rates.json": "f89a31b0492ffeb6ca385d01da86145854a72e915f70a46b0062e4a625c633c7",
+    "skills/advisor/scripts/ask_expert.py": "24a886a6892f0537a4ad9ca9d5233d7cf57414d1d3211ac30ef59104bc13e012",
+    "skills/advisor/SKILL.md": "0bc9b200aee2b643246c452c3d2dc3bde7e2ccba91529dcd8267fdcfc3633d05",
+    "eval/run.py": "1283e01f77e5d42d326023c069d2c1ad5a6e8b22ffc895bfde9e9ca9e1a59f3b",
+    "eval/sandbox.py": "d579a1ef559585ac7eece0093789d39285a31c46505ba9a2082ffe82374aaf1f",
+    "eval/suites.py": "c73d0f9749aa5acb57ff8d7b53f3f1fd35303a163adc44cb127edd972fb73a8b",
+    "docs/plans/spot-advisor-2.5.1-benchmark.md": "b8721a59207f5df9806fb5bef126c16b68417e20d1fc20e9b7e83e618bb9a2a1",
+    "docs/plans/spot-advisor-2.5.1-collection-recovery.md": "b2bc5ae2f00451071a4a0e40e12f1fb7f8ff5c0d68476744a4657922c6e7ab2f",
+    "docs/plans/spot-advisor-2.5.1-astra-parity-amendment.md": "abea01e6c6917481f6b625e4b0a11999d6d7dfe46c6eea28e2dc1cd5da8dabc4",
+    "docs/plans/spot-advisor-2.5.1-human-workflow-amendment.md": "f45d991e19b2bd4593c814057d2ff3c5866358d757e2e27c91cb982cc16578b6",
+    "docs/plans/spot-advisor-2.5.1-incomplete-recovery.md": "6010e54d09cdb279a9c51db4331be8cb53f41adfc0d8daa98e271dd7de4f91b4",
+    "docs/plans/spot-advisor-2.5.1-formal-authorization.md": "ad93578daa74a8e699718ea3b73160bcd79a1920d60ed5d4f0f872e16f6013d6",
+    "eval/runs/peer251/locked-astra-recovery/registration.json": "6b70940935dd8102894e5844a0c2ac7cb35c7685258146b872d847db3d9c4c9e",
+    "eval/runs/peer251/locked-astra-recovery/main.json": "e3d32e508b29ec6dbac336b817c358ffff2fe51fb8050848f8e04d7e3c414de3",
+    "eval/runs/peer251/locked-astra-recovery/confirmation.json": "d1ab8849d27b652aae9b765ee186ad6616ee2c62bd860c6029988b49cad7774b",
+    "eval/runs/peer251/formal-authorization/main-roster.json": "52d6906696962db7875958b0858a23f4b0846ab5cb119af5c2a81e747545adea",
+    "eval/runs/peer251/formal-authorization/main-precheck.json": "88d163b9c6a57f5688aa9ff41317cf040c48b8afefd1750a6ecf32a9d23d03a5",
+    "eval/runs/peer251/formal-authorization/model-config.json": "e1328e6c5c6afd1049fe78f4902456973042d192e7c710ea58873dd1345ee42b",
+    "eval/results/peer251/continuation-20261130/supplementary-pilot-approval/human-workflow/recovery-pilot/forecast/pilot.json": "82f1beccbe91c58de6feab88dc585ef9510bb1c711eb617fb5a60da82d46c4a6",
+    "eval/results/peer251/continuation-20261130/supplementary-pilot-approval/human-workflow/recovery-pilot/forecast/controls.json": "da3d49387980d0df8bdec05129e61076d9f613d86c77a37334a7b8b37f4bb42c",
+    "eval/results/peer251/continuation-20261130/supplementary-pilot-approval/human-workflow/recovery-pilot/forecast/summary.json": "c8e17df9922266110f42f58d02dd1df1d6b1b778e1aa0370348a47360ec65672",
+    "eval/results/peer251/continuation-20261130/calibration-astra/pilot.json": "8dcc5a5b3e85ef5d163f48a6a668e05e3db3b01d4cc44e423d14c206b311089a",
+    "eval/results/peer251/continuation-20261130/supplementary-pilot-approval/human-workflow/recovery-pilot/collection/qualification-mapping.json": "83f8e5fa173a28119be8520c846c2a357105d7e6cf4bd3996525789d682387e2"
+  },
+  "collection": {
+    "roster": "eval/runs/peer251/formal-authorization/main-roster.json",
+    "settings": {
+      "model": "gpt-6-luna",
+      "effort": "max",
+      "executor_output_ceiling": 32768,
+      "fixed_advisor": "gpt-6.2-astra",
+      "advisor_effort": "high",
+      "policy_models": {
+        "query_rewrite": "gpt-6.1-terra",
+        "source_lookup": "gpt-6.1-terra",
+        "single_check": "gpt-6.1-terra",
+        "tool_choice": "gpt-6.2-sol",
+        "source_conflict": "gpt-6.2-sol",
+        "study_authorization": "gpt-6.2-astra"
+      },
+      "seed": 251,
+      "bucket_limits_usd": {
+        "pilot": 15,
+        "main": 80,
+        "secondary": 25,
+        "confirmation": 30
+      }
+    },
+    "effective_model": "gpt-6-luna"
+  },
+  "integrity_scope": {
+    "main": "actual 144 cells manually checked",
+    "confirmation": "digest only; uniqueness and complete design unverified until seal",
+    "formal_collection_authorized": false
+  }
+}
