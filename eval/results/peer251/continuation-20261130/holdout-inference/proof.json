@@ -1,0 +1,17 @@
+{
+  "candidate_commit": "f793ce30e21e046a5904b6850044620b9e3f31b8",
+  "public_lookup_families": 32,
+  "public_repair_families": 32,
+  "public_universe_families": 64,
+  "published_main_families": 48,
+  "main_is_subset": true,
+  "identifiable_remainder_count": 16,
+  "confirmation_file_read": false,
+  "source_sha256_lf": {
+    "eval/peer251/lookup.tsv": "1058580107c57996223817a86f9993eb258280de75508c29f23d37d104b31c5f",
+    "eval/peer251/repairs.json": "cb02c213b1bdf198af2366a9b2e4de9137f939967f6b40c21bb742ea7282215a",
+    "eval/results/peer251/main-assignment.json": "e3d32e508b29ec6dbac336b817c358ffff2fe51fb8050848f8e04d7e3c414de3",
+    "eval/results/peer251/registration.json": "4cae74fcd659268d647cf6c90bd193bb0ee66143cde0b264884cac10176d87da"
+  },
+  "scope": "Public-set inference only; no confirmation identity or file content is emitted."
+}

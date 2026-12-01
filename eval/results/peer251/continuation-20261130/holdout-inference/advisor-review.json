@@ -1,0 +1,31 @@
+{
+  "candidate_commit": "f793ce30e21e046a5904b6850044620b9e3f31b8",
+  "revision": "f793ce30e2-leak-a9921fd76e",
+  "proof_sha256": "a9921fd76e28e24e650ca7031d50a371764825f4bed205174d0feaf9fe004dfb",
+  "decision": "REWORK",
+  "advice": "Verdict: REWORK — for f793ce30e2-leak-a9921fd76e, the public 64-family bank and 48-family main roster determine the 16-family holdout. It is a known-identity holdout, not a sealed one, even though the confirmation file was never opened.\nDo: Luna should draft a separate preregistration and packet for a fresh, non-inferable confirmation set, leaving the unrun 48/16 registration, its commitments and records unchanged. Do not open, enumerate or disclose the original holdout.\nVerify: Before any formal dispatch, Luna must verify a dated private split commitment, document from the release manifest why public rosters cannot determine the new set, and record the separate preregistration and approval of the exact plan and packet. The plan must match Luna Max + Astra routes for both sides’ tools, retain failures and preserve cost limits.\nRisk: Hashing a new roster would bind the assignment but would not seal it if public files still identify its members.",
+  "receipt": {
+    "effort": "high",
+    "model": "gpt-6.2-astra",
+    "output_cap": 8192,
+    "provider_id": "resp_02b7b99ce90aec24016b0e4203d61c87d083be6870407a8f01",
+    "status": "completed",
+    "usage": {
+      "input_tokens": 665,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 287,
+      "output_tokens_details": {
+        "reasoning_tokens": 72
+      },
+      "total_tokens": 952
+    }
+  },
+  "usd": 0.0168
+}

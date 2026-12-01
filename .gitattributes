@@ -6,3 +6,4 @@
 /docs/plans/spot-advisor-2.5-next-iterations.md -text whitespace=cr-at-eol
 /docs/plans/spot-advisor-2.5-model-routing-review/r9-revision-observations.txt text eol=lf
 /eval/tier25/*.psv text eol=lf
+/eval/results/peer251/continuation-20261130/holdout-inference/** -text whitespace=cr-at-eol
