@@ -185,7 +185,8 @@ def evidence_change(f):
     f.server.mode = "rework"
     result = f.review(task, "--resume-qa", first["qa_scope"], packet=(*PACKET[:2], "Any coverage missing?"))
     expected(result["status"] == "qa_incomplete", "REWORK is advice, not approval")
-    expected("incomplete" in f.hook("Stop", continued=True).get("systemMessage", ""), "REWORK leaves QA open")
+    expected(f.hook("Stop", continued=True).get("decision") == "block", "REWORK allows a recovery turn")
+    expected(f.hook("Stop", continued=True) == {}, "REWORK recovery cannot loop")
 
 
 def interrupted_preview(f):

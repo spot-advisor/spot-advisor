@@ -33,6 +33,7 @@ MAX_FILES = 64
 MAX_BYTES = 16 * 1024 * 1024
 GIT_TIMEOUT = 4
 ACCEPT = re.compile(r"^ACCEPT(?:$|[\s:,.—–-])")
+FOLLOWUP = re.compile(r"^(?:REWORK|NEEDS_EVIDENCE)(?:$|[\s:,.—–-])")
 
 
 def settings():
@@ -65,6 +66,9 @@ def db():
         PRIMARY KEY(scope, generation, packet))""")
     con.execute("""CREATE TABLE IF NOT EXISTS qa_failures (
         scope TEXT, generation INTEGER, packet TEXT, PRIMARY KEY(scope, generation, packet))""")
+    con.execute("""CREATE TABLE IF NOT EXISTS qa_followups (
+        task TEXT PRIMARY KEY, scope TEXT NOT NULL, generation INTEGER NOT NULL, packet TEXT NOT NULL,
+        spent INTEGER NOT NULL DEFAULT 0)""")
     return con
 
 
@@ -267,6 +271,15 @@ def legacy_stop(con, task, row, turn, continued):
             key = (scope["id"], scope["generation"], scope["packet"])
             if approved(con, *key):
                 return {}
+            if con.execute("UPDATE qa_followups SET spent=1 WHERE task=? AND scope=? AND generation=? "
+                           "AND packet=? AND spent=0", (task, *key)).rowcount:
+                con.execute("UPDATE qa_turns SET notice=2 WHERE task=?", (task,))
+                return block("Stop", "Spot Advisor final QA gave unresolved feedback. Resume the original task now. "
+                             "Use the latest review to do one feasible, authorized local check or correction, "
+                             "and verify the result before replying. Do not just summarize the feedback or "
+                             "resubmit the same QA request. If the next action needs permission, unavailable "
+                             "access, or user input, report the specific blocker instead. This continuation "
+                             "is offered once.")
             failed = con.execute("SELECT 1 FROM qa_failures WHERE scope=? AND generation=? AND packet=?",
                                  key).fetchone() is not None
     elif turn["baseline"] is None or ordinary_snapshot(turn["cwd"], row["edits"]) == turn["baseline"]:
@@ -585,6 +598,13 @@ def review_packet(args, task_dir, spec=None):
             if complete:
                 con.execute("INSERT OR REPLACE INTO qa_approvals VALUES (?, ?, ?, ?)",
                             (spec["id"], generation, fingerprint, json.dumps(result)))
+            else:
+                fields = reply["advice_fields"]
+                if FOLLOWUP.match(fields.get("verdict") or "") and fields.get("do") and fields.get("verify"):
+                    con.execute("INSERT INTO qa_followups(task, scope, generation, packet) VALUES (?, ?, ?, ?) "
+                                "ON CONFLICT(task) DO UPDATE SET scope=excluded.scope, generation=excluded.generation, "
+                                "packet=excluded.packet WHERE qa_followups.spent=0",
+                                (args.task, spec["id"], generation, fingerprint))
         return result
     with db() as con:
         con.execute("BEGIN IMMEDIATE")
