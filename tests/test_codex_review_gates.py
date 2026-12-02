@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import re
+import sqlite3
 import subprocess
 import sys
 
@@ -27,8 +28,9 @@ elif a.preview or a.question == 'fail?':
 else:
     receipt = uuid.uuid4().hex
     print(json.dumps(dict(state, status='ok', consultation_id=receipt, advice='Verify the actual artifact',
-        max_rounds=a.review_limit or 5, advice_fields={'verify':'check'},
-        attempts=[{'status':'ok','dispatch_possible':True,'consultation_id':receipt}])))
+        max_rounds=a.review_limit or 5, advice_fields={'verdict':'ACCEPT. Fixture verified.', 'verify':'check'},
+        attempts=[{'status':'ok','dispatch_possible':True,'consultation_id':receipt,
+                   'task_id':state['task_id'], 'revision':state['revision']}])))
 """
 
 
@@ -59,17 +61,19 @@ def home(tmp_path):
     return folder / "hooks/spot_advisor/review_gate.py"
 
 
-def event(script, kind, tool="Bash", command="", turn="1", continued=False):
-    payload = dict(hook_event_name=kind, session_id="session", turn_id=turn,
+def event(script, kind, tool="Bash", command="", turn="1", continued=False, cwd=None, session="session"):
+    payload = dict(hook_event_name=kind, session_id=session, turn_id=turn,
                    tool_name=tool, tool_input={"command": command}, stop_hook_active=continued)
+    if cwd is not None:
+        payload["cwd"] = str(cwd)
     p = subprocess.run([sys.executable, str(script), "hook"], input=json.dumps(payload),
-                       text=True, capture_output=True, check=True)
+                       text=True, capture_output=True, check=True, timeout=10)
     return json.loads(p.stdout)
 
 
 def consult(script, key, phase, *extra, question="Check this?"):
     return subprocess.run([sys.executable, str(script), "review", key, phase, "goal",
-                           "observed evidence", question, *extra], capture_output=True, text=True)
+                           "observed evidence", question, *extra], capture_output=True, text=True, timeout=10)
 
 
 def test_review_lifecycle(home):
@@ -99,7 +103,8 @@ def test_review_lifecycle(home):
     assert consult(home, key, "qa", question="soft?").returncode != 0
     assert stop()["decision"] == "block"
     assert consult(home, key, "qa", "--preview").returncode == 0
-    assert stop(continued=True) == stop() == {}
+    assert "incomplete" in stop(continued=True)["systemMessage"]
+    assert stop() == {}
     assert consult(home, key, "qa", question="fail?").returncode != 0
     assert stop(continued=True) == {}
     first = json.loads(consult(home, key, "qa").stdout)
@@ -109,15 +114,29 @@ def test_review_lifecycle(home):
     assert pre(command="Get-Content -Raw 'example.txt'") == {}
     assert stop(continued=True) == {}
     assert pre(command="Set-Content reviewed.txt change") == {}
-    assert stop()["decision"] == "block"  # A later edit invalidates earlier QA.
+    assert stop() == {}  # The sole blocking reminder for this turn was already used.
     assert json.loads(consult(home, key, "qa").stdout)["consultation_id"] != first["consultation_id"]
     assert stop() == {}
     assert pre(tool="apply_patch") == {}
     assert consult(home, key, "qa", "--preview", question="terminal?").returncode != 0
-    assert "incomplete" in stop()["systemMessage"]
+    assert stop() == {}
     assert stop(continued=True) == {}
     assert pre(tool="apply_patch", turn="another")["hookSpecificOutput"]["permissionDecision"] == "deny"
-    assert stop(turn="another")["decision"] == "block"
+    assert stop(turn="another") == {}  # A denied edit does not create QA work.
+
+
+def test_upgrade_preserves_old_receipts_without_inheriting_approval(home):
+    context = event(home, "PreToolUse", command=f"python '{home.as_posix()}' context")
+    task = re.search(r"Current gate ID: ([0-9a-f]{32})", json.dumps(context))[1]
+    db = home.parent / "tasks.sqlite3"
+    with sqlite3.connect(db) as con:
+        con.execute("DROP TABLE qa_turns")
+        con.execute("UPDATE tasks SET edits=3, qa='historical', qa_revision=3 WHERE id=?", (task,))
+    assert event(home, "Stop")["decision"] == "block"
+    assert "incomplete" in event(home, "Stop", continued=True)["systemMessage"]
+    assert event(home, "Stop", continued=True) == {}
+    with sqlite3.connect(db) as con:
+        assert con.execute("SELECT qa FROM tasks WHERE id=?", (task,)).fetchone() == ("historical",)
 
 
 def test_profiled_hold_survives_restarts_and_unrelated_receipts(tmp_path):
