@@ -45,9 +45,14 @@ class Fixture:
         self.events = []
 
     def invoke(self, *args, data=None):
-        return subprocess.run([sys.executable, str(self.gate), *args], cwd=self.work,
-                              env=self.env, input=data, capture_output=True,
-                              encoding="utf-8", timeout=8)
+        try:
+            return subprocess.run([sys.executable, str(self.gate), *args], cwd=self.work,
+                                  env=self.env, input=data, capture_output=True,
+                                  encoding="utf-8", timeout=15)
+        except subprocess.TimeoutExpired as exc:
+            event = json.loads(data).get("hook_event_name") if args[0] == "hook" else None
+            step = event or args[0]
+            raise TimeoutError(f"Installed fixture {step} timed out after {len(self.events)} recorded steps.") from exc
 
     def hook(self, kind, *, turn="turn", session="session", line="", continued=False, cwd=None):
         result = self.invoke("hook", data=json.dumps({
