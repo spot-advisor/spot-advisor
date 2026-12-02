@@ -15,6 +15,12 @@ Keep this repository focused on a single, lean, token-efficient **Spot Advisor**
 - **Host-agnostic:** Keep the skill working cleanly for Codex CLI (`~/.codex/skills/`), Claude Code (`~/.claude/skills/`), and generic `.agents/skills/` hosts without hardcoding vendor-specific paths in primary docs.
 - **Scientific Integrity (Zero Fabrication):** Never fabricate, extrapolate, or hand-edit benchmark metrics in `README.md`, `ROADMAP.md`, or `paper/main.tex`. Every reported number must trace directly to a committed, reproducible `eval/results/` artifact and run manifest.
 
+## Logs, artifacts, and experiment evidence
+
+- Give each experiment a run ID. Keep raw logs, session traces, debug screenshots, and intermediate output under `eval/runs/<run-id>/`. Use `logs/` for other local runtime logs. Review routine logs for removal after 30 days and retain logs needed for an open investigation. Use GitHub Actions artifacts for temporary CI output.
+- Archive raw records needed to audit a formal experiment, a significant bug, or a release decision in restricted Google Drive. Use one compressed archive named by run ID and remove credentials before archiving. Record private archive locations in a restricted index.
+- Commit small, sanitized evidence under `eval/results/<study-id>/`, including the manifest, scorecard, replay inputs, and failures or interruptions that affect the conclusion. Record the run ID, code revision, configuration, replay command, outcome, and the SHA-256 and public location of any published archive. Attach larger public evidence, replication packages, and published PDFs to a tagged GitHub Release. Keep local LaTeX build output under `paper/build/` or `tmp/`.
+
 ## Verification
 
 - For documentation changes, check that all relative Markdown links resolve and run `git diff --check`.

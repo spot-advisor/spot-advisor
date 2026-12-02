@@ -28,15 +28,20 @@ Thumbs.db
 # Local Wrangler cache only; keep other project configuration visible
 /.wrangler/cache/
 
-# Evaluation scratch runs (keep eval/tasks/ and eval/results/ tracked)
+# Raw runs, runtime logs, and Advisor attempt journals
+# Keep curated evidence and task definitions eligible for Git.
 /eval/runs/
+/logs/
+*.log
+*.log.[0-9]*
+*.attempts.jsonl
 
 # Generated GitHub Pages bundle
 /site/dist/
 
 # LaTeX build artifacts (keep paper/*.tex and paper/*.bib tracked)
+/paper/build/
 paper/*.aux
-paper/*.log
 paper/*.out
 paper/*.toc
 paper/*.fls
