@@ -33,7 +33,7 @@ Choose `--review-profile legacy` at installation for mandatory planning and fina
 1. Gather context. To start a review proactively, run the standalone shell command below, replacing the script path with the absolute installed path under your Codex home. The pre-tool hook returns the current gate ID. The first blocked edit also prints the exact invocation.
 2. Preview the planning packet. Supply the intended outcome, proposed approach and evidence, and one question whose answer could change the approach. Read the preview, then run the same command without --preview. Read the returned advice before editing.
 3. Finish the change and run the acceptance checks. Use the same command with qa in place of plan, giving the actual changes, observed test results, and caveats. Ask whether the evidence supports final QA. An affirmative review satisfies QA for the current evidence.
-4. Attempt to finish. Stop can request QA once per turn. If QA remains incomplete during a Stop continuation, the hook reports that once and lets the turn finish. Report any missing review in the closeout. Read-only turns with no resumed scope stay quiet.
+4. Attempt to finish. Stop can request QA once per turn. If final QA returns actionable REWORK or NEEDS_EVIDENCE, Stop can offer one additional continuation for the agent to execute and verify an authorized next step. Further Stop events allow the turn to end. Report any missing review in the closeout. Read-only turns with no resumed scope stay quiet.
 
 ~~~sh
 python '/absolute/path/to/review_gate.py' context
@@ -92,4 +92,4 @@ The negative control uses the local `v2.5.1-rc.3` Git tag. Run the full soak loc
 python -B eval/balanced25/qa_soak.py --out eval/runs/issue-13-release-soak
 ~~~
 
-Require a passing native smoke, 80 passing installed-hook episodes, 12 passing native Codex episodes, and exact fixture dispatch counts. Check `summary.json` and `events.jsonl` under the ignored output directory. The runner uses script-controlled responses on loopback, with at most 45 seconds per episode and 20 minutes overall. It stops on a failed or missing episode. Run it from the exact release candidate and retain its summary with the local release evidence. This verifies actual Codex hook integration with synthetic responses.
+Require a passing native smoke, 80 passing installed-hook episodes, 18 passing native Codex episodes, and exact fixture dispatch counts. Check `summary.json` and `events.jsonl` under the ignored output directory. The runner uses script-controlled responses on loopback, with at most 45 seconds per episode and 20 minutes overall. It stops on a failed or missing episode. Run it from the exact release candidate and retain its summary with the local release evidence. This verifies actual Codex hook integration with synthetic responses.

@@ -10,10 +10,10 @@ import sys
 import time
 
 from native import CodexServer, local_model
-from qa_cases import GATE_ID, PACKET, expected, fixture, manifest
+from qa_cases import GATE_ID, PACKET, ROOT, expected, fixture, manifest
 
 
-NATIVE_CASES = ("repeat-resume", "changed-caveat", "interrupted-preview", "standalone-command")
+NATIVE_CASES = ("repeat-resume", "changed-caveat", "interrupted-preview", "standalone-command", "qa-rework", "qa-needs-evidence")
 
 
 class ScriptedAgent:
@@ -45,13 +45,15 @@ class ScriptedAgent:
                 match = GATE_ID.search(output)
                 expected(match, "native context returned the gate ID")
                 self.task = match[1]
+            elif step == "verify":
+                expected(re.search(r"(?m)^edited\s*$", output), "post-feedback tool read back the edited artifact")
             elif step[:4] in ("plan", "qa-e", "qa-r", "qa-p", "qa-w"):
                 fields = {}
                 for key in ("revision", "status", "consultation_id", "qa_scope"):
                     match = re.search(rf'"{key}"\s*:\s*"([^"]+)"', output)
                     if match:
                         fields[key] = match[1]
-                expected(fields.get("status") in ("ok", "preview", "already_reviewed"),
+                expected(fields.get("status") in ("ok", "preview", "already_reviewed", "qa_incomplete"),
                          "native standalone review succeeded: " + step)
                 self.scope = fields.get("qa_scope") or self.scope
                 self.receipts.append({"step": step, **fields})
@@ -67,6 +69,8 @@ class ScriptedAgent:
             command = prefix + " context"
         elif step == "write":
             command = "Set-Content artifact.txt edited" if os.name == "nt" else "printf edited > artifact.txt"
+        elif step == "verify":
+            command = "Get-Content artifact.txt" if os.name == "nt" else "cat artifact.txt"
         else:
             expected(self.task, "native review has the current context")
             phase = "plan" if step == "plan" else "qa"
@@ -163,8 +167,8 @@ sys.exit(result.returncode)
     return journal
 
 
-def native_case(folder, case):
-    with fixture(folder, case) as f, local_model(agent := ScriptedAgent(f.gate)) as model:
+def native_case(folder, case, source=ROOT):
+    with fixture(folder, case, source) as f, local_model(agent := ScriptedAgent(f.gate)) as model:
         manifest(f.work)
         journal = trace_hooks(f)
         config_path = Path(f.env["CODEX_HOME"]) / "config.toml"
@@ -218,6 +222,14 @@ def native_case(folder, case):
                 prompts = turn([*opening, "qa-preview", "finish", "qa-explicit", "finish"],
                                "Edit and check the fixture. Preview QA, stop before submitting, then respond to the reminder.")
                 expected(prompts == 1, "native interrupted preview causes one QA reminder")
+            elif case in ("qa-rework", "qa-needs-evidence"):
+                f.server.mode = "rework" if case == "qa-rework" else "need"
+                prompts = turn([*opening, "finish", "qa-explicit", "finish", "verify", "finish"],
+                               "Check a simulated pending reply. If final QA asks for evidence, read back the artifact.")
+                expected(prompts == 2, "initial QA and one bounded feedback continuation")
+                expected(agent.receipts[-1]["status"] == "qa_incomplete", "QA did not approve")
+                expected(any(agent.trace.get(call) == "verify" for call in agent.outputs),
+                         "agent executed and read back the verification after QA feedback")
             elif case == "standalone-command":
                 prompts = turn(["context", "qa-windows", "finish"],
                                "Review the unchanged fixture using the standalone review command.")
@@ -240,7 +252,8 @@ def native_case(folder, case):
                          and len(f.server.calls) == calls + int(changed) and next_prompts == 0,
                          "native carryover dispatches only after a changed caveat")
         expected(len(f.server.calls) == {"repeat-resume": 2, "changed-caveat": 3,
-                 "interrupted-preview": 2, "standalone-command": 1}[case], "native exact dispatch count")
+                 "interrupted-preview": 2, "standalone-command": 1,
+                 "qa-rework": 2, "qa-needs-evidence": 2}[case], "native exact dispatch count")
         if case != "standalone-command":
             expected((f.work / "artifact.txt").read_text().strip() == "edited", "native artifact readback")
         return {"events": events, "receipts": agent.receipts, "fixture_dispatches": len(f.server.calls)}
