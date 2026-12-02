@@ -32,8 +32,8 @@ Choose `--review-profile legacy` at installation for mandatory planning and fina
 
 1. Gather context. To start a review proactively, run the standalone shell command below, replacing the script path with the absolute installed path under your Codex home. The pre-tool hook returns the current gate ID. The first blocked edit also prints the exact invocation.
 2. Preview the planning packet. Supply the intended outcome, proposed approach and evidence, and one question whose answer could change the approach. Read the preview, then run the same command without --preview. Read the returned advice before editing.
-3. Finish the change and run the acceptance checks. Use the same command with qa in place of plan, giving the actual change and observed test results. Ask what evidence is missing or what would warrant rework. Follow up locally. A later covered edit invalidates that QA review.
-4. Attempt to finish. Stop requests missing QA once per revision. If QA has already failed or exhausted its absolute budget, Stop reports it as incomplete. Later Stop events for that revision leave other handlers free to run. Report any missing review when finishing. A later covered edit makes a fresh QA review due.
+3. Finish the change and run the acceptance checks. Use the same command with qa in place of plan, giving the actual changes, observed test results, and caveats. Ask whether the evidence supports final QA. An affirmative review satisfies QA for the current evidence.
+4. Attempt to finish. Stop can request QA once per turn. If QA remains incomplete during a Stop continuation, the hook reports that once and lets the turn finish. Report any missing review in the closeout. Read-only turns with no resumed scope stay quiet.
 
 ~~~sh
 python '/absolute/path/to/review_gate.py' context
@@ -41,6 +41,27 @@ python '/absolute/path/to/review_gate.py' review GATE_ID plan 'Goal' 'Proposed p
 ~~~
 
 Use the printed path and single quotes around each text argument, including on PowerShell. Rephrase embedded apostrophes. Only include evidence suitable for the configured advisor. A successful review records a consultation. The executor owns fixes and verification.
+
+### Resume an explicitly scoped QA review
+
+To retain an approval across turns in the same Codex session and workspace, write a small JSON evidence manifest. Use paths relative to the workspace and record the observed state of any condition outside it.
+
+~~~json
+{
+  "target": "Verify the fixture setup",
+  "artifacts": ["artifact.txt"],
+  "verification": ["Read artifact.txt and confirmed the expected value"],
+  "caveats": ["MiniBot authenticated health remains unverified"]
+}
+~~~
+
+Obtain the current gate ID and use the installed script from a standalone shell command:
+
+~~~sh
+python '/absolute/path/to/review_gate.py' review GATE_ID qa 'Verify setup' 'Fixture checks passed' 'Does the evidence support final QA?' --qa-evidence 'evidence.json'
+~~~
+
+Add `--preview` to see the packet before submitting. In a later turn, use the new gate ID and replace `--qa-evidence` with `--resume-qa` followed by the returned `qa_scope` ID. Reuse the same goal, evidence and question to retrieve the original consultation without dispatch. Updating a listed artifact or the manifest, including a changed caveat, opens a new revision. The gate checks local bytes and sends the declared observations and snapshot hash. It does not automatically check external facts. Keep the target, verification and caveats brief and suitable to send to the configured Advisor.
 
 ### Follow-up reviews
 
@@ -50,18 +71,25 @@ Ask a different question or give new evidence for a follow-up. Repeating a succe
 
 ## Coverage and storage
 
-The edit gate covers apply_patch, shell execution, the local Node REPL, and matching filesystem MCP changes. Short standalone reads such as git status, Get-Content, Test-Path and rg --files can run before planning. Other shell commands, including compound commands, are treated as potentially mutating and invalidate QA. Run tests before final QA and wait for background writes to finish. Supported standalone Second Brain checkpoint commands can follow QA.
+The edit gate covers apply_patch, shell execution, the local Node REPL, and matching filesystem MCP changes. Short standalone reads such as git status, Get-Content, Test-Path and rg --files can run before planning. Other shell commands require plan approval. Legacy QA uses a bounded Git snapshot of the repository revision, index, and working files. If that snapshot is unavailable, covered activity is tracked conservatively within the turn. Use an explicit manifest to track selected ignored files, non-Git work, or external observations. An explicit scope checks the manifest and listed artifacts. Include every artifact and caveat the approval relies on.
 
-Records are scoped to Codex session and turn IDs. A new user turn requires fresh reviews. The adapter stores a local SQLite record and advisor session journals under the installed hooks/spot_advisor directory. It tracks covered tool calls. External programs, previously started jobs, remote editors and tools outside the matcher can change artifacts independently. This is a workflow check for local Codex, not an OS write barrier.
+Planning and quiet-profile records are scoped to the current Codex session and turn. Legacy QA carries over only by explicit resume. Existing SQLite records and Advisor journals remain under the installed hooks/spot_advisor directory. Run your checks before final QA and allow background writes to finish.
 
 To remove the gates, remove just the two Spot Advisor handlers from hooks.json. The installer retains the pre-install hooks.json in hooks/spot_advisor/hooks.before-install.json when one existed. Preserve any unrelated configuration added since installation.
 
-## Verification
+## Local verification and release checklist
 
-Run the offline adapter and protocol tests:
+Before pushing changes to the hook or Advisor, run the offline hook and protocol tests locally on the workstation:
 
 ~~~sh
-python -m pytest -q tests/test_codex_review_gates.py tests/test_advisor.py
+python -B -m pytest -q -p no:cacheprovider tests/test_codex_review_gates.py tests/test_codex_qa_regressions.py tests/test_advisor.py
+git diff --check
 ~~~
 
-To verify legacy gates, start a fresh trusted Codex session in a disposable directory. Attempt a shell file write and an apply_patch before planning. Verify both are denied and the target is absent. Preview and send a plan, make the change, and read it back. Attempt to finish before QA and verify Stop requests a continuation. Preview and send QA for the actual result and finish. Check that a later edit requires fresh QA and that a new turn cannot reuse the old receipt.
+The negative control uses the local `v2.5.1-rc.3` Git tag. Run the full soak locally before pushing review gate or soak harness changes and before a release. Use Codex CLI on PATH and a fresh output directory:
+
+~~~sh
+python -B eval/balanced25/qa_soak.py --out eval/runs/issue-13-release-soak
+~~~
+
+Require a passing native smoke, 80 passing installed-hook episodes, 12 passing native Codex episodes, and exact fixture dispatch counts. Check `summary.json` and `events.jsonl` under the ignored output directory. The runner uses script-controlled responses on loopback, with at most 45 seconds per episode and 20 minutes overall. It stops on a failed or missing episode. Run it from the exact release candidate and retain its summary with the local release evidence. This verifies actual Codex hook integration with synthetic responses.
