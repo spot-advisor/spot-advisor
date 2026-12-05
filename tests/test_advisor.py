@@ -377,6 +377,7 @@ def test_instructions_enforce_four_line_turn_format():
         assert label in ask_expert.ADVISOR_INSTRUCTION
         assert label in ask_expert.VISUAL_INSTRUCTION
     assert ask_expert.MAX_PACKET_CHARS == 4_000
+    assert ask_expert.MAX_EXTENDED_PACKET_CHARS == 16_000
 
 
 def test_v2_search_guidance_stays_tool_free_and_evidence_led():
@@ -726,11 +727,11 @@ def test_auto_transport_prefers_direct_codex_first(monkeypatch, capsys, tmp_path
     assert out["fallback_reason"] is None
 
 
-def _codex_sse(advice, usage=None):
+def _codex_sse(advice, usage=None, model="gpt-6.1-terra"):
     events = [
         {"type": "response.output_text.delta", "delta": advice},
         {"type": "response.completed",
-         "response": {"status": "completed", "id": "fixture_1", "model": "gpt-6.1-terra", "usage": usage}},
+         "response": {"status": "completed", "id": "fixture_1", "model": model, "usage": usage}},
     ]
     return _fake_response("".join(f"data: {json.dumps(event)}\n\n" for event in events))
 
@@ -926,14 +927,29 @@ def test_review_tiers_are_separate_for_planning_and_each_revision(monkeypatch, c
     assert len(calls) == 32
 
 
-def test_delta_pack_keeps_constraints_and_bounds_evidence():
+def test_delta_pack_keeps_constraints_and_rejects_unfitted_evidence_without_excerpt():
     state = {"goal": "Task", "phase": "Verifier", "constraints": ["Keep API"],
              "acceptance": ["Run tests"], "evidence": ["Observed: " + "x" * 4000],
              "last_advice_outcome": "The last change still failed."}
-    args = SimpleNamespace(snippet=[], diff=False, error_tail=None)
-    packet = ask_expert.v2_packet(args, state, {"round": 1, "last_verdict": ""}, "Next step?")
-    assert len(packet) <= ask_expert.MAX_DELTA_PACKET_CHARS
-    assert "Keep API" in packet and "Run tests" in packet and "[excerpt cut]" in packet
+    args = SimpleNamespace(snippet=[], diff=False, error_tail=None, extended_evidence=False)
+    with pytest.raises(ask_expert.PacketBudgetError, match="complete decision and evidence"):
+        ask_expert.v2_packet(args, state, {"round": 1, "last_verdict": ""}, "Next step?")
+
+
+def test_extended_evidence_keeps_the_complete_followup_payload():
+    source = "PMP source line with original spaces  \r\n\tUnicode: café\n\n" * 100
+    source += "P" * (6051 - len(source))
+    patch = "+added review line\r\n-removed review line\n" * 100
+    patch += "Q" * (6439 - len(patch))
+    evidence = f"SOURCE\r\n{source}\r\nPATCH\r\n{patch}"
+    state = {"goal": "Review the full source and patch.", "phase": "Review",
+             "constraints": ["Preserve the exact evidence."], "acceptance": ["Review both artifacts."],
+             "evidence": [evidence], "last_advice_outcome": "The compact packet did not fit."}
+    args = SimpleNamespace(snippet=[], diff=False, error_tail=None, extended_evidence=True)
+    packet = ask_expert.v2_packet(args, state, {"round": 1, "last_verdict": ""}, "Which finding matters?")
+    assert len(evidence) > ask_expert.MAX_DELTA_PACKET_CHARS
+    assert len(packet) <= ask_expert.MAX_EXTENDED_PACKET_CHARS
+    assert packet.count(evidence) == 1
 
 
 def test_preview_and_dispatch_use_identical_followup_without_spending_a_preview_round(monkeypatch, tmp_path, capsys):
@@ -942,7 +958,7 @@ def test_preview_and_dispatch_use_identical_followup_without_spending_a_preview_
              "constraints": ["Keep the existing API.", "Keep the time zone."],
              "acceptance": ["The boundary test passes."],
              "last_advice_outcome": "The boundary case still fails.",
-             "evidence": ["expected None " + "cached " * 120 + "at expiry=0"],
+             "evidence": ["expected None " + "cached " * 30 + "at expiry=0"],
              "decision_focus": "Expire at the supplied deadline."}
     state_file, session = tmp_path / "state.json", tmp_path / "session.json"
     state_file.write_text(json.dumps(state), encoding="utf-8")
@@ -959,6 +975,7 @@ def test_preview_and_dispatch_use_identical_followup_without_spending_a_preview_
     assert session.read_bytes() == before and set(tmp_path.iterdir()) == {state_file, session}
     packet = preview["packet"]
     assert preview["round"] == 1 and preview["packet_limit"] == 1000 and len(packet) <= 1000
+    assert "[excerpt cut]" not in packet
     for text in [*state["constraints"], *state["acceptance"], state["last_advice_outcome"],
                  "expected None", "at expiry=0", args[-1]]:
         assert text in packet
@@ -973,6 +990,126 @@ def test_preview_and_dispatch_use_identical_followup_without_spending_a_preview_
     assert ask_expert.main() == 0
     assert json.loads(capsys.readouterr().out)["round"] == 2
     assert observed == [packet]
+
+
+def test_extended_evidence_cli_preview_and_dispatch_use_the_same_long_packet(monkeypatch, tmp_path, capsys):
+    state_file, session = tmp_path / "state.json", tmp_path / "session.json"
+    handoff_file, intent_file = tmp_path / "handoff.json", tmp_path / "scope.txt"
+    intent_file.write_text("Review the complete source page and patch.", encoding="utf-8")
+    source = "PMP source line with original spaces  \r\n\tUnicode: café\n\n" * 100
+    source += "P" * (6051 - len(source))
+    patch = "+added review line\r\n-removed review line\n" * 100
+    patch += "Q" * (6439 - len(patch))
+    evidence = f"SOURCE\r\n{source}\r\nPATCH\r\n{patch}"
+    state = {"task_id": "pmp-evidence", "revision": "r1", "phase": "delivery",
+             "goal": "Review the exact page and patch.", "constraints": ["Preserve evidence bytes."],
+             "acceptance": ["Both original artifacts are considered."], "evidence": [],
+             "intent_sources": {"scope": "scope.txt"}}
+    state_file.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+    handoff_file.write_text(json.dumps({"revision": "r1", "phase": "delivery",
+                                        "quotes": [{"source": "scope", "first": 1, "last": 1}],
+                                        "checks": ["Measured both complete files."],
+                                        "evidence": [evidence]}), encoding="utf-8")
+    args = ["advisor", "--protocol", "v2", "--extended-evidence", "--review-profile", "deep",
+            "--state-file", str(state_file), "--handoff-file", str(handoff_file),
+            "--session-file", str(session), "--transport", "codex", "--model", "gpt-6-luna", "--effort", "high",
+            "--question", "Which finding matters?"]
+    monkeypatch.setattr(sys, "argv", [*args, "--preview"])
+    assert ask_expert.main() == 0
+    preview = json.loads(capsys.readouterr().out)
+    packet = preview["packet"]
+    assert preview["packet_limit"] == ask_expert.MAX_EXTENDED_PACKET_CHARS
+    assert preview["packet_chars"] > ask_expert.MAX_DELTA_PACKET_CHARS
+    assert json.loads(packet)["evidence"] == [evidence]
+    assert "  \r\n\tUnicode" in json.loads(packet)["evidence"][0]
+    observed = []
+
+    def send(request, timeout):
+        body = request.data
+        payload = json.loads(body)
+        observed.append((len(body), payload))
+        return _codex_sse("Verdict: ACCEPT.\nDo: Keep the candidate.\nVerify: Reopen both files.\nRisk: None.",
+                          {"input_tokens": 3000, "output_tokens": 30}, model="gpt-6-luna")
+
+    monkeypatch.setattr(ask_expert, "read_codex_credentials", lambda: ("tok", "acct"))
+    monkeypatch.setattr(ask_expert, "urlopen", send)
+    monkeypatch.setattr(sys, "argv", args)
+    assert ask_expert.main() == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result["packet_chars"] == preview["packet_chars"]
+    assert len(observed) == 1
+    request_bytes, payload = observed[0]
+    assert request_bytes <= ask_expert.MAX_CODEX_REQUEST_BYTES
+    assert payload["model"] == "gpt-6-luna" and payload["reasoning"] == {"effort": "high"}
+    assert payload["tools"] == []
+    assert payload["input"][-1]["content"] == packet
+    dispatched_evidence = json.loads(payload["input"][-1]["content"])["evidence"][0]
+    assert dispatched_evidence == evidence
+
+
+def test_extended_evidence_overflow_fails_before_dispatch(monkeypatch, tmp_path, capsys):
+    state_file, session = tmp_path / "state.json", tmp_path / "session.json"
+    state = {"task_id": "overflow", "revision": "r1", "phase": "delivery",
+             "goal": "Review full evidence.", "constraints": [], "acceptance": ["Preserve evidence."],
+             "evidence": ["x" * (ask_expert.MAX_EXTENDED_PACKET_CHARS + 1)]}
+    state_file.write_text(json.dumps(state), encoding="utf-8")
+    before = json.dumps({"task_id": state["task_id"], "round": 1}).encode()
+    session.write_bytes(before)
+    calls = []
+    monkeypatch.setattr(ask_expert, "consult_codex", lambda *a, **k: calls.append(a))
+    monkeypatch.setattr(sys, "argv", ["advisor", "--protocol", "v2", "--extended-evidence",
+                                      "--state-file", str(state_file), "--session-file", str(session),
+                                      "--transport", "codex", "--question", "Which finding matters?"])
+    assert ask_expert.main() == 1
+    result = json.loads(capsys.readouterr().out)
+    assert result["status"] == "packet_too_large" and result["attempts"] == []
+    assert calls == [] and session.read_bytes() == before
+
+
+def test_extended_codex_json_expansion_hits_byte_limit_before_http(monkeypatch, tmp_path, capsys):
+    state_file, session = tmp_path / "state.json", tmp_path / "session.json"
+    evidence = '"' * 13_000
+    state = {"task_id": "json-overflow", "revision": "r1", "phase": "delivery",
+             "goal": "Send complete evidence.", "constraints": [], "acceptance": ["Preserve evidence."],
+             "evidence": [evidence]}
+    state_file.write_text(json.dumps(state), encoding="utf-8")
+    http_calls = []
+    monkeypatch.setattr(ask_expert, "read_codex_credentials", lambda: ("tok", "acct"))
+    monkeypatch.setattr(ask_expert, "urlopen", lambda *a, **k: http_calls.append(a))
+    monkeypatch.setattr(sys, "argv", ["advisor", "--protocol", "v2", "--extended-evidence",
+                                      "--state-file", str(state_file), "--session-file", str(session),
+                                      "--transport", "codex", "--model", "gpt-6-luna", "--effort", "high",
+                                      "--question", "Which finding matters?"])
+    assert ask_expert.main() == 1
+    result = json.loads(capsys.readouterr().out)
+    assert result["status"] == "unavailable"
+    assert "limit is 24,000 bytes" in result["error"]
+    assert http_calls == [] and result["round"] == 0
+
+
+def test_extended_evidence_cache_is_bound_to_the_exact_packet(monkeypatch, tmp_path, capsys):
+    state_file, session = tmp_path / "state.json", tmp_path / "session.json"
+    state = {"task_id": "cache-extended", "revision": "r1", "phase": "delivery",
+             "goal": "Review full evidence.", "constraints": [], "acceptance": ["Preserve evidence."],
+             "evidence": ["evidence payload " + "x" * 1200]}
+    state_file.write_text(json.dumps(state), encoding="utf-8")
+    calls = []
+
+    def provider(args, messages):
+        calls.append(messages[-1]["content"])
+        return {"model": args.model,
+                "advice": "Verdict: NEEDS_EVIDENCE.\nDo: Inspect the source.\nVerify: Compare the hash.\nRisk: More evidence is needed."}
+
+    monkeypatch.setattr(ask_expert, "consult_codex", provider)
+    base = ["advisor", "--protocol", "v2", "--extended-evidence", "--review-profile", "deep",
+            "--state-file", str(state_file), "--session-file", str(session), "--transport", "codex"]
+    monkeypatch.setattr(sys, "argv", [*base, "--question", "Which action?"])
+    assert ask_expert.main() == 0
+    capsys.readouterr()
+    monkeypatch.setattr(sys, "argv", [*base, "--question", "Which verification?"])
+    assert ask_expert.main() == 0
+    capsys.readouterr()
+    assert len(calls) == 2 and calls[0] != calls[1]
 
 
 def test_oversize_required_state_fails_locally_with_recovery(monkeypatch, tmp_path, capsys):
