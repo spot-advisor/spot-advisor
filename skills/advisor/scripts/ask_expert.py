@@ -31,10 +31,11 @@ from uuid import uuid4
 
 
 MAX_PACKET_CHARS = 4_000
+MAX_EXTENDED_PACKET_CHARS = 16_000
 SKILL_VERSION = "2.5.1-rc.3"
 MAX_DELTA_CONTEXT_CHARS = 350
 MAX_DELTA_PACKET_CHARS = 1_000
-MAX_EVIDENCE_CHARS = 1_200
+MAX_VERIFICATION_TAIL_CHARS = 1_200
 MAX_VISIBLE_ADVICE_CHARS = 1_200
 DEFAULT_MAX_ROUNDS = 3  # Legacy plain-question sessions.
 REVIEW_LIMITS = (5, 10, 15)
@@ -381,6 +382,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--protocol", choices=("v1", "v2"), help="Defaults to v2 with a state file, otherwise v1.")
     parser.add_argument("--preview", action="store_true",
                         help="Print the exact v2 user packet and its size locally, without consuming a round.")
+    parser.add_argument("--extended-evidence", action="store_true",
+                        help="For v2 only, allow a complete packet up to 16,000 characters; never truncates evidence.")
     parser.add_argument("--effort", choices=("low", "medium", "high"),
                         help="Reasoning effort (v1 default: low, v2 default: medium).")
     parser.add_argument("--state-file", type=Path, help="Host-owned task state JSON for protocol v2.")
@@ -407,6 +410,8 @@ def parse_args() -> argparse.Namespace:
     args.route = select_route(args.routing, args.decision_kind, model=args.model_pin)
     args.model = args.route["requested_model"]
     args.protocol = args.protocol or ("v2" if args.state_file else "v1")
+    if args.extended_evidence and (args.protocol != "v2" or args.state_file is None):
+        parser.error("--extended-evidence requires protocol v2 with --state-file.")
     if args.status and (not args.session_file or args.preview):
         parser.error("--status requires --session-file and is independent of --preview.")
     return args
@@ -585,9 +590,9 @@ def attachment_text(args: argparse.Namespace):
     if args.error_tail is not None:
         path = local_evidence_path(args.error_tail)
         with path.open("rb") as log:
-            log.seek(max(0, path.stat().st_size - MAX_EVIDENCE_CHARS * 4))
+            log.seek(max(0, path.stat().st_size - MAX_VERIFICATION_TAIL_CHARS * 4))
             tail = log.read().decode("utf-8", errors="replace")
-        yield "Verification log tail\n" + tail[-(MAX_EVIDENCE_CHARS - 24):]
+        yield "Verification log tail\n" + tail[-(MAX_VERIFICATION_TAIL_CHARS - 24):]
 
 
 def v2_packet(args: argparse.Namespace, state: dict, session: dict, question: str) -> str:
@@ -604,10 +609,10 @@ def v2_packet(args: argparse.Namespace, state: dict, session: dict, question: st
         context.append("Prior " + session["last_verdict"])
 
     packet = compact_packet("\n".join([*context, f"Decision question: {question}"]))
-    limit = MAX_DELTA_PACKET_CHARS if session["round"] else MAX_PACKET_CHARS
+    limit = effective_packet_limit(args, session["round"] > 0)
     attachments = args.evidence_attachments if hasattr(args, "evidence_attachments") else attachment_text(args)
-    evidence = compact_packet("\n".join([*state["evidence"], *attachments]))
-    evidence = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", evidence)
+    # Evidence is source material: preserve its whitespace and line endings exactly.
+    evidence = "\n".join([*state["evidence"], *attachments])
     evidence_label = "\nEvidence:\n"
     budget = limit - len(packet) - len(evidence_label)
     if session["round"] and (len(packet) > limit or budget < min(192, len(evidence))):
@@ -622,21 +627,23 @@ def v2_packet(args: argparse.Namespace, state: dict, session: dict, question: st
             "State: " + progress, *prior, "Ask: " + question,
         ]))
         budget = limit - len(packet) - len(evidence_label)
-    budget = min(MAX_EVIDENCE_CHARS, budget)
-    if len(packet) > limit or (evidence and budget < min(80, len(evidence))):
-        hint = ("Supply a shorter decision_focus or question." if session["round"]
-                else "Shorten the goal or question.")
-        raise PacketBudgetError(f"The {limit}-character packet cannot fit the decision and its evidence. "
-                                f"{hint} Keep the constraints and acceptance checks.")
+    if len(packet) > limit or (evidence and len(evidence) > budget):
+        hint = ("Shorten irrelevant context or opt in with --extended-evidence (v2; 16,000-character maximum)."
+                if not args.extended_evidence and limit < MAX_EXTENDED_PACKET_CHARS
+                else "Shorten irrelevant context or remove nonessential evidence.")
+        raise PacketBudgetError(
+            f"The complete decision and evidence do not fit the {limit}-character packet. {hint}"
+        )
     if evidence:
-        excerpt = evidence
-        if len(evidence) > budget:
-            marker = "\n[excerpt cut]\n"
-            available = budget - len(marker)
-            tail = available // 3
-            excerpt = evidence[:available - tail] + marker + evidence[-tail:]
-        packet += evidence_label + excerpt
+        packet += evidence_label + evidence
     return packet
+
+
+def effective_packet_limit(args: argparse.Namespace, followup: bool) -> int:
+    """Return the caller's explicit packet bound without changing compact defaults."""
+    if getattr(args, "extended_evidence", False):
+        return MAX_EXTENDED_PACKET_CHARS
+    return MAX_DELTA_PACKET_CHARS if followup else MAX_PACKET_CHARS
 
 
 def parse_v2_advice(advice: str) -> dict | None:
@@ -776,7 +783,8 @@ class Consultation:
                 "revision": self.revision,
             }
             self.session["consultations"][self.args.evidence_key] = pending
-            self.session["consultations"][self.args.material_key] = pending
+            if not getattr(self.args, "strict_packet_cache", False):
+                self.session["consultations"][self.args.material_key] = pending
         if self.receipt_file is not None:
             self.session["journal"] = str(self.receipt_file.resolve())
         save_session(self.args.session_file, self.session)
@@ -1730,16 +1738,27 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
         args.evidence_attachments = list(attachment_text(args))
         scoped = (scoped_handoff(args.handoff_file, args.state_file, task, packet, images, audio)
                   if args.handoff_file else None)
+        args.prebuilt_packet = (scoped if scoped is not None else v2_packet(args, task, session, packet))
+        selected_limit = effective_packet_limit(args, session["round"] > 0)
+        if len(args.prebuilt_packet) > selected_limit:
+            raise PacketBudgetError(
+                f"The complete scoped handoff exceeds the {selected_limit}-character packet. "
+                "Shorten irrelevant context or remove nonessential evidence before dispatch."
+            )
         materials = json.loads(scoped) if scoped else {"attachments": args.evidence_attachments}
         materials.pop("question", None)
         identity = [task, materials, images, audio, args.image_detail, args.route["decision_kind"], mode, args.model, args.effort,
-                    args.transport, args.base_url, SKILL_VERSION]
+                    args.transport, args.base_url, SKILL_VERSION, args.extended_evidence,
+                    selected_limit if args.extended_evidence else None]
         def digest(value):
             return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
         args.material_key = digest(identity)
-        args.evidence_key = digest([args.material_key, packet])
+        args.strict_packet_cache = args.extended_evidence
+        args.evidence_key = digest([args.material_key,
+                                    args.prebuilt_packet if args.strict_packet_cache else packet])
         cache = session["consultations"]
-        cached = cache.get(args.evidence_key) or cache.get(args.material_key)
+        cached = (cache.get(args.evidence_key) if args.strict_packet_cache
+                  else cache.get(args.evidence_key) or cache.get(args.material_key))
         if cached and not args.preview:
             if requested_review_limit is not None or requested_tokens is not None:
                 save_session(args.session_file, session)
@@ -1778,14 +1797,15 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
         if handoff_file is None:
             if "action_catalog" in task:
                 raise ValueError("An action_catalog requires --handoff-file with a scoped decision.")
-            packet = v2_packet(args, task, session, packet)
+            packet = getattr(args, "prebuilt_packet", None) or v2_packet(args, task, session, packet)
             instruction = V2_INSTRUCTION
             if args.review_profile:
                 instruction += (" Begin Verdict with ACCEPT only if the supplied evidence supports the decision. "
                                 "Use NEEDS_EVIDENCE for a missing fact, or REWORK for an unsuitable action.")
         else:
-            packet = scoped if args.review_profile else scoped_handoff(handoff_file, args.state_file, task, packet, images, audio)
-            limit = MAX_DELTA_PACKET_CHARS if session["round"] else MAX_PACKET_CHARS
+            packet = (getattr(args, "prebuilt_packet", None) if args.review_profile
+                      else scoped_handoff(handoff_file, args.state_file, task, packet, images, audio))
+            limit = effective_packet_limit(args, session["round"] > 0)
             if len(packet) > limit:
                 raise PacketBudgetError(f"Scoped handoff exceeds {limit} characters. Select only material context.")
             instruction = HANDOFF_INSTRUCTION
@@ -1804,7 +1824,7 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
         if args.preview:
             return {"status": "preview", "packet": packet, "packet_chars": len(packet),
                     "attachments": {"images": images, "audio": audio},
-                    "packet_limit": MAX_DELTA_PACKET_CHARS if session["round"] else MAX_PACKET_CHARS,
+                    "packet_limit": effective_packet_limit(args, session["round"] > 0),
                     "task_id": task["task_id"], "revision": task["revision"], **session_summary(session)}
     elif session["round"] > 0 and session["last_verdict"]:
         packet = f"Prior {session['last_verdict']}\n\n{packet}"
@@ -1844,9 +1864,10 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
                                          "task_id", "revision", "consultation_id", "request_id") if k in result}
         cached["original_attempt_id"] = consultation.calls[-1]["attempt_id"]
         cache[args.evidence_key] = cached
-        if result.get("status") != "ok" or decision_label((result.get("advice_fields") or {}).get("verdict", "")) == "NEEDS_EVIDENCE":
+        if (not args.strict_packet_cache and (result.get("status") != "ok" or
+                decision_label((result.get("advice_fields") or {}).get("verdict", "")) == "NEEDS_EVIDENCE")):
             cache[args.material_key] = cached
-        else:
+        elif not args.strict_packet_cache:
             cache.pop(args.material_key, None)
         save_session(args.session_file, session)
     return result

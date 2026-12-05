@@ -7,6 +7,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from eval_imports import import_eval_module
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -31,7 +32,7 @@ def test_plain_v2_preview_does_not_route_or_write(monkeypatch, tmp_path, capsys)
 def test_candidate_gates_on_live_revision_and_local_checks(monkeypatch, tmp_path):
     monkeypatch.syspath_prepend(str(ROOT / "eval"))
     from report import SCHEMA, clean
-    from run import TaskExecution
+    TaskExecution = import_eval_module("run", ROOT / "eval").TaskExecution
 
     state = TaskExecution(SimpleNamespace(), "spot_advisor_22", None, tmp_path, float("inf"))
     current_revision = "a" * 64
@@ -96,8 +97,10 @@ def test_candidate_gates_on_live_revision_and_local_checks(monkeypatch, tmp_path
 
 
 def test_balanced_orders_and_missing_usage_gate(monkeypatch):
-    monkeypatch.syspath_prepend(str(ROOT / "eval"))
-    from study22 import ARMS, arm_order, binomial_upper, usage_row
+    study22 = import_eval_module("study22", ROOT / "eval")
+    ARMS, arm_order, binomial_upper, usage_row = (
+        study22.ARMS, study22.arm_order, study22.binomial_upper, study22.usage_row
+    )
 
     orders = [arm_order(i) for i in range(4)]
     assert all(set(column) == set(ARMS) for column in zip(*orders))
@@ -107,8 +110,7 @@ def test_balanced_orders_and_missing_usage_gate(monkeypatch):
 
 
 def test_checkpoint_draft_distinguishes_screening_from_comparisons(monkeypatch, tmp_path):
-    monkeypatch.syspath_prepend(str(ROOT / "eval"))
-    from build_study22_paper import checkpoint_evidence
+    checkpoint_evidence = import_eval_module("build_study22_paper", ROOT / "eval").checkpoint_evidence
     from replication22 import verify_checkpoints
 
     registered = json.loads((ROOT / "eval/study22-tasks.json").read_bytes())

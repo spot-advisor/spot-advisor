@@ -3,12 +3,16 @@
 from pathlib import Path
 
 import pytest
+from eval_imports import import_eval_module
+
+EVAL = Path(__file__).resolve().parents[1] / "eval"
 
 
 def test_paired_bounds_and_calibration_cap(monkeypatch):
-    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "eval"))
-    from compression_report24 import quality_lower
-    from compression_study24 import ARMS, plan_size
+    compression_report24 = import_eval_module("compression_report24", EVAL)
+    compression_study24 = import_eval_module("compression_study24", EVAL)
+    quality_lower = compression_report24.quality_lower
+    ARMS, plan_size = compression_study24.ARMS, compression_study24.plan_size
     from scipy.stats import norm
 
     z2 = norm.ppf(0.95) ** 2
@@ -27,9 +31,9 @@ def test_paired_bounds_and_calibration_cap(monkeypatch):
 
 
 def test_reference_graders_and_unknown_cost(monkeypatch):
-    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "eval"))
-    from compression_report24 import cost
-    from compression_study24 import grade_output
+    compression_report24 = import_eval_module("compression_report24", EVAL)
+    compression_study24 = import_eval_module("compression_study24", EVAL)
+    cost, grade_output = compression_report24.cost, compression_study24.grade_output
 
     assert grade_output("image", "0", {"answers": ["0"]})[0]
     assert not grade_output("image", ".01", {"answers": ["0"]})[0]
