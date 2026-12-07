@@ -1,7 +1,7 @@
 ---
 name: advisor
 metadata:
-  version: "2.5.2"
+  version: "2.5.3"
 description: Ask a frontier advisor for a checkable next action at a design fork, a repeated failed check, or a conflict in observed evidence.
 ---
 

@@ -42,8 +42,8 @@ class ScriptedAgent:
             output = item.get("output", "")
             output = output if isinstance(output, str) else json.dumps(output)
             if step == "context":
-                match = GATE_ID.search(output)
-                expected(match, "native context returned the gate ID")
+                match = GATE_ID.search(json.dumps(request.get("input", [])))
+                expected(match, "native hook supplied the gate ID to the model")
                 self.task = match[1]
             elif step == "verify":
                 expected(re.search(r"(?m)^edited\s*$", output), "post-feedback tool read back the edited artifact")
@@ -139,11 +139,16 @@ result = subprocess.run([sys.executable, {str(f.gate)!r}, "hook"], input=payload
 data = json.loads(payload)
 reply = json.loads(result.stdout) if result.returncode == 0 else {{}}
 notice = reply.get("systemMessage", "")
-reason = reply.get("hookSpecificOutput", {{}}).get("permissionDecisionReason", "")
+context = reply.get("hookSpecificOutput", {{}})
+advisory_only = (not reply or
+    (set(reply) == {{"systemMessage"}} and isinstance(notice, str)) or
+    (data["hook_event_name"] == "PreToolUse" and set(reply) == {{"hookSpecificOutput"}} and
+     set(context) == {{"hookEventName", "additionalContext"}} and
+     context["hookEventName"] == "PreToolUse" and isinstance(context["additionalContext"], str)))
 with Path({str(journal)!r}).open("a", encoding="utf-8") as stream:
     stream.write(json.dumps({{"hook": data["hook_event_name"], "exit": result.returncode,
-         "qa_prompt": reply.get("decision") == "block",
-         "qa_notice": "final QA incomplete" in notice, "plan_denial": "plan review required before" in reason,
+         "advisory_only": advisory_only,
+         "qa_notice": "final QA" in notice,
          "continued": data.get("stop_hook_active") is True}}) + "\\n")
 sys.stdout.write(result.stdout)
 sys.stderr.write(result.stderr)
@@ -211,22 +216,22 @@ def native_case(folder, case, source=ROOT):
                         client._event(event)
                 observed = [json.loads(line) for line in journal.read_text(encoding="utf-8").splitlines()]
                 turn_events = observed[len(events):]
-                expected(all(e["exit"] == 0 and not e["plan_denial"] for e in turn_events),
-                         "native review never recursed into planning and hook processes succeeded")
+                expected(all(e["exit"] == 0 and e["advisory_only"] and not e["continued"] for e in turn_events),
+                         "native hook output stayed advisory and never forced a continuation")
                 expected(any(e["hook"] == "Stop" for e in turn_events), "native Stop hook executed")
                 events.extend(turn_events)
-                return sum(e["qa_prompt"] for e in turn_events)
+                return sum(e["qa_notice"] for e in turn_events)
 
             opening = ["context", "plan", "write"]
             if case == "interrupted-preview":
-                prompts = turn([*opening, "qa-preview", "finish", "qa-explicit", "finish"],
-                               "Edit and check the fixture. Preview QA, stop before submitting, then respond to the reminder.")
-                expected(prompts == 1, "native interrupted preview causes one QA reminder")
+                prompts = turn(["write", "context", "qa-preview", "finish"],
+                               "Edit without a plan review, preview QA, and finish.")
+                expected(prompts == 1, "native unreviewed edit completes with one QA notice")
             elif case in ("qa-rework", "qa-needs-evidence"):
                 f.server.mode = "rework" if case == "qa-rework" else "need"
-                prompts = turn([*opening, "finish", "qa-explicit", "finish", "verify", "finish"],
-                               "Check a simulated pending reply. If final QA asks for evidence, read back the artifact.")
-                expected(prompts == 2, "initial QA and one bounded feedback continuation")
+                prompts = turn([*opening, "qa-explicit", "verify", "finish"],
+                               "Check a simulated pending reply and read back the artifact.")
+                expected(prompts == 1, "unresolved QA emits one advisory notice")
                 expected(agent.receipts[-1]["status"] == "qa_incomplete", "QA did not approve")
                 expected(any(agent.trace.get(call) == "verify" for call in agent.outputs),
                          "agent executed and read back the verification after QA feedback")
@@ -252,7 +257,7 @@ def native_case(folder, case, source=ROOT):
                          and len(f.server.calls) == calls + int(changed) and next_prompts == 0,
                          "native carryover dispatches only after a changed caveat")
         expected(len(f.server.calls) == {"repeat-resume": 2, "changed-caveat": 3,
-                 "interrupted-preview": 2, "standalone-command": 1,
+                 "interrupted-preview": 0, "standalone-command": 1,
                  "qa-rework": 2, "qa-needs-evidence": 2}[case], "native exact dispatch count")
         if case != "standalone-command":
             expected((f.work / "artifact.txt").read_text().strip() == "edited", "native artifact readback")
