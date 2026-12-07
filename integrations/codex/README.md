@@ -1,6 +1,6 @@
-# Optional Codex review gates
+# Optional Codex review hooks
 
-Install these two user-level hooks when you want Codex to consult at a material decision and check critical reviews. For fewer interruptions, choose quiet handling with five reviews per pool. A fresh installation without a profile uses mandatory plan and QA gates.
+Install these two user-level hooks to receive review reminders and look up the active review ID. All profiles are advisory. Codex handles tool permissions and completion under its own policies. A fresh installation without a profile uses the legacy plan and QA reminders.
 
 Install the [advisor skill](../../docs/install.md), then run this from the checkout:
 
@@ -20,21 +20,20 @@ python '/absolute/path/to/review_gate.py' review GATE_ID qa 'Find the current no
 
 Use `routine_verified` when the answer has already been checked. At an unresolved search term, source or tool choice, ask once and verify the returned action. `gather_evidence` asks the executor for a local check. `continue_locally` returns control after an ordinary failure. The underlying CLI status and exit code remain available in the result. Repeated requests with the same evidence reuse their original consultation.
 
-For a release, study authorization or irreversible high-impact action, pass the corresponding trusted `--decision-kind`. The executor must require an affirmative review from the configured critical model before acting. The hook also checks the stored hold on covered mutations. If hook context is unavailable, the adapter returns `critical_disposition: hold_critical`. A host that needs a human can add `--needs-user permission`, `information` or `decision`. Report actual resolution with `--user-resolved` on the same decision. The stored hold survives repeated hook calls and reconnects to that turn. Safe reads and review commands remain available.
+For a release, study authorization or irreversible high-impact action, pass the corresponding trusted `--decision-kind`. The executor must require an affirmative review from the configured critical model before acting. The hook can report a pending critical review as a status notice. If hook context is unavailable, the adapter returns `critical_disposition: hold_critical`. A host that needs a human can add `--needs-user permission`, `information` or `decision`. Report actual resolution with `--user-resolved` on the same decision. The stored hold survives repeated hook calls and reconnects to that turn. Safe reads and review commands remain available.
 
 Use the installer option `--review-profile balanced` for a three-call pool with the last slot reserved for critical work. A shorter host deadline can be passed on a review with `--remaining-seconds N`. [Study and rollout decision](../../docs/plans/spot-advisor-2.5-balanced-defaults.md)
 
 For fixed Terra advice with Astra for trusted critical decisions, install with `--routing fixed --model gpt-6.1-terra --critical-model gpt-6.2-astra`. The adapter selects the critical model before dispatch for those decisions; critical receipts must match it exactly. Set both flags to the same model to pin all reviews to one model.
 
-## Original plan and QA gates
+## Legacy plan and QA reminders
 
-Choose `--review-profile legacy` at installation for mandatory planning and final QA. Upgrades of installations predating profiles preserve this workflow.
+Choose `--review-profile legacy` for plan and final QA reminders. Upgrades of installations predating profiles retain this profile.
 
-1. Gather context. To start a review proactively, run the standalone shell command below, replacing the script path with the absolute installed path under your Codex home. The pre-tool hook returns the current gate ID. The first blocked edit also prints the exact invocation.
-2. Preview the planning packet. Supply the intended outcome, proposed approach and evidence, and one question whose answer could change the approach. Read the preview, then run the same command without --preview. Read the returned advice before editing.
-3. Finish the change and run the acceptance checks. Use the same command with qa in place of plan, giving the actual changes, observed test results, and caveats. Ask whether the evidence supports final QA. An affirmative review satisfies QA for the current evidence.
-4. Attempt to finish. Stop can request QA once per turn. If final QA returns actionable REWORK or NEEDS_EVIDENCE, Stop can offer one additional continuation for the agent to execute and verify an authorized next step. Further Stop events allow the turn to end. Report any missing review in the closeout. Read-only turns with no resumed scope stay quiet.
-
+1. Run the standalone context command below using the installed script path. The pre-tool hook supplies the current gate ID in Codex context. The first covered tool call can also supply a plan reminder.
+2. Preview the plan review with the current goal, evidence and question. Submit it by repeating the command without `--preview`.
+3. Run your checks and submit a QA review with the actual changes and results. A later change can make a fresh QA review due.
+4. On completion, the Stop hook can display a notice about missing QA or unresolved review feedback. Codex can finish the turn with outstanding review work.
 ~~~sh
 python '/absolute/path/to/review_gate.py' context
 python '/absolute/path/to/review_gate.py' review GATE_ID plan 'Goal' 'Proposed plan and observed evidence' 'Which assumption should I test first?' --preview
@@ -71,11 +70,11 @@ Ask a different question or give new evidence for a follow-up. Repeating a succe
 
 ## Coverage and storage
 
-The edit gate covers apply_patch, shell execution, the local Node REPL, and matching filesystem MCP changes. Short standalone reads such as git status, Get-Content, Test-Path and rg --files can run before planning. Other shell commands require plan approval. Legacy QA uses a bounded Git snapshot of the repository revision, index, and working files. If that snapshot is unavailable, covered activity is tracked conservatively within the turn. Use an explicit manifest to track selected ignored files, non-Git work, or external observations. An explicit scope checks the manifest and listed artifacts. Include every artifact and caveat the approval relies on.
+The hooks track apply_patch, shell execution, the local Node REPL, and matching filesystem MCP changes. Short standalone reads such as git status, Get-Content, Test-Path and rg --files skip review bookkeeping. Legacy QA uses a bounded Git snapshot of the repository revision, index, and working files. If that snapshot is unavailable, covered activity is tracked conservatively within the turn. Use an explicit manifest to track selected ignored files, non-Git work, or external observations. An explicit scope checks the manifest and listed artifacts. Include every artifact and caveat the approval relies on.
 
 Planning and quiet-profile records are scoped to the current Codex session and turn. Legacy QA carries over only by explicit resume. Existing SQLite records and Advisor journals remain under the installed hooks/spot_advisor directory. Run your checks before final QA and allow background writes to finish.
 
-To remove the gates, remove just the two Spot Advisor handlers from hooks.json. The installer retains the pre-install hooks.json in hooks/spot_advisor/hooks.before-install.json when one existed. Preserve any unrelated configuration added since installation.
+To remove the hooks, remove just the two Spot Advisor handlers from hooks.json. The installer retains the pre-install hooks.json in hooks/spot_advisor/hooks.before-install.json when one existed. Preserve any unrelated configuration added since installation.
 
 ## Local verification and release checklist
 
@@ -89,7 +88,7 @@ git diff --check
 The negative control uses the local `v2.5.1-rc.3` Git tag. Run the full soak locally before pushing review gate or soak harness changes and before a release. Use Codex CLI on PATH and a fresh output directory:
 
 ~~~sh
-python -B eval/balanced25/qa_soak.py --out eval/runs/issue-13-release-soak
+python -B eval/balanced25/qa_soak.py --out eval/runs/advisory-hooks-soak
 ~~~
 
 Require a passing native smoke, 80 passing installed-hook episodes, 18 passing native Codex episodes, and exact fixture dispatch counts. Check `summary.json` and `events.jsonl` under the ignored output directory. The runner uses script-controlled responses on loopback, with at most 45 seconds per episode and 20 minutes overall. It stops on a failed or missing episode. Run it from the exact release candidate and retain its summary with the local release evidence. This verifies actual Codex hook integration with synthetic responses.
