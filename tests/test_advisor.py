@@ -1772,3 +1772,30 @@ def test_proportional_qa_stops_after_one_check(monkeypatch, capsys, tmp_path):
     repeat = run()
     assert repeat["advice_fields"]["stop_reason"] == "unchanged_review_scope"
     assert repeat["advice_fields"]["suggested_checks"] == [] and repeat["live_requests"] == 0
+
+
+def test_status_recovers_bom_and_reports_corrupt_session_offline(tmp_path, monkeypatch, capsys):
+    path = tmp_path / "private-session.json"
+    monkeypatch.setattr(sys, "argv", ["advisor", "--status", "--session-file", str(path)])
+    path.write_text('{"task_id":"fixture","round":0}', encoding="utf-8-sig")
+    before = path.read_bytes()
+    assert ask_expert.main() == 0
+    assert json.loads(capsys.readouterr().out)["session_exists"]
+    assert path.read_bytes() == before
+
+    path.write_text('{"private-field":', encoding="utf-8")
+    assert ask_expert.main() == 1
+    failure = json.loads(capsys.readouterr().out)
+    assert failure["bug_report"]["failure"] == "JSONDecodeError"
+    assert failure["bug_report"]["line"] == 1
+    assert "private" not in json.dumps(failure)
+    assert "--status" in failure["recovery"]
+    assert path.read_text() == '{"private-field":'
+
+    monkeypatch.setattr(sys, "argv", ["advisor", "--question", "Resume?", "--session-file", str(path)])
+    assert ask_expert.main() == 1
+    failed_call = json.loads(capsys.readouterr().out)
+    assert failed_call["bug_report"] == failure["bug_report"]
+    assert failed_call["attempts"] == [] and failed_call["live_requests"] == 0
+    assert "private" not in json.dumps(failed_call)
+    assert path.read_text() == '{"private-field":'

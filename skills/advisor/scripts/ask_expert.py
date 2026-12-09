@@ -691,16 +691,30 @@ def compact_packet(text: str) -> str:
     return "\n".join(compacted)
 
 
+class SessionReadError(RuntimeError):
+    def report(self):
+        cause = self.__cause__
+        report = {"component": "session reader", "version": SKILL_VERSION,
+                  "failure": type(cause).__name__, "command": "--status --session-file SESSION",
+                  "expected": "Read the saved session and reconcile its receipts."}
+        if isinstance(cause, json.JSONDecodeError):
+            report.update(line=cause.lineno, column=cause.colno)
+        return {"status": "unavailable", "error": str(self), "bug_report": report,
+                "attempts": [], "live_requests": 0,
+                "recovery": "Preserve the session and journal. Check the file or restore a verified copy. "
+                            "Run --status on the same session before retrying a consultation."}
+
+
 def load_session(path: Path | None, max_rounds: int) -> dict:
     if path is None or not path.is_file():
         return {"task_id": None, "round": 0, "max_rounds": max_rounds, "total_input_tokens": 0,
                 "total_output_tokens": 0, "unknown_usage_rounds": 0, "last_verdict": ""}
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
         if not isinstance(data, dict):
             raise ValueError("Session state must be a JSON object.")
     except (OSError, ValueError) as exc:
-        raise RuntimeError(f"Unable to read advisor session file {path}: {exc}") from exc
+        raise SessionReadError("Unable to read the saved advisor session.") from exc
     session = {
         "task_id": data.get("task_id"),
         "round": int(data.get("round", 0)),
@@ -2581,6 +2595,9 @@ def main() -> int:
     if args.status:
         try:
             view = inspect_session(args, load_session(args.session_file, DEFAULT_MAX_ROUNDS))
+        except SessionReadError as exc:
+            print(json.dumps(exc.report()))
+            return 1
         except (OSError, ValueError, RuntimeError) as exc:
             print(json.dumps({"status": "unavailable", "error": str(exc)}))
             return 1
@@ -2623,6 +2640,8 @@ def main() -> int:
             result = run_consultation(args, packet)
     except PacketBudgetError as exc:
         result = {"status": "packet_too_large", "error": str(exc), "attempts": []}
+    except SessionReadError as exc:
+        result = exc.report()
     except (RuntimeError, ValueError, OSError, subprocess.TimeoutExpired) as exc:
         result = {"status": "unavailable", "error": str(exc)}
     result.setdefault("routing", args.route)
