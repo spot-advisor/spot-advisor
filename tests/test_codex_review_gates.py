@@ -335,3 +335,39 @@ def test_graph_manifest_also_binds_unlisted_git_changes(tmp_path):
     after, _ = snapshot(str(tmp_path), "manifest.json")
     assert before.split("-manifest:")[0] == after.split("-manifest:")[0]
     assert before != after
+
+def test_installed_counsel_qa_evidence_survives_bookkeeping(tmp_path):
+    import hashlib
+    work = tmp_path / "work"
+    work.mkdir()
+    subprocess.run(["git", "init", "-q", str(work)], check=True)
+    artifact = work / "cli.txt"
+    artifact.write_text("dump")
+    subprocess.run(["git", "-C", str(work), "add", "."], check=True)
+    subprocess.run(["git", "-C", str(work), "-c", "user.name=fixture", "-c", "user.email=f@example.invalid",
+                    "commit", "-qm", "fixture"], check=True)
+    folder = tmp_path / "codex"
+    caller = ADAPTER.parents[1] / "skills/advisor/scripts/ask_expert.py"
+    subprocess.run([sys.executable, str(ADAPTER / "install.py"), "--codex-home", str(folder),
+                    "--advisor", str(caller), "--routing", "counsel"], check=True)
+    gate = folder / "hooks/spot_advisor/review_gate.py"
+    context = event(gate, "UserPromptSubmit", cwd=work)
+    key = re.search(r"review ([0-9a-f]{32}) plan", context["notice"])[1]
+    def qa(*args):
+        return json.loads(consult(gate, key, "qa", "--criterion", "Works", *args).stdout)
+    revision = qa("--preview")["revision"]
+    missing = qa()
+    assert missing["status"] == "local_review" and missing["live_requests"] == 0
+    log = tmp_path / "check.jsonl"
+    log.write_text(json.dumps(dict(criterion="check", revision=revision, status="fail", observation="exit 1")))
+    manifest = tmp_path / "bindings.json"
+    manifest.write_text(json.dumps(dict(criteria={"check": dict(kind="objective", text="Works",
+                                ref=dict(source="log", first=1, last=1))},
+                         evidence_sources={"log": dict(path=log.name, revision=revision,
+                                                      sha256=hashlib.sha256(log.read_bytes()).hexdigest())})))
+    event(gate, "PreToolUse", command="Get-Content cli.txt", cwd=work)
+    assert qa("--preview")["revision"] == revision
+    failed = qa("--criteria-file", str(manifest))
+    assert failed["disposition"] == "rework" and failed["live_requests"] == 0
+    artifact.write_text("changed")
+    assert qa("--criteria-file", str(manifest))["disposition"] == "gather_evidence"

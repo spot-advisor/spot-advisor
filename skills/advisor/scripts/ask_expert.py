@@ -165,12 +165,26 @@ def qa_evidence(state_path, task):
         if record.get("kind") != "objective":
             raise ValueError("Classify each criterion as objective or subjective.")
         try:
-            observation, = scoped_evidence(state_path, task, [record.get("ref")])
+            ref = record.get("ref")
+            if isinstance(ref, str):
+                ref = {"source": ref}
+            if not isinstance(ref, dict) or not isinstance(ref.get("source"), str):
+                raise ValueError(f"Set criteria.{key}.ref.source to the registered check log ID.")
+            source = ref["source"]
+            sources = task.get("evidence_sources", {})
+            entry = sources.get(source) if isinstance(sources, dict) else None
+            if not isinstance(entry, dict):
+                raise ValueError(f"Register evidence_sources.{source} with revision, path and sha256.")
+            if entry.get("revision") != task["revision"]:
+                raise ValueError(f"Rerun the check for revision {task['revision']} and register that exact revision.")
+            ref = {"first": 1, "last": ref.get("first", 1), **ref}
+            observation, = scoped_evidence(state_path, task, [ref])
             check = json.loads(observation["observed"])
             if (not isinstance(check, dict) or check.get("criterion") != key
                     or check.get("revision") != task["revision"] or check.get("status") not in ("pass", "fail")
                     or not isinstance(check.get("observation"), str) or not check["observation"].strip()):
-                raise ValueError("The check record does not cover this criterion and revision.")
+                raise ValueError(f"The referenced JSON line must contain criterion={key}, revision={task['revision']}, "
+                                 "status=pass or fail, and a nonempty observation.")
         except (OSError, ValueError) as exc:
             missing.append({"id": key, "criterion": record["text"], "check": str(exc)})
             continue
@@ -1935,7 +1949,7 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
                               getattr(args, "model_pin", None))
     args.model = args.route["requested_model"]
     if mode == "counsel":
-        if args.effort and args.effort != args.route["reasoning_effort"]:
+        if args.route["kind_source"] != "default" and args.effort and args.effort != args.route["reasoning_effort"]:
             raise ValueError("The requested effort conflicts with the selected decision tier.")
         args.effort = args.route["reasoning_effort"]
     requested_review_limit = getattr(args, "review_limit", None)
@@ -1973,6 +1987,7 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
     if mode == "counsel":
         if args.route["kind_source"] == "default" and task and not (args.preview and args.state_file is None):
             return {"status": "classification_required", "choices": sorted({*DECISION_TIERS, *COUNSEL_KINDS}),
+                    "routing": {**args.route, "tier": "unclassified", "requested_model": None, "reasoning_effort": None},
                     "attempts": [], "live_requests": 0, **summary}
         requested = getattr(args, "strict_total_tokens", None)
         stored = session.get("strict_total_tokens")
@@ -2177,6 +2192,8 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
         result["audio"] = audio
     result.update(packet_chars=len(packet), consultation_id=consultation.consultation_id,
                   attempts=consultation.calls)
+    if mode == "counsel":
+        result["live_requests"] = sum(call["dispatch_possible"] for call in consultation.calls)
     if consultation.calls:
         result["usage_normalized"] = consultation.calls[-1]["usage"]
         result.setdefault("model", consultation.calls[-1].get("model"))

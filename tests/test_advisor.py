@@ -1693,3 +1693,38 @@ def test_counsel_state_classifies_model_pin_before_dispatch(monkeypatch, capsys,
     result = json.loads(capsys.readouterr().out)
     assert result["status"] == "preview" and result["routing"]["error"] is None
     assert (result["routing"]["requested_model"], result["routing"]["reasoning_effort"]) == ("gpt-6.2-sol", "medium")
+
+def test_v3_concurrent_and_recovered_receipt(monkeypatch, tmp_path, capsys):
+    state, session = tmp_path / "task.json", tmp_path / "session.json"
+    state.write_text(json.dumps(dict(task_id="lock", revision="r", phase="plan", goal="Choose approach",
+                                    constraints=[], acceptance=["Explain choice"], evidence=[])))
+    argv = ["--protocol", "v3", "--transport", "codex", "--decision-kind", "planning", "--state-file",
+            str(state), "--session-file", str(session), "--question", "Which approach?"]
+    monkeypatch.setattr(sys, "argv", ["advisor", *argv])
+    count = 0
+
+    def provider(args, messages):
+        nonlocal count
+        count += 1
+        concurrent = subprocess.run([sys.executable, "-B", str(CALLER), *argv], capture_output=True,
+                                    text=True, timeout=10)
+        assert concurrent.returncode == 1 and "using this session" in json.loads(concurrent.stdout)["error"]
+        return {"model": args.model, "request_id": "one", "advice": json.dumps(
+                dict(decision="ADVISE", answer="Retain the alias.",
+                     graph=dict(nodes=["Scripts", "Alias"], edges=[[0, "supports", 1]]))),
+                "usage": {"input_tokens": 12, "output_tokens": 3}}
+
+    monkeypatch.setattr(ask_expert, "consult_codex", provider)
+    assert ask_expert.main() == 0
+    original = json.loads(capsys.readouterr().out)
+    saved = json.loads(session.read_text())
+    # Replay the durable checkpoint after provider completion but before usage settlement.
+    saved.update(pending=original["attempts"][0]["attempt_id"], unknown_usage_rounds=1,
+                 total_input_tokens=0, total_output_tokens=0)
+    session.write_text(json.dumps(saved))
+    ask_expert.main()
+    assert json.loads(capsys.readouterr().out)["status"] == "recovered_receipt"
+    assert ask_expert.main() == 0
+    replay = json.loads(capsys.readouterr().out)
+    assert replay["consultation_id"] == original["consultation_id"] and replay["live_requests"] == 0
+    assert replay["cumulative_tokens"] == {"input_tokens": 12, "output_tokens": 3} and count == 1
