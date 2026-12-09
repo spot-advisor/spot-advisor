@@ -339,7 +339,9 @@ def handle(data):
                        "--decision-kind release or high_impact_irreversible on the first review. For a bounded "
                        "diagnostic use --decision-kind single_check. Run the installed command with your own "
                        "arguments: " + example(task, "plan") + "Repeat with qa against the finished result. "
-                       "Use --criterion for a distinct user requirement. Answer material clarification locally.")
+                       "Use --criterion for a distinct user requirement. Answer material clarification locally. "
+                       "Base the choice on the graph. Only ACCEPT closes final QA. After REWORK or invalid "
+                       "advice, address the finding and review again within the same budget.")
             return context
         row = con.execute("SELECT * FROM tasks WHERE id=?", (task,)).fetchone()
         if not profile:
@@ -577,7 +579,7 @@ def review_packet(args, task_dir, spec=None):
             content = {k: reply[k] for k in ("advice", "advice_fields") if k in reply and reply.get("status") == "ok"}
             return {**content, **{k: reply[k] for k in ("status", "consultation_id", "request_id",
                                              "task_id", "model", "review_round", "max_rounds", "remaining_rounds",
-                                             "budget_reason", "original_attempt_id", "reused", "routing", "critical_disposition") if k in reply},
+                                             "budget_reason", "error", "original_attempt_id", "reused", "routing", "critical_disposition") if k in reply},
                     "revision": revision, "disposition": disposition, "advisor_exit": result.returncode}
         next_limit = None
         try:

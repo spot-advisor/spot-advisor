@@ -37,7 +37,7 @@ def install(home, advisor, review_profile=None, routing=None, model=None, critic
     root = home / "hooks" / "spot_advisor"
     settings_path = root / "settings.json"
     settings = json.loads(settings_path.read_bytes()) if settings_path.exists() else {}
-    if not settings_path.exists() and all(v is None for v in (routing, model, critical_model, review_profile)):
+    if not settings_path.exists() and routing is None and not (model or critical_model or review_profile == "legacy"):
         routing = "counsel"
     if routing == "counsel":
         if model or critical_model or review_profile == "legacy":
@@ -52,6 +52,8 @@ def install(home, advisor, review_profile=None, routing=None, model=None, critic
         settings["review_profile"] = None if review_profile == "legacy" else review_profile
     if routing is not None:
         settings["routing"] = routing
+    if settings.get("routing") == "counsel" and (model or critical_model or review_profile == "legacy"):
+        raise ValueError("Select --routing fixed when pinning a model or switching to legacy reviews.")
     if model is not None:
         settings["model"] = model
     if critical_model is not None:
@@ -115,4 +117,4 @@ if __name__ == "__main__":
     args = parser.parse_args()
     print(install(args.codex_home.resolve(), args.advisor, args.review_profile, args.routing,
                   args.model, args.critical_model))
-    print("Review the installed script and trust its two registrations in Codex /hooks.")
+    print("Review the installed script and trust its Spot Advisor registrations in Codex /hooks.")

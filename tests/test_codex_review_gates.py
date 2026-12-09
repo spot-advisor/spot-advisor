@@ -72,7 +72,7 @@ def event(script, kind, tool="Bash", command="", turn="1", continued=False, cwd=
     if "hookSpecificOutput" in output:
         assert set(output) == {"hookSpecificOutput"}
         context = output["hookSpecificOutput"]
-        assert kind == context["hookEventName"] == "PreToolUse"
+        assert kind == context["hookEventName"] and kind in ("PreToolUse", "UserPromptSubmit")
         assert set(context) == {"hookEventName", "additionalContext"}
         assert isinstance(context["additionalContext"], str)
         return {"notice": context["additionalContext"]}
@@ -169,7 +169,7 @@ print(json.dumps(dict(status='ok', disposition='reviewed', task_id='other' if ev
 """, encoding="utf-8")
     folder = tmp_path / "profile home"
     subprocess.run([sys.executable, str(ADAPTER / "install.py"), "--codex-home", str(folder),
-                    "--advisor", str(advisor), "--review-profile", "deep"], check=True)
+                    "--advisor", str(advisor), "--review-profile", "deep", "--routing", "fixed"], check=True)
     assert json.loads((folder / "hooks/spot_advisor/settings.json").read_text())["review_profile"] == "deep"
     script = folder / "hooks/spot_advisor/review_gate.py"
     missing = subprocess.run([sys.executable, str(script), "context"], capture_output=True, text=True)
@@ -264,3 +264,28 @@ def test_unavailable_review_state_is_advisory(home, kind):
     home.with_name("settings.json").write_text("{}", encoding="utf-8")
     home.with_name("tasks.sqlite3").mkdir()
     assert event(home, kind) == {"systemMessage": "Spot Advisor could not check local review state."}
+
+def test_counsel_turn_context_preview_and_migration(tmp_path):
+    folder = tmp_path / "home"
+    source = ADAPTER.parents[1] / "skills/advisor/scripts/ask_expert.py"
+    install = [sys.executable, str(ADAPTER / "install.py"), "--codex-home", str(folder), "--advisor", str(source)]
+    subprocess.run([*install, "--routing", "fixed", "--review-profile", "deep",
+                    "--model", "gpt-6.1-terra", "--critical-model", "gpt-6.1-terra"], check=True)
+    gate = folder / "hooks/spot_advisor/review_gate.py"
+    old_context = event(gate, "PreToolUse", command=f"python '{gate.as_posix()}' context", turn="old")
+    old_task = re.search(r"[0-9a-f]{32}", old_context["notice"])[0]
+    subprocess.run([*install, "--routing", "counsel"], check=True)
+    subprocess.run(install, check=True)
+    migrated = json.loads(gate.with_name("settings.json").read_text())
+    assert "model" not in migrated and "critical_model" not in migrated
+    assert migrated["previous_settings"]["model"] == "gpt-6.1-terra"
+    preview = json.loads(consult(gate, old_task, "plan", "--preview").stdout)
+    assert preview["routing"]["requested_model"] == "gpt-6.1-terra"
+    context = event(gate, "UserPromptSubmit", turn="new", cwd=ADAPTER)
+    key = re.search(r"review ([0-9a-f]{32}) plan", context["notice"])[1]
+    plan = json.loads(consult(gate, key, "plan", "--criterion", "preserve scripts", "--preview").stdout)
+    assert "preserve scripts" in plan["packet"]
+    assert "Return a checkable next action" not in plan["packet"]
+    assert plan["routing"]["reasoning_effort"] == "low" and plan["live_requests"] == 0
+    qa = json.loads(consult(gate, key, "qa", "--preview", "--decision-kind", "release").stdout)
+    assert qa["routing"]["reasoning_effort"] == "high" and "git:" in qa["revision"]

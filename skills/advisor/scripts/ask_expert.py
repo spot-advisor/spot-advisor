@@ -73,7 +73,7 @@ deliverable with every user criterion; distinguish subjective judgment from obse
 missing objective check. If a missing fact could change your decision, ask the executor a specific question and
 explain what depends on it. Otherwise state your assumption and give a lean. Return only a compact JSON object:
 {"decision":"ADVISE|ACCEPT|REWORK|NEEDS_EVIDENCE","answer":"brief answer","graph":{"nodes":["label", "..."],
-"edges":[[0,"relationship",1]]}}. Use 2-8 distinct, useful nodes and labelled directed edges connecting them.
+"edges":[[0,"relationship",1]]}}. Use 2-8 distinct, useful nodes and labelled directed edges. Each endpoint is a zero-based integer index. Independent branches are allowed.
 Use ACCEPT for an affirmative plan or acceptance decision, REWORK for a material deficiency, NEEDS_EVIDENCE
 for clarification. The graph must express the reasoning, tradeoff or route behind the answer."""
 
@@ -99,7 +99,7 @@ def parse_counsel(advice, phase):
             and all(isinstance(n, str) and n.strip() for n in nodes) and len(set(nodes)) == len(nodes)
             and isinstance(edges, list) and 1 <= len(edges) <= 16):
         return None
-    neighbors = [set() for _ in nodes]
+    referenced = set()
     for edge in edges:
         if not isinstance(edge, list) or len(edge) != 3:
             return None
@@ -107,15 +107,8 @@ def parse_counsel(advice, phase):
         if not (type(start) is int and type(end) is int and 0 <= start < len(nodes)
                 and 0 <= end < len(nodes) and start != end and isinstance(label, str) and label.strip()):
             return None
-        neighbors[start].add(end)
-        neighbors[end].add(start)
-    visited, pending = set(), [0]
-    while pending:
-        node = pending.pop()
-        if node not in visited:
-            visited.add(node)
-            pending.extend(neighbors[node] - visited)
-    if len(visited) != len(nodes):
+        referenced.update((start, end))
+    if len(referenced) != len(nodes):
         return None
     return {"decision": decision, "verdict": decision + ": " + answer, "answer": answer,
             "graph": {"nodes": nodes, "edges": edges}}
@@ -185,8 +178,8 @@ def select_route(mode, cli_kind=None, state_kind=None, model=None):
     policy = {}
     if mode == "counsel":
         effort = "high" if kind in CRITICAL_DECISIONS else "medium" if kind in BOUNDED_KINDS else "low"
-        policy = {"response_version": 3, "reasoning_effort": effort}
-    return {**policy, "policy_version": ROUTING_VERSION, "mode": mode, "decision_kind": kind, "kind_source": source,
+        policy = {"policy_version": SKILL_VERSION, "response_version": 3, "reasoning_effort": effort}
+    return {"policy_version": ROUTING_VERSION, **policy, "mode": mode, "decision_kind": kind, "kind_source": source,
             "tier": tier, "reason": reason, "override_source": override, "override_model": pin,
             "requested_model": selected, "error": error}
 
@@ -904,6 +897,12 @@ class Consultation:
                     if self.args.route["decision_kind"] == "acceptance":
                         phase = "qa"
                     fields = parse_counsel(receipt["advice"], phase)
+                    if fields:
+                        receipt["advice"] = fields["answer"]
+                    else:
+                        receipt["error"] = ("Invalid v3 decision graph: use the requested decision, a short answer, "
+                                            "and labelled edges between zero-based node indexes. QA needs ACCEPT, "
+                                            "REWORK or NEEDS_EVIDENCE.")
                 else:
                     fields = parse_v2_advice(receipt["advice"])
                 if fields is not None and self.handoff is not None:
@@ -1852,7 +1851,7 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
         args.material_key = digest(identity)
         args.strict_packet_cache = args.extended_evidence or mode == "counsel"
         args.evidence_key = digest([args.material_key,
-                                    args.prebuilt_packet if args.strict_packet_cache else packet])
+                                    args.prebuilt_packet if args.extended_evidence and mode != "counsel" else packet])
         cache = session["consultations"]
         cached = (cache.get(args.evidence_key) if args.strict_packet_cache
                   else cache.get(args.evidence_key) or cache.get(args.material_key))
@@ -1920,6 +1919,10 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
                 )
         if mode == "counsel":
             instruction = COUNSEL_INSTRUCTION + "\nDecision kind: " + args.route["decision_kind"]
+            if task["phase"].lower() == "qa" or args.route["decision_kind"] == "acceptance":
+                instruction += " Final QA: select ACCEPT, REWORK or NEEDS_EVIDENCE."
+            elif critical:
+                instruction += " Return ACCEPT only if the consequential decision is supported."
         if args.preview:
             return {"status": "preview", "packet": packet, "packet_chars": len(packet),
                     "attachments": {"images": images, "audio": audio},

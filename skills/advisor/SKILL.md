@@ -31,7 +31,7 @@ Example state for an independent planning judgment:
 python /path/to/advisor/scripts/ask_expert.py --protocol v3 --decision-kind planning --state-file state.json --session-file session.json --question "How would you design this and why?"
 ```
 
-Each graph edge is `[source_node_index, relationship, destination_node_index]`. For QA, set phase to `qa`, update the revision and results, and use `--decision-kind acceptance` (or the appropriate critical kind). Two searches that leave the same gap can warrant a bounded consultation. See the [search example](examples/search-decision.md).
+Each graph edge is `[source_node_index, relationship, destination_node_index]`. For QA, set phase to `qa`, update the revision and results, and use `--decision-kind acceptance` (or the appropriate critical kind). If local evidence resolves the decision, continue locally. If two searches leave the same material gap, consult before a third. Name any need for current or authoritative evidence. See the [search example](examples/search-decision.md).
 
 ## Compatibility and advanced use
 

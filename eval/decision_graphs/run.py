@@ -10,7 +10,6 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from codex_server import CodexServer, cli_command
 
-ROOT = Path(__file__).resolve().parents[2]
 CASES = {c["name"]: c for c in json.loads(Path(__file__).with_name("cases.json").read_text())}
 
 
@@ -72,8 +71,8 @@ name = "Local Luna provider"
 base_url = {json.dumps(args.base)}
 wire_api = "responses"
 supports_websockets = false
-request_max_retries = 0
-stream_max_retries = 0
+request_max_retries = 2
+stream_max_retries = 2
 ''')
     env = {**os.environ, "CODEX_HOME": str(home), "EXPERTS_BASE_URL": args.base, "PYTHONUTF8": "1"}
     if args.adapter:
