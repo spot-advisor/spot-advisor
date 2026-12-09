@@ -1,5 +1,13 @@
 # Spot Advisor roadmap
 
+## Spot Advisor 2.3
+
+The next goal is [scoped consultations and task-specific acceptance](docs/spot-advisor-2.3-handoff.md).
+
+**Acceptance goal.** Luna Max independently decides when to consult Frontier, continues locally when it can verify the result, and completes and verifies the work after consultation. Track this in the [autonomous consultation acceptance task](docs/spot-advisor-2.3-handoff.md#autonomous-consultation-acceptance).
+
+**Research goal.** Apply the Research Project Documentation skill to test whether the 2.3 trigger rule improves Luna's autonomous consultation timing over the prior rule. Preserve the run record and carry the methods and measured results into the [2.3 arXiv working draft](paper/study23.tex). See the [study record](docs/spot-advisor-2.3-trigger-study.md) for the comparison and evidence.
+
 ## Spot Advisor 2.2 research and planning
 
 The [2.1 pilot](docs/spot-advisor-2.1-roadmap.md) established that the consultation and evaluation workflows can run. The question for 2.2 is when a developer gets a better outcome by asking for one checkable next step.

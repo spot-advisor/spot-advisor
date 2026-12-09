@@ -7,6 +7,8 @@ import json
 import random
 import re
 import shutil
+import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -32,7 +34,7 @@ CLEAR = """
 
 
 def page_with_css(html: str, css: str) -> str:
-    if len(css) > 2400 or re.search(r"[<>]|@|\\|\burl\s*\(", css, re.IGNORECASE):
+    if len(css) > 2400 or re.search(r"<|@|\\|\burl\s*\(", css, re.IGNORECASE):
         raise ValueError("Expected bounded local CSS.")
     return html.replace("</style>", f"\n{css}\n</style>", 1) if css else html
 
@@ -48,6 +50,34 @@ def ask(session: DirectSession, prompt: str, model: str, effort: str, deadline: 
                    for part in item.get("content", []) if part.get("type") == "output_text").strip()
 
 
+def scoped_advice(folder: Path, screenshot: Path) -> dict:
+    (folder / "request.txt").write_text(GOAL + "\n", encoding="utf-8")
+    dump(folder / "state.json", {
+        "task_id": "mobile-trial-hierarchy", "revision": "starting",
+        "goal": GOAL, "phase": "decision", "constraints": [],
+        "acceptance": ["Trial remains functional"], "evidence": [],
+        "intent_sources": {"request": "request.txt"},
+    })
+    dump(folder / "handoff.json", {
+        "revision": "starting", "phase": "decision",
+        "quotes": [{"source": "request", "first": 1, "last": 1}],
+        "checks": ["Browser baseline passed trial click, button visibility, and overflow checks."],
+        "evidence": ["Screenshot is the checked starting page at 390 by 844."],
+        "image_sha256": [hashlib.sha256(screenshot.read_bytes()).hexdigest()],
+    })
+    response = subprocess.run([
+        sys.executable, "-B", str(ROOT / "skills/advisor/scripts/ask_expert.py"),
+        "--transport", "codex", "--model", ASTRA,
+        "--state-file", str(folder / "state.json"), "--session-file", str(folder / "session.json"),
+        "--handoff-file", str(folder / "handoff.json"), "--image", str(screenshot),
+        "--image-detail", "low",
+        "--question", "What single change, if any, makes the trial action the clearest next step?",
+    ], capture_output=True, text=True, encoding="utf-8", timeout=100)
+    payload = json.loads(response.stdout)
+    dump(folder / "advisor-result.json", payload)
+    return payload
+
+
 def run_arm(folder: Path, arm: str, html: str, screenshot: Path) -> dict:
     folder.mkdir()
     start = time.monotonic()
@@ -55,6 +85,16 @@ def run_arm(folder: Path, arm: str, html: str, screenshot: Path) -> dict:
     session = DirectSession(folder / "attempts.jsonl")
     model, effort = (ASTRA, "medium") if arm == "astra_only" else (LUNA, "max")
     advice, patch, error = None, "", None
+    scoped = {}
+    if arm == "luna_scoped_advice":
+        try:
+            scoped = scoped_advice(folder, screenshot)
+            if scoped["status"] == "ok":
+                advice = scoped["advice"]
+            else:
+                error = scoped.get("error", scoped["status"])
+        except (OSError, ValueError, KeyError, subprocess.TimeoutExpired) as exc:
+            error = str(exc)
     if arm in {"luna_image_advice", "luna_text_advice"}:
         try:
             advice = ask(session, ADVISOR, ASTRA, "medium", deadline,
@@ -78,7 +118,7 @@ def run_arm(folder: Path, arm: str, html: str, screenshot: Path) -> dict:
         error = "; ".join(filter(None, (error, str(exc))))
         final = html
     _, grade = render(folder, final)
-    attempts = session.attempts
+    attempts = [*scoped.get("attempts", []), *session.attempts]
     prices = [estimate(row) for row in attempts]
     usage = [row["usage"] for row in attempts]
     complete = bool(usage) and all(row and row.get("input_tokens") is not None
@@ -94,7 +134,9 @@ def run_arm(folder: Path, arm: str, html: str, screenshot: Path) -> dict:
     }
     result = {"arm": arm, "error": error, "advice_received": bool(advice), "changed": html != final,
               "wall_seconds": round(time.monotonic() - start, 3), "functional_pass": all(grade["checks"].values()),
-              "requests_observed": len(attempts), "usage": {**totals, **counts}, **grade}
+              "requests_observed": len(attempts),
+              "frontier_requests": sum(a["requested_model"] == ASTRA and a.get("dispatch_possible", True)
+                                       for a in attempts), "usage": {**totals, **counts}, **grade}
     dump(folder / "result.json", result)
     return result
 
@@ -137,6 +179,22 @@ def pilot(output: Path) -> None:
         (blinded / f"panel-{panel}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def scoped_comparison(output: Path) -> None:
+    output.mkdir(parents=True, exist_ok=False)
+    starting = output / "starting"
+    starting.mkdir()
+    screenshot, baseline = render(starting, PAGE)
+    if not all(baseline["checks"].values()):
+        raise ValueError("Starting page failed functional checks.")
+    dump(starting / "checks.json", baseline)
+    results = []
+    for arm in ("luna_only", "luna_image_advice", "luna_scoped_advice"):
+        result = run_arm(output / arm, arm, PAGE, screenshot)
+        print(f"{arm}: functional_pass={result['functional_pass']}, error={result['error']}", flush=True)
+        results.append(result)
+    dump(output / "comparison.json", results)
+
+
 def image_control(output: Path, pilot_run: Path) -> None:
     """Try Luna with the same screenshot in an exploratory follow-up."""
     original = (pilot_run / "manifest.json").read_bytes()
@@ -164,11 +222,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--image-control-for", type=Path, help="Run a supplementary Luna-with-image arm.")
+    parser.add_argument("--scoped-comparison", action="store_true")
     args = parser.parse_args()
     output = args.output.resolve()
     if ROOT / "eval/runs" not in output.parents:
         parser.error("Use a new directory under eval/runs.")
-    if args.image_control_for:
+    if args.scoped_comparison:
+        scoped_comparison(output)
+    elif args.image_control_for:
         image_control(output, args.image_control_for)
     else:
         pilot(output)

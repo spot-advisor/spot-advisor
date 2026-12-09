@@ -30,6 +30,8 @@ LUNA = "gpt-6-luna"
 ASTRA = "gpt-6.2-astra"
 ARMS = {"spot_advisor": (LUNA, "max"), "astra_only": (ASTRA, "medium")}
 STUDY_ARMS = {**ARMS, "luna_only": (LUNA, "max"), "spot_advisor_22": (LUNA, "max")}
+SCOPED_ARM = "spot_advisor_23"
+SCOPED_BROWSER_ARMS = {**STUDY_ARMS, SCOPED_ARM: (LUNA, "max")}
 DECISION_TOOL = {
     "name": "ask_at_checkpoint",
     "description": "Request one advisory decision after a verified local failure.",
@@ -164,6 +166,22 @@ class TaskExecution:
             "--trigger", reason, "--timeout-seconds", str(max(1, self.remaining(55) - 1)),
             "--question", question,
         ]
+        if self.arm == "spot_advisor_23":
+            source = self.folder / "user-intent.txt"
+            source.write_text("\n".join([self.task.goal, *self.task.constraints]), encoding="utf-8")
+            state["intent_sources"] = {"request": source.name}
+            dump(state_path, state)
+            handoff = self.folder / f"handoff-{number}.json"
+            dump(handoff, {
+                "revision": revision, "phase": "decision",
+                "quotes": [{"source": "request", "first": 1, "last": 1}] + [
+                    {"source": "request", "first": line, "last": line}
+                    for line in range(2, min(6, len(self.task.constraints) + 2))
+                ],
+                "checks": [self.last_check_output[-260:]],
+                "evidence": [evidence[-700:]],
+            })
+            args.extend(["--handoff-file", str(handoff)])
         started = time.monotonic()
         result = {}
         try:
@@ -282,7 +300,7 @@ class TaskExecution:
         started = time.monotonic()
         event = {"tool": tool}
         try:
-            if tool == "ask_at_checkpoint" and self.arm == "spot_advisor_22":
+            if tool == "ask_at_checkpoint" and self.arm in {"spot_advisor_22", "spot_advisor_23"}:
                 return self.ask_at_checkpoint(arguments, event=event)
             if tool == "run_command" and self.task.browser is None:
                 command = arguments.get("command")
@@ -392,7 +410,7 @@ def run_arm(task: Task, arm: str, folder: Path, stage: str, seed: int, commit: s
     folder.mkdir(parents=True, exist_ok=False)
     work = prepare_inputs(folder, task)
     started = time.monotonic()
-    model, effort = STUDY_ARMS[arm]
+    model, effort = SCOPED_BROWSER_ARMS[arm]
     stamp = utc_now()
     error = None
     turn = {}
@@ -420,7 +438,7 @@ def run_arm(task: Task, arm: str, folder: Path, stage: str, seed: int, commit: s
                     "and provide the test command. Use the same command when retrying a test. "
                     "Leave the finished patch in the workspace."
                 )
-                if arm == "spot_advisor_22":
+                if arm in {"spot_advisor_22", "spot_advisor_23"}:
                     directions += (
                         " Consider advice only when an intended check actually ran, dependencies and fixtures "
                         "were ready, and two distinct next actions remain plausible. Run any cheap local probe "
@@ -435,7 +453,7 @@ def run_arm(task: Task, arm: str, folder: Path, stage: str, seed: int, commit: s
                     f"\nAcceptance: {task.acceptance}\n\nThe initial check reported:\n{initial}"
                 )
                 tools = [BROWSER_TOOL, TOOLS[1]] if task.browser else TOOLS
-                if arm == "spot_advisor_22":
+                if arm in {"spot_advisor_22", "spot_advisor_23"}:
                     tools = [*tools, DECISION_TOOL]
                 turn = executor.run(model, effort, prompt, tools, execution.handle, execution.remaining(task.timeout))
             except (TimeoutError, ExecutorError, subprocess.TimeoutExpired) as exc:
@@ -468,7 +486,7 @@ def run_arm(task: Task, arm: str, folder: Path, stage: str, seed: int, commit: s
         "stage": stage, "arm": arm, "seed": seed, "git_commit": commit, "source_sha256": code,
         "timestamp_utc": stamp, "subscription": subscription, "executor_model": model,
         "executor_effort": effort, "executor_usage": usage,
-        "advisor_model": ASTRA if arm in {"spot_advisor", "spot_advisor_22"} else None,
+        "advisor_model": ASTRA if arm in {"spot_advisor", "spot_advisor_22", "spot_advisor_23"} else None,
         "quota_before": quota_before, "quota_after": quota_after, "turn": turn, "reroutes": executor.reroutes,
         "executor_transport": "codex_subscription_responses", "executor_attempts": executor.attempts,
         "error": error, "wall_seconds": round(time.monotonic() - started, 3),
@@ -527,7 +545,12 @@ def main() -> int:
     parser.add_argument("--swe-source", type=Path, default=ROOT / "eval/runs/swe-bench-pro-source")
     parser.add_argument("--suite", choices=("swe", "diagnostic", "browser"),
                         help="Optional suite slice, for integration and local debugging.")
+    parser.add_argument("--scoped-browser-comparison", action="store_true",
+                        help="Compare Luna alone, 2.2 advice, and 2.3 scoped advice on browser tasks.")
     args = parser.parse_args()
+    if args.scoped_browser_comparison and args.suite != "browser":
+        parser.error("--scoped-browser-comparison requires --suite browser.")
+    active_arms = ("luna_only", "spot_advisor_22", "spot_advisor_23") if args.scoped_browser_comparison else ARMS
     if not 1 <= args.workers <= 4:
         parser.error("--workers must be between 1 and 4.")
     tasks = []
@@ -552,13 +575,13 @@ def main() -> int:
     rng = random.Random(args.seed)
     plan = []
     for task in tasks:
-        arms = list(ARMS)
+        arms = list(active_arms)
         rng.shuffle(arms)
         plan.append({"task_id": task.id, "suite": task.suite, "arms": arms, "image": task.image})
     manifest = {"stage": args.stage, "seed": args.seed, "source_sha256": code, "git_commit": commit,
                 "workers": args.workers, "swe_revision": SWE_REVISION,
                 "codex_cli": subprocess.check_output([*cli_command(), "--version"], text=True).strip(),
-                "settings": {arm: list(pair) for arm, pair in ARMS.items()}, "tasks": plan}
+                "settings": {arm: list(SCOPED_BROWSER_ARMS[arm]) for arm in active_arms}, "tasks": plan}
     listed = {task.id for task in tasks}
     exclusions = [e for task_id, e in FORMAL_EXCLUSIONS.items() if task_id in listed]
     if exclusions:

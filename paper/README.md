@@ -8,6 +8,12 @@ The 2.2 manuscript and replication data are in private review. The public reposi
 
 [Research protocol](../docs/research-protocol.md) · [Task assignments](../eval/study22-tasks.json) · [Evaluation guide](../eval/README.md)
 
+## Spot Advisor 2.3 consultation timing
+
+The [2.3 arXiv working draft source](study23.tex) records the autonomous trigger comparison, the audited pilot evidence and the remaining validation. The [study record](../docs/spot-advisor-2.3-trigger-study.md) identifies evidence files and decision criteria. This manuscript is a local working draft with no submission or identifier.
+
+Build from the repository root with `tectonic paper/study23.tex`.
+
 ## Original paired study
 
 The [arXiv working draft (PDF)](spot-advisor-preprint.pdf) covers the earlier two-workflow study shown in the project README. The [run manifest](../eval/results/2026-11-20/formal-collection/manifest.json), [sanitized receipts](../eval/results/2026-11-20/formal-collection/evidence.jsonl), and [reported metrics](../eval/results/2026-11-20/formal-collection/metrics.json) are available here.

@@ -41,8 +41,9 @@ CHECK = """
 from browser_driver import open_fixture, command, script, act
 import json
 open_fixture()
+width, height = globals().get("viewport", (390, 844))
 command("/goog/cdp/execute", {"cmd":"Emulation.setDeviceMetricsOverride",
-    "params":{"width":390, "height":844, "deviceScaleFactor":1, "mobile":True}})
+    "params":{"width":width, "height":height, "deviceScaleFactor":1, "mobile":width <= 600}})
 command("/refresh", {})
 checks = script('''const b = document.querySelector('#try');
 const r = b.getBoundingClientRect();
@@ -89,7 +90,7 @@ def probe_codex(output: Path, model: str, image: Path, expected: str, effort: st
             "elapsed_seconds": round(time.monotonic() - started, 3), "usage": attempt.get("usage")}
 
 
-def render(output: Path, html: str) -> tuple[Path, dict]:
+def render(output: Path, html: str, viewport: tuple[int, int] = (390, 844)) -> tuple[Path, dict]:
     fixture = output / "index.html"
     fixture.write_text(html, encoding="utf-8")
     with Sandbox(BROWSER_IMAGE) as browser:
@@ -97,10 +98,11 @@ def render(output: Path, html: str) -> tuple[Path, dict]:
         browser.copy(fixture, "/work/index.html")
         browser.copy(Path(__file__).with_name("browser_driver.py"), "/work/browser_driver.py")
         checked(browser.exec("chromedriver --port=9515 >/tmp/chromedriver.log 2>&1 &"))
-        data = json.loads(checked(browser.exec("python -B -", data=CHECK.encode(), timeout=45)))
-    image = output / "mobile.png"
+        check = f"viewport = {viewport!r}\n{CHECK}"
+        data = json.loads(checked(browser.exec("python -B -", data=check.encode(), timeout=45)))
+    image = output / ("mobile.png" if viewport == (390, 844) else "desktop.png")
     image.write_bytes(base64.b64decode(data.pop("image"), validate=True))
-    data.update({"viewport": [390, 844], "snapshot_sha256": hashlib.sha256(image.read_bytes()).hexdigest()})
+    data.update({"viewport": list(viewport), "snapshot_sha256": hashlib.sha256(image.read_bytes()).hexdigest()})
     return image, data
 
 
