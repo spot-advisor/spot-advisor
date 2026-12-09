@@ -1,4 +1,4 @@
 interface:
-  display_name: "Advisor"
-  short_description: "One-turn frontier advice for Codex CLI and Claude Code"
-  default_prompt: "Use $advisor when a search term, source, tool choice or failed check leaves materially different next actions. Ask one focused question, execute the recommended check, and finish locally when the evidence is sufficient."
+  display_name: "Spot Advisor"
+  short_description: "Independent judgment at material decisions and final acceptance"
+  default_prompt: "Use $advisor before choosing a consequential diagnosis or plan, and when judging the finished result against the user's goals."

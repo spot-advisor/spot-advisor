@@ -1,0 +1,27 @@
+{
+  "run_id": "decision-graphs-dd46bd5",
+  "preregistered_requests": "29323de0863ef33768d0ed8f22ea38004f9e7e3b",
+  "baseline": "f18990256c0dc3be698d5ff3438242a142e71fa0",
+  "candidate": "dd46bd5af42ac67ef5107d0e8bdf813f392959de",
+  "candidate_tree": "7114cb63017eee6f620846072b245c4f7b6f9c9e",
+  "method": "One unhinted Codex CLI task per isolated home, arm, requested Luna effort and fixture; synthetic inputs, real model calls via a local Responses gateway. The fixed arm mirrors the pre-migration deep profile and both Terra pins. The candidate installs the counsel adapter. Each arm uses its own trusted registrations.",
+  "replay": {
+    "requests": "eval/decision_graphs/cases.json",
+    "run": "python -B eval/decision_graphs/run.py CASE EFFORT --adapter ARM --source CHECKOUT_AT_ARM_REVISION --sandbox danger-full-access --out NEW_PRIVATE_DIR",
+    "audit": "python -B eval/decision_graphs/audit.py NEW_PRIVATE_DIR CASE",
+    "environment": "Windows PowerShell, Python 3, installed Codex CLI, reachable Luna/Sol/Astra routes at --base. Use disposable fixtures and clean output directories."
+  },
+  "checks": "All 214 local tests passed with Docker enabled. Static site built. Independent code reviewer returned READY on the candidate tree.",
+  "limits": [
+    "Single observation per cell. Fixture success is audited independently. Model and reasoning effort denote requested/receipted routing, not internal computation.",
+    "Prior exploratory trials encountered native model-route, sandbox, stream, graph and shell quoting issues. Earlier or superseded candidate runs were excluded from the scorecard. Fixed cutover used the same enriched rehearsal input as the final candidate.",
+    "The fixed arm also solved the fixtures. These observations measure consultation behavior, not general quality uplift. Prompt submission hooks require Codex host trust."
+  ],
+  "final_qa": {
+    "model": "gpt-6.2-astra",
+    "requested_effort": "high",
+    "request_id": "resp_0828f51e9096c206016b19a470b36087d08716f8c53934b469",
+    "verdict": "ACCEPT",
+    "scope": "Reviewed candidate product tree, staging/main PR delivery in both repositories, then explicit local migration with doctor and hook trust readback."
+  }
+}

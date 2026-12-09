@@ -4,10 +4,12 @@ import sys
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "eval"))
-import rule_experiment23 as experiment
-import trigger_pilot23 as pilot
-from report_rule_experiment23 import paired_outcomes
+from eval_imports import import_eval_module
+
+EVAL = Path(__file__).resolve().parents[1] / "eval"
+experiment = import_eval_module("rule_experiment23", EVAL)
+pilot = import_eval_module("trigger_pilot23", EVAL)
+paired_outcomes = import_eval_module("report_rule_experiment23", EVAL).paired_outcomes
 
 
 @pytest.mark.parametrize("first,expected_submissions", [
