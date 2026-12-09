@@ -5,8 +5,15 @@ import sys
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "eval"))
-import rule_experiment23 as experiment
-import trigger_pilot23 as pilot
+# The balanced25 test module also imports a top-level module named `run`.
+# Load these legacy eval modules against eval/run.py, then restore that cache.
+_preexisting_run = sys.modules.pop("run", None)
+try:
+    import rule_experiment23 as experiment
+    import trigger_pilot23 as pilot
+finally:
+    if _preexisting_run is not None:
+        sys.modules["run"] = _preexisting_run
 from report_rule_experiment23 import paired_outcomes
 
 
