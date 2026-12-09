@@ -372,4 +372,4 @@ def test_installed_counsel_qa_evidence_survives_bookkeeping(tmp_path):
     failed = qa("--criteria-file", str(manifest))
     assert failed["disposition"] == "rework" and failed["live_requests"] == 0
     artifact.write_text("changed")
-    assert qa("--criteria-file", str(manifest))["disposition"] == "gather_evidence"
+    assert qa("--criteria-file", str(manifest))["disposition"] == "continue_locally"

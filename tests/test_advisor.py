@@ -1527,7 +1527,7 @@ def test_counsel_followup_and_current_graph(monkeypatch, capsys, tmp_path, kind,
                         "--question", "What would you choose?"])
     assert ask_expert.main() == 0
     first = json.loads(capsys.readouterr().out)
-    assert first["disposition"] == "gather_evidence"
+    assert first["disposition"] == ("continue_locally" if kind == "acceptance" else "gather_evidence")
     assert ask_expert.main() == 0
     repeat = json.loads(capsys.readouterr().out)
     assert repeat["consultation_id"] == first["consultation_id"] and repeat["live_requests"] == 0
@@ -1628,7 +1628,7 @@ def test_v3_installed_task_budget_cache_and_context(monkeypatch, tmp_path, capsy
     task["revision"] = "r4"
     assert run("--decision-kind", "planning")["budget_reason"] == "critical_reserve"
     task["phase"] = "qa"
-    assert run("--decision-kind", "acceptance")["disposition"] == "gather_evidence"
+    assert run("--decision-kind", "acceptance")["disposition"] == "continue_locally"
     register_check(tmp_path, task, "fail")
     assert run("--decision-kind", "acceptance")["disposition"] == "rework"
     assert len(provider_packets) == 4
@@ -1734,3 +1734,41 @@ def test_v3_concurrent_and_recovered_receipt(monkeypatch, tmp_path, capsys):
     replay = json.loads(capsys.readouterr().out)
     assert replay["consultation_id"] == original["consultation_id"] and replay["live_requests"] == 0
     assert replay["cumulative_tokens"] == {"input_tokens": 12, "output_tokens": 3} and count == 1
+
+def test_proportional_qa_stops_after_one_check(monkeypatch, capsys, tmp_path):
+    state, session = tmp_path / "task.json", tmp_path / "session.json"
+    task = dict(task_id="sample", revision="r1", phase="qa", goal="Finish CLI work", constraints=[],
+                acceptance=["Old CLI works", "Color", "Spacing", "Label", "Padding"], evidence=[])
+    register_check(tmp_path, task)
+    task["criteria"]["compat"]["impact"] = 80
+    for text in task["acceptance"][1:]:
+        task["criteria"][text] = {"kind": "objective", "text": text, "impact": 5}
+    def run(kind="acceptance"):
+        state.write_text(json.dumps(task))
+        monkeypatch.setattr(sys, "argv", ["advisor", "--protocol", "v3", "--decision-kind", kind,
+                            "--state-file", str(state), "--session-file", str(session), "--question", "Finish?"])
+        ask_expert.main()
+        return json.loads(capsys.readouterr().out)
+    monkeypatch.setattr(ask_expert, "route_consultation", lambda *args: pytest.fail("unexpected paid review"))
+    for _ in range(2):
+        reply = run()
+        assert reply["advice_fields"]["decision"] == "ACCEPT_SCOPED" and reply["live_requests"] == 0
+        scope = reply["verification"]
+        assert scope["budget_checks"] == 1 and scope["selected"] == scope["verified"] == ["compat"]
+        assert scope["covered_weight"] == 80 and scope["total_weight"] == 100 and len(scope["remaining"]) == 4
+        assert reply["disposition"] == "continue_locally"
+    task["criteria"]["Color"]["required"] = True
+    required = run()
+    assert required["critical_disposition"] == "hold_critical" and required["disposition"] == "continue_locally"
+    assert required["advice_fields"]["unverified_required"] == ["Color"]
+    del task["criteria"]["Color"]["required"]
+    critical = run("release")
+    assert critical["critical_disposition"] == "hold_critical"
+    for item in task["criteria"].values():
+        item.pop("impact")
+    below = run()
+    assert below["advice_fields"]["decision"] == "NEEDS_EVIDENCE" and below["disposition"] == "continue_locally"
+    assert below["verification"]["covered_weight"] == 1 and not below["verification"]["target_met"]
+    repeat = run()
+    assert repeat["advice_fields"]["stop_reason"] == "unchanged_review_scope"
+    assert repeat["advice_fields"]["suggested_checks"] == [] and repeat["live_requests"] == 0

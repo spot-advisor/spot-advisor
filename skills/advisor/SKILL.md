@@ -33,11 +33,17 @@ python /path/to/advisor/scripts/ask_expert.py --protocol v3 --decision-kind plan
 
 Each graph edge is `[source_node_index, relationship, destination_node_index]`. For QA, set phase to `qa`, update the revision and results, and use `--decision-kind acceptance` (or the appropriate critical kind). If local evidence resolves the decision, continue locally. If two searches leave the same material gap, consult before a third. Name any need for current or authoritative evidence. See the [search example](examples/search-decision.md).
 
+### Stop verification when the evidence is sufficient
+
+Use the 20/80 rule for ordinary work. Reuse checks already performed. Rank distinct acceptance outcomes by impact, starting with the user’s main workflow, and spend at most one new representative check per five outcomes, rounded up. Stop as soon as grounded evidence covers 80% of the declared impact, or when that check budget runs out. Optional integer `impact` weights (1–100) express the caller’s estimate. With no weights, use equal weights and the caller’s listed order. This measures coverage of declared outcomes, not a success probability.
+
+Read `verification.verified`, `remaining` and `advice_fields.stop_reason`. `ACCEPT_SCOPED` closes the sampled review and lets ordinary work continue. If the sample falls short, report the gap and continue local work. An unchanged settled QA scope spends zero extra calls. A concrete failed check calls for a targeted correction. Use `required: true` only for explicit mandatory conditions. An unmet condition holds its dependent action while independent work proceeds. Full `ACCEPT` still requires evidence for every objective criterion and a judgment on each subjective one.
+
 ### Verify a v3 decision
 
 Select a trusted decision kind. An unclassified CLI request returns the available kinds locally. For a clarification, read `gap.missing`, `gap.affects` and `gap.question`. Relations are `requires` (source needs destination), `supports`, `opposes` and `if` (source applies if destination holds). Follow a branch with `graph_focus: {"receipt":"<consultation_id>","nodes":[1]}` in the next state. Keep the current constraints, corrections and material evidence. The caller resolves the prior connected branch locally. Use `--compact-graph` to permit a short standalone answer for a simple decision.
 
-For final QA keep every acceptance text and register a matching stable criterion ID in `criteria`. Record an objective check after running it. For example, if the compatibility test passes on revision `r1`, store one JSON line in its check log:
+For final QA keep every acceptance text. Register a stable ID in `criteria` for each available check or judgment. Unregistered outcomes remain visible in the uncovered scope. Record an objective check after running it. For example, if the compatibility test passes on revision `r1`, store one JSON line in its check log:
 
 ```json
 {"criterion":"compat","revision":"r1","status":"pass","observation":"Old dump command exited 0 and produced the expected rows."}

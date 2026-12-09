@@ -198,6 +198,69 @@ def qa_evidence(state_path, task):
     return results, None
 
 
+def bounded_verification(path, task, critical):
+    """Spend at most one new check per five criteria; reuse all already grounded outcomes."""
+    supplied = task.get("criteria", {})
+    if not isinstance(supplied, dict) or not all(isinstance(v, dict) for v in supplied.values()):
+        raise ValueError("criteria must map IDs to criterion records.")
+    bindings = dict(supplied)
+    by_text = {v.get("text"): k for k, v in bindings.items() if isinstance(v.get("text"), str)}
+    if len(by_text) != len(bindings) or set(by_text) - set(task["acceptance"]):
+        raise ValueError("Each registered criterion must name a distinct current acceptance text.")
+    for text in task["acceptance"]:
+        if text not in by_text:
+            key = "c-" + hashlib.sha256(text.encode()).hexdigest()[:12]
+            if key in bindings:
+                raise ValueError("Generated criterion ID conflicts with a registered ID.")
+            bindings[key] = {"text": text, "kind": "objective"}
+            by_text[text] = key
+    order = list(dict.fromkeys(by_text[text] for text in task["acceptance"]))
+    weights = {k: bindings[k].get("impact", 1) for k in order}
+    if any(type(w) is not int or not 1 <= w <= 100 for w in weights.values()):
+        raise ValueError("Criterion impact must be a whole number from 1 to 100.")
+    if any(type(v.get("required", False)) is not bool for v in bindings.values()):
+        raise ValueError("Set required to a boolean for an explicit mandatory check.")
+    required = [k for k in order if bindings[k].get("required")]
+    ranked = sorted(order, key=lambda k: (k not in required, -weights[k]))
+    budget = (len(order) + 4) // 5
+    selected = []
+    for key in ranked[:budget]:
+        selected.append(key)
+        if sum(weights[k] for k in selected) * 5 >= sum(weights.values()) * 4 and set(required) <= set(selected):
+            break
+    records, gap = qa_evidence(path, {**task, "acceptance": list(by_text), "criteria": bindings})
+    failed = (gap or {}).get("failed", [])
+    failed_ids = {v["id"] for v in failed}
+    passed = {k for k, v in records.items() if v["kind"] == "objective" and k not in failed_ids}
+    total = sum(weights.values())
+    covered = sum(weights[k] for k in passed)
+    needed = set(selected) - passed if covered * 5 < total * 4 else set()
+    needed.update((set(required) & set(selected)) - passed)
+    subjective = {k for k in needed if bindings[k]["kind"] == "subjective"}
+    pending = [k for k in order if k not in passed]
+    scope = {"budget_checks": budget, "total_criteria": len(order), "selected": selected,
+             "verified": [k for k in order if k in passed], "remaining": pending, "required": required,
+             "covered_weight": covered, "total_weight": total, "coverage_basis": "caller impact or unit weights",
+             "target_met": covered * 5 >= total * 4}
+    if failed:
+        return records, scope, {"decision": "REWORK", "failed": failed, "stop_reason": "observed_failure"}
+    if not pending:
+        return records, scope, None
+    # A judgment can resolve only the selected preferences. Other outcomes stay explicitly open.
+    if subjective and not (needed - subjective) and (not critical or set(pending) == subjective):
+        review = {k: records[k] for k in order if k in passed or k in subjective}
+        if set(required) <= review.keys():
+            return review, scope, None
+    unresolved_required = [k for k in required if k not in passed]
+    if scope["target_met"] and not unresolved_required and not critical:
+        return records, scope, {"decision": "ACCEPT_SCOPED", "stop_reason": "coverage_target_met",
+                                "criteria": {k: records[k] for k in order if k in passed}}
+    missing = {v["id"]: v for v in (gap or {}).get("missing", [])}
+    suggestions = [missing.get(k, {"id": k, "criterion": bindings[k]["text"]}) for k in selected if k in needed]
+    return records, scope, {"decision": "NEEDS_EVIDENCE", "stop_reason": "bounded_verification",
+                            "suggested_checks": suggestions, "unverified_required": unresolved_required}
+
+
 def graph_context(session, focus):
     """Resolve receipt-scoped nodes with their connected context for an independent model turn."""
     if not isinstance(focus, dict) or not isinstance(focus.get("nodes"), list) or not focus["nodes"]:
@@ -218,7 +281,7 @@ def graph_context(session, focus):
             "edges": [e for e in graph["edges"] if e[0] in selected]}
 
 
-COUNSEL_CONTRACT = "grounded-1"
+COUNSEL_CONTRACT = "grounded-2"
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -654,6 +717,7 @@ def load_session(path: Path | None, max_rounds: int) -> dict:
     if data.get("response_version") == 3:
         session["response_version"] = 3
         session["extensions"] = data.get("extensions", [])
+        session["last_local_review"] = data.get("last_local_review")
         session["strict_total_tokens"] = data.get("strict_total_tokens")
     return session
 
@@ -1015,6 +1079,19 @@ class Consultation:
                     if self.args.route["decision_kind"] == "acceptance":
                         phase = "qa"
                     fields = parse_counsel(receipt["advice"], phase, self.args.criteria, not self.args.compact_graph)
+                    if fields and fields["decision"] == "ACCEPT" and hasattr(self.args, "verification"):
+                        scope = dict(self.args.verification)
+                        reviewed = set(fields["criteria"])
+                        scope["verified"] = list(fields["criteria"])
+                        scope["remaining"] = [k for k in scope["remaining"] if k not in reviewed]
+                        scope["covered_weight"] += sum(self.args.task["criteria"][k].get("impact", 1)
+                                                       for k in reviewed if self.args.criteria[k]["kind"] == "subjective")
+                        scope["target_met"] = scope["covered_weight"] * 5 >= scope["total_weight"] * 4
+                        scope["stop_reason"] = "coverage_target_met" if scope["target_met"] else "verification_budget"
+                        fields["verification"] = scope
+                        if scope["remaining"]:
+                            fields["decision"] = "ACCEPT_SCOPED"
+                            fields["verdict"] = "ACCEPT_SCOPED: " + fields["answer"]
                     if fields:
                         receipt["advice"] = fields["answer"]
                     else:
@@ -1064,7 +1141,9 @@ class Consultation:
                             if json.loads(current) != self.handoff:
                                 latest = {}
                         if getattr(self.args, "review_profile", None):
-                            if getattr(self.args, "criteria", None) and qa_evidence(self.args.state_file, latest) != (self.args.criteria, None):
+                            if getattr(self.args, "criteria", None) and bounded_verification(
+                                    self.args.state_file, latest, self.args.route["decision_kind"] in CRITICAL_DECISIONS
+                            ) != (self.args.criteria, self.args.verification, None):
                                 latest = {}
                             if latest != self.args.task or (self.handoff is None and
                                     list(attachment_text(self.args)) != self.args.evidence_attachments):
@@ -2039,10 +2118,19 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
         qa = mode == "counsel" and (task["phase"].strip().lower() in ("qa", "acceptance", "delivery")
                                     or args.route["decision_kind"] == "acceptance")
         if qa:
-            args.criteria, gap = qa_evidence(args.state_file, task)
+            args.criteria, args.verification, gap = bounded_verification(args.state_file, task, critical)
             args.qa_preflight = gap or {"ready": True}
             if gap and not args.preview:
+                if gap["decision"] == "NEEDS_EVIDENCE":
+                    material = [task["revision"], args.verification, gap, critical]
+                    fingerprint = hashlib.sha256(json.dumps(material, sort_keys=True).encode()).hexdigest()
+                    if session.get("last_local_review") == fingerprint:
+                        gap = {**gap, "stop_reason": "unchanged_review_scope", "suggested_checks": []}
+                    else:
+                        session["last_local_review"] = fingerprint
+                        save_session(args.session_file, session)
                 return {"status": "local_review", "advice_fields": gap, "revision": task["revision"],
+                        "verification": args.verification,
                         "task_id": task["task_id"], "attempts": [], "live_requests": 0, **summary}
             if args.criteria:
                 # Provenance hashes always remain in the validated receipt. In compact mode the
@@ -2080,6 +2168,12 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
         cache = session["consultations"]
         cached = (cache.get(args.evidence_key) if args.strict_packet_cache
                   else cache.get(args.evidence_key) or cache.get(args.material_key))
+        if mode == "counsel" and qa and not cached and not args.preview:
+            settled = cache.get("qa:" + args.material_key)
+            if settled:
+                return {"status": "verification_stopped", "original_consultation_id": settled["consultation_id"],
+                        "verification": args.verification, "stop_reason": "unchanged_review_scope",
+                        "attempts": [], "live_requests": 0, **summary}
         if cached and not args.preview:
             if requested_review_limit is not None or requested_tokens is not None:
                 save_session(args.session_file, session)
@@ -2172,7 +2266,8 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
                 instruction += " Return ACCEPT only if the consequential decision is supported."
         if args.preview:
             return {"status": "preview", "packet": packet, "packet_chars": len(packet),
-                    **({"qa_preflight": args.qa_preflight} if hasattr(args, "qa_preflight") else {}),
+                    **({"qa_preflight": args.qa_preflight, "verification": args.verification}
+                       if hasattr(args, "qa_preflight") else {}),
                     "attachments": {"images": images, "audio": audio},
                     "packet_limit": getattr(args, "selected_packet_limit", effective_packet_limit(args, review_is_followup(args, session))),
                     "task_id": task["task_id"], "revision": task["revision"], **session_summary(session)}
@@ -2219,6 +2314,8 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
             result["contract"] = COUNSEL_CONTRACT
         cached["original_attempt_id"] = consultation.calls[-1]["attempt_id"]
         cache[args.evidence_key] = cached
+        if mode == "counsel" and qa:
+            cache["qa:" + args.material_key] = {"consultation_id": consultation.consultation_id}
         if (not args.strict_packet_cache and (result.get("status") != "ok" or
                 decision_label((result.get("advice_fields") or {}).get("verdict", "")) == "NEEDS_EVIDENCE")):
             cache[args.material_key] = cached
@@ -2295,10 +2392,17 @@ def main() -> int:
         decision = fields.get("decision") or decision_label(fields.get("verdict", ""))
         if result.get("status") == "preview":
             disposition = "preview"
-        elif args.routing == "counsel" and result.get("status") in ("ok", "local_review") and decision in ("REWORK", "NEEDS_EVIDENCE"):
+        elif result.get("status") in ("local_review", "verification_stopped") or decision == "ACCEPT_SCOPED":
+            disposition = "rework" if decision == "REWORK" else "continue_locally"
+            if args.route["decision_kind"] in CRITICAL_DECISIONS or fields.get("unverified_required"):
+                result["critical_disposition"] = "hold_critical"
+        elif args.routing == "counsel" and result.get("status") == "ok" and decision in ("REWORK", "NEEDS_EVIDENCE"):
             if args.route["decision_kind"] in CRITICAL_DECISIONS:
                 result["critical_disposition"] = "hold_critical"
             disposition = "gather_evidence" if decision == "NEEDS_EVIDENCE" else "rework"
+            if decision == "NEEDS_EVIDENCE" and hasattr(args, "verification"):
+                disposition = "continue_locally"
+                result["verification"] = args.verification
         elif args.route["decision_kind"] in CRITICAL_DECISIONS:
             approved = decision == "ACCEPT" or decision == "ACTION" and fields.get("action")
             disposition = "reviewed" if result.get("status") == "ok" and approved else "hold_critical"
@@ -2312,6 +2416,8 @@ def main() -> int:
     if result.get("status") == "preview":
         result.update(attempts=[], live_requests=0)
     print(json.dumps(result, ensure_ascii=False, indent=2))
+    if result.get("status") in ("local_review", "verification_stopped") and result.get("disposition") == "continue_locally":
+        return 0 if result.get("critical_disposition") != "hold_critical" else 1
     return 0 if result.get("status", "ok") in {"ok", "preview", "skipped"} else 1
 
 if __name__ == "__main__":

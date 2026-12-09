@@ -364,7 +364,7 @@ def handle(data):
                        "For a consequential task carry its critical kind into QA. Keep the original question on a "
                        "clarification and supply the new observations as evidence. Base the choice on the graph. "
                        "A reasoned no-go can settle the recommendation while the action remains held. "
-                       "Only ACCEPT closes final QA of the deliverable. After REWORK or invalid "
+                       "Full acceptance needs ACCEPT. For ordinary work, finish with the returned verification scope when the 20/80 budget stops. After REWORK or invalid "
                        "advice, address the finding and review again within the same budget.")
             return context
         row = con.execute("SELECT * FROM tasks WHERE id=?", (task,)).fetchone()
@@ -627,7 +627,7 @@ def review_packet(args, task_dir, spec=None):
                     return {"status": "stale", "disposition": "hold_critical" if critical else "rework", "revision": revision}
             if counsel and args.criteria_file and manifest.read_bytes() != manifest_bytes:
                 return {"status": "stale", "disposition": "hold_critical" if critical else "rework", "revision": revision}
-            if counsel and reply.get("status") == "local_review" and reply.get("disposition") in ("rework", "gather_evidence"):
+            if counsel and reply.get("status") in ("local_review", "verification_stopped"):
                 return {**reply, "revision": revision, "advisor_exit": result.returncode}
             if not result.returncode and reply.get("disposition") in ("reviewed", "gather_evidence", "rework"):
                 validate_receipt(reply, args.task, revision, task_dir, kind=args.decision_kind,
@@ -654,7 +654,7 @@ def review_packet(args, task_dir, spec=None):
             content = {k: reply[k] for k in ("advice", "advice_fields") if k in reply and reply.get("status") == "ok"}
             return {**content, **{k: reply[k] for k in ("status", "consultation_id", "request_id",
                                              "task_id", "model", "review_round", "max_rounds", "remaining_rounds",
-                                             "budget_reason", "error", "contract", "task_round", "task_limit", "live_requests", "original_attempt_id", "reused", "routing", "critical_disposition") if k in reply},
+                                             "budget_reason", "error", "verification", "contract", "task_round", "task_limit", "live_requests", "original_attempt_id", "reused", "routing", "critical_disposition") if k in reply},
                     "revision": revision, "disposition": disposition, "advisor_exit": result.returncode}
         next_limit = None
         try:
@@ -738,7 +738,7 @@ def validate_receipt(reply, task, revision, task_dir=None, *, kind=None, critica
         expected_effort = "high" if kind in CRITICAL else "medium" if kind in (
             "query_rewrite", "source_lookup", "single_check", "screenshot_check", "tool_choice") else "low"
         expected_model = "gpt-6.2-sol" if expected_effort == "medium" else "gpt-6.2-astra"
-        if reply.get("model") != expected_model or reply.get("contract") != "grounded-1":
+        if reply.get("model") != expected_model or reply.get("contract") != "grounded-2":
             raise ValueError("Missing validated v3 contract or incorrect advisor model.")
         attempts = [a for a in attempts if isinstance(a, dict) and a.get("reasoning_effort") == expected_effort]
     if kind in CRITICAL and not (counsel and fields.get("decision") in ("REWORK", "NEEDS_EVIDENCE")) and (reply.get("model") != (critical_model or "gpt-6.1-terra") or not (
