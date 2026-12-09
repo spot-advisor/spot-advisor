@@ -79,6 +79,8 @@ flowchart TB
 
 The skill does not inspect your repository on its own. Your coding agent selects the evidence, and you can preview the exact packet before sending it. The advisor answers from that packet without repository tools.
 
+Compact packets keep their 4,000-character first-round and 1,000-character follow-up defaults. For a review that needs the complete source text or patch, use `--extended-evidence` with a v2 state and preview that exact command first. It allows at most 16,000 characters for the whole packet, keeps source text and line endings intact, and rejects overflow before dispatch. Provider-specific request limits still apply.
+
 ## Try it offline
 
 Give Codex or Claude Code this task: “Run the Spot Advisor preview for the `False` override bug below. Return the packet and verify that it made no model calls.” With Git and Python installed, the agent can run the following. If the checkout already exists, run the last line from its root.

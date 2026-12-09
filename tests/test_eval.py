@@ -10,6 +10,7 @@ from types import SimpleNamespace
 from urllib.error import URLError
 
 import pytest
+from eval_imports import import_eval_module
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -63,8 +64,8 @@ def test_resume_at_a_complete_tool_batch_without_replaying_tools(monkeypatch):
 ])
 def test_direct_timeout_records_budget_in_sanitized_receipts(monkeypatch, tmp_path, budget, elapsed,
                                                             socket_timeout, deadline_reached):
-    import direct_session
-    from build_study22_paper import archived_receipts
+    direct_session = import_eval_module("direct_session", ROOT / "eval")
+    archived_receipts = import_eval_module("build_study22_paper", ROOT / "eval").archived_receipts
     from report import SCHEMA, clean
 
     session = direct_session.DirectSession.__new__(direct_session.DirectSession)
@@ -140,7 +141,7 @@ def test_formal_manifest_has_disjoint_pilot_and_stratified_holdout():
 
 
 def test_confirmed_browser_state_allows_reading_saved_record():
-    from run import browser_accepted
+    browser_accepted = import_eval_module("run", ROOT / "eval").browser_accepted
     from suites import browser_tasks
 
     task = browser_tasks(pilot=True)[0]
@@ -166,7 +167,7 @@ def test_sandbox_enforces_timeout_inside_container(monkeypatch):
 
 
 def test_repeated_check_triggers_even_if_output_changes(monkeypatch, tmp_path):
-    from run import TaskExecution
+    TaskExecution = import_eval_module("run", ROOT / "eval").TaskExecution
     from suites import pilot_diagnostics
 
     class Workspace:
