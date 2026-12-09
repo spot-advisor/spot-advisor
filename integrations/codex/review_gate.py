@@ -175,6 +175,23 @@ def git_snapshot(cwd):
         return None
 
 
+def counsel_qa_snapshot(cwd, manifest):
+    if not cwd:
+        raise ValueError("QA needs the workspace reported by the host.")
+    tree = git_snapshot(cwd)
+    if not manifest:
+        if not tree:
+            raise ValueError("Supply --qa-evidence with a workspace-relative artifact manifest for QA outside Git.")
+        return tree, None
+    artifacts, observations = manifest_snapshot(cwd, manifest)
+    if tree:
+        return tree + "-" + artifacts, observations
+    root = Path(cwd).resolve()
+    if any((directory / ".git").exists() for directory in (root, *root.parents)):
+        raise ValueError("The full Git snapshot is unavailable; retry before accepting final QA.")
+    return artifacts, observations
+
+
 def ordinary_snapshot(cwd, edits):
     return git_snapshot(cwd) or f"calls:{edits}"
 
@@ -528,13 +545,9 @@ def review_packet(args, task_dir, spec=None):
         state["constraints"] = args.constraint
         state["acceptance"] = args.criterion or [args.goal]
         if stage == "qa":
-            if args.qa_evidence:
-                snapshot, observations = manifest_snapshot(workspace, args.qa_evidence)
+            snapshot, observations = counsel_qa_snapshot(workspace, args.qa_evidence)
+            if observations:
                 state["evidence"].append("Declared artifact and verification: " + observations)
-            else:
-                snapshot = git_snapshot(workspace)
-            if not snapshot:
-                raise ValueError("Supply --qa-evidence with a workspace-relative artifact manifest for QA outside Git.")
             revision = state["revision"] = revision + "-" + snapshot
     advisor = config["advisor"]
     # Unique input per call so a concurrent preview cannot overwrite an in-flight review.
@@ -574,7 +587,7 @@ def review_packet(args, task_dir, spec=None):
                 return reply
             disposition = "hold_critical" if critical else "continue_locally"
             if counsel and stage == "qa":
-                current = manifest_snapshot(workspace, args.qa_evidence)[0] if args.qa_evidence else git_snapshot(workspace)
+                current, _ = counsel_qa_snapshot(workspace, args.qa_evidence)
                 if current != snapshot:
                     return {"status": "stale", "disposition": "hold_critical" if critical else "rework", "revision": revision}
             if not result.returncode and reply.get("disposition") in ("reviewed", "gather_evidence", "rework"):

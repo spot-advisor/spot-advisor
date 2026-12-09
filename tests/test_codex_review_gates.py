@@ -307,3 +307,20 @@ def test_counsel_turn_context_preview_and_migration(tmp_path):
     result = json.loads(subprocess.check_output(command, text=True))
     assert "tomorrow’s cutover" in result["packet"] and "Preserve existing data" in result["packet"]
     assert result["routing"]["reasoning_effort"] == "high" and result["live_requests"] == 0
+
+def test_graph_manifest_also_binds_unlisted_git_changes(tmp_path):
+    import runpy
+    snapshot = runpy.run_path(str(ADAPTER / "review_gate.py"))["counsel_qa_snapshot"]
+    (tmp_path / "target").write_text("reviewed")
+    (tmp_path / "manifest.json").write_text(json.dumps(dict(target="result", artifacts=["target"],
+                                                           verification=["observed"], caveats=[])))
+    standalone, _ = snapshot(str(tmp_path), "manifest.json")
+    assert standalone.startswith("manifest:")
+    subprocess.run(["git", "-C", str(tmp_path), "init", "-q"], check=True)
+    subprocess.run(["git", "-C", str(tmp_path), "add", "."], check=True)
+    subprocess.run(["git", "-C", str(tmp_path), "-c", "user.name=Fixture", "-c", "user.email=f@example.invalid",
+                    "commit", "-qm", "base"], check=True)
+    before, _ = snapshot(str(tmp_path), "manifest.json")
+    (tmp_path / "unlisted").write_text("a change the manifest omits")
+    after, _ = snapshot(str(tmp_path), "manifest.json")
+    assert before.startswith("git:") and before.endswith(standalone) and before != after
