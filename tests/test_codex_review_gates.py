@@ -299,7 +299,7 @@ def test_counsel_turn_context_preview_and_migration(tmp_path):
     assert qa["routing"]["decision_kind"] == "release" and qa["routing"]["reasoning_effort"] == "high"
 
     packet = tmp_path / "packet with spaces.json"
-    packet.write_text(json.dumps(dict(goal="Judge tomorrow’s cutover", evidence="One mismatch\\nNo reversal test",
+    packet.write_text(json.dumps(dict(goal="Judge tomorrow’s cutover", evidence="One mismatch\nNo reversal test",
                                       question="Would you proceed?", acceptance=["Preserve existing data"])),
                       encoding="utf-8-sig")
     command = [sys.executable, str(gate), "review", key, "plan", "--packet-file", str(packet),
@@ -325,7 +325,7 @@ def test_graph_manifest_also_binds_unlisted_git_changes(tmp_path):
     after, _ = snapshot(str(tmp_path), "manifest.json")
     assert before.startswith("git:") and before.endswith(standalone) and before != after
 
-    (tmp_path / ".gitignore").write_text("generated.log\\n")
+    (tmp_path / ".gitignore").write_text("generated.log\n")
     generated = tmp_path / "generated.log"
     generated.write_text("first result")
     (tmp_path / "manifest.json").write_text(json.dumps(dict(target="result", artifacts=["target", "generated.log"],
