@@ -114,3 +114,13 @@ python -B eval/balanced25/qa_soak.py --out eval/runs/advisory-hooks-soak
 ~~~
 
 Require a passing native smoke, 80 passing installed-hook episodes, 18 passing native Codex episodes, and exact fixture dispatch counts. Check `summary.json` and `events.jsonl` under the ignored output directory. The runner uses script-controlled responses on loopback, with at most 45 seconds per episode and 20 minutes overall. It stops on a failed or missing episode. Run it from the exact release candidate and retain its summary with the local release evidence. This verifies actual Codex hook integration with synthetic responses.
+
+### Gateway accounting and recovery
+
+Counsel reviews expose `original_attempt_id`, `usage_normalized`, `incremental_usage`, cumulative token counts and the number of rounds with unknown usage. A cache hit has zero incremental tokens. Use the original attempt ID to reconcile a gateway receipt in the current hook task:
+
+```sh
+python /path/to/review_gate.py reconcile TASK_ID --reconcile-attempt ATTEMPT_ID
+```
+
+The command uses the advisor recorded for that task and its existing session. Configure the trusted gateway ledger as described in the [Advisor skill](../../skills/advisor/SKILL.md#recover-a-v3-gateway-review-and-read-its-usage). A successful reconciliation sends zero model requests.
