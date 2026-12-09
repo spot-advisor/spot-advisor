@@ -57,9 +57,26 @@ Register the log using its actual SHA-256. These members extend the normal task 
 
 Use `fail` for a failed check. Preserve the test result that supports the observation. Source paths resolve beside the state file. For a checked artifact also supply its `artifact_path` and `artifact_sha256`. For a genuine preference, register `{"text":"…","kind":"subjective"}`; final acceptance includes the rationale for each ID. Missing or unsuccessful checks return `local_review` before generation. Update the check and repeat the same invocation. The Codex adapter accepts the same `criteria` and `evidence_sources` object via `--criteria-file`. Copy the exact QA `revision` from `--preview` into both the check log and its source registration. Inspect `qa_preflight` before dispatch. Keep receipts outside the snapshotted workspace.
 
+Critical QA reviews every subjective criterion together after all objective checks pass. Each criterion needs its own rationale for full acceptance.
+
 A v3 deep session shares five dispatches across all revisions (balanced uses three). The last slot is reserved for QA or a critical decision. After exhaustion use `--review-limit 10 --extension-reason "…"`, then 15 if necessary. Use one session per task. `--strict-total-tokens N` requires a Responses gateway with exact input metering and an advertised full output window including reasoning. Unavailable metering or insufficient headroom ends the request before model dispatch. Existing `--stop-after-tokens` observes cumulative usage after completed rounds.
 
 Direct skill calls require zero hooks. The optional Codex counsel integration uses one hook each for `UserPromptSubmit`, `PreToolUse` and `Stop`.
+
+### Recover a v3 gateway review and read its usage
+
+Read `usage_normalized` for the original attempt, `incremental_usage` for this invocation, and `cumulative_tokens` for the session. Replays report the original receipt and zero incremental tokens. When usage is incomplete, read `known_cumulative_tokens` and `unknown_usage_rounds`. Each generation-endpoint submission consumes one round, including a rejection.
+
+Gateway generation requests carry an `X-Spot-Advisor-Attempt-ID` header. A gateway that has verified a pre-generation rejection can echo that ID and return `X-Spot-Advisor-Generation: not_generated` on HTTP 429. The caller can then retry explicitly in the same session within its remaining budget. A bare 429 or a lost response leaves usage unknown.
+
+For later reconciliation, configure `SPOT_ADVISOR_ACCOUNTING_LEDGER` with the absolute path of a trusted, account-specific UTF-8 JSONL export written by the gateway operator. Use the original gateway base URL (without its trailing slash) and the echoed attempt ID. Supported records are:
+
+```jsonl
+{"attempt_id":"<attempt ID>","route":"https://gateway.example/v1","outcome":"not_generated"}
+{"attempt_id":"<another attempt ID>","route":"https://gateway.example/v1","outcome":"generated","usage":{"input_tokens":50,"output_tokens":20}}
+```
+
+Use only authoritative gateway records. Run `ask_expert.py --session-file SESSION --reconcile-attempt ID` with Python. The command returns `reconciled` after applying the missing usage once under the session lock. `reconciliation_required` gives the reason when proof is unavailable or conflicts. Confirmed generation settles accounting; a usable decision still requires a validated receipt. Older attempts without a recorded gateway route cannot use this export.
 
 ## Compatibility and advanced use
 
