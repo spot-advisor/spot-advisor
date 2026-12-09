@@ -2040,11 +2040,19 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
                                     or args.route["decision_kind"] == "acceptance")
         if qa:
             args.criteria, gap = qa_evidence(args.state_file, task)
+            args.qa_preflight = gap or {"ready": True}
             if gap and not args.preview:
                 return {"status": "local_review", "advice_fields": gap, "revision": task["revision"],
                         "task_id": task["task_id"], "attempts": [], "live_requests": 0, **summary}
             if args.criteria:
-                context["acceptance"] = [json.dumps({key: val}, ensure_ascii=False) for key, val in args.criteria.items()]
+                # Provenance hashes always remain in the validated receipt. In compact mode the
+                # judge needs the requirement, observed result and source locator for its decision.
+                visible = args.criteria
+                if args.compact_graph:
+                    visible = {key: {k: v for k, v in record.items() if k != "sha256"}
+                               for key, record in args.criteria.items()}
+                context["acceptance"] = [json.dumps({key: val}, ensure_ascii=False, separators=(",", ":"))
+                                         for key, val in visible.items()]
         if mode == "counsel" and "graph_focus" in task:
             focus = graph_context(session, task["graph_focus"])
             context["evidence"] = [*task["evidence"], "Prior decision context: " + json.dumps(focus, ensure_ascii=False)]
@@ -2164,6 +2172,7 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
                 instruction += " Return ACCEPT only if the consequential decision is supported."
         if args.preview:
             return {"status": "preview", "packet": packet, "packet_chars": len(packet),
+                    **({"qa_preflight": args.qa_preflight} if hasattr(args, "qa_preflight") else {}),
                     "attachments": {"images": images, "audio": audio},
                     "packet_limit": getattr(args, "selected_packet_limit", effective_packet_limit(args, review_is_followup(args, session))),
                     "task_id": task["task_id"], "revision": task["revision"], **session_summary(session)}

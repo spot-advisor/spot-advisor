@@ -1633,6 +1633,12 @@ def test_v3_installed_task_budget_cache_and_context(monkeypatch, tmp_path, capsy
     assert run("--decision-kind", "acceptance")["disposition"] == "rework"
     assert len(provider_packets) == 4
     register_check(tmp_path, task)
+    full = run("--decision-kind", "acceptance", "--preview")
+    compact = run("--decision-kind", "acceptance", "--preview", "--compact-graph")
+    assert compact["qa_preflight"] == {"ready": True}
+    assert compact["packet_chars"] < full["packet_chars"]
+    for material in ("compat", "Old CLI works", "Checked old CLI output", "test:1-1", "Keep old scripts"):
+        assert material in compact["packet"]
     qa = run("--decision-kind", "acceptance")
     assert qa["advice_fields"]["criteria"]["compat"]["source"] == "test:1-1"
     assert qa["task_round"] == 5 and qa["remaining_rounds"] == 0

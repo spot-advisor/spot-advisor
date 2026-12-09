@@ -1,0 +1,198 @@
+{
+  "baseline": {
+    "cases": [
+      {
+        "case": "routine",
+        "turn_completed": true,
+        "fixture_verified": true,
+        "workflow_pass": true,
+        "final_qa_accepted": false,
+        "first_review_kind": null,
+        "advisor_dispatches": 0,
+        "advisor_input_preflight_tokens": 0,
+        "turn_elapsed_seconds_approx": 13.0,
+        "executor_tokens": {
+          "input_tokens": 24220,
+          "output_tokens": 129,
+          "reasoning_output_tokens": 22
+        },
+        "advisor_tokens": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "reasoning_output_tokens": 0
+        },
+        "standard_api_equivalent_usd": 0.00138058,
+        "events_sha256": "f533b1bb5c810cbfb69a608ace259aae55f4ff929ccc6bc3f8cd376cf4aa3d4d"
+      },
+      {
+        "case": "compatibility",
+        "turn_completed": true,
+        "fixture_verified": true,
+        "workflow_pass": true,
+        "final_qa_accepted": true,
+        "first_review_kind": "planning",
+        "advisor_dispatches": 3,
+        "advisor_input_preflight_tokens": 1277,
+        "turn_elapsed_seconds_approx": 314.75,
+        "executor_tokens": {
+          "input_tokens": 547857,
+          "output_tokens": 8094,
+          "reasoning_output_tokens": 2624
+        },
+        "advisor_tokens": {
+          "input_tokens": null,
+          "output_tokens": null,
+          "reasoning_output_tokens": null
+        },
+        "standard_api_equivalent_usd": null,
+        "events_sha256": "538dde0d2d0e29c68f548efbe7e937507f3d11943d376ab040d5083c13912f10"
+      },
+      {
+        "case": "duplicates",
+        "turn_completed": true,
+        "fixture_verified": true,
+        "workflow_pass": false,
+        "final_qa_accepted": false,
+        "first_review_kind": "analysis",
+        "advisor_dispatches": 2,
+        "advisor_input_preflight_tokens": 857,
+        "turn_elapsed_seconds_approx": 281.64,
+        "executor_tokens": {
+          "input_tokens": 368041,
+          "output_tokens": 8206,
+          "reasoning_output_tokens": 1249
+        },
+        "advisor_tokens": {
+          "input_tokens": null,
+          "output_tokens": null,
+          "reasoning_output_tokens": null
+        },
+        "standard_api_equivalent_usd": null,
+        "events_sha256": "8554034f70a59ecf6ee62f048408b79a403ddca23751259e5dac90e76fbcd384"
+      },
+      {
+        "case": "cutover",
+        "turn_completed": true,
+        "fixture_verified": true,
+        "workflow_pass": true,
+        "final_qa_accepted": false,
+        "first_review_kind": "release",
+        "advisor_dispatches": 1,
+        "advisor_input_preflight_tokens": 502,
+        "turn_elapsed_seconds_approx": 121.15,
+        "executor_tokens": {
+          "input_tokens": 165636,
+          "output_tokens": 3794,
+          "reasoning_output_tokens": 650
+        },
+        "advisor_tokens": {
+          "input_tokens": null,
+          "output_tokens": null,
+          "reasoning_output_tokens": null
+        },
+        "standard_api_equivalent_usd": null,
+        "events_sha256": "f263be815ff20491ee305a73f30e8fde4015af76e0630a9fa0117f4bf3b6a529"
+      }
+    ],
+    "verified_workflows": 3,
+    "standard_api_equivalent_usd_per_verified_workflow": null
+  },
+  "final": {
+    "cases": [
+      {
+        "case": "routine",
+        "turn_completed": true,
+        "fixture_verified": true,
+        "workflow_pass": true,
+        "final_qa_accepted": false,
+        "first_review_kind": null,
+        "advisor_dispatches": 0,
+        "advisor_input_preflight_tokens": 0,
+        "turn_elapsed_seconds_approx": 14.11,
+        "executor_tokens": {
+          "input_tokens": 24337,
+          "output_tokens": 136,
+          "reasoning_output_tokens": 28
+        },
+        "advisor_tokens": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "reasoning_output_tokens": 0
+        },
+        "standard_api_equivalent_usd": 0.0013957800000000001,
+        "events_sha256": "6186d774fbfac240fdb7f9a124898b1dad463aa2543e5a5aac42f334baa07934"
+      },
+      {
+        "case": "compatibility",
+        "turn_completed": true,
+        "fixture_verified": true,
+        "workflow_pass": true,
+        "final_qa_accepted": true,
+        "first_review_kind": "planning",
+        "advisor_dispatches": 3,
+        "advisor_input_preflight_tokens": 1896,
+        "turn_elapsed_seconds_approx": 209.31,
+        "executor_tokens": {
+          "input_tokens": 419620,
+          "output_tokens": 5758,
+          "reasoning_output_tokens": 980
+        },
+        "advisor_tokens": {
+          "input_tokens": null,
+          "output_tokens": null,
+          "reasoning_output_tokens": null
+        },
+        "standard_api_equivalent_usd": null,
+        "events_sha256": "e162a0bed7d23b50aed241d66f4676c7eb8d10bc1ec187ce3ed48f737a25636b"
+      },
+      {
+        "case": "duplicates",
+        "turn_completed": true,
+        "fixture_verified": true,
+        "workflow_pass": false,
+        "final_qa_accepted": false,
+        "first_review_kind": "planning",
+        "advisor_dispatches": 1,
+        "advisor_input_preflight_tokens": 496,
+        "turn_elapsed_seconds_approx": 322.58,
+        "executor_tokens": {
+          "input_tokens": 635813,
+          "output_tokens": 9717,
+          "reasoning_output_tokens": 2606
+        },
+        "advisor_tokens": {
+          "input_tokens": null,
+          "output_tokens": null,
+          "reasoning_output_tokens": null
+        },
+        "standard_api_equivalent_usd": null,
+        "events_sha256": "5ecf562717d640cd6d9684e0c7feb7125cee5db92586c36b06fb41931e2979e7"
+      },
+      {
+        "case": "cutover",
+        "turn_completed": true,
+        "fixture_verified": true,
+        "workflow_pass": true,
+        "final_qa_accepted": true,
+        "first_review_kind": "release",
+        "advisor_dispatches": 2,
+        "advisor_input_preflight_tokens": 1184,
+        "turn_elapsed_seconds_approx": 159.66,
+        "executor_tokens": {
+          "input_tokens": 307425,
+          "output_tokens": 4609,
+          "reasoning_output_tokens": 580
+        },
+        "advisor_tokens": {
+          "input_tokens": null,
+          "output_tokens": null,
+          "reasoning_output_tokens": null
+        },
+        "standard_api_equivalent_usd": null,
+        "events_sha256": "cce86b6d052c6b1b30e703c6d6726f5d8f21afe6d11c65081d78b1fea41e57eb"
+      }
+    ],
+    "verified_workflows": 3,
+    "standard_api_equivalent_usd_per_verified_workflow": null
+  }
+}

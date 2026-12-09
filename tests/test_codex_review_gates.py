@@ -355,7 +355,9 @@ def test_installed_counsel_qa_evidence_survives_bookkeeping(tmp_path):
     key = re.search(r"review ([0-9a-f]{32}) plan", context["notice"])[1]
     def qa(*args):
         return json.loads(consult(gate, key, "qa", "--criterion", "Works", *args).stdout)
-    revision = qa("--preview")["revision"]
+    preview = qa("--preview")
+    assert preview["qa_preflight"]["decision"] == "NEEDS_EVIDENCE"
+    revision = preview["revision"]
     missing = qa()
     assert missing["status"] == "local_review" and missing["live_requests"] == 0
     log = tmp_path / "check.jsonl"
