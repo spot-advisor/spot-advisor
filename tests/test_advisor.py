@@ -1508,22 +1508,30 @@ def test_counsel_followup_and_current_graph(monkeypatch, capsys, tmp_path, kind,
     task = dict(task_id="cli", revision="r1", goal="Choose an export interface",
                 phase="qa" if kind == "acceptance" else "plan", constraints=["Keep users' scripts"],
                 acceptance=["Old clients continue working"], evidence=["Current command is dump"])
+    if kind == "acceptance":
+        register_check(tmp_path, task)
     state.write_text(json.dumps(task))
     calls = []
     def consult(args, messages):
         calls.append(messages)
         assert (args.model, args.effort) == (model, effort)
-        graph = {"nodes": ["Existing scripts", "Retain alias"], "edges": [[0, "favor", 1]]}
+        graph = {"nodes": ["Existing scripts", "Retain alias"], "edges": [[0, "supports", 1]]}
         decision = "NEEDS_EVIDENCE" if len(calls) == 1 else "ACCEPT"
         answer = "Which clients invoke dump?" if len(calls) == 1 else "Keep the alias."
-        return {"model": model, "advice": json.dumps(dict(graph=graph, decision=decision, answer=answer))}
+        return {"model": model, "advice": json.dumps(dict(graph=graph, decision=decision, answer=answer,
+                gap={"missing": "client usage", "affects": "alias", "question": "Which clients invoke dump?"},
+                criteria={"compat": "Existing clients pass the check."}))}
     monkeypatch.setattr(ask_expert, "consult_codex", consult)
     monkeypatch.setattr(sys, "argv", ["advisor", "--protocol", "v3", "--transport", "codex",
                         "--state-file", str(state), "--session-file", str(session), "--decision-kind", kind,
                         "--question", "What would you choose?"])
     assert ask_expert.main() == 0
     first = json.loads(capsys.readouterr().out)
-    assert first["disposition"] == "gather_evidence"
+    assert first["disposition"] == ("continue_locally" if kind == "acceptance" else "gather_evidence")
+    assert ask_expert.main() == 0
+    repeat = json.loads(capsys.readouterr().out)
+    assert repeat["consultation_id"] == first["consultation_id"] and repeat["live_requests"] == 0
+    assert len(calls) == 1
     if kind == "release":
         assert first["critical_disposition"] == "hold_critical"
     task["evidence"].append("Three deployed scripts invoke dump.")
@@ -1533,19 +1541,152 @@ def test_counsel_followup_and_current_graph(monkeypatch, capsys, tmp_path, kind,
     second = json.loads(capsys.readouterr().out)
     assert "Three deployed scripts" in calls[-1][-1]["content"]
     assert second["review_round"] == 2 and second["disposition"] == "reviewed"
-    assert second["advice_fields"]["graph"]["edges"] == [[0, "favor", 1]]
+    assert second["advice_fields"]["graph"]["edges"] == [[0, "supports", 1]]
     assert second["attempts"][0]["reasoning_effort"] == effort
 
 
 def test_counsel_accepts_instinct_and_rejects_malformed_graph_or_empty_qa():
     judgment = {"decision": "ADVISE", "answer": "I'd retain the alias.",
-                "graph": {"nodes": ["Scripts", "Alias"], "edges": [[0, "favor", 1]]}}
+                "graph": {"nodes": ["Scripts", "Alias"], "edges": [[0, "supports", 1]]}}
     assert ask_expert.parse_counsel(json.dumps(judgment), "plan")["answer"] == judgment["answer"]
     assert ask_expert.parse_counsel(json.dumps(judgment), "qa") is None
     for edges in ([], [[0, "bad", 4]], [[0, "", 1]], [[True, "bad", 0]]):
         judgment["graph"]["edges"] = edges
         assert ask_expert.parse_counsel(json.dumps(judgment), "plan") is None
     assert ask_expert.parse_counsel("ACCEPT", "qa") is None
+
+def register_check(directory, task, outcome="pass"):
+    import hashlib
+    log = directory / "check.jsonl"
+    result = dict(criterion="compat", revision=task["revision"], status=outcome, observation="Checked old CLI output")
+    log.write_text(json.dumps(result), encoding="utf-8")
+    task["criteria"] = {"compat": dict(text=task["acceptance"][0], kind="objective",
+                                       ref=dict(source="test", first=1, last=1))}
+    task["evidence_sources"] = {"test": dict(revision=task["revision"], path=log.name,
+                                             sha256=hashlib.sha256(log.read_bytes()).hexdigest())}
+
+
+def test_grounded_evidence(tmp_path):
+    task = dict(acceptance=["Old CLI works"], revision="r1")
+    path = tmp_path / "state.json"
+    assert ask_expert.qa_evidence(path, task)[1]["decision"] == "NEEDS_EVIDENCE"
+    register_check(tmp_path, task, "fail")
+    assert ask_expert.qa_evidence(path, task)[1]["decision"] == "REWORK"
+    register_check(tmp_path, task)
+    assert ask_expert.qa_evidence(path, task)[1] is None
+    (tmp_path / "check.jsonl").write_text("changed")
+    assert ask_expert.qa_evidence(path, task)[1]["decision"] == "NEEDS_EVIDENCE"
+
+
+def test_typed_dependency_and_gap():
+    graph = {"nodes": ["run", "ship"], "edges": [[0, "requires", 1], [1, "requires", 0]]}
+    assert not ask_expert.valid_graph(graph)
+    graph["edges"][1][1] = "supports"
+    assert ask_expert.valid_graph(graph)
+    graph["edges"].append(graph["edges"][0])
+    assert not ask_expert.valid_graph(graph)
+    vague = json.dumps({"decision": "NEEDS_EVIDENCE", "answer": "More."})
+    assert ask_expert.parse_counsel(vague, "qa", graph_required=False) is None
+
+def test_v3_installed_task_budget_cache_and_context(monkeypatch, tmp_path, capsys):
+    state, session = tmp_path / "task.json", tmp_path / "session.json"
+    task = dict(task_id="quality", revision="r1", goal="Preserve the CLI", phase="plan",
+                constraints=["Keep old scripts"], acceptance=["Old CLI works"], evidence=["dump exists"])
+    for name in ("CODEX_ADVISOR_MODEL", "NORTHSTAR_ADVISOR_MODEL"):
+        monkeypatch.delenv(name, raising=False)
+    provider_packets = []
+
+    def provider(args, messages):
+        provider_packets.append(messages[-1]["content"])
+        answer = {"decision": "ACCEPT", "answer": "Keep the alias.", "criteria": {"compat": "Verified output."},
+                  "graph": {"nodes": ["Existing scripts", "Alias", "Docs", "Examples"],
+                            "edges": [[0, "supports", 1], [2, "requires", 3]]}}
+        return {"model": args.model, "advice": json.dumps(answer), "usage": {"input_tokens": 10, "output_tokens": 5}}
+
+    monkeypatch.setattr(ask_expert, "consult_codex", provider)
+
+    def run(*args):
+        state.write_text(json.dumps(task))
+        monkeypatch.setattr(sys, "argv", ["advisor", "--state-file", str(state), "--protocol", "v3",
+                            "--session-file", str(session), "--transport", "codex", "--question", "Proceed?", *args])
+        ask_expert.main()
+        return json.loads(capsys.readouterr().out)
+
+    assert run()["status"] == "classification_required"
+    first = run("--decision-kind", "planning")
+    assert first["status"] == "ok" and len(provider_packets) == 1
+    same = run("--decision-kind", "planning")
+    assert same["live_requests"] == 0 and same["consultation_id"] == first["consultation_id"]
+    task["graph_focus"] = {"receipt": first["consultation_id"], "nodes": [1]}
+    assert run("--decision-kind", "planning")["status"] == "ok"
+    assert "Existing scripts" in provider_packets[-1] and "Examples" not in provider_packets[-1]
+    assert "Keep old scripts" in provider_packets[-1]
+    del task["graph_focus"]
+    for revision in ("r2", "r3"):
+        task["revision"] = revision
+        assert run("--decision-kind", "planning")["status"] == "ok"
+    task["revision"] = "r4"
+    assert run("--decision-kind", "planning")["budget_reason"] == "critical_reserve"
+    task["phase"] = "qa"
+    assert run("--decision-kind", "acceptance")["disposition"] == "continue_locally"
+    register_check(tmp_path, task, "fail")
+    assert run("--decision-kind", "acceptance")["disposition"] == "rework"
+    assert len(provider_packets) == 4
+    register_check(tmp_path, task)
+    full = run("--decision-kind", "acceptance", "--preview")
+    compact = run("--decision-kind", "acceptance", "--preview", "--compact-graph")
+    assert compact["qa_preflight"] == {"ready": True}
+    assert compact["packet_chars"] < full["packet_chars"]
+    for material in ("compat", "Old CLI works", "Checked old CLI output", "test:1-1", "Keep old scripts"):
+        assert material in compact["packet"]
+    qa = run("--decision-kind", "acceptance")
+    assert qa["advice_fields"]["criteria"]["compat"]["source"] == "test:1-1"
+    assert qa["task_round"] == 5 and qa["remaining_rounds"] == 0
+    assert run("--decision-kind", "acceptance")["live_requests"] == 0
+    task["revision"] = "r5"
+    register_check(tmp_path, task)
+    assert run("--decision-kind", "acceptance")["status"] == "budget_exhausted"
+    assert run("--decision-kind", "acceptance", "--review-limit", "10")["status"] == "unavailable"
+    extended = run("--decision-kind", "acceptance", "--review-limit", "10", "--extension-reason", "Changed CLI")
+    assert extended["task_round"] == 6 and extended["extensions"][-1]["reason"] == "Changed CLI"
+
+
+def test_strict_window_reserves_full_reasoning_budget(monkeypatch):
+    args = SimpleNamespace(base_url="https://meter.invalid", effort="high", strict_remaining=209)
+    entry = {"max_output_tokens": 200, "supported_endpoints": ["responses"]}
+    messages = [{"role": "user", "content": "Inspect current revision"}]
+    sent = []
+    monkeypatch.setattr(ask_expert, "count_input_tokens", lambda *args: 10)
+    monkeypatch.setattr(ask_expert, "mark_dispatch", lambda args: sent.append(True))
+
+    def send(args, request):
+        payload = json.loads(request.data)
+        assert payload["max_output_tokens"] == 200 and payload["reasoning"]["effort"] == "high"
+        return {"status": "completed", "model": "advisor", "usage": {"input_tokens": 10, "output_tokens": 150},
+                "output": [{"type": "message", "content": [{"type": "output_text", "text": "Answer"}]}]}
+
+    monkeypatch.setattr(ask_expert, "read_provider", send)
+    with pytest.raises(ask_expert.GenerationError, match="reserve"):
+        ask_expert.strict_response(args, "advisor", messages, entry, None)
+    with pytest.raises(ask_expert.GenerationError, match="advertise"):
+        ask_expert.strict_response(args, "advisor", messages, {}, None)
+    assert not sent
+    args.strict_remaining += 1
+    assert ask_expert.strict_response(args, "advisor", messages, entry, None)["advice"] == "Answer"
+    assert len(sent) == 1
+
+
+def test_final_accept_needs_criterion_coverage_and_subjective_rationale():
+    subject = {"usability": {"kind": "subjective", "text": "Name is easy to remember"}}
+    reply = dict(decision="ACCEPT", answer="Keep the new name.")
+    def parse():
+        return ask_expert.parse_counsel(json.dumps(reply), "qa", subject, graph_required=False)
+    assert parse() is None
+    reply["criteria"] = {"usability": ""}
+    assert parse() is None
+    reply["criteria"] = {"usability": "The name uses the verb customers use in support requests."}
+    assert parse()["criteria"]["usability"]["kind"] == "subjective"
+
 
 def test_counsel_state_classifies_model_pin_before_dispatch(monkeypatch, capsys, tmp_path):
     state = tmp_path / "state.json"
@@ -1558,3 +1699,76 @@ def test_counsel_state_classifies_model_pin_before_dispatch(monkeypatch, capsys,
     result = json.loads(capsys.readouterr().out)
     assert result["status"] == "preview" and result["routing"]["error"] is None
     assert (result["routing"]["requested_model"], result["routing"]["reasoning_effort"]) == ("gpt-6.2-sol", "medium")
+
+def test_v3_concurrent_and_recovered_receipt(monkeypatch, tmp_path, capsys):
+    state, session = tmp_path / "task.json", tmp_path / "session.json"
+    state.write_text(json.dumps(dict(task_id="lock", revision="r", phase="plan", goal="Choose approach",
+                                    constraints=[], acceptance=["Explain choice"], evidence=[])))
+    argv = ["--protocol", "v3", "--transport", "codex", "--decision-kind", "planning", "--state-file",
+            str(state), "--session-file", str(session), "--question", "Which approach?"]
+    monkeypatch.setattr(sys, "argv", ["advisor", *argv])
+    count = 0
+
+    def provider(args, messages):
+        nonlocal count
+        count += 1
+        concurrent = subprocess.run([sys.executable, "-B", str(CALLER), *argv], capture_output=True,
+                                    text=True, timeout=10)
+        assert concurrent.returncode == 1 and "using this session" in json.loads(concurrent.stdout)["error"]
+        return {"model": args.model, "request_id": "one", "advice": json.dumps(
+                dict(decision="ADVISE", answer="Retain the alias.",
+                     graph=dict(nodes=["Scripts", "Alias"], edges=[[0, "supports", 1]]))),
+                "usage": {"input_tokens": 12, "output_tokens": 3}}
+
+    monkeypatch.setattr(ask_expert, "consult_codex", provider)
+    assert ask_expert.main() == 0
+    original = json.loads(capsys.readouterr().out)
+    saved = json.loads(session.read_text())
+    # Replay the durable checkpoint after provider completion but before usage settlement.
+    saved.update(pending=original["attempts"][0]["attempt_id"], unknown_usage_rounds=1,
+                 total_input_tokens=0, total_output_tokens=0)
+    session.write_text(json.dumps(saved))
+    ask_expert.main()
+    assert json.loads(capsys.readouterr().out)["status"] == "recovered_receipt"
+    assert ask_expert.main() == 0
+    replay = json.loads(capsys.readouterr().out)
+    assert replay["consultation_id"] == original["consultation_id"] and replay["live_requests"] == 0
+    assert replay["cumulative_tokens"] == {"input_tokens": 12, "output_tokens": 3} and count == 1
+
+def test_proportional_qa_stops_after_one_check(monkeypatch, capsys, tmp_path):
+    state, session = tmp_path / "task.json", tmp_path / "session.json"
+    task = dict(task_id="sample", revision="r1", phase="qa", goal="Finish CLI work", constraints=[],
+                acceptance=["Old CLI works", "Color", "Spacing", "Label", "Padding"], evidence=[])
+    register_check(tmp_path, task)
+    task["criteria"]["compat"]["impact"] = 80
+    for text in task["acceptance"][1:]:
+        task["criteria"][text] = {"kind": "objective", "text": text, "impact": 5}
+    def run(kind="acceptance"):
+        state.write_text(json.dumps(task))
+        monkeypatch.setattr(sys, "argv", ["advisor", "--protocol", "v3", "--decision-kind", kind,
+                            "--state-file", str(state), "--session-file", str(session), "--question", "Finish?"])
+        ask_expert.main()
+        return json.loads(capsys.readouterr().out)
+    monkeypatch.setattr(ask_expert, "route_consultation", lambda *args: pytest.fail("unexpected paid review"))
+    for _ in range(2):
+        reply = run()
+        assert reply["advice_fields"]["decision"] == "ACCEPT_SCOPED" and reply["live_requests"] == 0
+        scope = reply["verification"]
+        assert scope["budget_checks"] == 1 and scope["selected"] == scope["verified"] == ["compat"]
+        assert scope["covered_weight"] == 80 and scope["total_weight"] == 100 and len(scope["remaining"]) == 4
+        assert reply["disposition"] == "continue_locally"
+    task["criteria"]["Color"]["required"] = True
+    required = run()
+    assert required["critical_disposition"] == "hold_critical" and required["disposition"] == "continue_locally"
+    assert required["advice_fields"]["unverified_required"] == ["Color"]
+    del task["criteria"]["Color"]["required"]
+    critical = run("release")
+    assert critical["critical_disposition"] == "hold_critical"
+    for item in task["criteria"].values():
+        item.pop("impact")
+    below = run()
+    assert below["advice_fields"]["decision"] == "NEEDS_EVIDENCE" and below["disposition"] == "continue_locally"
+    assert below["verification"]["covered_weight"] == 1 and not below["verification"]["target_met"]
+    repeat = run()
+    assert repeat["advice_fields"]["stop_reason"] == "unchanged_review_scope"
+    assert repeat["advice_fields"]["suggested_checks"] == [] and repeat["live_requests"] == 0

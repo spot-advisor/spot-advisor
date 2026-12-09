@@ -72,13 +72,45 @@ For critique, identify the weakest assumption, real options and your choice. For
 deliverable with every user criterion; distinguish subjective judgment from observed results. Never approve a
 missing objective check. If a missing fact could change your decision, ask the executor a specific question and
 explain what depends on it. Otherwise state your assumption and give a lean. Return only a compact JSON object:
-{"decision":"ADVISE|ACCEPT|REWORK|NEEDS_EVIDENCE","answer":"brief answer","graph":{"nodes":["label", "..."],
-"edges":[[0,"relationship",1]]}}. Use 2-8 distinct, useful nodes and labelled directed edges. Each endpoint is a zero-based integer index. Independent branches are allowed.
-Use ACCEPT for an affirmative plan or acceptance decision, REWORK for a material deficiency, NEEDS_EVIDENCE
-for clarification. The graph must express the reasoning, tradeoff or route behind the answer."""
+{"decision":"ADVISE|ACCEPT|REWORK|NEEDS_EVIDENCE","answer":"brief answer"}.
+For alternatives, tradeoffs, dependencies or conditional steps, include graph={"nodes":["label",...],
+"edges":[[0,"requires",1]]}. Edges use requires (source needs destination), supports, opposes or if.
+For NEEDS_EVIDENCE add gap={"missing":"specific fact","affects":"decision it changes","question":"specific question?"}.
+For final ACCEPT include criteria, mapping every supplied criterion ID to your short rationale.
+Use REWORK for a failed check. Use ACCEPT only for a supported approval."""
 
 
-def parse_counsel(advice, phase):
+def valid_graph(graph):
+    if not isinstance(graph, dict):
+        return False
+    nodes, edges = graph.get("nodes"), graph.get("edges")
+    if not (isinstance(nodes, list) and 2 <= len(nodes) <= 8
+            and all(isinstance(n, str) and n.strip() for n in nodes)
+            and len({n.strip().casefold() for n in nodes}) == len(nodes)
+            and isinstance(edges, list) and 1 <= len(edges) <= 16):
+        return False
+    depends = [set() for _ in nodes]
+    seen, referenced = set(), set()
+    for edge in edges:
+        if not isinstance(edge, list) or len(edge) != 3:
+            return False
+        start, label, end = edge
+        if (type(start) is not int or type(end) is not int or not 0 <= start < len(nodes)
+                or not 0 <= end < len(nodes) or start == end
+                or label not in ("requires", "supports", "opposes", "if") or tuple(edge) in seen):
+            return False
+        seen.add(tuple(edge))
+        referenced.update((start, end))
+        if label == "requires":
+            depends[start].add(end)
+
+    def cyclic(node, ancestors):
+        return node in ancestors or any(cyclic(child, ancestors | {node}) for child in depends[node])
+
+    return len(referenced) == len(nodes) and not any(cyclic(n, set()) for n in referenced)
+
+
+def parse_counsel(advice, phase, criteria=None, graph_required=True):
     if not isinstance(advice, str) or len(advice) > 4000:
         return None
     try:
@@ -87,31 +119,169 @@ def parse_counsel(advice, phase):
         return None
     if not isinstance(reply, dict):
         return None
-    decision = reply.get("decision")
-    allowed = ("ACCEPT", "REWORK", "NEEDS_EVIDENCE", "ADVISE")
-    if decision not in allowed or (phase in ("qa", "delivery", "acceptance") and decision == "ADVISE"):
+    decision, answer = reply.get("decision"), reply.get("answer")
+    final = phase in ("qa", "delivery", "acceptance")
+    if (decision not in ("ACCEPT", "REWORK", "NEEDS_EVIDENCE", "ADVISE")
+            or final and decision == "ADVISE" or not isinstance(answer, str) or not answer.strip()):
         return None
-    answer, graph = reply.get("answer"), reply.get("graph")
-    if not isinstance(answer, str) or not answer.strip() or not isinstance(graph, dict):
-        return None
-    nodes, edges = graph.get("nodes"), graph.get("edges")
-    if not (isinstance(nodes, list) and 2 <= len(nodes) <= 8
-            and all(isinstance(n, str) and n.strip() for n in nodes) and len(set(nodes)) == len(nodes)
-            and isinstance(edges, list) and 1 <= len(edges) <= 16):
-        return None
-    referenced = set()
-    for edge in edges:
-        if not isinstance(edge, list) or len(edge) != 3:
+    fields = {"decision": decision, "verdict": decision + ": " + answer, "answer": answer}
+    if "graph" in reply or graph_required and decision != "NEEDS_EVIDENCE":
+        if not valid_graph(reply.get("graph")):
             return None
-        start, label, end = edge
-        if not (type(start) is int and type(end) is int and 0 <= start < len(nodes)
-                and 0 <= end < len(nodes) and start != end and isinstance(label, str) and label.strip()):
+        fields["graph"] = reply["graph"]
+    if decision == "NEEDS_EVIDENCE":
+        gap = reply.get("gap")
+        if (not isinstance(gap, dict) or not all(isinstance(gap.get(k), str) and gap[k].strip()
+                for k in ("missing", "affects", "question")) or not gap["question"].strip().endswith(("?", "？"))
+                or not any(c.isalnum() for c in gap["question"])):
             return None
-        referenced.update((start, end))
-    if len(referenced) != len(nodes):
-        return None
-    return {"decision": decision, "verdict": decision + ": " + answer, "answer": answer,
-            "graph": {"nodes": nodes, "edges": edges}}
+        fields["gap"] = {k: gap[k] for k in ("missing", "affects", "question")}
+    if final and decision == "ACCEPT":
+        reasons = reply.get("criteria")
+        if (not criteria or not isinstance(reasons, dict) or reasons.keys() != criteria.keys()
+                or not all(isinstance(v, str) and v.strip() for v in reasons.values())):
+            return None
+        fields["criteria"] = {key: {**record, "rationale": reasons[key]} for key, record in criteria.items()}
+    return fields
+
+
+def qa_evidence(state_path, task):
+    """Resolve caller-owned criteria and hash-verified check records before dispatch and publication."""
+    bindings = task.get("criteria", {})
+    if not isinstance(bindings, dict) or any(not isinstance(v, dict) for v in bindings.values()):
+        raise ValueError("criteria must map stable IDs to criterion records.")
+    registered = [v.get("text") for v in bindings.values()]
+    if (len(registered) != len(task["acceptance"]) or not all(isinstance(v, str) for v in registered)
+            or sorted(registered) != sorted(task["acceptance"])):
+        return {}, {"decision": "NEEDS_EVIDENCE", "missing": task["acceptance"],
+                    "check": "Register each acceptance text under a stable criterion ID."}
+    results, missing, failed = {}, [], []
+    for key, record in bindings.items():
+        if not re.fullmatch(r"[A-Za-z0-9_.-]{1,64}", key):
+            raise ValueError("Invalid criterion ID.")
+        if record.get("kind") == "subjective":
+            results[key] = {"kind": "subjective", "text": record["text"]}
+            continue
+        if record.get("kind") != "objective":
+            raise ValueError("Classify each criterion as objective or subjective.")
+        try:
+            ref = record.get("ref")
+            if isinstance(ref, str):
+                ref = {"source": ref}
+            if not isinstance(ref, dict) or not isinstance(ref.get("source"), str):
+                raise ValueError(f"Set criteria.{key}.ref.source to the registered check log ID.")
+            source = ref["source"]
+            sources = task.get("evidence_sources", {})
+            entry = sources.get(source) if isinstance(sources, dict) else None
+            if not isinstance(entry, dict):
+                raise ValueError(f"Register evidence_sources.{source} with revision, path and sha256.")
+            if entry.get("revision") != task["revision"]:
+                raise ValueError(f"Rerun the check for revision {task['revision']} and register that exact revision.")
+            ref = {"first": 1, "last": ref.get("first", 1), **ref}
+            observation, = scoped_evidence(state_path, task, [ref])
+            check = json.loads(observation["observed"])
+            if (not isinstance(check, dict) or check.get("criterion") != key
+                    or check.get("revision") != task["revision"] or check.get("status") not in ("pass", "fail")
+                    or not isinstance(check.get("observation"), str) or not check["observation"].strip()):
+                raise ValueError(f"The referenced JSON line must contain criterion={key}, revision={task['revision']}, "
+                                 "status=pass or fail, and a nonempty observation.")
+        except (OSError, ValueError) as exc:
+            missing.append({"id": key, "criterion": record["text"], "check": str(exc)})
+            continue
+        if check["status"] == "fail":
+            failed.append({"id": key, "criterion": record["text"], "observation": check["observation"]})
+        results[key] = {"kind": "objective", "text": record["text"], "source": observation["source"],
+                        "sha256": observation["log_sha256"], "observation": check["observation"]}
+    if failed or missing:
+        return results, {"decision": "REWORK" if failed else "NEEDS_EVIDENCE", "failed": failed, "missing": missing,
+                         "check": "Record the current check outcome for each listed criterion."}
+    return results, None
+
+
+def bounded_verification(path, task, critical):
+    """Spend at most one new check per five criteria; reuse all already grounded outcomes."""
+    supplied = task.get("criteria", {})
+    if not isinstance(supplied, dict) or not all(isinstance(v, dict) for v in supplied.values()):
+        raise ValueError("criteria must map IDs to criterion records.")
+    bindings = dict(supplied)
+    by_text = {v.get("text"): k for k, v in bindings.items() if isinstance(v.get("text"), str)}
+    if len(by_text) != len(bindings) or set(by_text) - set(task["acceptance"]):
+        raise ValueError("Each registered criterion must name a distinct current acceptance text.")
+    for text in task["acceptance"]:
+        if text not in by_text:
+            key = "c-" + hashlib.sha256(text.encode()).hexdigest()[:12]
+            if key in bindings:
+                raise ValueError("Generated criterion ID conflicts with a registered ID.")
+            bindings[key] = {"text": text, "kind": "objective"}
+            by_text[text] = key
+    order = list(dict.fromkeys(by_text[text] for text in task["acceptance"]))
+    weights = {k: bindings[k].get("impact", 1) for k in order}
+    if any(type(w) is not int or not 1 <= w <= 100 for w in weights.values()):
+        raise ValueError("Criterion impact must be a whole number from 1 to 100.")
+    if any(type(v.get("required", False)) is not bool for v in bindings.values()):
+        raise ValueError("Set required to a boolean for an explicit mandatory check.")
+    required = [k for k in order if bindings[k].get("required")]
+    ranked = sorted(order, key=lambda k: (k not in required, -weights[k]))
+    budget = (len(order) + 4) // 5
+    selected = []
+    for key in ranked[:budget]:
+        selected.append(key)
+        if sum(weights[k] for k in selected) * 5 >= sum(weights.values()) * 4 and set(required) <= set(selected):
+            break
+    records, gap = qa_evidence(path, {**task, "acceptance": list(by_text), "criteria": bindings})
+    failed = (gap or {}).get("failed", [])
+    failed_ids = {v["id"] for v in failed}
+    passed = {k for k, v in records.items() if v["kind"] == "objective" and k not in failed_ids}
+    total = sum(weights.values())
+    covered = sum(weights[k] for k in passed)
+    needed = set(selected) - passed if covered * 5 < total * 4 else set()
+    needed.update((set(required) & set(selected)) - passed)
+    subjective = {k for k in needed if bindings[k]["kind"] == "subjective"}
+    pending = [k for k in order if k not in passed]
+    scope = {"budget_checks": budget, "total_criteria": len(order), "selected": selected,
+             "verified": [k for k in order if k in passed], "remaining": pending, "required": required,
+             "covered_weight": covered, "total_weight": total, "coverage_basis": "caller impact or unit weights",
+             "target_met": covered * 5 >= total * 4}
+    if failed:
+        return records, scope, {"decision": "REWORK", "failed": failed, "stop_reason": "observed_failure"}
+    if not pending:
+        return records, scope, None
+    # A judgment can resolve only the selected preferences. Other outcomes stay explicitly open.
+    if subjective and not (needed - subjective) and (not critical or set(pending) == subjective):
+        review = {k: records[k] for k in order if k in passed or k in subjective}
+        if set(required) <= review.keys():
+            return review, scope, None
+    unresolved_required = [k for k in required if k not in passed]
+    if scope["target_met"] and not unresolved_required and not critical:
+        return records, scope, {"decision": "ACCEPT_SCOPED", "stop_reason": "coverage_target_met",
+                                "criteria": {k: records[k] for k in order if k in passed}}
+    missing = {v["id"]: v for v in (gap or {}).get("missing", [])}
+    suggestions = [missing.get(k, {"id": k, "criterion": bindings[k]["text"]}) for k in selected if k in needed]
+    return records, scope, {"decision": "NEEDS_EVIDENCE", "stop_reason": "bounded_verification",
+                            "suggested_checks": suggestions, "unverified_required": unresolved_required}
+
+
+def graph_context(session, focus):
+    """Resolve receipt-scoped nodes with their connected context for an independent model turn."""
+    if not isinstance(focus, dict) or not isinstance(focus.get("nodes"), list) or not focus["nodes"]:
+        raise ValueError("graph_focus requires receipt and nodes.")
+    prior = next((r for r in session.get("consultations", {}).values()
+                  if r.get("consultation_id") == focus.get("receipt") and r.get("status") == "ok"
+                  and r.get("contract") == COUNSEL_CONTRACT), None)
+    graph = (prior or {}).get("advice_fields", {}).get("graph")
+    if not graph or not all(type(i) is int and 0 <= i < len(graph["nodes"]) for i in focus["nodes"]):
+        raise ValueError("graph_focus references an unknown receipt or node.")
+    selected = set(focus["nodes"])
+    for _ in graph["nodes"]:
+        for start, _, end in graph["edges"]:
+            if start in selected or end in selected:
+                selected.update((start, end))
+    return {"prior_revision": prior["revision"], "prior_answer": prior["advice_fields"]["answer"],
+            "nodes": {i: graph["nodes"][i] for i in sorted(selected)},
+            "edges": [e for e in graph["edges"] if e[0] in selected]}
+
+
+COUNSEL_CONTRACT = "grounded-2"
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -413,6 +583,9 @@ def parse_args() -> argparse.Namespace:
                         help="Exact model name for the advisor.")
     parser.add_argument("--critical-model",
                         help="Trusted host's exact model required for profiled critical reviews.")
+    parser.add_argument("--extension-reason", help="Reason for extending a v3 task budget.")
+    parser.add_argument("--strict-total-tokens", type=int, help="Hard session ceiling for a metered Responses gateway.")
+    parser.add_argument("--compact-graph", action="store_true", help="Allow a graph-free answer for a simple judgment.")
     parser.add_argument("--routing", choices=("fixed", "tiered", "counsel"),
                         help="Use fixed model selection or opt in to caller-directed tiers.")
     parser.add_argument("--decision-kind", choices=(*DECISION_TIERS, *COUNSEL_KINDS),
@@ -543,6 +716,9 @@ def load_session(path: Path | None, max_rounds: int) -> dict:
         session.update(review_profile=profile, consultations=cache)
     if data.get("response_version") == 3:
         session["response_version"] = 3
+        session["extensions"] = data.get("extensions", [])
+        session["last_local_review"] = data.get("last_local_review")
+        session["strict_total_tokens"] = data.get("strict_total_tokens")
     return session
 
 
@@ -902,7 +1078,20 @@ class Consultation:
                     phase = self.args.task["phase"].strip().lower()
                     if self.args.route["decision_kind"] == "acceptance":
                         phase = "qa"
-                    fields = parse_counsel(receipt["advice"], phase)
+                    fields = parse_counsel(receipt["advice"], phase, self.args.criteria, not self.args.compact_graph)
+                    if fields and fields["decision"] == "ACCEPT" and hasattr(self.args, "verification"):
+                        scope = dict(self.args.verification)
+                        reviewed = set(fields["criteria"])
+                        scope["verified"] = list(fields["criteria"])
+                        scope["remaining"] = [k for k in scope["remaining"] if k not in reviewed]
+                        scope["covered_weight"] += sum(self.args.task["criteria"][k].get("impact", 1)
+                                                       for k in reviewed if self.args.criteria[k]["kind"] == "subjective")
+                        scope["target_met"] = scope["covered_weight"] * 5 >= scope["total_weight"] * 4
+                        scope["stop_reason"] = "coverage_target_met" if scope["target_met"] else "verification_budget"
+                        fields["verification"] = scope
+                        if scope["remaining"]:
+                            fields["decision"] = "ACCEPT_SCOPED"
+                            fields["verdict"] = "ACCEPT_SCOPED: " + fields["answer"]
                     if fields:
                         receipt["advice"] = fields["answer"]
                     else:
@@ -952,6 +1141,10 @@ class Consultation:
                             if json.loads(current) != self.handoff:
                                 latest = {}
                         if getattr(self.args, "review_profile", None):
+                            if getattr(self.args, "criteria", None) and bounded_verification(
+                                    self.args.state_file, latest, self.args.route["decision_kind"] in CRITICAL_DECISIONS
+                            ) != (self.args.criteria, self.args.verification, None):
+                                latest = {}
                             if latest != self.args.task or (self.handoff is None and
                                     list(attachment_text(self.args)) != self.args.evidence_attachments):
                                 latest = {}
@@ -980,6 +1173,17 @@ class Consultation:
                 elapsed_seconds=round(time.monotonic() - started, 3),
             )
             self.calls.append(self.active)
+            if (self.active["dispatch_possible"] and self.args.route["mode"] == "counsel"
+                    and getattr(self.args, "evidence_key", None) and status == "ok"):
+                # Keep the validated response in private session storage before journaling completion.
+                # A crash after the finished event can then reconcile usage and replay the same receipt.
+                cached = {key: receipt[key] for key in ("advice", "advice_fields", "model", "request_id")
+                          if key in receipt}
+                cached.update(status=status, contract=COUNSEL_CONTRACT, revision=self.revision,
+                              task_id=self.session["task_id"], consultation_id=self.consultation_id,
+                              requested_model=self.args.model, original_attempt_id=self.active["attempt_id"])
+                self.session["consultations"][self.args.evidence_key] = cached
+                save_session(self.args.session_file, self.session)
             self.record("finished")
             if self.active["dispatch_possible"]:
                 settle_round(self.session, usage)
@@ -1229,6 +1433,36 @@ def expert_api_key(base_url: str) -> str | None:
     return None
 
 
+def strict_response(args, model, messages, entry, api_key):
+    """Reserve the provider's entire output window before sending a metered Responses request."""
+    output_window = entry.get("max_output_tokens")
+    if type(output_window) is not int or output_window <= 0 or "responses" not in (entry.get("supported_endpoints") or []):
+        raise GenerationError("Gateway must advertise Responses and the model's full max_output_tokens.",
+                              status="budget_unavailable")
+    count = count_input_tokens(args, model, messages, api_key)
+    if count > MAX_INPUT_TOKENS or count + output_window > args.strict_remaining:
+        raise GenerationError("Remaining budget cannot reserve the complete input and reasoning/output window.",
+                              status="budget_exhausted")
+    headers = {"Content-Type": "application/json"}
+    if api_key:
+        headers["Authorization"] = "Bearer " + api_key
+    payload = {"model": model, "input": responses_input(messages), "max_output_tokens": output_window,
+               "reasoning": {"effort": args.effort}, "store": False}
+    request = Request(args.base_url.rstrip("/") + "/responses", data=json.dumps(payload).encode(), headers=headers)
+    mark_dispatch(args)
+    body = read_provider(args, request)
+    receipt = {"transport": "gateway", "model": body.get("model"), "request_id": body.get("id"),
+               "estimated_input_tokens": count, "usage": body.get("usage")}
+    if body.get("status") != "completed":
+        raise GenerationError("Incomplete metered response.", status="incomplete", receipt=receipt)
+    output = body.get("output", [])
+    if any(item.get("type") not in ("reasoning", "message") for item in output):
+        raise GenerationError("Unexpected tool in metered response.", status="invalid_advice", receipt=receipt)
+    advice = "".join(part["text"] for item in output if item.get("type") == "message"
+                     for part in item.get("content", []) if part.get("type") == "output_text")
+    return {**receipt, "advice": advice, "advice_words": len(advice.split())}
+
+
 def call_gateway(args: argparse.Namespace, model: str, messages: list[dict]) -> dict:
     if not getattr(args, "base_url", None) or not str(args.base_url).strip():
         raise AdvisorGatewayUnavailable(
@@ -1252,6 +1486,8 @@ def call_gateway(args: argparse.Namespace, model: str, messages: list[dict]) -> 
         if not entry or not isinstance(inputs, (list, set)) or modality not in inputs:
             raise AdvisorGatewayUnavailable(f"Gateway did not advertise {model} with {modality} support.")
     full_messages = with_images(messages, [*getattr(args, "image_parts", []), *audio_parts])
+    if getattr(args, "strict_total_tokens", None):
+        return strict_response(args, model, full_messages, entry, api_key)
     # The Responses preflight has no input_audio type. Audio has a separate byte budget.
     input_tokens = None if audio_parts else count_input_tokens(args, model, full_messages, api_key)
     if input_tokens is not None and input_tokens > MAX_INPUT_TOKENS:
@@ -1602,6 +1838,8 @@ def route_consultation(args: argparse.Namespace, instruction: str, packet: str, 
         "gateway": lambda: call_gateway(args, args.model, messages),
         "claude": lambda: consult_claude(args, instruction, packet),
     }
+    if getattr(args, "strict_total_tokens", None):
+        return args.consultation.attempt("gateway", handlers["gateway"])
     if args.transport != "auto":
         return args.consultation.attempt(args.transport, handlers[args.transport])
     if images and not getattr(args, "handoff_file", None):
@@ -1649,6 +1887,14 @@ def session_summary(session: dict) -> dict:
                        remaining_rounds=max(0, limit - spent))
         if "review_profile" in session:
             summary["review_profile"] = session["review_profile"]
+    if session.get("response_version") == 3:
+        limit = session["max_rounds"]
+        if session.get("review_profile") == "balanced":
+            limit = min(limit, 3)
+        summary.update(task_round=session["round"], task_limit=limit,
+                       remaining_rounds=max(0, limit - session["round"]),
+                       max_rounds=limit, extensions=session.get("extensions", []),
+                       strict_total_tokens=session.get("strict_total_tokens"))
     if session["unknown_usage_rounds"]:
         summary["cumulative_tokens"] = {"input_tokens": None, "output_tokens": None}
         summary["known_cumulative_tokens"] = known
@@ -1782,10 +2028,20 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
                               getattr(args, "model_pin", None))
     args.model = args.route["requested_model"]
     if mode == "counsel":
-        if args.effort and args.effort != args.route["reasoning_effort"]:
+        if args.route["kind_source"] != "default" and args.effort and args.effort != args.route["reasoning_effort"]:
             raise ValueError("The requested effort conflicts with the selected decision tier.")
         args.effort = args.route["reasoning_effort"]
     requested_review_limit = getattr(args, "review_limit", None)
+    if mode == "counsel" and requested_review_limit is not None:
+        if session["max_rounds"] != requested_review_limit:
+            reason = (getattr(args, "extension_reason", None) or "").strip()
+            if not reason:
+                raise ValueError("Extending a v3 task budget requires --extension-reason.")
+            validate_round_limit(session, requested_review_limit, "v2")
+            session.setdefault("extensions", []).append({"limit": requested_review_limit, "reason": reason})
+            if not args.preview:
+                save_session(args.session_file, session)
+        requested_review_limit = None
     if "review_counts" in session:
         if task is None:
             raise ValueError("Supply v2 task state when resuming a revision-scoped session.")
@@ -1807,6 +2063,23 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
     limit = token_threshold(session, requested_tokens)
     summary = session_summary(session)
     critical = args.route["decision_kind"] in CRITICAL_DECISIONS
+    if mode == "counsel":
+        if args.route["kind_source"] == "default" and task and not (args.preview and args.state_file is None):
+            return {"status": "classification_required", "choices": sorted({*DECISION_TIERS, *COUNSEL_KINDS}),
+                    "routing": {**args.route, "tier": "unclassified", "requested_model": None, "reasoning_effort": None},
+                    "attempts": [], "live_requests": 0, **summary}
+        requested = getattr(args, "strict_total_tokens", None)
+        stored = session.get("strict_total_tokens")
+        if stored is not None and (type(stored) is not int or stored < 1):
+            raise ValueError("Invalid persisted strict token ceiling.")
+        if requested is not None and (requested < 1 or stored not in (None, requested)):
+            raise ValueError("--strict-total-tokens requires a positive fixed task ceiling.")
+        args.strict_total_tokens = requested or stored
+        if args.strict_total_tokens:
+            session["strict_total_tokens"] = args.strict_total_tokens
+            args.strict_remaining = args.strict_total_tokens - session["total_input_tokens"] - session["total_output_tokens"]
+            if not args.preview:
+                save_session(args.session_file, session)
     if exact_route(args) or args.route["error"]:
         error = args.route["error"]
         routine = args.route["decision_kind"] == "routine_verified"
@@ -1840,9 +2113,41 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
         args.evidence_attachments = list(attachment_text(args))
         scoped = (scoped_handoff(args.handoff_file, args.state_file, task, packet, images, audio)
                   if args.handoff_file else None)
-        args.prebuilt_packet = (scoped if scoped is not None else v2_packet(args, task, session, packet))
+        context = dict(task)
+        args.criteria = {}
+        qa = mode == "counsel" and (task["phase"].strip().lower() in ("qa", "acceptance", "delivery")
+                                    or args.route["decision_kind"] == "acceptance")
+        if qa:
+            args.criteria, args.verification, gap = bounded_verification(args.state_file, task, critical)
+            args.qa_preflight = gap or {"ready": True}
+            if gap and not args.preview:
+                if gap["decision"] == "NEEDS_EVIDENCE":
+                    material = [task["revision"], args.verification, gap, critical]
+                    fingerprint = hashlib.sha256(json.dumps(material, sort_keys=True).encode()).hexdigest()
+                    if session.get("last_local_review") == fingerprint:
+                        gap = {**gap, "stop_reason": "unchanged_review_scope", "suggested_checks": []}
+                    else:
+                        session["last_local_review"] = fingerprint
+                        save_session(args.session_file, session)
+                return {"status": "local_review", "advice_fields": gap, "revision": task["revision"],
+                        "verification": args.verification,
+                        "task_id": task["task_id"], "attempts": [], "live_requests": 0, **summary}
+            if args.criteria:
+                # Provenance hashes always remain in the validated receipt. In compact mode the
+                # judge needs the requirement, observed result and source locator for its decision.
+                visible = args.criteria
+                if args.compact_graph:
+                    visible = {key: {k: v for k, v in record.items() if k != "sha256"}
+                               for key, record in args.criteria.items()}
+                context["acceptance"] = [json.dumps({key: val}, ensure_ascii=False, separators=(",", ":"))
+                                         for key, val in visible.items()]
+        if mode == "counsel" and "graph_focus" in task:
+            focus = graph_context(session, task["graph_focus"])
+            context["evidence"] = [*task["evidence"], "Prior decision context: " + json.dumps(focus, ensure_ascii=False)]
+        if mode != "counsel":
+            args.prebuilt_packet = scoped if scoped is not None else v2_packet(args, context, session, packet)
         selected_limit = effective_packet_limit(args, review_is_followup(args, session))
-        if len(args.prebuilt_packet) > selected_limit:
+        if mode != "counsel" and len(args.prebuilt_packet) > selected_limit:
             raise PacketBudgetError(
                 f"The complete scoped handoff exceeds the {selected_limit}-character packet. "
                 "Shorten irrelevant context or remove nonessential evidence before dispatch."
@@ -1854,6 +2159,8 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
                     selected_limit if args.extended_evidence else None]
         def digest(value):
             return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
+        if mode == "counsel":
+            identity.extend([COUNSEL_CONTRACT, args.criteria, args.compact_graph])
         args.material_key = digest(identity)
         args.strict_packet_cache = args.extended_evidence or mode == "counsel"
         args.evidence_key = digest([args.material_key,
@@ -1861,11 +2168,33 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
         cache = session["consultations"]
         cached = (cache.get(args.evidence_key) if args.strict_packet_cache
                   else cache.get(args.evidence_key) or cache.get(args.material_key))
+        if mode == "counsel" and qa and not cached and not args.preview:
+            settled = cache.get("qa:" + args.material_key)
+            if settled:
+                return {"status": "verification_stopped", "original_consultation_id": settled["consultation_id"],
+                        "verification": args.verification, "stop_reason": "unchanged_review_scope",
+                        "attempts": [], "live_requests": 0, **summary}
         if cached and not args.preview:
             if requested_review_limit is not None or requested_tokens is not None:
                 save_session(args.session_file, session)
             return {**cached, **summary, "attempts": [], "live_requests": 0, "reused": True}
-    reserve = args.review_profile == "balanced" and not critical and summary["remaining_rounds"] == 1
+        if mode == "counsel":
+            try:
+                args.prebuilt_packet = v2_packet(args, context, session, packet)
+            except PacketBudgetError:
+                # A stateless judge must see all material evidence, including on a follow-up.
+                if not session["round"] or args.extended_evidence:
+                    raise
+                if session["last_verdict"] and not context.get("last_advice_outcome"):
+                    context["last_advice_outcome"] = session["last_verdict"]
+                args.prebuilt_packet = v2_packet(args, context, {**session, "round": 0, "review_counts": {}}, packet)
+                selected_limit = MAX_PACKET_CHARS
+            args.selected_packet_limit = selected_limit
+    final_review = mode == "counsel" and (
+        args.route["decision_kind"] == "acceptance" or task["phase"].strip().lower() in ("qa", "delivery", "acceptance")
+    )
+    reserve = ((mode == "counsel" or args.review_profile == "balanced") and not critical
+               and not final_review and summary["remaining_rounds"] == 1)
     if summary["remaining_rounds"] == 0 or reserve:
         error = "Advisor round budget exhausted."
         if reserve:
@@ -1879,6 +2208,10 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
                 "total_input_tokens": summary["cumulative_tokens"]["input_tokens"],
                 "total_output_tokens": summary["cumulative_tokens"]["output_tokens"], **summary}
 
+    if mode == "counsel" and getattr(args, "strict_total_tokens", None):
+        if session["unknown_usage_rounds"] or args.strict_remaining <= 0 or args.transport not in ("auto", "gateway"):
+            return {"status": "budget_exhausted", "error": "Strict ceiling needs known usage and a metered gateway.",
+                    "attempts": [], "live_requests": 0, **session_summary(session)}
     if limit is not None:
         known = session["total_input_tokens"] + session["total_output_tokens"]
         unknown = session["unknown_usage_rounds"]
@@ -1925,14 +2258,18 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
                 )
         if mode == "counsel":
             instruction = COUNSEL_INSTRUCTION + "\nDecision kind: " + args.route["decision_kind"]
+            if not args.compact_graph:
+                instruction += " Include a typed graph on every decision except NEEDS_EVIDENCE."
             if task["phase"].lower() == "qa" or args.route["decision_kind"] == "acceptance":
                 instruction += " Final QA: select ACCEPT, REWORK or NEEDS_EVIDENCE."
             elif critical:
                 instruction += " Return ACCEPT only if the consequential decision is supported."
         if args.preview:
             return {"status": "preview", "packet": packet, "packet_chars": len(packet),
+                    **({"qa_preflight": args.qa_preflight, "verification": args.verification}
+                       if hasattr(args, "qa_preflight") else {}),
                     "attachments": {"images": images, "audio": audio},
-                    "packet_limit": effective_packet_limit(args, review_is_followup(args, session)),
+                    "packet_limit": getattr(args, "selected_packet_limit", effective_packet_limit(args, review_is_followup(args, session))),
                     "task_id": task["task_id"], "revision": task["revision"], **session_summary(session)}
     elif session["round"] > 0 and session["last_verdict"]:
         packet = f"Prior {session['last_verdict']}\n\n{packet}"
@@ -1959,6 +2296,8 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
         result["audio"] = audio
     result.update(packet_chars=len(packet), consultation_id=consultation.consultation_id,
                   attempts=consultation.calls)
+    if mode == "counsel":
+        result["live_requests"] = sum(call["dispatch_possible"] for call in consultation.calls)
     if consultation.calls:
         result["usage_normalized"] = consultation.calls[-1]["usage"]
         result.setdefault("model", consultation.calls[-1].get("model"))
@@ -1970,8 +2309,13 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
     if args.review_profile and any(call["dispatch_possible"] for call in consultation.calls):
         cached = {k: result[k] for k in ("status", "advice", "advice_fields", "error", "model", "requested_model",
                                          "task_id", "revision", "consultation_id", "request_id") if k in result}
+        if mode == "counsel":
+            cached["contract"] = COUNSEL_CONTRACT
+            result["contract"] = COUNSEL_CONTRACT
         cached["original_attempt_id"] = consultation.calls[-1]["attempt_id"]
         cache[args.evidence_key] = cached
+        if mode == "counsel" and qa:
+            cache["qa:" + args.material_key] = {"consultation_id": consultation.consultation_id}
         if (not args.strict_packet_cache and (result.get("status") != "ok" or
                 decision_label((result.get("advice_fields") or {}).get("verdict", "")) == "NEEDS_EVIDENCE")):
             cache[args.material_key] = cached
@@ -1985,6 +2329,8 @@ def main() -> int:
     started = time.monotonic()
     configure_utf8_stdout()
     args = parse_args()
+    if args.routing != "counsel" and (args.strict_total_tokens is not None or args.compact_graph or args.extension_reason):
+        raise SystemExit("Strict budgets, graph selection and extension reasons require v3.")
     if args.doctor:
         state = read_task_state(args.state_file) if args.state_file else {}
         route = select_route(args.routing, args.decision_kind, state.get("decision_kind"), args.model_pin)
@@ -2046,10 +2392,17 @@ def main() -> int:
         decision = fields.get("decision") or decision_label(fields.get("verdict", ""))
         if result.get("status") == "preview":
             disposition = "preview"
+        elif result.get("status") in ("local_review", "verification_stopped") or decision == "ACCEPT_SCOPED":
+            disposition = "rework" if decision == "REWORK" else "continue_locally"
+            if args.route["decision_kind"] in CRITICAL_DECISIONS or fields.get("unverified_required"):
+                result["critical_disposition"] = "hold_critical"
         elif args.routing == "counsel" and result.get("status") == "ok" and decision in ("REWORK", "NEEDS_EVIDENCE"):
             if args.route["decision_kind"] in CRITICAL_DECISIONS:
                 result["critical_disposition"] = "hold_critical"
             disposition = "gather_evidence" if decision == "NEEDS_EVIDENCE" else "rework"
+            if decision == "NEEDS_EVIDENCE" and hasattr(args, "verification"):
+                disposition = "continue_locally"
+                result["verification"] = args.verification
         elif args.route["decision_kind"] in CRITICAL_DECISIONS:
             approved = decision == "ACCEPT" or decision == "ACTION" and fields.get("action")
             disposition = "reviewed" if result.get("status") == "ok" and approved else "hold_critical"
@@ -2063,6 +2416,8 @@ def main() -> int:
     if result.get("status") == "preview":
         result.update(attempts=[], live_requests=0)
     print(json.dumps(result, ensure_ascii=False, indent=2))
+    if result.get("status") in ("local_review", "verification_stopped") and result.get("disposition") == "continue_locally":
+        return 0 if result.get("critical_disposition") != "hold_critical" else 1
     return 0 if result.get("status", "ok") in {"ok", "preview", "skipped"} else 1
 
 if __name__ == "__main__":
