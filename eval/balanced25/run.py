@@ -130,6 +130,12 @@ def stage(folder, arm, server, source, python=sys.executable):
     cmd = [python, str(source / INSTALL), "--codex-home", str(home), "--advisor", str(wrapper)]
     if ARMS[arm]:
         cmd += ["--review-profile", ARMS[arm]]
+    # The historical arms compare fixed routing and legacy/deep budgets. Pin them
+    # on newer installers, while retaining support for the original frozen source.
+    if "COUNSEL_INSTRUCTION" in (source / ADVISOR).read_text(encoding="utf-8"):
+        cmd += ["--routing", "fixed"]
+        if not ARMS[arm]:
+            cmd += ["--review-profile", "legacy"]
     result = invoke(cmd, env)
     if result.returncode:
         raise ValueError(result.stderr)

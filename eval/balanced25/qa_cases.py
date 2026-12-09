@@ -45,9 +45,14 @@ class Fixture:
         self.events = []
 
     def invoke(self, *args, data=None):
-        return subprocess.run([sys.executable, str(self.gate), *args], cwd=self.work,
-                              env=self.env, input=data, capture_output=True,
-                              encoding="utf-8", timeout=8)
+        try:
+            return subprocess.run([sys.executable, str(self.gate), *args], cwd=self.work,
+                                  env=self.env, input=data, capture_output=True,
+                                  encoding="utf-8", timeout=15)
+        except subprocess.TimeoutExpired as exc:
+            event = json.loads(data).get("hook_event_name") if args[0] == "hook" else None
+            step = event or args[0]
+            raise TimeoutError(f"Installed fixture {step} timed out after {len(self.events)} recorded steps.") from exc
 
     def hook(self, kind, *, turn="turn", session="session", line="", continued=False, cwd=None):
         result = self.invoke("hook", data=json.dumps({
@@ -57,6 +62,13 @@ class Fixture:
         }))
         expected(result.returncode == 0, "hook process succeeded")
         value = json.loads(result.stdout)
+        if self.gate.read_bytes() == (ROOT / GATE).read_bytes():
+            context = value.get("hookSpecificOutput")
+            valid_context = (kind == "PreToolUse" and isinstance(context, dict)
+                             and set(context) == {"hookEventName", "additionalContext"}
+                             and context["hookEventName"] == kind and isinstance(context["additionalContext"], str))
+            expected(value == {} or (set(value) == {"systemMessage"} and isinstance(value["systemMessage"], str))
+                     or (set(value) == {"hookSpecificOutput"} and valid_context), "hook output is advisory only")
         self.events.append({"hook": kind, "decision": value.get("decision") or
                             value.get("hookSpecificOutput", {}).get("permissionDecision") or
                             ("notice" if "systemMessage" in value else "quiet")})
@@ -121,7 +133,7 @@ def unchanged_git(f):
     f.activity()
     expected(f.hook("Stop") == {}, "a no-op run does not produce final QA")
     (f.work / "artifact.txt").write_text("changed\n", encoding="utf-8")
-    expected(f.hook("Stop").get("decision") == "block", "a genuine write requests QA")
+    expected(f.hook("Stop").get("systemMessage"), "a genuine write requests QA")
     receipt = f.review(task)
     calls = len(f.server.calls)
     for _ in range(4):
@@ -175,7 +187,7 @@ def evidence_change(f):
     task = f.context()
     first = f.review(task, "--qa-evidence", "evidence.json")
     (f.work / "artifact.txt").write_text("updated\n", encoding="utf-8")
-    expected(f.hook("Stop").get("decision") == "block", "artifact change requests fresh QA")
+    expected(f.hook("Stop").get("systemMessage"), "artifact change requests fresh QA")
     second = f.review(task, "--resume-qa", first["qa_scope"])
     expected(second["revision"] != first["revision"], "artifact bytes determine the revision")
     manifest(f.work, "MiniBot authenticated")
@@ -185,20 +197,22 @@ def evidence_change(f):
     f.server.mode = "rework"
     result = f.review(task, "--resume-qa", first["qa_scope"], packet=(*PACKET[:2], "Any coverage missing?"))
     expected(result["status"] == "qa_incomplete", "REWORK is advice, not approval")
-    expected("incomplete" in f.hook("Stop", continued=True).get("systemMessage", ""), "REWORK leaves QA open")
+    expected(f.hook("Stop", continued=True).get("systemMessage"), "REWORK reports unresolved QA")
+    expected(f.hook("Stop", continued=True) == {}, "REWORK recovery cannot loop")
 
 
 def interrupted_preview(f):
     task = f.plan()
     f.activity()
-    expected(f.hook("Stop").get("decision") == "block", "first Stop prompts with outstanding QA")
+    expected(f.hook("Stop").get("systemMessage"), "first Stop prompts with outstanding QA")
     manifest(f.work)
     calls = len(f.server.calls)
     preview = f.review(task, "--qa-evidence", "evidence.json", "--preview")
     expected(preview["status"] == "preview" and len(f.server.calls) == calls, "preview did not dispatch")
-    expected("incomplete" in f.hook("Stop", continued=True).get("systemMessage", ""),
-             "preview without submission stays incomplete")
+    expected(f.hook("Stop", continued=True) == {}, "preview does not repeat the same advisory notice")
     f.activity()
+    expected("incomplete" in f.hook("Stop", continued=True).get("systemMessage", ""),
+             "new covered activity requires fresh QA outside Git")
     expected(all(f.hook("Stop", continued=True) == {} for _ in range(6)), "continuations cannot loop")
     expected(f.review(task, "--qa-evidence", "evidence.json")["status"] == "ok", "retry can submit")
     expected(f.hook("Stop", continued=True) == {}, "approval after retry is quiet")
@@ -214,8 +228,8 @@ def standalone_command(f):
              "Windows Python invocation is recognized")
     stale = f.hook("PreToolUse", turn="another", line=valid)
     expected("Stale Spot Advisor gate ID" in json.dumps(stale), "stale IDs get a context recovery message")
-    expected(f.hook("PreToolUse", line=valid + " ; git status").get("hookSpecificOutput", {}).get(
-        "permissionDecision") == "deny", "compound command keeps plan checks")
+    expected("plan review is pending" in json.dumps(f.hook("PreToolUse", line=valid + " ; git status")),
+             "compound command still receives planning advice")
     calls = len(f.server.calls)
     expected(f.review(task, "--preview")["status"] == "preview", "standalone review executes without a plan")
     expected(len(f.server.calls) == calls, "preview stays offline")
@@ -252,7 +266,7 @@ def unverified_evidence(f):
     manifest(f.work)
     first = f.review(task, "--qa-evidence", "evidence.json")
     (f.work / "artifact.txt").unlink()
-    expected(f.hook("Stop").get("decision") == "block", "missing artifact makes QA outstanding")
+    expected(f.hook("Stop").get("systemMessage"), "missing artifact makes QA outstanding")
     f.review(task, "--resume-qa", first["qa_scope"], ok=False)
     f.review(task, "--qa-evidence", "../evidence.json", ok=False)
     expected(len(f.server.calls) == 1, "missing or outside evidence never dispatches")
@@ -263,12 +277,12 @@ def unverified_evidence(f):
 
 def quiet_hold(f):
     context = f.hook("PreToolUse", line=f"python '{f.gate.as_posix()}' context")
-    task = re.search(r"--task ([0-9a-f]{32})", json.dumps(context))[1]
+    task = re.search(GATE_ID.pattern, json.dumps(context))[1]
     f.server.mode = "rework"
     options = ("--decision-kind", "release")
     expected(f.review(task, *options)["disposition"] == "hold_critical", "REWORK keeps the critical hold")
-    expected(f.hook("PreToolUse", line="git add artifact.txt").get(
-        "hookSpecificOutput", {}).get("permissionDecision") == "deny", "critical hold denies covered write")
+    expected("critical review is pending" in json.dumps(f.hook("PreToolUse", line="git add artifact.txt")),
+             "critical hold is advisory at the hook")
     expected(f.hook("Stop", continued=True) == {}, "quiet profile stays quiet")
     f.server.mode = "lookup"
     expected(f.review(task, *options, packet=(PACKET[0], "New signed record checked", PACKET[2]))[

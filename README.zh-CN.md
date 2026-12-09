@@ -16,7 +16,7 @@
   <a href="#研究与论文">研究与论文</a>
 </p>
 
-当执行模型反复使用同一组搜索词时，多问一个模型是否值得，取决于它能否给出更好的下一步。Spot Advisor 让执行模型把证据压缩成一个问题，向 frontier 模型请教，再亲自执行并核实建议。
+Luna 在认定根因、选择重要方案和判断能否交付时，把用户的实际问题带给 Spot Advisor。Advisor 可以给直觉、分步路线或批评，并用一张图说明取舍或依赖。Luna 根据回答执行。
 
 **2.5.1 新论文。** 在已观察的 20 对任务中，分档咨询的 API 等价费用低了 80.27%。两组都完成了 17 项任务，但分档组有一次首步动作退化，触发了预先登记的停止条件。[阅读论文（PDF）](https://github.com/spot-advisor/spot-advisor/releases/download/paper-2.5.1-v1/paper.pdf) · [复现两张结果表](paper/manuscript251/README.md)
 
@@ -24,7 +24,7 @@
 
 ![Spot Advisor 演示：两次搜索无进展后调整查询，核实关于假值 key 的真实建议，并查看这次修复的费用。](docs/assets/readme-highlights.zh-CN.gif)
 
-连续两次搜索仍有相同证据缺口时，可以向 Advisor 询问下一条查询词、来源或操作，再由执行模型验证。选用 `--review-profile deep` 后，每个评审批次有五次调用，用尽后可显式扩至十次、十五次。固定路由默认使用 Terra；宿主可为可信的关键决策配置 Astra。此前的质量门槛尚未通过，因此分层路由仍需显式选择。[配置实测](docs/plans/spot-advisor-2.5-balanced-defaults.md) · [稳定版 v2.4.0](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.4.0)
+新安装默认将局部诊断交给 Sol Medium，重要分析、规划和常规验收交给 Astra Low，重大且难以撤回的决定交给 Astra High。已能核实的日常工作零调用。[调用示例和三档说明](skills/advisor/SKILL.md)
 
 ## 同一个修复任务，六种做法
 
