@@ -28,7 +28,7 @@ READ = re.compile(
 STAGES = ("plan", "qa")
 CRITICAL = ("release", "study_authorization", "high_impact_irreversible")
 KINDS = ("ordinary", "routine_verified", "query_rewrite", "source_lookup", "single_check",
-         "screenshot_check", "source_conflict", "tool_choice", *CRITICAL)
+         "screenshot_check", "source_conflict", "tool_choice", "analysis", "planning", "acceptance", *CRITICAL)
 MAX_FILES = 64
 MAX_BYTES = 16 * 1024 * 1024
 GIT_TIMEOUT = 4
@@ -52,6 +52,7 @@ def db():
     con.execute("""CREATE TABLE IF NOT EXISTS reminders (
         task TEXT, edits INTEGER, PRIMARY KEY(task, edits))""")
     con.execute("CREATE TABLE IF NOT EXISTS task_profiles (task TEXT PRIMARY KEY, profile TEXT NOT NULL)")
+    con.execute("CREATE TABLE IF NOT EXISTS task_routes (task TEXT PRIMARY KEY, config TEXT NOT NULL)")
     con.execute("""CREATE TABLE IF NOT EXISTS critical_reviews (
         task TEXT, revision TEXT, decision TEXT, approved INTEGER DEFAULT 0,
         needs_user TEXT, notified INTEGER DEFAULT 0, PRIMARY KEY(task, revision, decision))""")
@@ -233,6 +234,7 @@ def gate_command(command):
     text_arg = r"""(?:'[^'\u2018\u2019\u201a\u201b\r\n]+'|"[^"$%\x60!\\\u201c\u201d\u201e\u201f\r\n]+")"""
     options = (r"(?: --preview| --review-limit (?:5|10|15)| --decision-kind (?:"
                + "|".join(KINDS) + r")| --needs-user (?:permission|information|decision)| --user-resolved"
+               + r"| --(?:criterion|constraint) " + text_arg
                + r"| --remaining-seconds [0-9]+(?:\.[0-9]+)?| --qa-evidence " + text_arg
                + r"| --resume-qa " + KEY + ")*")
     return re.fullmatch(
@@ -301,11 +303,13 @@ def legacy_stop(con, task, row, turn, continued):
 
 def handle(data):
     event = data["hook_event_name"]
-    if event not in ("PreToolUse", "Stop"):
+    if event not in ("PreToolUse", "Stop", "UserPromptSubmit"):
         return {}
     identity = [data.get("session_id"), data.get("turn_id")]
     continued = data.get("stop_hook_active") is True
     if not all(isinstance(x, str) and x for x in identity):
+        if event == "UserPromptSubmit":
+            return {}
         if event == "Stop":
             return {} if continued else {"systemMessage": "Spot Advisor cannot verify QA without Codex session and turn IDs."}
         return block(event, "Spot Advisor needs Codex session_id and turn_id.")
@@ -320,18 +324,32 @@ def handle(data):
             return {}
         return block(event, f"Stale Spot Advisor gate ID. Current gate ID: {task}. "
                      "Run the installed gate's standalone context command before retrying.")
-    profile = settings().get("review_profile")
+    config = settings()
+    profile = config.get("review_profile")
     with db() as con:
         con.execute("BEGIN IMMEDIATE")
         created = con.execute("INSERT OR IGNORE INTO tasks(id) VALUES (?)", (task,)).rowcount
+        cwd = data.get("cwd")
+        cwd = str(Path(cwd).resolve()) if isinstance(cwd, str) and Path(cwd).is_absolute() else ""
         if created and profile:
             con.execute("INSERT INTO task_profiles VALUES (?,?)", (task, profile))
+            con.execute("INSERT INTO task_routes VALUES (?,?)", (task, json.dumps({**config, "cwd": cwd})))
         stored = con.execute("SELECT profile FROM task_profiles WHERE task=?", (task,)).fetchone()
         profile = stored["profile"] if stored else None
+        if event == "UserPromptSubmit":
+            if not profile or config.get("routing") != "counsel":
+                return {}
+            context = ("Use Spot Advisor before committing to a material diagnosis, design or plan, and again "
+                       "before reporting important work complete. Skip routine verified requests. Bring the actual "
+                       "problem, user criteria, facts and unknowns. Ask for a lean, a route, or critical feedback; "
+                       "use its answer and decision graph. For a release or high-impact irreversible choice use "
+                       "--decision-kind release or high_impact_irreversible on the first review. For a bounded "
+                       "diagnostic use --decision-kind single_check. Run the installed command with your own "
+                       "arguments: " + example(task, "plan") + "Repeat with qa against the finished result. "
+                       "Use --criterion for a distinct user requirement. Answer material clarification locally.")
+            return {"hookSpecificOutput": {"hookEventName": event, "additionalContext": context}}
         row = con.execute("SELECT * FROM tasks WHERE id=?", (task,)).fetchone()
         if not profile:
-            cwd = data.get("cwd")
-            cwd = str(Path(cwd).resolve()) if isinstance(cwd, str) and Path(cwd).is_absolute() else ""
             # Older adapters didn't store a starting snapshot for in-flight edits.
             baseline = "calls:0" if row["edits"] else None
             con.execute("INSERT OR IGNORE INTO qa_turns(task, session, cwd, baseline) VALUES (?,?,?,?)",
@@ -443,7 +461,16 @@ def review(args):
 
 def review_packet(args, task_dir, spec=None):
     stage = args.stage
-    config = settings()
+    with db() as con:
+        saved = con.execute("SELECT config FROM task_routes WHERE task=?", (args.task,)).fetchone()
+    config = json.loads(saved["config"]) if saved else settings()
+    # In-flight turns created by pre-v3 installations retain the pre-migration settings.
+    if not saved and config.get("routing") == "counsel":
+        config = config.get("previous_settings", {"advisor": config["advisor"], "routing": "fixed"})
+    counsel = config.get("routing") == "counsel"
+    workspace = config.get("cwd")
+    if counsel and args.decision_kind == "ordinary":
+        args.decision_kind = "acceptance" if stage == "qa" else "planning"
     critical = args.decision_kind in CRITICAL
     fingerprint = digest([args.goal, args.evidence, args.question])
     advisor_task = spec["id"] if spec else args.task
@@ -493,6 +520,14 @@ def review_packet(args, task_dir, spec=None):
         state["evidence"].append("Local artifact snapshot: " + snapshot)
         if observations:
             state["evidence"].insert(0, "Declared QA observations: " + observations)
+    if counsel:
+        state["constraints"] = args.constraint
+        state["acceptance"] = args.criterion or [args.goal]
+        if stage == "qa":
+            snapshot = git_snapshot(workspace)
+            if not snapshot:
+                raise ValueError("Use a revision-bound v3 state file for QA outside a readable Git checkout.")
+            revision = state["revision"] = revision + "-" + snapshot
     advisor = config["advisor"]
     # Unique input per call so a concurrent preview cannot overwrite an in-flight review.
     with tempfile.NamedTemporaryFile(mode="w", dir=task_dir, encoding="utf-8",
@@ -530,10 +565,15 @@ def review_packet(args, task_dir, spec=None):
             if args.preview:
                 return reply
             disposition = "hold_critical" if critical else "continue_locally"
-            if not result.returncode and reply.get("disposition") in ("reviewed", "gather_evidence"):
+            if counsel and stage == "qa" and git_snapshot(workspace) != snapshot:
+                return {"status": "stale", "disposition": "hold_critical" if critical else "rework", "revision": revision}
+            if not result.returncode and reply.get("disposition") in ("reviewed", "gather_evidence", "rework"):
                 validate_receipt(reply, args.task, revision, task_dir, kind=args.decision_kind,
-                                 critical_model=config.get("critical_model"))
+                                 critical_model=("gpt-6.2-astra" if counsel else config.get("critical_model")),
+                                 counsel=counsel)
                 disposition = reply["disposition"]
+                if critical and disposition in ("rework", "gather_evidence"):
+                    reply["critical_disposition"] = "hold_critical"
                 if critical and disposition == "reviewed":
                     with db() as con:
                         con.execute("BEGIN IMMEDIATE")
@@ -552,7 +592,7 @@ def review_packet(args, task_dir, spec=None):
             content = {k: reply[k] for k in ("advice", "advice_fields") if k in reply and reply.get("status") == "ok"}
             return {**content, **{k: reply[k] for k in ("status", "consultation_id", "request_id",
                                              "task_id", "model", "review_round", "max_rounds", "remaining_rounds",
-                                             "budget_reason", "original_attempt_id", "reused") if k in reply},
+                                             "budget_reason", "original_attempt_id", "reused", "routing", "critical_disposition") if k in reply},
                     "revision": revision, "disposition": disposition, "advisor_exit": result.returncode}
         next_limit = None
         try:
@@ -620,7 +660,7 @@ def review_packet(args, task_dir, spec=None):
             **{k: reply[k] for k in ("review_round", "max_rounds", "remaining_rounds") if k in reply}}
 
 
-def validate_receipt(reply, task, revision, task_dir=None, *, kind=None, critical_model=None, scoped=False):
+def validate_receipt(reply, task, revision, task_dir=None, *, kind=None, critical_model=None, scoped=False, counsel=False):
     if not isinstance(reply, dict):
         raise ValueError("No matching successful Spot Advisor receipt.")
     receipt = reply.get("consultation_id")
@@ -632,7 +672,14 @@ def validate_receipt(reply, task, revision, task_dir=None, *, kind=None, critica
                 attempts = [a for line in stream if line.endswith("\n") and (a := json.loads(line)).get("event") == "finished"
                             and a.get("attempt_id") == reply.get("original_attempt_id")]
     fields = reply.get("advice_fields") or {}
-    if kind in CRITICAL and (reply.get("model") != (critical_model or "gpt-6.1-terra") or not (
+    if counsel:
+        expected_effort = "high" if kind in CRITICAL else "medium" if kind in (
+            "query_rewrite", "source_lookup", "single_check", "screenshot_check", "tool_choice") else "low"
+        expected_model = "gpt-6.2-sol" if expected_effort == "medium" else "gpt-6.2-astra"
+        if reply.get("model") != expected_model or not fields.get("graph"):
+            raise ValueError("Missing decision graph or incorrect advisor model.")
+        attempts = [a for a in attempts if isinstance(a, dict) and a.get("reasoning_effort") == expected_effort]
+    if kind in CRITICAL and not (counsel and fields.get("decision") in ("REWORK", "NEEDS_EVIDENCE")) and (reply.get("model") != (critical_model or "gpt-6.1-terra") or not (
             ACCEPT.match(fields.get("verdict", "")) or fields.get("action"))):
         raise ValueError("The critical decision lacks an affirmative review from the configured model.")
     if not (reply.get("status") == "ok" and receipt and reply.get("advice_fields")
@@ -679,6 +726,8 @@ def main():
     p.add_argument("--review-limit", type=int, choices=(5, 10, 15))
     p.add_argument("--remaining-seconds", type=float)
     p.add_argument("--decision-kind", choices=KINDS, default="ordinary")
+    p.add_argument("--criterion", action="append", default=[], help="User acceptance criterion; repeat as needed.")
+    p.add_argument("--constraint", action="append", default=[], help="User constraint or priority; repeat as needed.")
     human = p.add_mutually_exclusive_group()
     human.add_argument("--needs-user", choices=("permission", "information", "decision"))
     human.add_argument("--user-resolved", action="store_true")

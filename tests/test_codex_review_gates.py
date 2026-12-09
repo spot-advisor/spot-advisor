@@ -192,7 +192,9 @@ def test_fresh_default_and_explicit_profile_change_keep_active_turn(tmp_path):
     cmd = [sys.executable, str(ADAPTER / "install.py"), "--codex-home", str(home), "--advisor", str(source)]
     subprocess.run(cmd, check=True)
     script = home / "hooks/spot_advisor/review_gate.py"
-    assert not json.loads(script.with_name("settings.json").read_text()).get("review_profile")
+    config = json.loads(script.with_name("settings.json").read_text())
+    assert (config["routing"], config["review_profile"]) == ("counsel", "deep")
+    subprocess.run([*cmd, "--routing", "fixed", "--review-profile", "legacy"], check=True)
     assert event(script, "PreToolUse", command="Set-Content work first")["hookSpecificOutput"]["permissionDecision"] == "deny"
     subprocess.run([*cmd, "--review-profile", "deep", "--routing", "tiered"], check=True)
     subprocess.run(cmd, check=True)

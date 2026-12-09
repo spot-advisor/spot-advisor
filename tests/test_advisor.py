@@ -1495,3 +1495,54 @@ def test_audio_gateway_rejects_unattributed_models_and_tool_calls(monkeypatch, r
     with pytest.raises(ask_expert.GenerationError, match=error) as exc:
         ask_expert.call_gateway(args, "audio-model", [{"role": "user", "content": "Review"}])
     assert exc.value.receipt["usage"]["prompt_tokens"] == 11
+
+@pytest.mark.parametrize("kind,model,effort", [
+    ("single_check", "gpt-6.2-sol", "medium"), ("planning", "gpt-6.2-astra", "low"),
+    ("analysis", "gpt-6.2-astra", "low"), ("acceptance", "gpt-6.2-astra", "low"),
+    ("release", "gpt-6.2-astra", "high"),
+])
+def test_counsel_followup_and_current_graph(monkeypatch, capsys, tmp_path, kind, model, effort):
+    for key in ("CODEX_ADVISOR_MODEL", "NORTHSTAR_ADVISOR_MODEL"):
+        monkeypatch.delenv(key, raising=False)
+    state, session = tmp_path / "state.json", tmp_path / "session.json"
+    task = dict(task_id="cli", revision="r1", goal="Choose an export interface",
+                phase="qa" if kind == "acceptance" else "plan", constraints=["Keep users' scripts"],
+                acceptance=["Old clients continue working"], evidence=["Current command is dump"])
+    state.write_text(json.dumps(task))
+    calls = []
+    def consult(args, messages):
+        calls.append(messages)
+        assert (args.model, args.effort) == (model, effort)
+        graph = {"nodes": ["Existing scripts", "Retain alias"], "edges": [[0, "favor", 1]]}
+        decision = "NEEDS_EVIDENCE" if len(calls) == 1 else "ACCEPT"
+        answer = "Which clients invoke dump?" if len(calls) == 1 else "Keep the alias."
+        return {"model": model, "advice": json.dumps(dict(graph=graph, decision=decision, answer=answer))}
+    monkeypatch.setattr(ask_expert, "consult_codex", consult)
+    monkeypatch.setattr(sys, "argv", ["advisor", "--protocol", "v3", "--transport", "codex",
+                        "--state-file", str(state), "--session-file", str(session), "--decision-kind", kind,
+                        "--question", "What would you choose?"])
+    assert ask_expert.main() == 0
+    first = json.loads(capsys.readouterr().out)
+    assert first["disposition"] == "gather_evidence"
+    if kind == "release":
+        assert first["critical_disposition"] == "hold_critical"
+    task["evidence"].append("Three deployed scripts invoke dump.")
+    task["last_advice_outcome"] = "Checked the clients requested by the adviser."
+    state.write_text(json.dumps(task))
+    assert ask_expert.main() == 0
+    second = json.loads(capsys.readouterr().out)
+    assert "Three deployed scripts" in calls[-1][-1]["content"]
+    assert second["review_round"] == 2 and second["disposition"] == "reviewed"
+    assert second["advice_fields"]["graph"]["edges"] == [[0, "favor", 1]]
+    assert second["attempts"][0]["reasoning_effort"] == effort
+
+
+def test_counsel_accepts_instinct_and_rejects_malformed_graph_or_empty_qa():
+    judgment = {"decision": "ADVISE", "answer": "I'd retain the alias.",
+                "graph": {"nodes": ["Scripts", "Alias"], "edges": [[0, "favor", 1]]}}
+    assert ask_expert.parse_counsel(json.dumps(judgment), "plan")["answer"] == judgment["answer"]
+    assert ask_expert.parse_counsel(json.dumps(judgment), "qa") is None
+    for edges in ([], [[0, "bad", 4]], [[0, "", 1]], [[True, "bad", 0]]):
+        judgment["graph"]["edges"] = edges
+        assert ask_expert.parse_counsel(json.dumps(judgment), "plan") is None
+    assert ask_expert.parse_counsel("ACCEPT", "qa") is None

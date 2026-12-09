@@ -1,5 +1,8 @@
 # Install and Use Spot Advisor
 
+Use the new graph workflow in the [advisor skill](../skills/advisor/SKILL.md) for text consultations. The optional [Codex installer](../integrations/codex/README.md) uses the same tiers on fresh installations. Fixed and tiered options below remain available for existing integrations.
+
+
 **Spot Advisor** (`spot-advisor`) is a host-agnostic, token-efficient skill ([`skills/advisor/SKILL.md`](../skills/advisor/SKILL.md)) that lets a fast, low-cost coding agent consult a frontier advisor in 1 tool-free turn.
 
 Official release repository: [spot-advisor/spot-advisor](https://github.com/spot-advisor/spot-advisor) · Website: [spot-advisor.github.io](https://spot-advisor.github.io/).

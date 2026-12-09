@@ -37,6 +37,16 @@ def install(home, advisor, review_profile=None, routing=None, model=None, critic
     root = home / "hooks" / "spot_advisor"
     settings_path = root / "settings.json"
     settings = json.loads(settings_path.read_bytes()) if settings_path.exists() else {}
+    if not settings_path.exists() and all(v is None for v in (routing, model, critical_model, review_profile)):
+        routing = "counsel"
+    if routing == "counsel":
+        if model or critical_model or review_profile == "legacy":
+            raise ValueError("Counsel selects model and effort from decision kind; use a pooled review profile.")
+        if settings and settings.get("routing") != "counsel":
+            settings["previous_settings"] = settings.copy()
+        settings.pop("model", None)
+        settings.pop("critical_model", None)
+        review_profile = review_profile or settings.get("review_profile") or "deep"
     settings["advisor"] = str(advisor.resolve())
     if review_profile is not None:
         settings["review_profile"] = None if review_profile == "legacy" else review_profile
@@ -61,7 +71,10 @@ def install(home, advisor, review_profile=None, routing=None, model=None, critic
     if command is None:
         import shlex
         command = shlex.join([sys.executable, str(script), "hook"])
-    for event, title in [("PreToolUse", "Spot Advisor plan review"), ("Stop", "Spot Advisor final QA")]:
+    events = [("PreToolUse", "Spot Advisor plan review"), ("Stop", "Spot Advisor final QA")]
+    if settings.get("routing") == "counsel":
+        events.append(("UserPromptSubmit", "Spot Advisor consultation context"))
+    for event, title in events:
         groups = hooks.setdefault(event, [])
         handler = {"type": "command", "command": command, "timeout": 30 if settings.get("review_profile") else 10,
                    "statusMessage": title}
@@ -96,7 +109,7 @@ if __name__ == "__main__":
     parser.add_argument("--advisor", type=Path, default=Path.home() / ".agents/skills/advisor/scripts/ask_expert.py")
     parser.add_argument("--review-profile", choices=("deep", "balanced", "legacy"),
                         help="Opt in to quiet reviews. Legacy uses the original plan and QA gates.")
-    parser.add_argument("--routing", choices=("fixed", "tiered"), help="Model policy for profiled reviews.")
+    parser.add_argument("--routing", choices=("fixed", "tiered", "counsel"), help="Model policy for profiled reviews.")
     parser.add_argument("--model", help="Exact advisor model for this host.")
     parser.add_argument("--critical-model", help="Exact model required for critical review receipts.")
     args = parser.parse_args()

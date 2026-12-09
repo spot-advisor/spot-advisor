@@ -1,14 +1,14 @@
 # Optional Codex review gates
 
-Install these two user-level hooks when you want Codex to consult at a material decision and check critical reviews. For fewer interruptions, choose quiet handling with five reviews per pool. A fresh installation without a profile uses mandatory plan and QA gates.
-
-Install the [advisor skill](../../docs/install.md), then run this from the checkout:
+Fresh installations select the counsel route with the deep review pool. A plain reinstall preserves existing explicit settings. To migrate a fixed installation, back up settings.json, install the [updated skill](../../docs/install.md) and run:
 
 ~~~sh
-python integrations/codex/install.py --review-profile deep --routing fixed --model gpt-6.1-terra --critical-model gpt-6.2-astra
+python integrations/codex/install.py --routing counsel
 ~~~
 
-The installer appends a PreToolUse registration and a Stop registration to the user's Codex hooks.json. Existing handlers, including Second Brain, retain their positions. Reinstalling the same configuration is safe. Use --advisor PATH or --codex-home DIR for another installation. Open /hooks in Codex, inspect the two Spot Advisor entries, and trust their definitions. Start a fresh session to verify the effective configuration.
+Supply the actual goal, evidence and question. Repeat --criterion and --constraint for distinct user requirements. Plan defaults to planning, QA to acceptance. Select a critical kind for a high-impact decision. For rollback restore the saved settings, skill and adapter together.
+
+Counsel also installs a UserPromptSubmit hook that supplies task-specific consultation instructions before Luna responds. It performs no model call. The installer appends a PreToolUse registration and a Stop registration to the user's Codex hooks.json. Existing handlers, including Second Brain, retain their positions. Reinstalling the same configuration is safe. Use --advisor PATH or --codex-home DIR for another installation. Open /hooks in Codex, inspect the Spot Advisor entries, and trust their definitions. Start a fresh session to verify the effective configuration.
 
 ## Quiet reviews
 
