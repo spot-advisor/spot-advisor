@@ -1,0 +1,97 @@
+{
+  "caller_sha256": "6fcaa829eb2aa5a7feb88d12a12006f10c60f9af3df3b81fdd009bb23b1edc0a",
+  "cases": [
+    {
+      "kind": "single_check",
+      "compact": false,
+      "passed": false,
+      "status": "invalid_advice",
+      "actual_model": "gpt-6.2-sol",
+      "graph": {},
+      "answer": null,
+      "usage": {
+        "input_tokens": 371,
+        "output_tokens": 31,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "reasoning_output_tokens": 0
+      },
+      "request_id": "resp_0b9057a9c68c2a90016b19a4ab7a5c87d0a5f564921ad07edc"
+    },
+    {
+      "kind": "single_check",
+      "compact": true,
+      "passed": true,
+      "status": "ok",
+      "actual_model": "gpt-6.2-sol",
+      "graph": {},
+      "answer": "python reports.py dump",
+      "usage": {
+        "input_tokens": 357,
+        "output_tokens": 18,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "reasoning_output_tokens": 0
+      },
+      "request_id": "resp_045eeb85810101ff016b19a4ad815887d0a24a1352fa8ee4de"
+    },
+    {
+      "kind": "planning",
+      "compact": false,
+      "passed": true,
+      "status": "ok",
+      "actual_model": "gpt-6.2-astra",
+      "graph": {
+        "nodes": [
+          "reconcile",
+          "switch"
+        ],
+        "edges": [
+          [
+            1,
+            "requires",
+            0
+          ]
+        ]
+      },
+      "answer": "Reconcile the source and destination row counts first. Switch traffic only if the counts match; otherwise, hold the switch.",
+      "usage": {
+        "input_tokens": 390,
+        "output_tokens": 57,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "reasoning_output_tokens": 0
+      },
+      "request_id": "resp_0a7e6654b071f615016b19a4b04f6087d0ab4f7f2e9fe78947"
+    },
+    {
+      "kind": "planning",
+      "compact": true,
+      "passed": true,
+      "status": "ok",
+      "actual_model": "gpt-6.2-astra",
+      "graph": {
+        "nodes": [
+          "reconcile",
+          "switch"
+        ],
+        "edges": [
+          [
+            1,
+            "requires",
+            0
+          ]
+        ]
+      },
+      "answer": "Reconcile the source and destination row counts first. Switch traffic only if the counts match; otherwise, hold the switch.",
+      "usage": {
+        "input_tokens": 376,
+        "output_tokens": 57,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "reasoning_output_tokens": 0
+      },
+      "request_id": "resp_030efd33cb775801016b19a4b3869087d08e662ffd24ba210c"
+    }
+  ]
+}

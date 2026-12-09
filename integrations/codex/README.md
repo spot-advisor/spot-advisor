@@ -41,6 +41,8 @@ python '/absolute/path/to/review_gate.py' review GATE_ID plan 'Goal' 'Proposed p
 
 Use the printed path and single quotes around each text argument, including on PowerShell. Rephrase embedded apostrophes. Only include evidence suitable for the configured advisor. A successful review records a consultation. The executor owns fixes and verification.
 
+For v3 QA, first preview the revision. Supply a private `--criteria-file` containing the criterion bindings and checked sources described in the [skill guide](../../skills/advisor/SKILL.md#verify-a-v3-decision). Keep it outside the reviewed Git workspace. Ordinary v3 QA reuses existing evidence and selects at most one new representative check per five outcomes. Supply optional criterion `impact` weights and mark explicit mandatory conditions `required`. Read the verified and remaining scope when the target or budget is reached. Unchanged findings stop locally. Pass the existing `--criterion` options when the caller has separately registered the user requirements.
+
 ### Resume an explicitly scoped QA review
 
 To retain an approval across turns in the same Codex session and workspace, write a small JSON evidence manifest. Use paths relative to the workspace and record the observed state of any condition outside it.

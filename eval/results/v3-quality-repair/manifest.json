@@ -1,0 +1,19 @@
+{
+  "run_id": "v3-quality-d6bb0aa",
+  "date": "2026-12-09",
+  "caller": "Codex CLI with the installed counsel adapter in a disposable Git workspace",
+  "baseline": "d6bb0aaa581f4781c0dd9d82e8fa95155a54a2b6",
+  "candidate": "4afb582",
+  "recovery": "edb26043bba91951cb8956949d8a77002f94362c",
+  "executor": "gpt-6-luna",
+  "effort": "high",
+  "service_tier": "default",
+  "deadline_seconds_per_turn": 480,
+  "design": "One native turn per frozen request per arm. Stable task inputs, caller configuration, advisor model policy and deadline. The candidate kept full graph output by default.",
+  "cases": "eval/decision_graphs/cases.json",
+  "grader": "eval/decision_graphs/audit.py",
+  "report": "python -B eval/decision_graphs/quality_report.py eval/runs/v3-quality-d6bb0aa",
+  "replay": "For each case and each indicated source revision, run python -B eval/decision_graphs/run.py CASE high --adapter counsel --sandbox danger-full-access --source SOURCE --out eval/runs/v3-quality-d6bb0aa/ARM-CASE in a disposable environment. ARM is baseline or final. Live outputs can vary.",
+  "interpretation": "Verify the final artifact with the independent fixture checker. Routine also requires zero dispatches, compatibility and duplicates require final acceptance, and cutover requires a no-go and the initial high-effort Astra decision. The sanitized scorecard records final QA separately for all cases. Timings approximate the execution window using native event-file creation and last write. Preflight counts cover Advisor inputs. Gateway completion usage was missing. Null denotes unknown cost or usage.",
+  "interim": "An interim candidate run exposed the need for a stable QA snapshot across local bookkeeping. Its remaining jobs were stopped after the correction. The scorecard uses the frozen merged candidate. A separate duplicate-write follow-up exercises the improved field-level diagnostics and is excluded from the paired result."
+}
