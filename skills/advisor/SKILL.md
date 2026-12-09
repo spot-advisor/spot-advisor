@@ -33,6 +33,26 @@ python /path/to/advisor/scripts/ask_expert.py --protocol v3 --decision-kind plan
 
 Each graph edge is `[source_node_index, relationship, destination_node_index]`. For QA, set phase to `qa`, update the revision and results, and use `--decision-kind acceptance` (or the appropriate critical kind). If local evidence resolves the decision, continue locally. If two searches leave the same material gap, consult before a third. Name any need for current or authoritative evidence. See the [search example](examples/search-decision.md).
 
+### Verify a v3 decision
+
+Select a trusted decision kind. An unclassified CLI request returns the available kinds locally. For a clarification, read `gap.missing`, `gap.affects` and `gap.question`. Relations are `requires` (source needs destination), `supports`, `opposes` and `if` (source applies if destination holds). Follow a branch with `graph_focus: {"receipt":"<consultation_id>","nodes":[1]}` in the next state. Keep the current constraints, corrections and material evidence. The caller resolves the prior connected branch locally. Use `--compact-graph` to permit a short standalone answer for a simple decision.
+
+For final QA keep every acceptance text and register a matching stable criterion ID in `criteria`. Record an objective check after running it. For example, if the compatibility test passes on revision `r1`, store one JSON line in its check log:
+
+```json
+{"criterion":"compat","revision":"r1","status":"pass","observation":"Old dump command exited 0 and produced the expected rows."}
+```
+
+Register the log using its actual SHA-256. These members extend the normal task state:
+
+```json
+{"acceptance":["Old CLI works"],"criteria":{"compat":{"text":"Old CLI works","kind":"objective","ref":{"source":"cli","first":1,"last":1}}},"evidence_sources":{"cli":{"revision":"r1","path":"compat.jsonl","sha256":"<SHA-256 of actual log bytes>"}}}
+```
+
+Use `fail` for a failed check. Preserve the test result that supports the observation. Source paths resolve beside the state file. For a checked artifact also supply its `artifact_path` and `artifact_sha256`. For a genuine preference, register `{"text":"…","kind":"subjective"}`; final acceptance includes the rationale for each ID. Missing or unsuccessful checks return `local_review` before generation. Update the check and repeat the same invocation. The Codex adapter accepts the same `criteria` and `evidence_sources` object via `--criteria-file`. Obtain its QA revision with `--preview` and keep receipts outside the snapshotted workspace.
+
+A v3 deep session shares five dispatches across all revisions (balanced uses three). The last slot is reserved for QA or a critical decision. After exhaustion use `--review-limit 10 --extension-reason "…"`, then 15 if necessary. Use one session per task. `--strict-total-tokens N` requires a Responses gateway with exact input metering and an advertised full output window including reasoning. Unavailable metering or insufficient headroom ends the request before model dispatch. Existing `--stop-after-tokens` observes cumulative usage after completed rounds.
+
 ## Compatibility and advanced use
 
 Existing four-line v1/v2 integrations, scoped media and registered actions retain their interfaces. The following options describe those workflows.

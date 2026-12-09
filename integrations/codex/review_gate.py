@@ -232,9 +232,9 @@ def gate_command(command):
     python += r"(?: -B| -X utf8){0,2}"
     # Double quotes admit only literal arguments in the supported shells.
     text_arg = r"""(?:'[^'\u2018\u2019\u201a\u201b\r\n]+'|"[^"$%\x60!\\\u201c\u201d\u201e\u201f\r\n]+")"""
-    options = (r"(?: --preview| --review-limit (?:5|10|15)| --decision-kind (?:"
+    options = (r"(?: --preview| --compact-graph| --strict-total-tokens [0-9]+| --review-limit (?:5|10|15)| --decision-kind (?:"
                + "|".join(KINDS) + r")| --needs-user (?:permission|information|decision)| --user-resolved"
-               + r"| --(?:criterion|constraint) " + text_arg
+               + r"| --(?:criterion|constraint|criteria-file|extension-reason|graph-focus) " + text_arg
                + r"| --remaining-seconds [0-9]+(?:\.[0-9]+)?| --qa-evidence " + text_arg
                + r"| --resume-qa " + KEY + ")*")
     return re.fullmatch(
@@ -339,7 +339,7 @@ def handle(data):
                        "--decision-kind release or high_impact_irreversible on the first review. For a bounded "
                        "diagnostic use --decision-kind single_check. Run the installed command with your own "
                        "arguments: " + example(task, "plan") + "Repeat with qa against the finished result. "
-                       "Use --criterion for a distinct user requirement. Answer material clarification locally. "
+                       "For QA use --criteria-file with criterion bindings and checked evidence; preview for the revision. Answer material clarification locally. "
                        "For a consequential task carry its critical kind into QA. Keep the original question on a "
                        "clarification and supply the new observations as evidence. Base the choice on the graph. "
                        "Only ACCEPT closes final QA. After REWORK or invalid "
@@ -516,7 +516,34 @@ def review_packet(args, task_dir, spec=None):
             snapshot = git_snapshot(workspace)
             if not snapshot:
                 raise ValueError("Use a revision-bound v3 state file for QA outside a readable Git checkout.")
-            revision = state["revision"] = revision + "-" + snapshot
+            # Local file operations used to record a check can increment the hook edit counter.
+            # Only the inspected workspace snapshot identifies the v3 QA revision.
+            revision = state["revision"] = "qa-" + snapshot
+        if args.graph_focus:
+            receipt, separator, indices = args.graph_focus.partition(":")
+            if not separator or not re.fullmatch(r"[0-9a-f]{32}", receipt) or not re.fullmatch(r"[0-7](,[0-7])*", indices):
+                raise ValueError("--graph-focus takes RECEIPT:INDEX[,INDEX].")
+            state["graph_focus"] = {"receipt": receipt, "nodes": [int(i) for i in indices.split(",")]}
+        if args.criteria_file:
+            manifest = Path(args.criteria_file).resolve()
+            manifest_bytes = manifest.read_bytes()
+            contract = json.loads(manifest_bytes.decode("utf-8-sig"))
+            if (not isinstance(contract, dict) or not isinstance(contract.get("criteria"), dict)
+                    or not all(isinstance(r, dict) and isinstance(r.get("text"), str) for r in contract["criteria"].values())
+                    or not isinstance(contract.get("evidence_sources", {}), dict)):
+                raise ValueError("Supply criteria and evidence_sources as JSON objects.")
+            state["criteria"] = contract["criteria"]
+            if not args.criterion:
+                state["acceptance"] = [r["text"] for r in state["criteria"].values()]
+            state["evidence_sources"] = contract.get("evidence_sources", {})
+            for record in state["evidence_sources"].values():
+                if not isinstance(record, dict):
+                    raise ValueError("Each evidence source must be a record.")
+                for key in ("path", "artifact_path"):
+                    if key in record:
+                        if not isinstance(record[key], str) or not record[key]:
+                            raise ValueError("Evidence paths must be nonempty strings.")
+                        record[key] = str((manifest.parent / record[key]).resolve())
     advisor = config["advisor"]
     # Unique input per call so a concurrent preview cannot overwrite an in-flight review.
     with tempfile.NamedTemporaryFile(mode="w", dir=task_dir, encoding="utf-8",
@@ -528,6 +555,12 @@ def review_packet(args, task_dir, spec=None):
                "--question", args.question]
         if args.review_limit is not None:
             cmd.extend(["--review-limit", str(args.review_limit)])
+        if args.extension_reason:
+            cmd.extend(["--extension-reason", args.extension_reason])
+        if args.compact_graph:
+            cmd.append("--compact-graph")
+        if args.strict_total_tokens is not None:
+            cmd.extend(["--strict-total-tokens", str(args.strict_total_tokens)])
         selected_model = (
             (config.get("critical_model") or config.get("model"))
             if profile and critical else config.get("model")
@@ -554,8 +587,11 @@ def review_packet(args, task_dir, spec=None):
             if args.preview:
                 return reply
             disposition = "hold_critical" if critical else "continue_locally"
-            if counsel and stage == "qa" and git_snapshot(workspace) != snapshot:
+            if counsel and (stage == "qa" and git_snapshot(workspace) != snapshot
+                            or args.criteria_file and manifest.read_bytes() != manifest_bytes):
                 return {"status": "stale", "disposition": "hold_critical" if critical else "rework", "revision": revision}
+            if counsel and reply.get("status") == "local_review" and reply.get("disposition") in ("rework", "gather_evidence"):
+                return {**reply, "revision": revision, "advisor_exit": result.returncode}
             if not result.returncode and reply.get("disposition") in ("reviewed", "gather_evidence", "rework"):
                 validate_receipt(reply, args.task, revision, task_dir, kind=args.decision_kind,
                                  critical_model=("gpt-6.2-astra" if counsel else config.get("critical_model")),
@@ -581,7 +617,7 @@ def review_packet(args, task_dir, spec=None):
             content = {k: reply[k] for k in ("advice", "advice_fields") if k in reply and reply.get("status") == "ok"}
             return {**content, **{k: reply[k] for k in ("status", "consultation_id", "request_id",
                                              "task_id", "model", "review_round", "max_rounds", "remaining_rounds",
-                                             "budget_reason", "error", "original_attempt_id", "reused", "routing", "critical_disposition") if k in reply},
+                                             "budget_reason", "error", "contract", "task_round", "task_limit", "live_requests", "original_attempt_id", "reused", "routing", "critical_disposition") if k in reply},
                     "revision": revision, "disposition": disposition, "advisor_exit": result.returncode}
         next_limit = None
         try:
@@ -665,8 +701,8 @@ def validate_receipt(reply, task, revision, task_dir=None, *, kind=None, critica
         expected_effort = "high" if kind in CRITICAL else "medium" if kind in (
             "query_rewrite", "source_lookup", "single_check", "screenshot_check", "tool_choice") else "low"
         expected_model = "gpt-6.2-sol" if expected_effort == "medium" else "gpt-6.2-astra"
-        if reply.get("model") != expected_model or not fields.get("graph"):
-            raise ValueError("Missing decision graph or incorrect advisor model.")
+        if reply.get("model") != expected_model or reply.get("contract") != "grounded-1":
+            raise ValueError("Missing validated v3 contract or incorrect advisor model.")
         attempts = [a for a in attempts if isinstance(a, dict) and a.get("reasoning_effort") == expected_effort]
     if kind in CRITICAL and not (counsel and fields.get("decision") in ("REWORK", "NEEDS_EVIDENCE")) and (reply.get("model") != (critical_model or "gpt-6.1-terra") or not (
             ACCEPT.match(fields.get("verdict", "")) or fields.get("action"))):
@@ -710,6 +746,11 @@ def main():
     p.add_argument("--review-limit", type=int, choices=(5, 10, 15))
     p.add_argument("--remaining-seconds", type=float)
     p.add_argument("--decision-kind", choices=KINDS, default="ordinary")
+    p.add_argument("--graph-focus", help="Prior receipt and connected node indices, RECEIPT:0,1.")
+    p.add_argument("--criteria-file", help="JSON criterion bindings and revision-bound evidence source records.")
+    p.add_argument("--extension-reason")
+    p.add_argument("--strict-total-tokens", type=int)
+    p.add_argument("--compact-graph", action="store_true")
     p.add_argument("--criterion", action="append", default=[], help="User acceptance criterion; repeat as needed.")
     p.add_argument("--constraint", action="append", default=[], help="User constraint or priority; repeat as needed.")
     human = p.add_mutually_exclusive_group()
