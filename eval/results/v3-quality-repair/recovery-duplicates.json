@@ -1,0 +1,27 @@
+{
+  "case": "duplicates",
+  "turn_completed": true,
+  "fixture_verified": true,
+  "adapter_reviews": [
+    {
+      "kind": "single_check",
+      "model": "gpt-6.2-sol",
+      "requested_effort": "medium",
+      "status": "ok",
+      "revision": "plan-0",
+      "decision": "ADVISE",
+      "graph": true,
+      "request_id": "resp_09e4c5116a1b6871016b19a3ec768887d28519f499d7be8044"
+    },
+    {
+      "kind": "acceptance",
+      "model": "gpt-6.2-astra",
+      "requested_effort": "low",
+      "status": "ok",
+      "revision": "qa-git:705c83d648aec462a7e01c8953580f746a1206861db346cbf7c11969fa5bf1d0",
+      "decision": "ACCEPT",
+      "graph": true,
+      "request_id": "resp_08817b85b3499530016b19a49391b087d08ce64223bbbf0cce"
+    }
+  ]
+}
