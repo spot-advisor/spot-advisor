@@ -143,6 +143,8 @@ class TaskExecution:
 
     def consult(self, reason: str, evidence: str, revision: str, *, question: str =
                 "Given these observed results, what one change and verification should the executor try?") -> str:
+        if guard := getattr(self, "before_dispatch", None):
+            guard()
         number = len(self.consultations) + 1
         state = {
             "task_id": self.task.id, "revision": revision, "phase": "Public verification failed.",
@@ -388,7 +390,8 @@ def source_digest() -> str:
     return digest.hexdigest()
 
 
-def run_arm(task: Task, arm: str, folder: Path, stage: str, seed: int, commit: str, code: str) -> dict:
+def run_arm(task: Task, arm: str, folder: Path, stage: str, seed: int, commit: str, code: str,
+            *, subscription_guard=None) -> dict:
     folder.mkdir(parents=True, exist_ok=False)
     work = prepare_inputs(folder, task)
     started = time.monotonic()
@@ -411,6 +414,10 @@ def run_arm(task: Task, arm: str, folder: Path, stage: str, seed: int, commit: s
             quota_before = server.quota()
             agent_started = time.monotonic()
             execution = TaskExecution(task, arm, sandbox, folder, agent_started + task.timeout)
+            if subscription_guard is not None:
+                def check_allowance():
+                    subscription_guard(server)
+                executor.before_dispatch = execution.before_dispatch = check_allowance
             try:
                 initial, _ = execution.verify()
                 directions = (
