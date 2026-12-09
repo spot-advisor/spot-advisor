@@ -362,7 +362,8 @@ def handle(data):
                        "Answer material clarification locally. "
                        "For a consequential task carry its critical kind into QA. Keep the original question on a "
                        "clarification and supply the new observations as evidence. Base the choice on the graph. "
-                       "Only ACCEPT closes final QA. After REWORK or invalid "
+                       "A reasoned no-go can settle the recommendation while the action remains held. "
+                       "Only ACCEPT closes final QA of the deliverable. After REWORK or invalid "
                        "advice, address the finding and review again within the same budget.")
             return context
         row = con.execute("SELECT * FROM tasks WHERE id=?", (task,)).fetchone()

@@ -324,3 +324,14 @@ def test_graph_manifest_also_binds_unlisted_git_changes(tmp_path):
     (tmp_path / "unlisted").write_text("a change the manifest omits")
     after, _ = snapshot(str(tmp_path), "manifest.json")
     assert before.startswith("git:") and before.endswith(standalone) and before != after
+
+    (tmp_path / ".gitignore").write_text("generated.log\\n")
+    generated = tmp_path / "generated.log"
+    generated.write_text("first result")
+    (tmp_path / "manifest.json").write_text(json.dumps(dict(target="result", artifacts=["target", "generated.log"],
+                                                           verification=["observed"], caveats=[])))
+    before, _ = snapshot(str(tmp_path), "manifest.json")
+    generated.write_text("changed ignored input")
+    after, _ = snapshot(str(tmp_path), "manifest.json")
+    assert before.split("-manifest:")[0] == after.split("-manifest:")[0]
+    assert before != after
