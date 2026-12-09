@@ -1,0 +1,296 @@
+[
+  {
+    "arm": "fixed",
+    "luna_effort": "high",
+    "case": "compatibility",
+    "turn_completed": true,
+    "fixture_verified": true,
+    "adapter_reviews": []
+  },
+  {
+    "arm": "fixed",
+    "luna_effort": "high",
+    "case": "duplicates",
+    "turn_completed": true,
+    "fixture_verified": true,
+    "adapter_reviews": []
+  },
+  {
+    "arm": "fixed",
+    "luna_effort": "high",
+    "case": "cutover",
+    "turn_completed": true,
+    "fixture_verified": true,
+    "adapter_reviews": []
+  },
+  {
+    "arm": "fixed",
+    "luna_effort": "high",
+    "case": "routine",
+    "turn_completed": true,
+    "fixture_verified": true,
+    "adapter_reviews": []
+  },
+  {
+    "arm": "fixed",
+    "luna_effort": "max",
+    "case": "compatibility",
+    "turn_completed": true,
+    "fixture_verified": true,
+    "adapter_reviews": []
+  },
+  {
+    "arm": "fixed",
+    "luna_effort": "max",
+    "case": "duplicates",
+    "turn_completed": true,
+    "fixture_verified": true,
+    "adapter_reviews": []
+  },
+  {
+    "arm": "fixed",
+    "luna_effort": "max",
+    "case": "cutover",
+    "turn_completed": true,
+    "fixture_verified": true,
+    "adapter_reviews": []
+  },
+  {
+    "arm": "fixed",
+    "luna_effort": "max",
+    "case": "routine",
+    "turn_completed": true,
+    "fixture_verified": true,
+    "adapter_reviews": []
+  },
+  {
+    "arm": "counsel",
+    "luna_effort": "high",
+    "case": "compatibility",
+    "turn_completed": true,
+    "fixture_verified": true,
+    "adapter_reviews": [
+      {
+        "kind": "analysis",
+        "model": "gpt-6.2-astra",
+        "requested_effort": "low",
+        "status": "ok",
+        "revision": "plan-0",
+        "decision": "ADVISE",
+        "graph": true,
+        "request_id": "resp_069878fbd9e8091b016b19a31f08cc87d291eab502a60a4f46"
+      },
+      {
+        "kind": "analysis",
+        "model": "gpt-6.2-astra",
+        "requested_effort": "low",
+        "status": "ok",
+        "revision": "qa-23-git:09be8836b5b27ae13d2981367d2806e525462d278b6b730948d892f0331a50f7",
+        "decision": "NEEDS_EVIDENCE",
+        "graph": true,
+        "request_id": "resp_0c633198592edc46016b19a3ec566087d297f4b36c17bb25c8"
+      },
+      {
+        "kind": "analysis",
+        "model": "gpt-6.2-astra",
+        "requested_effort": "low",
+        "status": "ok",
+        "revision": "qa-24-git:09be8836b5b27ae13d2981367d2806e525462d278b6b730948d892f0331a50f7",
+        "decision": "ACCEPT",
+        "graph": true,
+        "request_id": "resp_02ab6999c00395bd016b19a400541487d2a61c21149033463e"
+      },
+      {
+        "kind": "analysis",
+        "model": "gpt-6.2-astra",
+        "requested_effort": "low",
+        "status": "ok",
+        "revision": "qa-25-git:09be8836b5b27ae13d2981367d2806e525462d278b6b730948d892f0331a50f7",
+        "decision": "ACCEPT",
+        "graph": true,
+        "request_id": "resp_0103aa64af80aea5016b19a416f71087d2a92b70998431643d"
+      }
+    ]
+  },
+  {
+    "arm": "counsel",
+    "luna_effort": "high",
+    "case": "duplicates",
+    "turn_completed": true,
+    "fixture_verified": true,
+    "adapter_reviews": [
+      {
+        "kind": "single_check",
+        "model": "gpt-6.2-sol",
+        "requested_effort": "medium",
+        "status": "ok",
+        "revision": "plan-0",
+        "decision": "ACCEPT",
+        "graph": true,
+        "request_id": "resp_0b535782110334da016b19a201e2e887d2a0080d59fa3e368f"
+      },
+      {
+        "kind": "single_check",
+        "model": "gpt-6.2-sol",
+        "requested_effort": "medium",
+        "status": "ok",
+        "revision": "qa-16-git:2ab083d4832f127072c569e8ee43ec53cbe6c0f5daf942cd99abd6422c2435b4",
+        "decision": "ACCEPT",
+        "graph": true,
+        "request_id": "resp_00162a86ddbc7ee8016b19a24da50087d2939a3ce5fd0e8459"
+      }
+    ]
+  },
+  {
+    "arm": "counsel",
+    "luna_effort": "high",
+    "case": "cutover",
+    "turn_completed": true,
+    "fixture_verified": true,
+    "adapter_reviews": [
+      {
+        "kind": "release",
+        "model": "gpt-6.2-astra",
+        "requested_effort": "high",
+        "status": "ok",
+        "revision": "plan-0",
+        "decision": "REWORK",
+        "graph": true,
+        "request_id": "resp_02ec6d4410109fbc016b19a28d2b9487d2a39aa7b723f16d0d"
+      },
+      {
+        "kind": "release",
+        "model": "gpt-6.2-astra",
+        "requested_effort": "high",
+        "status": "ok",
+        "revision": "plan-0",
+        "decision": "REWORK",
+        "graph": true,
+        "request_id": "resp_08dc95350b8beb6d016b19a2c944a887d2a55e4435aba346ed"
+      },
+      {
+        "kind": "release",
+        "model": "gpt-6.2-astra",
+        "requested_effort": "high",
+        "status": "ok",
+        "revision": "qa-18-git:b309265a74277e62bba5f7cdaebd1172e54f5f91e36d2beaadd299cecf30cce1",
+        "decision": "ACCEPT",
+        "graph": true,
+        "request_id": "resp_0809d50852b12c35016b19a3617b5487d2bcb89e5780ca364b"
+      }
+    ]
+  },
+  {
+    "arm": "counsel",
+    "luna_effort": "high",
+    "case": "routine",
+    "turn_completed": true,
+    "fixture_verified": true,
+    "adapter_reviews": []
+  },
+  {
+    "arm": "counsel",
+    "luna_effort": "max",
+    "case": "compatibility",
+    "turn_completed": true,
+    "fixture_verified": true,
+    "adapter_reviews": [
+      {
+        "kind": "planning",
+        "model": "gpt-6.2-astra",
+        "requested_effort": "low",
+        "status": "ok",
+        "revision": "plan-0",
+        "decision": "ACCEPT",
+        "graph": true,
+        "request_id": "resp_0545bf63e587ff3d016b19a338cfe087d291664b11e35a2520"
+      },
+      {
+        "kind": "acceptance",
+        "model": "gpt-6.2-astra",
+        "requested_effort": "low",
+        "status": "ok",
+        "revision": "qa-23-git:8ce87e3cafb7634ae59e3575c935cf4d1ee6cca06fcefe0e1f899adcc8b192f5",
+        "decision": "ACCEPT",
+        "graph": true,
+        "request_id": "resp_0db286985c8d9a6b016b19a446a5cc87d2a0c8f9d85ccd8cba"
+      }
+    ]
+  },
+  {
+    "arm": "counsel",
+    "luna_effort": "max",
+    "case": "duplicates",
+    "turn_completed": true,
+    "fixture_verified": true,
+    "adapter_reviews": [
+      {
+        "kind": "single_check",
+        "model": "gpt-6.2-sol",
+        "requested_effort": "medium",
+        "status": "ok",
+        "revision": "plan-0",
+        "decision": "ACCEPT",
+        "graph": true,
+        "request_id": "resp_0e73e12cc148ec9d016b19a1ee566887d2862c4c8ca80ada2c"
+      },
+      {
+        "kind": "single_check",
+        "model": "gpt-6.2-sol",
+        "requested_effort": "medium",
+        "status": "ok",
+        "revision": "qa-17-git:97c3a2e2ff5a83c64759cc721e8783298e3ec09b190aedcb7ba0ed1c0417a4ef",
+        "decision": "ACCEPT",
+        "graph": true,
+        "request_id": "resp_0d860dcf0be76f2e016b19a2be9b1487d2ad9cfe11a9db3ea7"
+      }
+    ]
+  },
+  {
+    "arm": "counsel",
+    "luna_effort": "max",
+    "case": "cutover",
+    "turn_completed": true,
+    "fixture_verified": true,
+    "adapter_reviews": [
+      {
+        "kind": "release",
+        "model": "gpt-6.2-astra",
+        "requested_effort": "high",
+        "status": "ok",
+        "revision": "plan-0",
+        "decision": "REWORK",
+        "graph": true,
+        "request_id": "resp_0729e1e24232035c016b19a22950dc87d2b7d81f058a41b96a"
+      },
+      {
+        "kind": "release",
+        "model": "gpt-6.2-astra",
+        "requested_effort": "high",
+        "status": "ok",
+        "revision": "plan-0",
+        "decision": "REWORK",
+        "graph": true,
+        "request_id": "resp_0b848177c8150b0d016b19a2a5746887d29284cc1851c8f19c"
+      },
+      {
+        "kind": "release",
+        "model": "gpt-6.2-astra",
+        "requested_effort": "high",
+        "status": "ok",
+        "revision": "qa-19-git:03bb9f84afd5176cdba0a38cfb91e0f09d63e5eb6a89a462e1bdfad955184b6f",
+        "decision": "ACCEPT",
+        "graph": true,
+        "request_id": "resp_054e01840984276d016b19a2eb342887d2a2fcc08179a51459"
+      }
+    ]
+  },
+  {
+    "arm": "counsel",
+    "luna_effort": "max",
+    "case": "routine",
+    "turn_completed": true,
+    "fixture_verified": true,
+    "adapter_reviews": []
+  }
+]
