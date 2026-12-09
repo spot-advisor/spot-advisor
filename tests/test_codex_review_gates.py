@@ -85,6 +85,39 @@ def consult(script, key, phase, *extra, question="Check this?"):
                            "observed evidence", question, *extra], capture_output=True, text=True, timeout=10)
 
 
+def test_advisor_only_replaces_every_global_handler_and_backs_up_once(home):
+    root = home.parent
+    folder = root.parent.parent
+    config = folder / "hooks.json"
+    settings = root / "settings.json"
+    original = json.loads(config.read_bytes())
+    # A copied label or a mixed group must not survive by claiming Advisor ownership.
+    original["hooks"]["PreToolUse"][0]["hooks"].append({
+        "type": "command", "command": "stale-launcher", "statusMessage": "Spot Advisor plan review"})
+    config.write_text(json.dumps(original))
+    before = config.read_bytes(), settings.read_bytes()
+    args = [sys.executable, str(ADAPTER / "install.py"), "--codex-home", str(folder),
+            "--advisor", json.loads(settings.read_bytes())["advisor"], "--advisor-only"]
+    assert subprocess.run([*args, "--routing", "fixed"], capture_output=True).returncode != 0
+    assert (config.read_bytes(), settings.read_bytes()) == before
+    subprocess.run(args, check=True)
+    after = config.read_bytes()
+    subprocess.run(args, check=True)
+    assert after == config.read_bytes()
+    backup, = (root / "backups").iterdir()
+    assert ((backup / "hooks.json").read_bytes(), (backup / "settings.json").read_bytes()) == before
+    assert json.loads(settings.read_bytes())["routing"] == "counsel"
+    result = json.loads(after)
+    assert result["description"] == original["description"]
+    assert set(result["hooks"]) == {"UserPromptSubmit", "PreToolUse", "Stop"}
+    for event_name, groups in result["hooks"].items():
+        group, = groups
+        handler, = group["hooks"]
+        assert handler["statusMessage"].startswith("Spot Advisor ")
+        assert "spot_advisor" in handler["command"] and "stale-launcher" not in handler["command"]
+        assert ("matcher" in group) == (event_name == "PreToolUse")
+
+
 def test_review_lifecycle(home):
     def pre(**kw):
         return event(home, "PreToolUse", **kw)

@@ -1,6 +1,24 @@
 # Optional Codex review hooks
 
-Fresh installations select the counsel route with the deep review pool. A plain reinstall preserves existing explicit settings. To migrate a fixed installation, back up settings.json, install the [updated skill](../../docs/install.md) and run:
+Calling the Advisor skill directly from Codex, Claude Code or another host requires **zero hooks**. For automatic decision reminders in Codex, the counsel adapter registers **three command handlers**, one for each event. The handlers read local state. The calling agent makes the model request explicitly.
+
+| Event | Name in Codex | What the caller receives |
+| --- | --- | --- |
+| `UserPromptSubmit` | Spot Advisor consultation context | Instructions to bring the actual problem to Advisor before a material decision, with a command scoped to the current task. |
+| `PreToolUse` | Spot Advisor plan review | Supplies the current gate ID on request and tracks matching tool calls for plan and revision checks. |
+| `Stop` | Spot Advisor final QA | Reports a pending review when applicable. Codex retains control of stopping and permissions. |
+
+### Install and check the three hooks
+
+Install the [skill and text transport](../../docs/install.md) first. From the repository root, use this command on a workstation dedicated to these hooks:
+
+```sh
+python integrations/codex/install.py --advisor-only
+```
+
+This replaces every registration in the user-level `hooks.json` with the three entries above and selects counsel routing. Existing configuration affected by cleanup is saved under `hooks/spot_advisor/backups/before-advisor-only-*` in the selected Codex home. The installer prints the backup path. Repeating an unchanged installation keeps the same three entries.
+
+For a shared Codex home where other user hooks should remain, install with:
 
 ~~~sh
 python integrations/codex/install.py --routing counsel
@@ -8,7 +26,9 @@ python integrations/codex/install.py --routing counsel
 
 Supply the actual goal, evidence and question. Use `--packet-file PATH` in place of the three positional arguments to preserve quotes and multiline text. The UTF-8 JSON object contains string fields `goal`, `evidence` and `question`, with optional `acceptance` and `constraints` string arrays. Repeat --criterion and --constraint for distinct user requirements. Plan defaults to planning, QA to acceptance. Select a critical kind for a high-impact decision; the adapter carries it into final QA. QA binds to HEAD and changes visible to Git status. Use --qa-evidence to name any relevant ignored, skip-worktree or generated input explicitly. In a Git checkout the manifest and Git snapshot are both checked. Outside Git, the listed manifest files define the review scope. For rollback restore the saved settings, skill and adapter together.
 
-Counsel also installs a UserPromptSubmit hook that supplies task-specific consultation instructions before Luna responds. It performs no model call. The installer appends a PreToolUse registration and a Stop registration to the user's Codex hooks.json. Existing handlers, including Second Brain, retain their positions. Reinstalling the same configuration is safe. Use --advisor PATH or --codex-home DIR for another installation. Open /hooks in Codex, inspect the Spot Advisor entries, and trust their definitions. Start a fresh session to verify the effective configuration.
+Use `--advisor PATH` for another installed caller or `--codex-home DIR` for an isolated home. Open `/hooks` in Codex and inspect the source, command and event for each of the three entries. Enable and trust each reviewed entry, then start a fresh session in the target project and check all three again. Removing an earlier registration can change a handler's index and require fresh trust. If a project contributes additional hooks, disable those entries in that project's `/hooks` view. Other sources are configured separately from user-level `hooks.json`.
+
+For a smoke check, ask Luna to choose a new export command while retaining compatibility with existing scripts. The prompt hook supplies consultation context; an actual planning receipt comes from invoking the Advisor. A routine version lookup should yield the version with zero consultations.
 
 ## Quiet reviews
 
@@ -76,7 +96,7 @@ The hooks track apply_patch, shell execution, the local Node REPL, and matching 
 
 Planning and quiet-profile records are scoped to the current Codex session and turn. Legacy QA carries over only by explicit resume. Existing SQLite records and Advisor journals remain under the installed hooks/spot_advisor directory. Run your checks before final QA and allow background writes to finish.
 
-To remove the hooks, remove just the two Spot Advisor handlers from hooks.json. The installer retains the pre-install hooks.json in hooks/spot_advisor/hooks.before-install.json when one existed. Preserve any unrelated configuration added since installation.
+To uninstall counsel, remove the three named handlers in the table from the selected Codex home's `hooks.json`. To undo an Advisor-only cleanup, restore the backup's `hooks.json` to the Codex home and its saved adapter files to `hooks/spot_advisor/`. If the configuration has changed since cleanup, merge the desired entries from the backup. Review enabled and trusted status in a fresh session after restoring. The backup holds registrations and adapter files; project-level enablement choices made in `/hooks` are restored separately.
 
 ## Local verification and release checklist
 

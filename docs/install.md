@@ -70,12 +70,12 @@ Select the quiet `deep` profile for decision-based reviews. Starting in 2.5.3 th
 1. Install the advisor skill above and configure a [working text transport](#3-transport-setup---transport). From the root of a checkout containing the [hook installer](../integrations/codex/install.py), run:
 
    ```sh
-   python integrations/codex/install.py --routing counsel
+   python integrations/codex/install.py --advisor-only
    ```
 
-   The default advisor path is `~/.agents/skills/advisor/scripts/ask_expert.py`. If yours is elsewhere, append `--advisor "/absolute/path/to/ask_expert.py"`. The installer adds the counsel handlers to your user-level Codex `hooks.json` alongside existing hooks.
+   The default advisor path is `~/.agents/skills/advisor/scripts/ask_expert.py`. If yours is elsewhere, append `--advisor "/absolute/path/to/ask_expert.py"`. This mode backs up an existing configuration before replacing the user-level hook registrations with exactly three Advisor handlers. To retain other user-level hooks in a shared installation, use `--routing counsel` instead. Direct skill or CLI use requires zero hooks.
 
-2. Open `/hooks` in Codex. Under `UserPromptSubmit`, review **Spot Advisor consultation context**. Under `PreToolUse`, review and trust **Spot Advisor plan review**. Under `Stop`, review and trust **Spot Advisor final QA**. Start a fresh Codex session.
+2. Open `/hooks` in Codex. Under `UserPromptSubmit`, review, trust and enable **Spot Advisor consultation context**. Under `PreToolUse`, review and trust **Spot Advisor plan review**. Under `Stop`, review and trust **Spot Advisor final QA**. Enable all three and verify their names, sources and trust in a fresh Codex session in the target project. Project-level hooks may also appear there.
 
 3. In a disposable directory, ask Codex to verify a known local file and finish. Then try a lookup with two plausible sources. Have Codex obtain its gate ID with `review_gate.py context`, request one review with `--decision-kind source_lookup`, and read the recommended record. Inspect the local session journal for the provider receipt.
 
