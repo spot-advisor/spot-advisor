@@ -87,6 +87,8 @@ class DirectSession:
             os.fsync(stream.fileno())
 
     def request(self, model: str, effort: str, messages: list, tools: list[dict], deadline: float) -> dict:
+        if guard := getattr(self, "before_dispatch", None):
+            guard()
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             raise TimeoutError("Executor wall-clock limit reached.")

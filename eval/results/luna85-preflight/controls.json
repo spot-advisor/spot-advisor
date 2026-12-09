@@ -1,0 +1,30 @@
+{
+  "grades": {
+    "event-replay-tombstone": {
+      "original": false,
+      "reference": true
+    },
+    "expiry-boundary": {
+      "original": false,
+      "reference": true
+    },
+    "lru-read-touch": {
+      "original": false,
+      "reference": true
+    },
+    "nested-config-copy": {
+      "original": false,
+      "reference": true
+    },
+    "overlapping-ranges": {
+      "original": false,
+      "reference": true
+    },
+    "route-segment-boundary": {
+      "original": false,
+      "reference": true
+    }
+  },
+  "live_requests": 0,
+  "passed": true
+}

@@ -1,5 +1,7 @@
 # Spot Advisor roadmap
 
+The [Luna scorecard and acceptance study](docs/plans/spot-advisor-luna-scorecard.md) tracks verified timely repairs, whole-task cost, and the additional value of consulting Spot over Luna working alone.
+
 ## Spot Advisor 2.4 release and paper handoff
 
 The [release record](docs/release-2.4.md) covers installation, upgrade, rollback, native host consultations and independent artifact checks. The [diagnostic findings](docs/spot-advisor-2.4-findings.md) motivated the changes to acceptance conditions, evidence identity and bilingual questions. The [original candidate plan](docs/spot-advisor-2.4-plan.md) preserves the design history.
