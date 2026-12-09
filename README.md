@@ -26,6 +26,8 @@ Bring the user's actual problem to Spot Advisor before choosing a diagnosis or i
 
 New skill installations use Sol medium for bounded decisions, Astra low for planning and ordinary acceptance, and Astra high for consequential judgments. Verified routine work makes zero calls. Historical comparisons below use their original protocols.
 
+Direct skill calls require zero hooks. Automatic counsel in Codex uses three events: `UserPromptSubmit`, `PreToolUse` and `Stop`. [Install, verify or remove the three hooks](integrations/codex/README.md)
+
 ## Six ways to fix the same bug
 
 All six workflows passed the same 12 tests. Spot used **483 Astra tokens** and cost **$0.0086425** in total. Astra running alone used **985** and cost **$0.0132560**. Oracle used the fewest Astra tokens (351).

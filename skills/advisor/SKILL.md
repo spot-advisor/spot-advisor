@@ -59,6 +59,8 @@ Use `fail` for a failed check. Preserve the test result that supports the observ
 
 A v3 deep session shares five dispatches across all revisions (balanced uses three). The last slot is reserved for QA or a critical decision. After exhaustion use `--review-limit 10 --extension-reason "…"`, then 15 if necessary. Use one session per task. `--strict-total-tokens N` requires a Responses gateway with exact input metering and an advertised full output window including reasoning. Unavailable metering or insufficient headroom ends the request before model dispatch. Existing `--stop-after-tokens` observes cumulative usage after completed rounds.
 
+Direct skill calls require zero hooks. The optional Codex counsel integration uses one hook each for `UserPromptSubmit`, `PreToolUse` and `Stop`.
+
 ## Compatibility and advanced use
 
 Existing four-line v1/v2 integrations, scoped media and registered actions retain their interfaces. The following options describe those workflows.
