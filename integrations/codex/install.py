@@ -1,8 +1,9 @@
-"""Install the optional Codex review gates, preserving unrelated hook registrations."""
+"""Install the optional Spot Advisor hooks in the selected Codex home."""
 import argparse
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -27,13 +28,18 @@ def atomic_write(path, data):
         temp.unlink(missing_ok=True)
 
 
-def install(home, advisor, review_profile=None, routing=None, model=None, critical_model=None):
+def install(home, advisor, review_profile=None, routing=None, model=None, critical_model=None, advisor_only=False):
     if not advisor.is_file():
         raise ValueError("Supply the installed ask_expert.py with --advisor.")
     path = home / "hooks.json"
     before = path.read_bytes() if path.exists() else None
     config = json.loads(before) if before is not None else {}
     hooks = config.setdefault("hooks", {})
+    if advisor_only:
+        if routing not in (None, "counsel"):
+            raise ValueError("--advisor-only requires counsel routing.")
+        routing = "counsel"
+        hooks = config["hooks"] = {}
     root = home / "hooks" / "spot_advisor"
     settings_path = root / "settings.json"
     settings = json.loads(settings_path.read_bytes()) if settings_path.exists() else {}
@@ -94,9 +100,23 @@ def install(home, advisor, review_profile=None, routing=None, model=None, critic
                 raise ValueError(f"Conflicting existing {title} registration. Inspect {path}.")
             groups.append(group)
     root.mkdir(parents=True, exist_ok=True)
+    script_bytes = Path(__file__).with_name("review_gate.py").read_bytes()
+    if advisor_only and any((
+        before is not None and config != json.loads(before),
+        settings_path.is_file() and settings != json.loads(settings_path.read_bytes()),
+        script.is_file() and script.read_bytes() != script_bytes,
+        launcher and (root / "run-hook.ps1").is_file() and (root / "run-hook.ps1").read_bytes() != launcher,
+    )):
+        backups = root / "backups"
+        backups.mkdir(exist_ok=True)
+        backup = Path(tempfile.mkdtemp(prefix="before-advisor-only-", dir=backups))
+        for source in (path, settings_path, script, root / "run-hook.ps1"):
+            if source.is_file():
+                shutil.copy2(source, backup / source.name)
+        print(f"Saved previous configuration to {backup}")
     if before is not None and not (root / "hooks.before-install.json").exists():
         (root / "hooks.before-install.json").write_bytes(before)
-    atomic_write(script, Path(__file__).with_name("review_gate.py").read_bytes())
+    atomic_write(script, script_bytes)
     if launcher:
         atomic_write(root / "run-hook.ps1", launcher)
     atomic_write(settings_path, json.dumps(settings).encode())
@@ -112,9 +132,11 @@ if __name__ == "__main__":
     parser.add_argument("--review-profile", choices=("deep", "balanced", "legacy"),
                         help="Opt in to quiet reviews. Legacy uses the original plan and QA gates.")
     parser.add_argument("--routing", choices=("fixed", "tiered", "counsel"), help="Model policy for profiled reviews.")
+    parser.add_argument("--advisor-only", action="store_true",
+                        help="Replace all user-level hook registrations with the three counsel hooks.")
     parser.add_argument("--model", help="Exact advisor model for this host.")
     parser.add_argument("--critical-model", help="Exact model required for critical review receipts.")
     args = parser.parse_args()
     print(install(args.codex_home.resolve(), args.advisor, args.review_profile, args.routing,
-                  args.model, args.critical_model))
+                  args.model, args.critical_model, args.advisor_only))
     print("Review the installed script and trust its Spot Advisor registrations in Codex /hooks.")

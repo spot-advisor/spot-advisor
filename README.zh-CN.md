@@ -26,6 +26,24 @@ Luna 在认定根因、选择重要方案和判断能否交付时，把用户的
 
 新安装默认将局部诊断交给 Sol Medium，重要分析、规划和常规验收交给 Astra Low，重大且难以撤回的决定交给 Astra High。已能核实的日常工作零调用。[调用示例和三档说明](skills/advisor/SKILL.md)
 
+### Codex 需要几个 hooks？
+
+直接调用 Advisor skill 或 CLI 需要 **0 个**。要让 Luna 在关键节点自动收到提醒，Codex 的新版 counsel 集成使用 **3 个**，每个事件各一个。
+
+| 事件 | 在 Codex 里看到的名称 | 用途 |
+| --- | --- | --- |
+| `UserPromptSubmit` | Spot Advisor consultation context | 收到任务时提醒 Luna 带上实际问题、约束和证据，给出本任务的咨询命令。 |
+| `PreToolUse` | Spot Advisor plan review | 在匹配的工具调用前提供任务标识，并记录与规划、修改有关的调用。 |
+| `Stop` | Spot Advisor final QA | 结束前提示尚待处理的验收。 |
+
+装好 skill 并配置好模型连接后，从仓库根目录运行：
+
+```sh
+python integrations/codex/install.py --advisor-only
+```
+
+这个命令会先备份有变化的旧配置，再把用户级注册整理为上面三项。打开 Codex 的 `/hooks`，逐项核对命令、启用并信任，然后进入目标项目的新会话复查。项目单独注册的旧 hooks 可在该项目的 `/hooks` 中停用。咨询由 Luna 显式发起，三个 hook 本身只读取或更新本地状态。[安装、验证和恢复备份](integrations/codex/README.md)
+
 ## 同一个修复任务，六种做法
 
 六种方式都通过了相同的 12 项测试。Spot 使用 **483 个 Astra tokens**，总费用 **$0.0086425**；Astra 独立执行使用 **985 个**，费用 **$0.0132560**。Oracle 使用的 Astra tokens 最少（351 个）。
