@@ -1,0 +1,36 @@
+{
+  "run_id": "luna85-preflight-20261209",
+  "base_revision": "29d6479eb9378df3876132a1758a2b017fe37a08",
+  "source_sha256_lf": {
+    "eval/luna85/score.py": "0907cf6208634ad8da327fa8d7cd2942cb6bc49c8d6813d3014ba8ed01ceb2b2",
+    "eval/luna85/development.py": "528d4a454d9e491f9207dda1607cc571c546bd025057ba1be59e77b7c01fffff",
+    "eval/results/2026-11-20/formal-collection/evidence.jsonl": "4bf7b1a4da0bc19e712f96b84e70121e44fb61bfd68f609829117fb8baff835d",
+    "eval/run.py": "302352ab24d701c1909285b8924ef6b00d156e39c2284fc860cf5ebaf3178be7",
+    "eval/direct_session.py": "0d89caaffab05a64ca79b73afac1ebe806915fe02cf531d0654598eb84bb599f",
+    "eval/pricing.json": "73ab11f1edde4134d25cef756eed84af0abc756682b379666d036358d8f4f161"
+  },
+  "python": "3.14.0",
+  "grader_image": "python@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89",
+  "replay": [
+    "python -B -m eval.luna85.score baseline",
+    "python -B -m eval.luna85.development controls"
+  ],
+  "route_probes": {
+    "requested_and_returned": [
+      "gpt-6-luna",
+      "gpt-6.2-astra"
+    ],
+    "usage_returned": true,
+    "dispatches": 2,
+    "credit_attribution": "unknown"
+  },
+  "development_dispatches": 0,
+  "confirmation_dispatches": 0,
+  "quota_check": {
+    "status": "exhausted",
+    "reset_utc": "2026-12-10T07:27:18Z"
+  },
+  "actual_incremental_spend": "unknown for the two route probes",
+  "score": 60,
+  "next": "After included allowance returns, run the three-arm development smoke before any confirmation collection."
+}
