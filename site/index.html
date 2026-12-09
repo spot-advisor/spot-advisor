@@ -50,7 +50,7 @@
         <div class="hero-actions">
           <a class="button button-primary" id="install-fallback" href="#install">View install command</a>
           <button class="button button-primary" id="hero-copy" type="button" data-copy="install-codex" hidden>Copy install command</button>
-          <a class="button button-quiet" href="advisor.zip" download>Download prerelease ZIP <span aria-hidden="true">↓</span></a>
+          <a class="button button-quiet" href="advisor.zip" download>Download current skill ZIP <span aria-hidden="true">↓</span></a>
         </div>
       </div>
     </section>
@@ -82,11 +82,11 @@
           <li><h3>Choose who does what</h3>
             <div class="role-pair">
               <div><small>Executor</small><b data-host="codex">Luna</b><b data-host="claude-code">Your low-cost Claude model</b><p>Reads files, edits code and runs tests.</p></div>
-              <div><small>Advisor</small><b>Terra</b><p>Answers one focused question.</p></div>
+              <div><small>Advisor</small><b>Terra</b><p>Tagged prerelease model.</p></div>
             </div>
             <div data-host="codex"><div class="command-line"><code id="launch-luna">codex -m gpt-6-luna</code><button type="button" class="copy-command" data-copy="launch-luna" aria-label="Copy Luna launch command" hidden>Copy</button></div><p>Start this session in your project. The benchmark used Luna at max reasoning effort.</p></div>
             <p data-host="claude-code">Start <code>claude</code> in your project and use <code>/model</code> to select a low-cost executor available to your account. The cost study above used Luna Max.</p>
-            <p>The advisor defaults to <code>gpt-6.1-terra</code>. Configure Astra for trusted critical reviews; optional tiers can also route source and tool conflicts to Sol. Critical reviews verify the selected model in the provider receipt.</p>
+            <p>The tagged prerelease defaults to <code>gpt-6.1-terra</code>. Configure Astra for trusted critical reviews; optional tiers can also route source and tool conflicts to Sol. Critical reviews verify the selected model in the provider receipt.</p>
             <details><summary>Pin the advisor model</summary><p>To override an existing setting, run the command for your shell before starting the executor.</p>
               <p>PowerShell<br><code>$env:CODEX_ADVISOR_MODEL = 'gpt-6.1-terra'</code></p>
               <p>Bash / Zsh<br><code>export CODEX_ADVISOR_MODEL=gpt-6.1-terra</code></p>

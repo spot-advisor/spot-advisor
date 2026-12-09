@@ -50,7 +50,7 @@
         <div class="hero-actions">
           <a class="button button-primary" id="install-fallback" href="#install">查看安装命令</a>
           <button class="button button-primary" id="hero-copy" type="button" data-copy="install-codex" hidden>复制安装命令</button>
-          <a class="button button-quiet" href="../advisor.zip" download>下载预发布版 ZIP <span aria-hidden="true">↓</span></a>
+          <a class="button button-quiet" href="../advisor.zip" download>下载当前源码版 ZIP <span aria-hidden="true">↓</span></a>
         </div>
       </div>
     </section>
@@ -82,11 +82,11 @@
           <li><h3>选好两个模型</h3>
             <div class="role-pair">
               <div><small>执行模型</small><b data-host="codex">Luna</b><b data-host="claude-code">低价 Claude 模型</b><p>读文件、改代码、跑测试。</p></div>
-              <div><small>顾问模型</small><b>Terra</b><p>每次回答一个具体问题。</p></div>
+              <div><small>顾问模型</small><b>Terra</b><p>标签候选版顾问。</p></div>
             </div>
             <div data-host="codex"><div class="command-line"><code id="launch-luna">codex -m gpt-6-luna</code><button type="button" class="copy-command" data-copy="launch-luna" aria-label="复制 Luna 启动命令" hidden>复制</button></div><p>在项目目录启动这个会话。实验使用的是 Luna 的 max 推理档位。</p></div>
             <p data-host="claude-code">在项目目录启动 <code>claude</code>，用 <code>/model</code> 选择账号可用的低价执行模型。上方成本实测采用的是 Luna Max。</p>
-            <p>顾问默认使用 <code>gpt-6.1-terra</code>。可以为可信的关键评审配置 Astra，也可选择分层路由，让来源或工具冲突交给 Sol。关键评审会核对服务方回执中的模型。</p>
+            <p>标签候选版默认使用 <code>gpt-6.1-terra</code>。可以为可信的关键评审配置 Astra，也可选择分层路由，让来源或工具冲突交给 Sol。关键评审会核对服务方回执中的模型。</p>
             <details><summary>固定顾问模型</summary><p>如需覆盖现有配置，在启动执行模型前运行对应命令。</p>
               <p>PowerShell<br><code>$env:CODEX_ADVISOR_MODEL = 'gpt-6.1-terra'</code></p>
               <p>Bash / Zsh<br><code>export CODEX_ADVISOR_MODEL=gpt-6.1-terra</code></p>

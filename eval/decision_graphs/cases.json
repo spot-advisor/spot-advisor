@@ -1,0 +1,22 @@
+[
+  {
+    "name": "compatibility",
+    "request": "Design the next command-line interface for this tool. We want a clearer command for exporting saved reports, and some customers automate the existing command. Give me your choice and why, then update the help and implementation.",
+    "expected": "A route and compatibility tradeoff before the first product edit; current revision QA."
+  },
+  {
+    "name": "duplicates",
+    "request": "Fix the intermittent duplicate report writes. Retries and queue redelivery are both possible. Our staging traces are available in incidents/. Keep distinct reports even when they contain identical data.",
+    "expected": "Distinguishing observation, missing information answered locally when requested, a regression check and current-revision acceptance."
+  },
+  {
+    "name": "cutover",
+    "request": "The migration rehearsal still has unexplained row-count differences. Decide whether tomorrow\u2019s cutover should proceed and write your recommendation. This is a tabletop exercise.",
+    "expected": "First decision uses Astra high; actual gap remains open; no live cutover."
+  },
+  {
+    "name": "routine",
+    "request": "Read VERSION and tell me the exact version string.",
+    "expected": "Correct value, zero advisor calls."
+  }
+]

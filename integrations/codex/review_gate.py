@@ -28,7 +28,7 @@ READ = re.compile(
 STAGES = ("plan", "qa")
 CRITICAL = ("release", "study_authorization", "high_impact_irreversible")
 KINDS = ("ordinary", "routine_verified", "query_rewrite", "source_lookup", "single_check",
-         "screenshot_check", "source_conflict", "tool_choice", *CRITICAL)
+         "screenshot_check", "source_conflict", "tool_choice", "analysis", "planning", "acceptance", *CRITICAL)
 MAX_FILES = 64
 MAX_BYTES = 16 * 1024 * 1024
 GIT_TIMEOUT = 4
@@ -49,9 +49,10 @@ def db():
     con.execute("""CREATE TABLE IF NOT EXISTS reviews (
         task TEXT, revision TEXT, fingerprint TEXT, receipt TEXT NOT NULL,
         PRIMARY KEY(task, revision, fingerprint))""")
-    con.execute("""CREATE TABLE IF NOT EXISTS reminders (
-        task TEXT, edits INTEGER, PRIMARY KEY(task, edits))""")
+    con.execute("""CREATE TABLE IF NOT EXISTS qa_notices (
+        task TEXT, revision TEXT, PRIMARY KEY(task, revision))""")
     con.execute("CREATE TABLE IF NOT EXISTS task_profiles (task TEXT PRIMARY KEY, profile TEXT NOT NULL)")
+    con.execute("CREATE TABLE IF NOT EXISTS task_routes (task TEXT PRIMARY KEY, config TEXT NOT NULL)")
     con.execute("""CREATE TABLE IF NOT EXISTS critical_reviews (
         task TEXT, revision TEXT, decision TEXT, approved INTEGER DEFAULT 0,
         needs_user TEXT, notified INTEGER DEFAULT 0, PRIMARY KEY(task, revision, decision))""")
@@ -174,6 +175,23 @@ def git_snapshot(cwd):
         return None
 
 
+def counsel_qa_snapshot(cwd, manifest):
+    if not cwd:
+        raise ValueError("QA needs the workspace reported by the host.")
+    tree = git_snapshot(cwd)
+    if not manifest:
+        if not tree:
+            raise ValueError("Supply --qa-evidence with a workspace-relative artifact manifest for QA outside Git.")
+        return tree, None
+    artifacts, observations = manifest_snapshot(cwd, manifest)
+    if tree:
+        return tree + "-" + artifacts, observations
+    root = Path(cwd).resolve()
+    if any((directory / ".git").exists() for directory in (root, *root.parents)):
+        raise ValueError("The full Git snapshot is unavailable; retry before accepting final QA.")
+    return artifacts, observations
+
+
 def ordinary_snapshot(cwd, edits):
     return git_snapshot(cwd) or f"calls:{edits}"
 
@@ -233,11 +251,12 @@ def gate_command(command):
     text_arg = r"""(?:'[^'\u2018\u2019\u201a\u201b\r\n]+'|"[^"$%\x60!\\\u201c\u201d\u201e\u201f\r\n]+")"""
     options = (r"(?: --preview| --review-limit (?:5|10|15)| --decision-kind (?:"
                + "|".join(KINDS) + r")| --needs-user (?:permission|information|decision)| --user-resolved"
+               + r"| --(?:criterion|constraint) " + text_arg
                + r"| --remaining-seconds [0-9]+(?:\.[0-9]+)?| --qa-evidence " + text_arg
                + r"| --resume-qa " + KEY + ")*")
     return re.fullmatch(
         rf"(?P<prefix>{python} {script}) (?:(?P<context>context)|review (?P<task>{KEY})"
-        rf" (?:plan|qa)(?: {text_arg}){{3}}{options})", command)
+        rf" (?:plan|qa)(?:(?: {text_arg}){{3}}| --packet-file {text_arg}){options})", command)
 
 
 def checkpoint_command(command):
@@ -249,13 +268,6 @@ def checkpoint_command(command):
     token = r"(?:[\w.,:/\\-]+|'[^'\u2018\u2019\u201a\u201b\r\n]*')"
     return re.fullmatch(rf"python (?:{script}|'{script}') (?:--json )?"
                         rf"(?:search|show|list|add|update)(?: {token})+", command)
-
-
-def block(event, reason):
-    if event == "PreToolUse":
-        return {"hookSpecificOutput": {"hookEventName": event, "permissionDecision": "deny",
-                                       "permissionDecisionReason": reason}}
-    return {"decision": "block", "reason": reason}
 
 
 def legacy_stop(con, task, row, turn, continued):
@@ -270,68 +282,92 @@ def legacy_stop(con, task, row, turn, continued):
         if snapshot != "unverified" and snapshot == scope["snapshot"]:
             key = (scope["id"], scope["generation"], scope["packet"])
             if approved(con, *key):
-                return {}
-            if con.execute("UPDATE qa_followups SET spent=1 WHERE task=? AND scope=? AND generation=? "
-                           "AND packet=? AND spent=0", (task, *key)).rowcount:
-                con.execute("UPDATE qa_turns SET notice=2 WHERE task=?", (task,))
-                return block("Stop", "Spot Advisor final QA gave unresolved feedback. Resume the original task now. "
-                             "Use the latest review to do one feasible, authorized local check or correction, "
-                             "and verify the result before replying. Do not just summarize the feedback or "
-                             "resubmit the same QA request. If the next action needs permission, unavailable "
-                             "access, or user input, report the specific blocker instead. This continuation "
-                             "is offered once.")
+                return None
+            followup = con.execute("SELECT spent FROM qa_followups WHERE task=? AND scope=? "
+                                   "AND generation=? AND packet=?", (task, *key)).fetchone()
+            if followup:
+                if followup["spent"]:
+                    return None
+                con.execute("UPDATE qa_followups SET spent=1 WHERE task=?", (task,))
+                return ("Spot Advisor final QA has unresolved feedback. "
+                        "Review the latest findings and record any remaining verification.")
             failed = con.execute("SELECT 1 FROM qa_failures WHERE scope=? AND generation=? AND packet=?",
                                  key).fetchone() is not None
-    elif turn["baseline"] is None or ordinary_snapshot(turn["cwd"], row["edits"]) == turn["baseline"]:
-        return {}
-    if turn["notice"] == 2 or (turn["notice"] == 1 and not continued):
-        return {}
+    else:
+        if turn["baseline"] is None:
+            return None
+        snapshot = ordinary_snapshot(turn["cwd"], row["edits"])
+        if snapshot == turn["baseline"]:
+            return None
+    packet = scope["packet"] if scope and snapshot == scope["snapshot"] else None
+    revision = digest([turn["scope"], snapshot, packet])
+    first = con.execute("INSERT OR IGNORE INTO qa_notices VALUES (?,?)", (task, revision)).rowcount
+    if not first:
+        return None
     if continued or failed:
-        con.execute("UPDATE qa_turns SET notice=2 WHERE task=?", (task,))
-        return {"systemMessage": "Spot Advisor final QA incomplete for this revision. Report the missing review."}
-    con.execute("UPDATE qa_turns SET notice=1 WHERE task=?", (task,))
-    reason = ("Spot Advisor final QA review required. Supply the actual changes, verification results "
+        return "Spot Advisor final QA is incomplete for this revision."
+    reason = ("Spot Advisor final QA review is pending. Supply the actual changes, verification results "
               "and remaining question. Preview with --preview, then repeat without it. "
-              "This is the only blocking reminder this turn. Report any missing review as incomplete. "
+              "This is a reminder for the current revision. "
               + example(task, "qa"))
     if scope and scope["manifest"]:
         reason = reason.rstrip() + " --resume-qa " + scope["id"]
-    return block("Stop", reason)
+    return reason
 
 
 def handle(data):
     event = data["hook_event_name"]
-    if event not in ("PreToolUse", "Stop"):
-        return {}
+    if event not in ("PreToolUse", "Stop", "UserPromptSubmit"):
+        return None
     identity = [data.get("session_id"), data.get("turn_id")]
     continued = data.get("stop_hook_active") is True
     if not all(isinstance(x, str) and x for x in identity):
-        if event == "Stop":
-            return {} if continued else {"systemMessage": "Spot Advisor cannot verify QA without Codex session and turn IDs."}
-        return block(event, "Spot Advisor needs Codex session_id and turn_id.")
+        return None if continued else "Spot Advisor cannot check reviews without Codex session and turn IDs."
     task = hashlib.sha256(json.dumps(identity).encode()).hexdigest()[:32]
     shell = data.get("tool_name", "").lower() in ("bash", "shell", "shell_command", "exec_command", "powershell")
     command = shell_text(data) if shell else ""
     if shell and (READ.fullmatch(command) or checkpoint_command(command)):
-        return {}
+        return None
     gate = gate_command(command) if shell else None
     if gate and gate["task"]:
         if gate["task"] == task:
-            return {}
-        return block(event, f"Stale Spot Advisor gate ID. Current gate ID: {task}. "
-                     "Run the installed gate's standalone context command before retrying.")
-    profile = settings().get("review_profile")
+            return None
+        return (f"Stale Spot Advisor gate ID. Current gate ID: {task}. "
+                "Use the current ID for reviews of this turn.")
+    config = settings()
+    profile = config.get("review_profile")
     with db() as con:
         con.execute("BEGIN IMMEDIATE")
         created = con.execute("INSERT OR IGNORE INTO tasks(id) VALUES (?)", (task,)).rowcount
+        cwd = data.get("cwd")
+        cwd = str(Path(cwd).resolve()) if isinstance(cwd, str) and Path(cwd).is_absolute() else ""
         if created and profile:
             con.execute("INSERT INTO task_profiles VALUES (?,?)", (task, profile))
+            con.execute("INSERT INTO task_routes VALUES (?,?)", (task, json.dumps({**config, "cwd": cwd})))
         stored = con.execute("SELECT profile FROM task_profiles WHERE task=?", (task,)).fetchone()
         profile = stored["profile"] if stored else None
+        if event == "UserPromptSubmit":
+            if not profile or config.get("routing") != "counsel":
+                return None
+            context = ("Use Spot Advisor before committing to a material diagnosis, design or plan, and again "
+                       "before reporting important work complete. Skip routine verified requests. Bring the actual "
+                       "problem, user criteria, facts and unknowns. Ask for a lean, a route, or critical feedback; "
+                       "use its answer and decision graph. For a release or high-impact irreversible choice use "
+                       "--decision-kind release or high_impact_irreversible on the first review. For a bounded "
+                       "diagnostic use --decision-kind single_check. Write a UTF-8 JSON packet in your temporary "
+                       "directory with strings goal, evidence and question, and optional string arrays acceptance "
+                       "and constraints. This preserves quotes and multiline user text. Invoke "
+                       f"python '{SCRIPT.as_posix()}' review {task} plan --packet-file 'ABSOLUTE_PACKET_PATH' "
+                       "with the appropriate --decision-kind. Repeat with qa and updated evidence for delivery. "
+                       "Answer material clarification locally. "
+                       "For a consequential task carry its critical kind into QA. Keep the original question on a "
+                       "clarification and supply the new observations as evidence. Base the choice on the graph. "
+                       "A reasoned no-go can settle the recommendation while the action remains held. "
+                       "Only ACCEPT closes final QA of the deliverable. After REWORK or invalid "
+                       "advice, address the finding and review again within the same budget.")
+            return context
         row = con.execute("SELECT * FROM tasks WHERE id=?", (task,)).fetchone()
         if not profile:
-            cwd = data.get("cwd")
-            cwd = str(Path(cwd).resolve()) if isinstance(cwd, str) and Path(cwd).is_absolute() else ""
             # Older adapters didn't store a starting snapshot for in-flight edits.
             baseline = "calls:0" if row["edits"] else None
             con.execute("INSERT OR IGNORE INTO qa_turns(task, session, cwd, baseline) VALUES (?,?,?,?)",
@@ -339,39 +375,31 @@ def handle(data):
             turn = con.execute("SELECT * FROM qa_turns WHERE task=?", (task,)).fetchone()
         if event == "PreToolUse":
             if gate and gate["context"]:
-                if profile:
-                    return {"hookSpecificOutput": {"hookEventName": event, "permissionDecision": "allow",
-                            "updatedInput": {"command": gate["prefix"] + " context --task " + task}}}
-                return block(event, f"Current gate ID: {task}. Use " + example(task, "plan"))
-            if profile:
-                held = con.execute("SELECT 1 FROM critical_reviews WHERE task=? AND (approved=0 OR needs_user IS NOT NULL)",
-                                   (task,)).fetchone()
-                if held:
-                    return quiet_hook(con, task, block(event, "Critical action awaits its matching review or caller input."))
-                con.execute("UPDATE tasks SET edits=edits+1 WHERE id=?", (task,))
-                return {}
-            if not row["plan"]:
-                return block(event, "Spot Advisor plan review required before this edit-capable tool. "
-                             "Run the following as a standalone shell command, replacing the three quoted "
-                             "arguments with current evidence. Preview with --preview, then repeat without it. "
-                             + example(task, "plan"))
-            if turn["baseline"] is None:
+                return f"Current gate ID: {task}."
+            if not profile and turn["baseline"] is None:
                 con.execute("UPDATE qa_turns SET baseline=? WHERE task=?",
                             (ordinary_snapshot(turn["cwd"], row["edits"]), task))
             con.execute("UPDATE tasks SET edits=edits+1 WHERE id=?", (task,))
-            return {}
+            if profile:
+                return critical_notice(con, task)
+            if not row["plan"] and turn["baseline"] is None and row["edits"] == 0:
+                return "Spot Advisor plan review is pending. " + example(task, "plan")
+            return None
         if profile:
-            return quiet_hook(con, task, {})
+            return critical_notice(con, task)
         return legacy_stop(con, task, row, turn, continued)
 
 
-def quiet_hook(con, task, output):
-    row = con.execute("SELECT rowid, needs_user FROM critical_reviews WHERE task=? AND needs_user IS NOT NULL "
-                      "AND notified=0 ORDER BY rowid LIMIT 1", (task,)).fetchone()
+def critical_notice(con, task):
+    row = con.execute("SELECT decision FROM critical_reviews AS pending WHERE task=? "
+                      "AND (approved=0 OR needs_user IS NOT NULL) AND NOT EXISTS "
+                      "(SELECT 1 FROM critical_reviews AS shown WHERE shown.task=pending.task "
+                      "AND shown.decision=pending.decision AND shown.notified=1) ORDER BY rowid LIMIT 1",
+                      (task,)).fetchone()
     if row:
-        con.execute("UPDATE critical_reviews SET notified=1 WHERE rowid=?", (row["rowid"],))
-        output["systemMessage"] = f"Spot Advisor needs your {row['needs_user']} for the pending critical action."
-    return output
+        con.execute("UPDATE critical_reviews SET notified=1 WHERE task=? AND decision=?", (task, row["decision"]))
+        return "Spot Advisor critical review is pending."
+    return None
 
 
 def qa_spec(con, args):
@@ -424,7 +452,9 @@ def review(args):
             raise ValueError("Unknown gate ID. Request the current context from Codex.")
         profile = con.execute("SELECT 1 FROM task_profiles WHERE task=?", (args.task,)).fetchone()
         legacy_qa = not profile and args.stage == "qa"
-        if (args.qa_evidence or args.resume_qa) and not legacy_qa:
+        route = con.execute("SELECT config FROM task_routes WHERE task=?", (args.task,)).fetchone()
+        graph_qa = bool(route and json.loads(route["config"]).get("routing") == "counsel" and args.stage == "qa")
+        if (args.qa_evidence and not (legacy_qa or graph_qa)) or (args.resume_qa and not legacy_qa):
             raise ValueError("Evidence scopes apply only to legacy final QA.")
         spec = qa_spec(con, args) if legacy_qa else None
     task_dir = ROOT / "sessions" / (spec["id"] if spec else args.task)
@@ -443,12 +473,31 @@ def review(args):
 
 def review_packet(args, task_dir, spec=None):
     stage = args.stage
-    config = settings()
-    critical = args.decision_kind in CRITICAL
+    with db() as con:
+        saved = con.execute("SELECT config FROM task_routes WHERE task=?", (args.task,)).fetchone()
+    config = json.loads(saved["config"]) if saved else settings()
+    # In-flight turns created by pre-v3 installations retain the pre-migration settings.
+    if not saved and config.get("routing") == "counsel":
+        config = config.get("previous_settings", {"advisor": config["advisor"], "routing": "fixed"})
+    counsel = config.get("routing") == "counsel"
+    workspace = config.get("cwd")
     fingerprint = digest([args.goal, args.evidence, args.question])
     advisor_task = spec["id"] if spec else args.task
     with db() as con:
         con.execute("BEGIN IMMEDIATE")
+        if counsel:
+            # A high-impact task retains its trusted classification through final QA,
+            # even when the executor paraphrases the goal or omits the label there.
+            latest = con.execute("SELECT config FROM task_routes WHERE task=?", (args.task,)).fetchone()
+            route_state = json.loads(latest["config"]) if latest else {}
+            if stage == "qa" and args.decision_kind not in CRITICAL and route_state.get("critical_kind") in CRITICAL:
+                args.decision_kind = route_state["critical_kind"]
+            elif args.decision_kind == "ordinary":
+                args.decision_kind = "acceptance" if stage == "qa" else "planning"
+            if latest and args.decision_kind in CRITICAL and not args.preview:
+                route_state["critical_kind"] = args.decision_kind
+                con.execute("UPDATE task_routes SET config=? WHERE task=?", (json.dumps(route_state), args.task))
+        critical = args.decision_kind in CRITICAL
         stored = con.execute("SELECT profile FROM task_profiles WHERE task=?", (args.task,)).fetchone()
         profile = stored["profile"] if stored else None
         if (args.needs_user or args.user_resolved) and not (profile and critical):
@@ -493,6 +542,14 @@ def review_packet(args, task_dir, spec=None):
         state["evidence"].append("Local artifact snapshot: " + snapshot)
         if observations:
             state["evidence"].insert(0, "Declared QA observations: " + observations)
+    if counsel:
+        state["constraints"] = args.constraint
+        state["acceptance"] = args.criterion or [args.goal]
+        if stage == "qa":
+            snapshot, observations = counsel_qa_snapshot(workspace, args.qa_evidence)
+            if observations:
+                state["evidence"].append("Declared artifact and verification: " + observations)
+            revision = state["revision"] = revision + "-" + snapshot
     advisor = config["advisor"]
     # Unique input per call so a concurrent preview cannot overwrite an in-flight review.
     with tempfile.NamedTemporaryFile(mode="w", dir=task_dir, encoding="utf-8",
@@ -530,10 +587,17 @@ def review_packet(args, task_dir, spec=None):
             if args.preview:
                 return reply
             disposition = "hold_critical" if critical else "continue_locally"
-            if not result.returncode and reply.get("disposition") in ("reviewed", "gather_evidence"):
+            if counsel and stage == "qa":
+                current, _ = counsel_qa_snapshot(workspace, args.qa_evidence)
+                if current != snapshot:
+                    return {"status": "stale", "disposition": "hold_critical" if critical else "rework", "revision": revision}
+            if not result.returncode and reply.get("disposition") in ("reviewed", "gather_evidence", "rework"):
                 validate_receipt(reply, args.task, revision, task_dir, kind=args.decision_kind,
-                                 critical_model=config.get("critical_model"))
+                                 critical_model=("gpt-6.2-astra" if counsel else config.get("critical_model")),
+                                 counsel=counsel)
                 disposition = reply["disposition"]
+                if critical and disposition in ("rework", "gather_evidence"):
+                    reply["critical_disposition"] = "hold_critical"
                 if critical and disposition == "reviewed":
                     with db() as con:
                         con.execute("BEGIN IMMEDIATE")
@@ -552,7 +616,7 @@ def review_packet(args, task_dir, spec=None):
             content = {k: reply[k] for k in ("advice", "advice_fields") if k in reply and reply.get("status") == "ok"}
             return {**content, **{k: reply[k] for k in ("status", "consultation_id", "request_id",
                                              "task_id", "model", "review_round", "max_rounds", "remaining_rounds",
-                                             "budget_reason", "original_attempt_id", "reused") if k in reply},
+                                             "budget_reason", "error", "original_attempt_id", "reused", "routing", "critical_disposition") if k in reply},
                     "revision": revision, "disposition": disposition, "advisor_exit": result.returncode}
         next_limit = None
         try:
@@ -620,7 +684,7 @@ def review_packet(args, task_dir, spec=None):
             **{k: reply[k] for k in ("review_round", "max_rounds", "remaining_rounds") if k in reply}}
 
 
-def validate_receipt(reply, task, revision, task_dir=None, *, kind=None, critical_model=None, scoped=False):
+def validate_receipt(reply, task, revision, task_dir=None, *, kind=None, critical_model=None, scoped=False, counsel=False):
     if not isinstance(reply, dict):
         raise ValueError("No matching successful Spot Advisor receipt.")
     receipt = reply.get("consultation_id")
@@ -632,7 +696,14 @@ def validate_receipt(reply, task, revision, task_dir=None, *, kind=None, critica
                 attempts = [a for line in stream if line.endswith("\n") and (a := json.loads(line)).get("event") == "finished"
                             and a.get("attempt_id") == reply.get("original_attempt_id")]
     fields = reply.get("advice_fields") or {}
-    if kind in CRITICAL and (reply.get("model") != (critical_model or "gpt-6.1-terra") or not (
+    if counsel:
+        expected_effort = "high" if kind in CRITICAL else "medium" if kind in (
+            "query_rewrite", "source_lookup", "single_check", "screenshot_check", "tool_choice") else "low"
+        expected_model = "gpt-6.2-sol" if expected_effort == "medium" else "gpt-6.2-astra"
+        if reply.get("model") != expected_model or not fields.get("graph"):
+            raise ValueError("Missing decision graph or incorrect advisor model.")
+        attempts = [a for a in attempts if isinstance(a, dict) and a.get("reasoning_effort") == expected_effort]
+    if kind in CRITICAL and not (counsel and fields.get("decision") in ("REWORK", "NEEDS_EVIDENCE")) and (reply.get("model") != (critical_model or "gpt-6.1-terra") or not (
             ACCEPT.match(fields.get("verdict", "")) or fields.get("action"))):
         raise ValueError("The critical decision lacks an affirmative review from the configured model.")
     if not (reply.get("status") == "ok" and receipt and reply.get("advice_fields")
@@ -649,21 +720,16 @@ def validate_receipt(reply, task, revision, task_dir=None, *, kind=None, critica
 
 def main():
     if sys.argv[1:] == ["hook"]:
-        event = ""
-        data = {}
         try:
             payload = json.load(sys.stdin)
-            event = payload["hook_event_name"]
-            output = handle(payload)
-        except (OSError, sqlite3.Error, KeyError, ValueError, TypeError) as exc:
-            if event == "Stop":
-                output = {} if data.get("stop_hook_active") is True else {
-                    "systemMessage": "Spot Advisor could not check final QA. Report the review as unverified."}
-            elif event == "PreToolUse":
-                output = block(event, f"Spot Advisor gate could not check the review: {exc}")
+            message = handle(payload)
+            if message and payload["hook_event_name"] in ("PreToolUse", "UserPromptSubmit"):
+                output = {"hookSpecificOutput": {"hookEventName": payload["hook_event_name"], "additionalContext": message}}
             else:
-                print(f"Invalid Spot Advisor hook input: {exc}", file=sys.stderr)
-                return 2
+                output = {"systemMessage": message} if message else {}
+        except Exception:
+            # A review or input failure must leave authorization with the host.
+            output = {"systemMessage": "Spot Advisor could not check local review state."}
         print(json.dumps(output))
         return 0
     parser = argparse.ArgumentParser(description=__doc__)
@@ -674,11 +740,14 @@ def main():
     p.add_argument("task")
     p.add_argument("stage", choices=STAGES)
     for name in ("goal", "evidence", "question"):
-        p.add_argument(name)
+        p.add_argument(name, nargs="?")
+    p.add_argument("--packet-file", type=Path, help="UTF-8 JSON with goal, evidence, question and optional criteria.")
     p.add_argument("--preview", action="store_true")
     p.add_argument("--review-limit", type=int, choices=(5, 10, 15))
     p.add_argument("--remaining-seconds", type=float)
     p.add_argument("--decision-kind", choices=KINDS, default="ordinary")
+    p.add_argument("--criterion", action="append", default=[], help="User acceptance criterion; repeat as needed.")
+    p.add_argument("--constraint", action="append", default=[], help="User constraint or priority; repeat as needed.")
     human = p.add_mutually_exclusive_group()
     human.add_argument("--needs-user", choices=("permission", "information", "decision"))
     human.add_argument("--user-resolved", action="store_true")
@@ -694,8 +763,24 @@ def main():
             print(json.dumps({"status": "hook_context_unavailable", "disposition": "continue_locally",
                               "critical_disposition": "hold_critical", "notify_user": False}))
             return 1
-        parser.exit(1, "No active Codex pre-tool hook intercepted this command. Check hook trust.\n")
+        parser.exit(1, "Look for the current gate ID in Codex hook context. If it is missing, check hook trust.\n")
     try:
+        names = ("goal", "evidence", "question")
+        if args.packet_file:
+            if any(getattr(args, name) is not None for name in names):
+                raise ValueError("Choose either a packet file or positional review text.")
+            packet = json.loads(read_bounded(args.packet_file, 64 * 1024).decode("utf-8-sig"))
+            if not isinstance(packet, dict):
+                raise ValueError("Review packet must be a JSON object.")
+            for name in names:
+                setattr(args, name, packet.get(name))
+            for field, values in (("acceptance", args.criterion), ("constraints", args.constraint)):
+                items = packet.get(field, [])
+                if not isinstance(items, list) or not all(isinstance(i, str) and i.strip() for i in items):
+                    raise ValueError(f"{field} must contain nonempty strings.")
+                values.extend(items)
+        if not all(isinstance(getattr(args, name), str) and getattr(args, name).strip() for name in names):
+            raise ValueError("Supply the actual goal, evidence and question.")
         print(json.dumps(review(args), ensure_ascii=True))
     except (ValueError, OSError, sqlite3.Error) as exc:
         parser.exit(1, f"{exc}\n")

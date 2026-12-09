@@ -68,7 +68,16 @@ def event(script, kind, tool="Bash", command="", turn="1", continued=False, cwd=
         payload["cwd"] = str(cwd)
     p = subprocess.run([sys.executable, str(script), "hook"], input=json.dumps(payload),
                        text=True, capture_output=True, check=True, timeout=10)
-    return json.loads(p.stdout)
+    output = json.loads(p.stdout)
+    if "hookSpecificOutput" in output:
+        assert set(output) == {"hookSpecificOutput"}
+        context = output["hookSpecificOutput"]
+        assert kind == context["hookEventName"] and kind in ("PreToolUse", "UserPromptSubmit")
+        assert set(context) == {"hookEventName", "additionalContext"}
+        assert isinstance(context["additionalContext"], str)
+        return {"notice": context["additionalContext"]}
+    assert output == {} or (set(output) == {"systemMessage"} and isinstance(output["systemMessage"], str))
+    return output
 
 
 def consult(script, key, phase, *extra, question="Check this?"):
@@ -83,29 +92,30 @@ def test_review_lifecycle(home):
     def stop(**kw):
         return event(home, "Stop", **kw)
 
-    blocked = pre(command="Set-Content early.txt too-soon")["hookSpecificOutput"]
-    key = re.search(r" review ([0-9a-f]{32}) plan ", blocked["permissionDecisionReason"])[1]
-    assert blocked["permissionDecision"] == "deny"
+    message = pre(command="Set-Content early.txt too-soon")["notice"]
+    assert "plan review is pending" in message
+    key = re.search(r" review ([0-9a-f]{32}) plan ", message)[1]
     assert pre(command="Get-Content -LiteralPath 'a b.txt'") == {}
     assert pre(command="rg -n 'pattern' src") == {}
-    assert pre(command="pwd; run-unknown")["hookSpecificOutput"]["permissionDecision"] == "deny"
+    assert pre(command="pwd; run-unknown") == {}
     assert pre(command=f"python '{home.as_posix()}' review {key} plan 'g' 'e' 'q?'") == {}
     assert pre(command=f"python '{home.as_posix()}' review {key} plan 'g' 'e' 'q?' --review-limit 10 --preview") == {}
     assert consult(home, key, "plan", "--preview").returncode == 0
-    assert pre(tool="apply_patch")["hookSpecificOutput"]["permissionDecision"] == "deny"
+    assert pre(tool="apply_patch") == {}
     assert consult(home, key, "plan", question="fail?").returncode != 0
-    assert pre(tool="apply_patch")["hookSpecificOutput"]["permissionDecision"] == "deny"
+    assert pre(tool="apply_patch") == {}
     first = json.loads(consult(home, key, "plan").stdout)
     second = json.loads(consult(home, key, "plan", "--review-limit", "10", question="Another risk?").stdout)
     assert second["max_rounds"] == 10 and second["consultation_id"] != first["consultation_id"]
     assert json.loads(consult(home, key, "plan").stdout)["consultation_id"] == first["consultation_id"]
     assert pre(tool="apply_patch") == {}
     assert consult(home, key, "qa", question="soft?").returncode != 0
-    assert stop()["decision"] == "block"
+    assert "final QA review is pending" in stop()["systemMessage"]
     assert consult(home, key, "qa", "--preview").returncode == 0
-    assert "incomplete" in stop(continued=True)["systemMessage"]
+    assert stop(continued=True) == {}
     assert stop() == {}
     assert consult(home, key, "qa", question="fail?").returncode != 0
+    assert "incomplete" in stop(continued=True)["systemMessage"]
     assert stop(continued=True) == {}
     first = json.loads(consult(home, key, "qa").stdout)
     second = json.loads(consult(home, key, "qa", question="Other coverage?").stdout)
@@ -114,15 +124,15 @@ def test_review_lifecycle(home):
     assert pre(command="Get-Content -Raw 'example.txt'") == {}
     assert stop(continued=True) == {}
     assert pre(command="Set-Content reviewed.txt change") == {}
-    assert stop() == {}  # The sole blocking reminder for this turn was already used.
+    assert "final QA review is pending" in stop()["systemMessage"]
     assert json.loads(consult(home, key, "qa").stdout)["consultation_id"] != first["consultation_id"]
     assert stop() == {}
     assert pre(tool="apply_patch") == {}
     assert consult(home, key, "qa", "--preview", question="terminal?").returncode != 0
-    assert stop() == {}
+    assert "final QA" in stop()["systemMessage"]
     assert stop(continued=True) == {}
-    assert pre(tool="apply_patch", turn="another")["hookSpecificOutput"]["permissionDecision"] == "deny"
-    assert stop(turn="another") == {}  # A denied edit does not create QA work.
+    assert "plan review is pending" in pre(tool="apply_patch", turn="another")["notice"]
+    assert "final QA review is pending" in stop(turn="another")["systemMessage"]
 
 
 def test_upgrade_preserves_old_receipts_without_inheriting_approval(home):
@@ -132,8 +142,7 @@ def test_upgrade_preserves_old_receipts_without_inheriting_approval(home):
     with sqlite3.connect(db) as con:
         con.execute("DROP TABLE qa_turns")
         con.execute("UPDATE tasks SET edits=3, qa='historical', qa_revision=3 WHERE id=?", (task,))
-    assert event(home, "Stop")["decision"] == "block"
-    assert "incomplete" in event(home, "Stop", continued=True)["systemMessage"]
+    assert "final QA review is pending" in event(home, "Stop")["systemMessage"]
     assert event(home, "Stop", continued=True) == {}
     with sqlite3.connect(db) as con:
         assert con.execute("SELECT qa FROM tasks WHERE id=?", (task,)).fetchone() == ("historical",)
@@ -160,15 +169,13 @@ print(json.dumps(dict(status='ok', disposition='reviewed', task_id='other' if ev
 """, encoding="utf-8")
     folder = tmp_path / "profile home"
     subprocess.run([sys.executable, str(ADAPTER / "install.py"), "--codex-home", str(folder),
-                    "--advisor", str(advisor), "--review-profile", "deep"], check=True)
+                    "--advisor", str(advisor), "--review-profile", "deep", "--routing", "fixed"], check=True)
     assert json.loads((folder / "hooks/spot_advisor/settings.json").read_text())["review_profile"] == "deep"
     script = folder / "hooks/spot_advisor/review_gate.py"
     missing = subprocess.run([sys.executable, str(script), "context"], capture_output=True, text=True)
     assert missing.returncode == 1 and json.loads(missing.stdout)["critical_disposition"] == "hold_critical"
     context = event(script, "PreToolUse", command=f"python '{script.as_posix()}' context")
-    update = context["hookSpecificOutput"]
-    assert update["permissionDecision"] == "allow"
-    key = update["updatedInput"]["command"].split()[-1]
+    key = re.fullmatch(r"Current gate ID: ([0-9a-f]{32})\.", context["notice"])[1]
     def review(evidence, goal="Publish the signed build", *flags):
         return subprocess.run([sys.executable, str(script), "review", key, "qa", goal, evidence,
                                "Publish this build?", "--decision-kind", "release", *flags], capture_output=True, text=True)
@@ -176,11 +183,11 @@ print(json.dumps(dict(status='ok', disposition='reviewed', task_id='other' if ev
         return event(script, "PreToolUse", command="Set-Content published done")
     assert review("cross-task", "Publish the signed build", "--needs-user", "permission").returncode == 1
     first = write()
-    assert first["hookSpecificOutput"]["permissionDecision"] == "deny" and "permission" in first["systemMessage"]
+    assert first == {"notice": "Spot Advisor critical review is pending."}
     assert review("stale").returncode == 1
     assert event(script, "Stop") == {} and "systemMessage" not in write()
     assert review("signed", "Release unrelated notes").returncode == 0
-    assert write()["hookSpecificOutput"]["permissionDecision"] == "deny"
+    assert write() == {}
     assert json.loads(review("signed").stdout)["disposition"] == "hold_critical"
     assert json.loads(review("signed", "Publish the signed build", "--user-resolved").stdout)["disposition"] == "reviewed"
     assert write() == {}
@@ -192,13 +199,15 @@ def test_fresh_default_and_explicit_profile_change_keep_active_turn(tmp_path):
     cmd = [sys.executable, str(ADAPTER / "install.py"), "--codex-home", str(home), "--advisor", str(source)]
     subprocess.run(cmd, check=True)
     script = home / "hooks/spot_advisor/review_gate.py"
-    assert not json.loads(script.with_name("settings.json").read_text()).get("review_profile")
-    assert event(script, "PreToolUse", command="Set-Content work first")["hookSpecificOutput"]["permissionDecision"] == "deny"
+    config = json.loads(script.with_name("settings.json").read_text())
+    assert (config["routing"], config["review_profile"]) == ("counsel", "deep")
+    subprocess.run([*cmd, "--routing", "fixed", "--review-profile", "legacy"], check=True)
+    assert "plan review is pending" in event(script, "PreToolUse", command="Set-Content work first")["notice"]
     subprocess.run([*cmd, "--review-profile", "deep", "--routing", "tiered"], check=True)
     subprocess.run(cmd, check=True)
     config = json.loads(script.with_name("settings.json").read_text())
     assert config["review_profile"] == "deep" and config["routing"] == "tiered"
-    assert event(script, "PreToolUse", command="Set-Content work resume")["hookSpecificOutput"]["permissionDecision"] == "deny"
+    assert event(script, "PreToolUse", command="Set-Content work resume") == {}
     assert event(script, "PreToolUse", command="Set-Content work new", turn="fresh") == {}
 
 
@@ -227,7 +236,7 @@ print(json.dumps(dict(status='ok', disposition='reviewed', task_id=s['task_id'],
     config = json.loads(script.with_name("settings.json").read_text())
     assert config["model"] == "gpt-6.1-terra" and config["critical_model"] == "gpt-6.2-astra"
     context = event(script, "PreToolUse", command=f"python '{script.as_posix()}' context")
-    key = context["hookSpecificOutput"]["updatedInput"]["command"].split()[-1]
+    key = re.fullmatch(r"Current gate ID: ([0-9a-f]{32})\.", context["notice"])[1]
     ordinary = subprocess.run([sys.executable, str(script), "review", key, "plan", "lookup", "match",
                                "Check source?", "--decision-kind", "source_lookup"], capture_output=True, text=True)
     assert ordinary.returncode == 0 and json.loads(ordinary.stdout)["model"] == "gpt-6.1-terra"
@@ -238,3 +247,91 @@ print(json.dumps(dict(status='ok', disposition='reviewed', task_id=s['task_id'],
     bad = subprocess.run([sys.executable, str(script), "review", key, "qa", "other", "wrong",
                           "Approve?", "--decision-kind", "release"], capture_output=True, text=True)
     assert bad.returncode == 1
+
+
+@pytest.mark.parametrize("payload", ["{", "null", "{}", '{"hook_event_name":"Stop"}'])
+def test_hook_failures_are_advisory(home, payload):
+    result = subprocess.run([sys.executable, str(home), "hook"], input=payload,
+                            text=True, capture_output=True, check=True, timeout=10)
+    assert set(json.loads(result.stdout)) == {"systemMessage"}
+    assert not result.stderr
+
+
+@pytest.mark.parametrize("kind", ["PreToolUse", "Stop"])
+def test_unavailable_review_state_is_advisory(home, kind):
+    home.with_name("settings.json").write_text("[]", encoding="utf-8")
+    assert event(home, kind) == {"systemMessage": "Spot Advisor could not check local review state."}
+    home.with_name("settings.json").write_text("{}", encoding="utf-8")
+    home.with_name("tasks.sqlite3").mkdir()
+    assert event(home, kind) == {"systemMessage": "Spot Advisor could not check local review state."}
+
+def test_counsel_turn_context_preview_and_migration(tmp_path):
+    folder = tmp_path / "home"
+    source = ADAPTER.parents[1] / "skills/advisor/scripts/ask_expert.py"
+    install = [sys.executable, str(ADAPTER / "install.py"), "--codex-home", str(folder), "--advisor", str(source)]
+    subprocess.run([*install, "--routing", "fixed", "--review-profile", "deep",
+                    "--model", "gpt-6.1-terra", "--critical-model", "gpt-6.1-terra"], check=True)
+    gate = folder / "hooks/spot_advisor/review_gate.py"
+    old_context = event(gate, "PreToolUse", command=f"python '{gate.as_posix()}' context", turn="old")
+    old_task = re.search(r"[0-9a-f]{32}", old_context["notice"])[0]
+    subprocess.run([*install, "--routing", "counsel"], check=True)
+    subprocess.run(install, check=True)
+    migrated = json.loads(gate.with_name("settings.json").read_text())
+    assert "model" not in migrated and "critical_model" not in migrated
+    assert migrated["previous_settings"]["model"] == "gpt-6.1-terra"
+    preview = json.loads(consult(gate, old_task, "plan", "--preview").stdout)
+    assert preview["routing"]["requested_model"] == "gpt-6.1-terra"
+    context = event(gate, "UserPromptSubmit", turn="new", cwd=ADAPTER)
+    key = re.search(r"review ([0-9a-f]{32}) plan", context["notice"])[1]
+    plan = json.loads(consult(gate, key, "plan", "--criterion", "preserve scripts", "--preview").stdout)
+    assert "preserve scripts" in plan["packet"]
+    assert "Return a checkable next action" not in plan["packet"]
+    assert plan["routing"]["reasoning_effort"] == "low" and plan["live_requests"] == 0
+    qa = json.loads(consult(gate, key, "qa", "--preview", "--decision-kind", "release").stdout)
+    assert qa["routing"]["reasoning_effort"] == "high" and "git:" in qa["revision"]
+
+    # Simulate a previous critical decision on this enrolled task without issuing a live request.
+    with sqlite3.connect(gate.parent / "tasks.sqlite3") as con:
+        route = json.loads(con.execute("SELECT config FROM task_routes WHERE task=?", (key,)).fetchone()[0])
+        route["critical_kind"] = "release"
+        con.execute("UPDATE task_routes SET config=? WHERE task=?", (json.dumps(route), key))
+    qa = json.loads(consult(gate, key, "qa", "--preview", "--decision-kind", "acceptance").stdout)
+    assert qa["routing"]["decision_kind"] == "release" and qa["routing"]["reasoning_effort"] == "high"
+
+    packet = tmp_path / "packet with spaces.json"
+    packet.write_text(json.dumps(dict(goal="Judge tomorrow’s cutover", evidence="One mismatch\nNo reversal test",
+                                      question="Would you proceed?", acceptance=["Preserve existing data"])),
+                      encoding="utf-8-sig")
+    command = [sys.executable, str(gate), "review", key, "plan", "--packet-file", str(packet),
+               "--decision-kind", "release", "--preview"]
+    result = json.loads(subprocess.check_output(command, text=True))
+    assert "tomorrow’s cutover" in result["packet"] and "Preserve existing data" in result["packet"]
+    assert result["routing"]["reasoning_effort"] == "high" and result["live_requests"] == 0
+
+def test_graph_manifest_also_binds_unlisted_git_changes(tmp_path):
+    import runpy
+    snapshot = runpy.run_path(str(ADAPTER / "review_gate.py"))["counsel_qa_snapshot"]
+    (tmp_path / "target").write_text("reviewed")
+    (tmp_path / "manifest.json").write_text(json.dumps(dict(target="result", artifacts=["target"],
+                                                           verification=["observed"], caveats=[])))
+    standalone, _ = snapshot(str(tmp_path), "manifest.json")
+    assert standalone.startswith("manifest:")
+    subprocess.run(["git", "-C", str(tmp_path), "init", "-q"], check=True)
+    subprocess.run(["git", "-C", str(tmp_path), "add", "."], check=True)
+    subprocess.run(["git", "-C", str(tmp_path), "-c", "user.name=Fixture", "-c", "user.email=f@example.invalid",
+                    "commit", "-qm", "base"], check=True)
+    before, _ = snapshot(str(tmp_path), "manifest.json")
+    (tmp_path / "unlisted").write_text("a change the manifest omits")
+    after, _ = snapshot(str(tmp_path), "manifest.json")
+    assert before.startswith("git:") and before.endswith(standalone) and before != after
+
+    (tmp_path / ".gitignore").write_text("generated.log\n")
+    generated = tmp_path / "generated.log"
+    generated.write_text("first result")
+    (tmp_path / "manifest.json").write_text(json.dumps(dict(target="result", artifacts=["target", "generated.log"],
+                                                           verification=["observed"], caveats=[])))
+    before, _ = snapshot(str(tmp_path), "manifest.json")
+    generated.write_text("changed ignored input")
+    after, _ = snapshot(str(tmp_path), "manifest.json")
+    assert before.split("-manifest:")[0] == after.split("-manifest:")[0]
+    assert before != after
