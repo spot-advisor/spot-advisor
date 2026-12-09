@@ -654,7 +654,10 @@ def review_packet(args, task_dir, spec=None):
             content = {k: reply[k] for k in ("advice", "advice_fields") if k in reply and reply.get("status") == "ok"}
             return {**content, **{k: reply[k] for k in ("status", "consultation_id", "request_id",
                                              "task_id", "model", "review_round", "max_rounds", "remaining_rounds",
-                                             "budget_reason", "error", "verification", "contract", "task_round", "task_limit", "live_requests", "original_attempt_id", "reused", "routing", "critical_disposition") if k in reply},
+                                             "budget_reason", "error", "verification", "contract", "task_round", "task_limit",
+                                             "live_requests", "original_attempt_id", "reused", "routing", "critical_disposition",
+                                             "usage_normalized", "incremental_usage", "cumulative_tokens", "known_cumulative_tokens",
+                                             "unknown_usage_rounds", "strict_total_tokens", "stop_after_tokens") if k in reply},
                     "revision": revision, "disposition": disposition, "advisor_exit": result.returncode}
         next_limit = None
         try:
@@ -774,6 +777,9 @@ def main():
     subs = parser.add_subparsers(dest="command", required=True)
     context = subs.add_parser("context", help="Ask the Codex PreToolUse hook for the active gate ID.")
     context.add_argument("--task", help=argparse.SUPPRESS)
+    reconcile = subs.add_parser("reconcile", help="Reconcile a task attempt locally using trusted gateway accounting.")
+    reconcile.add_argument("task")
+    reconcile.add_argument("--reconcile-attempt", required=True)
     p = subs.add_parser("review")
     p.add_argument("task")
     p.add_argument("stage", choices=STAGES)
@@ -798,6 +804,17 @@ def main():
     evidence.add_argument("--qa-evidence")
     evidence.add_argument("--resume-qa")
     args = parser.parse_args()
+    if args.command == "reconcile":
+        if not re.fullmatch(KEY, args.task) or not re.fullmatch(KEY, args.reconcile_attempt):
+            parser.error("Supply valid gate and attempt IDs.")
+        with db() as con:
+            saved = con.execute("SELECT config FROM task_routes WHERE task=?", (args.task,)).fetchone()
+        if not saved or json.loads(saved["config"]).get("routing") != "counsel":
+            parser.error("Reconciliation requires an existing counsel task.")
+        advisor = json.loads(saved["config"])["advisor"]
+        session = ROOT / "sessions" / args.task / "session.json"
+        return subprocess.run([sys.executable, advisor, "--session-file", str(session),
+                               "--reconcile-attempt", args.reconcile_attempt]).returncode
     if args.command == "context":
         if args.task and re.fullmatch(KEY, args.task):
             print("Current gate ID: " + args.task)

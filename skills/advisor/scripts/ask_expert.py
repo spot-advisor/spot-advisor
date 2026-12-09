@@ -228,6 +228,9 @@ def bounded_verification(path, task, critical):
         selected.append(key)
         if sum(weights[k] for k in selected) * 5 >= sum(weights.values()) * 4 and set(required) <= set(selected):
             break
+    if critical:
+        selected = order.copy()
+        budget = len(selected)
     records, gap = qa_evidence(path, {**task, "acceptance": list(by_text), "criteria": bindings})
     failed = (gap or {}).get("failed", [])
     failed_ids = {v["id"] for v in failed}
@@ -235,6 +238,8 @@ def bounded_verification(path, task, critical):
     total = sum(weights.values())
     covered = sum(weights[k] for k in passed)
     needed = set(selected) - passed if covered * 5 < total * 4 else set()
+    if critical:
+        needed = set(order) - passed
     needed.update((set(required) & set(selected)) - passed)
     subjective = {k for k in needed if bindings[k]["kind"] == "subjective"}
     pending = [k for k in order if k not in passed]
@@ -259,6 +264,14 @@ def bounded_verification(path, task, critical):
     suggestions = [missing.get(k, {"id": k, "criterion": bindings[k]["text"]}) for k in selected if k in needed]
     return records, scope, {"decision": "NEEDS_EVIDENCE", "stop_reason": "bounded_verification",
                             "suggested_checks": suggestions, "unverified_required": unresolved_required}
+
+
+def counsel_state(task):
+    """Only caller inputs used to build or validate the review belong in its identity."""
+    keys = ("task_id", "revision", "phase", "goal", "acceptance", "constraints", "evidence",
+            "decision_kind", "decision_focus", "last_advice_outcome", "graph_focus", "criteria",
+            "evidence_sources", "action_catalog")
+    return {key: task[key] for key in keys if key in task}
 
 
 def graph_context(session, focus):
@@ -596,6 +609,7 @@ def parse_args() -> argparse.Namespace:
     source.add_argument("--input-file", type=Path)
     source.add_argument("--question")
     source.add_argument("--doctor", action="store_true", help="Show local installation and route configuration offline.")
+    source.add_argument("--reconcile-attempt", metavar="ID", help="Reconcile a v3 attempt from the configured accounting ledger without generation.")
     source.add_argument("--status", action="store_true", help="Inspect a local session and its receipts without sending a request.")
     parser.add_argument(
         "--base-url",
@@ -718,6 +732,7 @@ def load_session(path: Path | None, max_rounds: int) -> dict:
         session["response_version"] = 3
         session["extensions"] = data.get("extensions", [])
         session["last_local_review"] = data.get("last_local_review")
+        session["reconciliations"] = data.get("reconciliations", {})
         session["strict_total_tokens"] = data.get("strict_total_tokens")
     return session
 
@@ -1038,6 +1053,9 @@ class Consultation:
                 "revision": self.revision,
             }
             self.session["consultations"][self.args.evidence_key] = pending
+            if hasattr(self.args, "qa_preflight"):
+                self.session["consultations"].pop("qa:" + self.args.material_key, None)
+                self.session["consultations"]["qa-pending:" + self.args.material_key] = {"consultation_id": self.consultation_id}
             if not getattr(self.args, "strict_packet_cache", False):
                 self.session["consultations"][self.args.material_key] = pending
         if self.receipt_file is not None:
@@ -1056,6 +1074,8 @@ class Consultation:
             "routing": self.args.route,
             "packet_chars": self.packet_chars, "packet_sha256": self.packet_sha256, "dispatch_possible": False,
         }
+        if transport == "gateway":
+            self.active["route"] = str(self.args.base_url or "").rstrip("/")
         self.record("started")
         started = time.monotonic()
         receipt = {}
@@ -1145,7 +1165,9 @@ class Consultation:
                                     self.args.state_file, latest, self.args.route["decision_kind"] in CRITICAL_DECISIONS
                             ) != (self.args.criteria, self.args.verification, None):
                                 latest = {}
-                            if latest != self.args.task or (self.handoff is None and
+                            state_changed = (counsel_state(latest) != counsel_state(self.args.task)
+                                             if self.args.route["mode"] == "counsel" else latest != self.args.task)
+                            if state_changed or (self.handoff is None and
                                     list(attachment_text(self.args)) != self.args.evidence_attachments):
                                 latest = {}
                     except (OSError, ValueError, KeyError):
@@ -1172,6 +1194,10 @@ class Consultation:
                 usage=usage, estimated_input_tokens=receipt.get("estimated_input_tokens"),
                 elapsed_seconds=round(time.monotonic() - started, 3),
             )
+            if receipt.get("generation_outcome") == "not_generated":
+                self.active["generation_outcome"] = "not_generated"
+                self.session.setdefault("reconciliations", {})[self.active["attempt_id"]] = {
+                    "outcome": "not_generated", "usage": {"input_tokens": 0, "output_tokens": 0}}
             self.calls.append(self.active)
             if (self.active["dispatch_possible"] and self.args.route["mode"] == "counsel"
                     and getattr(self.args, "evidence_key", None) and status == "ok"):
@@ -1181,8 +1207,13 @@ class Consultation:
                           if key in receipt}
                 cached.update(status=status, contract=COUNSEL_CONTRACT, revision=self.revision,
                               task_id=self.session["task_id"], consultation_id=self.consultation_id,
-                              requested_model=self.args.model, original_attempt_id=self.active["attempt_id"])
+                              requested_model=self.args.model, original_attempt_id=self.active["attempt_id"],
+                              usage_normalized=usage, packet_sha256=self.packet_sha256,
+                              prior_verdict=self.session["last_verdict"])
                 self.session["consultations"][self.args.evidence_key] = cached
+                if hasattr(self.args, "qa_preflight") and (receipt.get("advice_fields") or {}).get("decision") in (
+                        "ACCEPT", "ACCEPT_SCOPED"):
+                    self.session["consultations"]["qa:" + self.args.material_key] = {"consultation_id": self.consultation_id}
                 save_session(self.args.session_file, self.session)
             self.record("finished")
             if self.active["dispatch_possible"]:
@@ -1433,6 +1464,22 @@ def expert_api_key(base_url: str) -> str | None:
     return None
 
 
+def gateway_rejection(args, error):
+    """A bare 429 says nothing about upstream generation or accounting."""
+    consultation = getattr(args, "consultation", None)
+    if (error.code == 429 and consultation and args.route["mode"] == "counsel"
+            and error.headers and error.headers.get("X-Spot-Advisor-Attempt-ID") == consultation.active["attempt_id"]
+            and error.headers.get("X-Spot-Advisor-Generation") == "not_generated"):
+        return {"generation_outcome": "not_generated", "usage": {"input_tokens": 0, "output_tokens": 0}}
+    return {}
+
+
+def correlate_gateway_request(args, request):
+    consultation = getattr(args, "consultation", None)
+    if consultation and args.route["mode"] == "counsel":
+        request.add_header("X-Spot-Advisor-Attempt-ID", consultation.active["attempt_id"])
+
+
 def strict_response(args, model, messages, entry, api_key):
     """Reserve the provider's entire output window before sending a metered Responses request."""
     output_window = entry.get("max_output_tokens")
@@ -1449,8 +1496,14 @@ def strict_response(args, model, messages, entry, api_key):
     payload = {"model": model, "input": responses_input(messages), "max_output_tokens": output_window,
                "reasoning": {"effort": args.effort}, "store": False}
     request = Request(args.base_url.rstrip("/") + "/responses", data=json.dumps(payload).encode(), headers=headers)
+    correlate_gateway_request(args, request)
     mark_dispatch(args)
-    body = read_provider(args, request)
+    try:
+        body = read_provider(args, request)
+    except HTTPError as exc:
+        raise GenerationError(f"Metered gateway returned HTTP {exc.code}.",
+                              status="rate_limited" if exc.code == 429 else "unavailable",
+                              receipt=gateway_rejection(args, exc)) from exc
     receipt = {"transport": "gateway", "model": body.get("model"), "request_id": body.get("id"),
                "estimated_input_tokens": count, "usage": body.get("usage")}
     if body.get("status") != "completed":
@@ -1512,6 +1565,7 @@ def call_gateway(args: argparse.Namespace, model: str, messages: list[dict]) -> 
         headers=headers,
         method="POST",
     )
+    correlate_gateway_request(args, request)
     mark_dispatch(args)
     try:
         body = read_provider(args, request)
@@ -1530,7 +1584,8 @@ def call_gateway(args: argparse.Namespace, model: str, messages: list[dict]) -> 
                 "No retry was made."
             ) from exc
         status = "rate_limited" if exc.code == 429 else "unavailable"
-        raise GenerationError(f"Expert API returned HTTP {exc.code}: {detail}", status=status) from exc
+        raise GenerationError(f"Expert API returned HTTP {exc.code}: {detail}", status=status,
+                              receipt=gateway_rejection(args, exc)) from exc
     except (URLError, TimeoutError) as exc:
         raise RuntimeError(f"Expert API is unavailable: {exc}") from exc
 
@@ -1938,6 +1993,129 @@ def token_threshold(session, requested):
     return session.get("stop_after_tokens")
 
 
+def add_incremental_usage(result):
+    dispatched = [a for a in result.get("attempts", []) if a.get("dispatch_possible")]
+    result.setdefault("live_requests", len(dispatched))
+    result.setdefault("usage_normalized", None)
+    if "cumulative_tokens" in result:
+        result.setdefault("known_cumulative_tokens", result["cumulative_tokens"])
+    result["incremental_usage"] = {}
+    for key in ("input_tokens", "output_tokens"):
+        counts = [a["usage"].get(key) for a in dispatched]
+        result["incremental_usage"][key] = sum(counts) if None not in counts else None
+
+
+def attempt_events(session, path, attempt):
+    journal = Path(session.get("journal") or path.with_name(path.name + ".attempts.jsonl"))
+    if not journal.is_file():
+        return []
+    events = []
+    with journal.open(encoding="utf-8") as stream:
+        for line in stream:
+            if line.endswith("\n"):
+                event = json.loads(line)
+                if event.get("attempt_id") == attempt and event.get("task_id") == session["task_id"]:
+                    events.append(event)
+    return events
+
+
+def reconcile_usage(args, session):
+    attempt = args.reconcile_attempt
+    if not re.fullmatch(r"[0-9a-f]{32}", attempt) or session.get("response_version") != 3:
+        raise ValueError("Supply a v3 session and an exact attempt ID.")
+    pending = session.get("pending") == attempt
+    events = attempt_events(session, args.session_file, attempt)
+    # A crash can occur after the atomic pending checkpoint but before the dispatch journal entry.
+    event = next((r for r in reversed(events) if r.get("dispatch_possible") or pending), None)
+    if not event or event["transport"] != "gateway" or not event.get("route"):
+        raise ValueError("This attempt has no matching gateway route in the session journal.")
+    row = accounting_evidence(event)
+    keys = ("input_tokens", "output_tokens")
+    if row.get("outcome") == "not_generated":
+        if row.get("usage") not in (None, dict.fromkeys(keys, 0)):
+            raise ValueError("Non-generation evidence conflicts with supplied usage.")
+        verified = dict.fromkeys(keys, 0)
+    elif row.get("outcome") == "generated" and isinstance(row.get("usage"), dict):
+        verified = {k: token_count(row["usage"].get(k)) for k in keys}
+        if None in verified.values():
+            raise ValueError("Generated attempts require exact input and output usage.")
+    else:
+        raise ValueError("Accounting record must confirm non-generation or complete generated usage.")
+    proof = {"outcome": row["outcome"], "usage": verified}
+    return apply_accounting(args.session_file, session, event, proof, pending)
+
+
+def accounting_evidence(event):
+    keys = ("input_tokens", "output_tokens")
+    observed = event.get("usage") or {}
+    if event.get("event") == "finished" and all(token_count(observed.get(k)) is not None for k in keys):
+        if event.get("generation_outcome") == "not_generated" or event.get("request_id"):
+            return {"outcome": event.get("generation_outcome", "generated"), "usage": {k: observed[k] for k in keys}}
+    ledger = os.environ.get("SPOT_ADVISOR_ACCOUNTING_LEDGER")
+    if not ledger or not Path(ledger).is_absolute():
+        raise ValueError("Configure an absolute trusted gateway accounting ledger path.")
+    with Path(ledger).open(encoding="utf-8") as stream:
+        matches = []
+        for line in stream:
+            if line.endswith("\n"):
+                row = json.loads(line)
+                if isinstance(row, dict) and row.get("attempt_id") == event["attempt_id"] and row.get("route") == event["route"]:
+                    matches.append(row)
+    if not matches or any(row != matches[0] for row in matches):
+        raise ValueError("No unambiguous gateway accounting record matches this attempt and route.")
+    return matches[0]
+
+
+def apply_accounting(path, session, event, proof, pending):
+    attempt, verified = event["attempt_id"], proof["usage"]
+    keys = ("input_tokens", "output_tokens")
+    previous = session.setdefault("reconciliations", {}).get(attempt)
+    observed = event.get("usage") or {}
+    stored_receipts = [v for v in session.get("consultations", {}).values()
+                       if v.get("original_attempt_id") == attempt and v.get("status") == "ok"]
+    for receipt in stored_receipts:
+        cached_usage = receipt.get("usage_normalized") or {}
+        if proof["outcome"] == "not_generated" or any(cached_usage.get(k) not in (None, verified[k]) for k in keys):
+            raise ValueError("Accounting conflicts with the validated provider receipt.")
+    if ((previous and previous != proof) or any(observed.get(k) not in (None, verified[k]) for k in keys)
+            or proof["outcome"] == "not_generated" and event.get("status") == "ok"):
+        raise ValueError("Accounting record conflicts with a previous receipt.")
+    if not previous:
+        # A pending attempt has not been charged to totals. A finished one may have partial usage.
+        for key in keys:
+            accounted = 0 if pending else (observed.get(key) or 0)
+            session["total_" + key] += verified[key] - accounted
+        if pending or any(observed.get(k) is None for k in keys):
+            if session["unknown_usage_rounds"] < 1:
+                raise ValueError("The unresolved count conflicts with the attempt journal.")
+            session["unknown_usage_rounds"] -= 1
+        if pending:
+            session["pending"] = None
+        session["reconciliations"][attempt] = proof
+        for entry in session.get("consultations", {}).values():
+            if entry.get("original_attempt_id") == attempt:
+                entry["usage_normalized"] = {**(entry.get("usage_normalized") or {}), **verified}
+        save_session(path, session)
+    return {"status": "reconciled", "original_attempt_id": attempt, "usage_normalized": verified,
+            "accounting_outcome": proof["outcome"], **session_summary(session)}
+
+
+def reconcile_cli(args):
+    if args.preview or not args.session_file or not args.session_file.is_file():
+        raise SystemExit("Reconciliation requires an existing session file.")
+    result = {}
+    try:
+        with session_lock(args.session_file):
+            session = load_session(args.session_file, DEFAULT_MAX_ROUNDS)
+            result.update(session_summary(session))
+            result.update(reconcile_usage(args, session))
+    except (RuntimeError, OSError, ValueError) as exc:
+        result.update(status="reconciliation_required", error=str(exc))
+    add_incremental_usage(result)
+    print(json.dumps(result))
+    return 0 if result["status"] == "reconciled" else 1
+
+
 def inspect_session(args: argparse.Namespace, session: dict) -> dict:
     journal = session.get("journal") or args.receipt_file
     if not journal and args.session_file:
@@ -1956,12 +2134,16 @@ def inspect_session(args: argparse.Namespace, session: dict) -> dict:
                     continue
                 last = event
     if pending and last and last["event"] == "finished" and last["dispatch_possible"]:
+        if last.get("generation_outcome") == "not_generated":
+            session.setdefault("reconciliations", {})[pending] = {
+                "outcome": "not_generated", "usage": {"input_tokens": 0, "output_tokens": 0}}
         settle_round(session, last["usage"])
     return {"status": "session_status", "session_exists": bool(args.session_file and args.session_file.exists()),
             "dispatch_possible": bool(pending or last and last.get("dispatch_possible")),
             "provider_receipt": bool(last and last.get("event") == "finished" and
                                      (last.get("request_id") or last.get("model") or
                                       any(v is not None for v in last.get("usage", {}).values()))),
+            "original_attempt_id": last and last.get("attempt_id"),
             "pending_attempt": session.get("pending"), "last_event": last and last["event"],
             "consultation_id": last and last.get("consultation_id"),
             **session_summary(session)}
@@ -2080,6 +2262,7 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
             args.strict_remaining = args.strict_total_tokens - session["total_input_tokens"] - session["total_output_tokens"]
             if not args.preview:
                 save_session(args.session_file, session)
+            summary = session_summary(session)
     if exact_route(args) or args.route["error"]:
         error = args.route["error"]
         routine = args.route["decision_kind"] == "routine_verified"
@@ -2154,7 +2337,8 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
             )
         materials = json.loads(scoped) if scoped else {"attachments": args.evidence_attachments}
         materials.pop("question", None)
-        identity = [task, materials, images, audio, args.image_detail, args.route["decision_kind"], mode, args.model, args.effort,
+        identity_task = counsel_state(task) if mode == "counsel" else task
+        identity = [identity_task, materials, images, audio, args.image_detail, args.route["decision_kind"], mode, args.model, args.effort,
                     args.transport, args.base_url, SKILL_VERSION, args.extended_evidence,
                     selected_limit if args.extended_evidence else None]
         def digest(value):
@@ -2168,13 +2352,60 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
         cache = session["consultations"]
         cached = (cache.get(args.evidence_key) if args.strict_packet_cache
                   else cache.get(args.evidence_key) or cache.get(args.material_key))
+        scope_key = args.material_key
+        if mode == "counsel" and not cached and identity_task != task:
+            # Keep exact pre-upgrade entries addressable when caller-local metadata existed.
+            old_scope = digest([task, *identity[1:]])
+            cached = cache.get(digest([old_scope, packet]))
+            if "qa:" + old_scope in cache and "qa:" + scope_key not in cache:
+                scope_key = old_scope
+        if mode == "counsel" and cached and cached.get("status") == "ok":
+            # The immediate replay sees its own verdict as the session's new prior.
+            prior = cached.get("prior_verdict")
+            own = extract_verdict_summary((cached.get("advice_fields") or {}).get("verdict", ""))
+            if (not task.get("last_advice_outcome") and prior != session["last_verdict"]
+                    and own != session["last_verdict"]):
+                cached = None
         if mode == "counsel" and qa and not cached and not args.preview:
-            settled = cache.get("qa:" + args.material_key)
-            if settled:
+            settled = cache.get("qa:" + scope_key)
+            prior_review = next((value for value in cache.values() if settled and
+                                 value.get("consultation_id") == settled.get("consultation_id")
+                                 and value.get("revision") == task["revision"] and value.get("model") == args.model
+                                 and value.get("status") == "ok" and value.get("contract") == COUNSEL_CONTRACT
+                                 and (value.get("advice_fields") or {}).get("decision") in ("ACCEPT", "ACCEPT_SCOPED")), None)
+            failed_scope = cache.get("qa-pending:" + scope_key) or settled
+            if failed_scope and not prior_review:
+                failed = next((v for v in cache.values() if v.get("consultation_id") == failed_scope.get("consultation_id")
+                               and v.get("original_attempt_id") and v.get("status") != "ok"), None)
+                unknown = failed and any((failed.get("usage_normalized") or {}).get(k) is None
+                                         for k in ("input_tokens", "output_tokens"))
+                if unknown and failed["original_attempt_id"] not in session.get("reconciliations", {}):
+                    return {"status": "dispatch_unresolved", "original_attempt_id": failed["original_attempt_id"],
+                            "error": "Resolve the previous QA attempt before retrying this scope.",
+                            "attempts": [], "live_requests": 0, **summary}
+            if prior_review:
                 return {"status": "verification_stopped", "original_consultation_id": settled["consultation_id"],
-                        "verification": args.verification, "stop_reason": "unchanged_review_scope",
+                        "verification": prior_review["advice_fields"].get("verification", args.verification),
+                        "advice_fields": prior_review["advice_fields"], "reused": True,
+                        "request_id": prior_review.get("request_id"), "stop_reason": "unchanged_review_scope",
+                        "usage_normalized": prior_review.get("usage_normalized"),
+                        "original_attempt_id": prior_review.get("original_attempt_id"),
                         "attempts": [], "live_requests": 0, **summary}
+        if mode == "counsel" and cached and cached.get("status") != "ok" and not args.preview:
+            attempt_id = cached.get("original_attempt_id")
+            if session.get("reconciliations", {}).get(attempt_id, {}).get("outcome") == "not_generated":
+                cached = None
+            else:
+                usage = cached.get("usage_normalized") or {}
+                known = all(usage.get(k) is not None for k in ("input_tokens", "output_tokens"))
+                return {"status": "previous_attempt_failed" if known else "dispatch_unresolved",
+                        "error": "Prior attempt has no usable verdict. Check its receipt before another dispatch.",
+                        "original_attempt_id": attempt_id, "attempts": [], "live_requests": 0, **summary}
         if cached and not args.preview:
+            if mode == "counsel" and "usage_normalized" not in cached:
+                events = attempt_events(session, args.session_file, cached.get("original_attempt_id"))
+                finished = next((r for r in reversed(events) if r.get("event") == "finished"), {})
+                cached = {**cached, "usage_normalized": finished.get("usage")}
             if requested_review_limit is not None or requested_tokens is not None:
                 save_session(args.session_file, session)
             return {**cached, **summary, "attempts": [], "live_requests": 0, "reused": True}
@@ -2281,6 +2512,7 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
                 "attachments": {"images": images, "audio": audio}, **session_summary(session)}
     if images and task is None:
         instruction = VISUAL_INSTRUCTION
+    prior_verdict = session["last_verdict"]
     consultation = Consultation(args, session, packet, task)
     args.consultation = consultation
     save_session(args.session_file, session)
@@ -2299,6 +2531,7 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
     if mode == "counsel":
         result["live_requests"] = sum(call["dispatch_possible"] for call in consultation.calls)
     if consultation.calls:
+        result["original_attempt_id"] = consultation.calls[-1]["attempt_id"]
         result["usage_normalized"] = consultation.calls[-1]["usage"]
         result.setdefault("model", consultation.calls[-1].get("model"))
         result.setdefault("requested_model", args.model)
@@ -2310,11 +2543,15 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
         cached = {k: result[k] for k in ("status", "advice", "advice_fields", "error", "model", "requested_model",
                                          "task_id", "revision", "consultation_id", "request_id") if k in result}
         if mode == "counsel":
-            cached["contract"] = COUNSEL_CONTRACT
+            cached.update(contract=COUNSEL_CONTRACT, prior_verdict=prior_verdict,
+                          usage_normalized=result.get("usage_normalized"), packet_sha256=consultation.packet_sha256)
             result["contract"] = COUNSEL_CONTRACT
         cached["original_attempt_id"] = consultation.calls[-1]["attempt_id"]
         cache[args.evidence_key] = cached
-        if mode == "counsel" and qa:
+        if mode == "counsel" and qa and result.get("status") != "ok" and session["unknown_usage_rounds"]:
+            cache["qa-pending:" + args.material_key] = {"consultation_id": consultation.consultation_id}
+        if (mode == "counsel" and qa and result.get("status") == "ok"
+                and (result.get("advice_fields") or {}).get("decision") in ("ACCEPT", "ACCEPT_SCOPED")):
             cache["qa:" + args.material_key] = {"consultation_id": consultation.consultation_id}
         if (not args.strict_packet_cache and (result.get("status") != "ok" or
                 decision_label((result.get("advice_fields") or {}).get("verdict", "")) == "NEEDS_EVIDENCE")):
@@ -2331,6 +2568,8 @@ def main() -> int:
     args = parse_args()
     if args.routing != "counsel" and (args.strict_total_tokens is not None or args.compact_graph or args.extension_reason):
         raise SystemExit("Strict budgets, graph selection and extension reasons require v3.")
+    if args.reconcile_attempt:
+        return reconcile_cli(args)
     if args.doctor:
         state = read_task_state(args.state_file) if args.state_file else {}
         route = select_route(args.routing, args.decision_kind, state.get("decision_kind"), args.model_pin)
@@ -2415,6 +2654,8 @@ def main() -> int:
         result.update(disposition=disposition, notify_user=False)
     if result.get("status") == "preview":
         result.update(attempts=[], live_requests=0)
+    if args.routing == "counsel":
+        add_incremental_usage(result)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     if result.get("status") in ("local_review", "verification_stopped") and result.get("disposition") == "continue_locally":
         return 0 if result.get("critical_disposition") != "hold_critical" else 1
