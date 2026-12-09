@@ -239,7 +239,7 @@ def gate_command(command):
                + r"| --resume-qa " + KEY + ")*")
     return re.fullmatch(
         rf"(?P<prefix>{python} {script}) (?:(?P<context>context)|review (?P<task>{KEY})"
-        rf" (?:plan|qa)(?: {text_arg}){{3}}{options})", command)
+        rf" (?:plan|qa)(?:(?: {text_arg}){{3}}| --packet-file {text_arg}){options})", command)
 
 
 def checkpoint_command(command):
@@ -337,9 +337,12 @@ def handle(data):
                        "problem, user criteria, facts and unknowns. Ask for a lean, a route, or critical feedback; "
                        "use its answer and decision graph. For a release or high-impact irreversible choice use "
                        "--decision-kind release or high_impact_irreversible on the first review. For a bounded "
-                       "diagnostic use --decision-kind single_check. Run the installed command with your own "
-                       "arguments: " + example(task, "plan") + "Repeat with qa against the finished result. "
-                       "Use --criterion for a distinct user requirement. Answer material clarification locally. "
+                       "diagnostic use --decision-kind single_check. Write a UTF-8 JSON packet in your temporary "
+                       "directory with strings goal, evidence and question, and optional string arrays acceptance "
+                       "and constraints. This preserves quotes and multiline user text. Invoke "
+                       f"python '{SCRIPT.as_posix()}' review {task} plan --packet-file 'ABSOLUTE_PACKET_PATH' "
+                       "with the appropriate --decision-kind. Repeat with qa and updated evidence for delivery. "
+                       "Answer material clarification locally. "
                        "For a consequential task carry its critical kind into QA. Keep the original question on a "
                        "clarification and supply the new observations as evidence. Base the choice on the graph. "
                        "Only ACCEPT closes final QA. After REWORK or invalid "
@@ -431,7 +434,9 @@ def review(args):
             raise ValueError("Unknown gate ID. Request the current context from Codex.")
         profile = con.execute("SELECT 1 FROM task_profiles WHERE task=?", (args.task,)).fetchone()
         legacy_qa = not profile and args.stage == "qa"
-        if (args.qa_evidence or args.resume_qa) and not legacy_qa:
+        route = con.execute("SELECT config FROM task_routes WHERE task=?", (args.task,)).fetchone()
+        graph_qa = bool(route and json.loads(route["config"]).get("routing") == "counsel" and args.stage == "qa")
+        if (args.qa_evidence and not (legacy_qa or graph_qa)) or (args.resume_qa and not legacy_qa):
             raise ValueError("Evidence scopes apply only to legacy final QA.")
         spec = qa_spec(con, args) if legacy_qa else None
     task_dir = ROOT / "sessions" / (spec["id"] if spec else args.task)
@@ -458,13 +463,23 @@ def review_packet(args, task_dir, spec=None):
         config = config.get("previous_settings", {"advisor": config["advisor"], "routing": "fixed"})
     counsel = config.get("routing") == "counsel"
     workspace = config.get("cwd")
-    if counsel and args.decision_kind == "ordinary":
-        args.decision_kind = "acceptance" if stage == "qa" else "planning"
-    critical = args.decision_kind in CRITICAL
     fingerprint = digest([args.goal, args.evidence, args.question])
     advisor_task = spec["id"] if spec else args.task
     with db() as con:
         con.execute("BEGIN IMMEDIATE")
+        if counsel:
+            # A high-impact task retains its trusted classification through final QA,
+            # even when the executor paraphrases the goal or omits the label there.
+            latest = con.execute("SELECT config FROM task_routes WHERE task=?", (args.task,)).fetchone()
+            route_state = json.loads(latest["config"]) if latest else {}
+            if stage == "qa" and args.decision_kind not in CRITICAL and route_state.get("critical_kind") in CRITICAL:
+                args.decision_kind = route_state["critical_kind"]
+            elif args.decision_kind == "ordinary":
+                args.decision_kind = "acceptance" if stage == "qa" else "planning"
+            if latest and args.decision_kind in CRITICAL and not args.preview:
+                route_state["critical_kind"] = args.decision_kind
+                con.execute("UPDATE task_routes SET config=? WHERE task=?", (json.dumps(route_state), args.task))
+        critical = args.decision_kind in CRITICAL
         stored = con.execute("SELECT profile FROM task_profiles WHERE task=?", (args.task,)).fetchone()
         profile = stored["profile"] if stored else None
         if (args.needs_user or args.user_resolved) and not (profile and critical):
@@ -513,9 +528,13 @@ def review_packet(args, task_dir, spec=None):
         state["constraints"] = args.constraint
         state["acceptance"] = args.criterion or [args.goal]
         if stage == "qa":
-            snapshot = git_snapshot(workspace)
+            if args.qa_evidence:
+                snapshot, observations = manifest_snapshot(workspace, args.qa_evidence)
+                state["evidence"].append("Declared artifact and verification: " + observations)
+            else:
+                snapshot = git_snapshot(workspace)
             if not snapshot:
-                raise ValueError("Use a revision-bound v3 state file for QA outside a readable Git checkout.")
+                raise ValueError("Supply --qa-evidence with a workspace-relative artifact manifest for QA outside Git.")
             revision = state["revision"] = revision + "-" + snapshot
     advisor = config["advisor"]
     # Unique input per call so a concurrent preview cannot overwrite an in-flight review.
@@ -554,8 +573,10 @@ def review_packet(args, task_dir, spec=None):
             if args.preview:
                 return reply
             disposition = "hold_critical" if critical else "continue_locally"
-            if counsel and stage == "qa" and git_snapshot(workspace) != snapshot:
-                return {"status": "stale", "disposition": "hold_critical" if critical else "rework", "revision": revision}
+            if counsel and stage == "qa":
+                current = manifest_snapshot(workspace, args.qa_evidence)[0] if args.qa_evidence else git_snapshot(workspace)
+                if current != snapshot:
+                    return {"status": "stale", "disposition": "hold_critical" if critical else "rework", "revision": revision}
             if not result.returncode and reply.get("disposition") in ("reviewed", "gather_evidence", "rework"):
                 validate_receipt(reply, args.task, revision, task_dir, kind=args.decision_kind,
                                  critical_model=("gpt-6.2-astra" if counsel else config.get("critical_model")),
@@ -705,7 +726,8 @@ def main():
     p.add_argument("task")
     p.add_argument("stage", choices=STAGES)
     for name in ("goal", "evidence", "question"):
-        p.add_argument(name)
+        p.add_argument(name, nargs="?")
+    p.add_argument("--packet-file", type=Path, help="UTF-8 JSON with goal, evidence, question and optional criteria.")
     p.add_argument("--preview", action="store_true")
     p.add_argument("--review-limit", type=int, choices=(5, 10, 15))
     p.add_argument("--remaining-seconds", type=float)
@@ -729,6 +751,22 @@ def main():
             return 1
         parser.exit(1, "Look for the current gate ID in Codex hook context. If it is missing, check hook trust.\n")
     try:
+        names = ("goal", "evidence", "question")
+        if args.packet_file:
+            if any(getattr(args, name) is not None for name in names):
+                raise ValueError("Choose either a packet file or positional review text.")
+            packet = json.loads(read_bounded(args.packet_file, 64 * 1024).decode("utf-8-sig"))
+            if not isinstance(packet, dict):
+                raise ValueError("Review packet must be a JSON object.")
+            for name in names:
+                setattr(args, name, packet.get(name))
+            for field, values in (("acceptance", args.criterion), ("constraints", args.constraint)):
+                items = packet.get(field, [])
+                if not isinstance(items, list) or not all(isinstance(i, str) and i.strip() for i in items):
+                    raise ValueError(f"{field} must contain nonempty strings.")
+                values.extend(items)
+        if not all(isinstance(getattr(args, name), str) and getattr(args, name).strip() for name in names):
+            raise ValueError("Supply the actual goal, evidence and question.")
         print(json.dumps(review(args), ensure_ascii=True))
     except (ValueError, OSError, sqlite3.Error) as exc:
         parser.exit(1, f"{exc}\n")

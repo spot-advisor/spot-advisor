@@ -289,3 +289,21 @@ def test_counsel_turn_context_preview_and_migration(tmp_path):
     assert plan["routing"]["reasoning_effort"] == "low" and plan["live_requests"] == 0
     qa = json.loads(consult(gate, key, "qa", "--preview", "--decision-kind", "release").stdout)
     assert qa["routing"]["reasoning_effort"] == "high" and "git:" in qa["revision"]
+
+    # Simulate a previous critical decision on this enrolled task without issuing a live request.
+    with sqlite3.connect(gate.parent / "tasks.sqlite3") as con:
+        route = json.loads(con.execute("SELECT config FROM task_routes WHERE task=?", (key,)).fetchone()[0])
+        route["critical_kind"] = "release"
+        con.execute("UPDATE task_routes SET config=? WHERE task=?", (json.dumps(route), key))
+    qa = json.loads(consult(gate, key, "qa", "--preview", "--decision-kind", "acceptance").stdout)
+    assert qa["routing"]["decision_kind"] == "release" and qa["routing"]["reasoning_effort"] == "high"
+
+    packet = tmp_path / "packet with spaces.json"
+    packet.write_text(json.dumps(dict(goal="Judge tomorrow’s cutover", evidence="One mismatch\\nNo reversal test",
+                                      question="Would you proceed?", acceptance=["Preserve existing data"])),
+                      encoding="utf-8-sig")
+    command = [sys.executable, str(gate), "review", key, "plan", "--packet-file", str(packet),
+               "--decision-kind", "release", "--preview"]
+    result = json.loads(subprocess.check_output(command, text=True))
+    assert "tomorrow’s cutover" in result["packet"] and "Preserve existing data" in result["packet"]
+    assert result["routing"]["reasoning_effort"] == "high" and result["live_requests"] == 0

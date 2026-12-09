@@ -668,6 +668,12 @@ def attachment_text(args: argparse.Namespace):
         yield "Verification log tail\n" + tail[-(MAX_VERIFICATION_TAIL_CHARS - 24):]
 
 
+def review_is_followup(args, session):
+    if getattr(args, "routing", None) == "counsel":
+        return session.get("review_counts", {}).get(session.get("review_key"), 0) > 0
+    return session["round"] > 0
+
+
 def v2_packet(args: argparse.Namespace, state: dict, session: dict, question: str) -> str:
     context = [
         f"Goal: {state['goal']}",
@@ -682,7 +688,7 @@ def v2_packet(args: argparse.Namespace, state: dict, session: dict, question: st
         context.append("Prior " + session["last_verdict"])
 
     packet = compact_packet("\n".join([*context, f"Decision question: {question}"]))
-    limit = effective_packet_limit(args, session["round"] > 0)
+    limit = effective_packet_limit(args, review_is_followup(args, session))
     attachments = args.evidence_attachments if hasattr(args, "evidence_attachments") else attachment_text(args)
     # Evidence is source material: preserve its whitespace and line endings exactly.
     evidence = "\n".join([*state["evidence"], *attachments])
@@ -1835,7 +1841,7 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
         scoped = (scoped_handoff(args.handoff_file, args.state_file, task, packet, images, audio)
                   if args.handoff_file else None)
         args.prebuilt_packet = (scoped if scoped is not None else v2_packet(args, task, session, packet))
-        selected_limit = effective_packet_limit(args, session["round"] > 0)
+        selected_limit = effective_packet_limit(args, review_is_followup(args, session))
         if len(args.prebuilt_packet) > selected_limit:
             raise PacketBudgetError(
                 f"The complete scoped handoff exceeds the {selected_limit}-character packet. "
@@ -1901,7 +1907,7 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
         else:
             packet = (getattr(args, "prebuilt_packet", None) if args.review_profile
                       else scoped_handoff(handoff_file, args.state_file, task, packet, images, audio))
-            limit = effective_packet_limit(args, session["round"] > 0)
+            limit = effective_packet_limit(args, review_is_followup(args, session))
             if len(packet) > limit:
                 raise PacketBudgetError(f"Scoped handoff exceeds {limit} characters. Select only material context.")
             instruction = HANDOFF_INSTRUCTION
@@ -1926,7 +1932,7 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
         if args.preview:
             return {"status": "preview", "packet": packet, "packet_chars": len(packet),
                     "attachments": {"images": images, "audio": audio},
-                    "packet_limit": effective_packet_limit(args, session["round"] > 0),
+                    "packet_limit": effective_packet_limit(args, review_is_followup(args, session)),
                     "task_id": task["task_id"], "revision": task["revision"], **session_summary(session)}
     elif session["round"] > 0 and session["last_verdict"]:
         packet = f"Prior {session['last_verdict']}\n\n{packet}"

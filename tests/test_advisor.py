@@ -1546,3 +1546,15 @@ def test_counsel_accepts_instinct_and_rejects_malformed_graph_or_empty_qa():
         judgment["graph"]["edges"] = edges
         assert ask_expert.parse_counsel(json.dumps(judgment), "plan") is None
     assert ask_expert.parse_counsel("ACCEPT", "qa") is None
+
+def test_counsel_state_classifies_model_pin_before_dispatch(monkeypatch, capsys, tmp_path):
+    state = tmp_path / "state.json"
+    state.write_text(json.dumps(dict(task_id="bounded", revision="r1", phase="plan", goal="Find the cause",
+                     decision_kind="single_check", constraints=[], acceptance=["Distinguish causes"], evidence=[])))
+    monkeypatch.setattr(sys, "argv", ["advisor", "--protocol", "v3", "--state-file", str(state),
+                        "--session-file", str(tmp_path / "session.json"), "--model", "gpt-6.2-sol",
+                        "--effort", "medium", "--question", "Which check?", "--preview"])
+    assert ask_expert.main() == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result["status"] == "preview" and result["routing"]["error"] is None
+    assert (result["routing"]["requested_model"], result["routing"]["reasoning_effort"]) == ("gpt-6.2-sol", "medium")
