@@ -1,0 +1,27 @@
+{
+  "accepted_at_85": false,
+  "counts": {
+    "astra_only": {
+      "assigned": 48,
+      "final": 39,
+      "timely": 39
+    },
+    "spot_advisor": {
+      "assigned": 48,
+      "final": 39,
+      "timely": 31
+    }
+  },
+  "extra_value": "unmeasured in this cohort",
+  "late_spot_passes": 8,
+  "late_with_agent_time_under_900s": 4,
+  "late_without_consultation": 3,
+  "points": {
+    "economics": 5,
+    "evidence": 10,
+    "quality": 15,
+    "timely": 5,
+    "tool": 25
+  },
+  "score": 60
+}
