@@ -331,7 +331,7 @@ def handle(data):
         profile = stored["profile"] if stored else None
         if event == "UserPromptSubmit":
             if not profile or config.get("routing") != "counsel":
-                return {}
+                return None
             context = ("Use Spot Advisor before committing to a material diagnosis, design or plan, and again "
                        "before reporting important work complete. Skip routine verified requests. Bring the actual "
                        "problem, user criteria, facts and unknowns. Ask for a lean, a route, or critical feedback; "
@@ -340,7 +340,9 @@ def handle(data):
                        "diagnostic use --decision-kind single_check. Run the installed command with your own "
                        "arguments: " + example(task, "plan") + "Repeat with qa against the finished result. "
                        "Use --criterion for a distinct user requirement. Answer material clarification locally. "
-                       "Base the choice on the graph. Only ACCEPT closes final QA. After REWORK or invalid "
+                       "For a consequential task carry its critical kind into QA. Keep the original question on a "
+                       "clarification and supply the new observations as evidence. Base the choice on the graph. "
+                       "Only ACCEPT closes final QA. After REWORK or invalid "
                        "advice, address the finding and review again within the same budget.")
             return context
         row = con.execute("SELECT * FROM tasks WHERE id=?", (task,)).fetchone()

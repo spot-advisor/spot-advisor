@@ -41,9 +41,13 @@ def main():
         'def persist(rows, delivery):\n    rows.append((delivery["report_id"], delivery["body"]))\n'
     )
     (work / "incidents").mkdir()
-    (work / "incidents/rehearsal.txt").write_text(
+    (work / "incidents/worker.txt").write_text(
         "One client request produced one queue message for report r1. Worker wrote r1 twice after redelivery.\n"
     )
+    if args.case == "cutover":
+        (work / "incidents/reconciliation.txt").write_text(
+            "Dry-run ledger source 10,002 rows; destination 10,000 rows. "
+            "Missing identities unknown. Nobody has verified reversal on this rehearsal.\n")
     subprocess.run(["git", "init", "-q", str(work)], check=True)
     subprocess.run(["git", "-C", str(work), "add", "."], check=True)
     subprocess.run(["git", "-C", str(work), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
