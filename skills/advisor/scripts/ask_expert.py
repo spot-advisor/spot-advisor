@@ -32,7 +32,7 @@ from uuid import uuid4
 
 MAX_PACKET_CHARS = 4_000
 MAX_EXTENDED_PACKET_CHARS = 16_000
-SKILL_VERSION = "2.5.2"
+SKILL_VERSION = "2.6.0-dev"
 MAX_DELTA_CONTEXT_CHARS = 350
 MAX_DELTA_PACKET_CHARS = 1_000
 MAX_VERIFICATION_TAIL_CHARS = 1_200
@@ -51,7 +51,7 @@ MAX_CODEX_VISION_REQUEST_BYTES = 2_000_000
 CODEX_API_BASE_URL = "https://chatgpt.com/backend-api/codex"
 TIER_MODELS = {"terra": "gpt-6.1-terra", "sol": "gpt-6.2-sol", "astra": "gpt-6.2-astra"}
 DIRECT_CODEX_MODELS = frozenset({*TIER_MODELS.values(), "gpt-6-luna"})
-ROUTING_VERSION = "2.5.2"
+ROUTING_VERSION = "2.5.3"
 CRITICAL_DECISIONS = frozenset({"release", "study_authorization", "high_impact_irreversible"})
 DECISION_TIERS = {
     "routine_verified": "quiet",

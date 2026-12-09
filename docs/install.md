@@ -65,7 +65,7 @@ Choose one discoverable Codex copy. An existing `SKILL.md.disabled` marks an ina
 
 ### Set up the two optional Codex review hooks
 
-For fewer interruptions in 2.5.1-rc.1, select the quiet `deep` profile. The executor can finish verified routine work locally, consult at a material fork, and continue after an ordinary provider failure. A caller-classified critical action requires an affirmative review on its current evidence.
+Select the quiet `deep` profile for decision-based reviews. Starting in 2.5.3 the hooks provide advisory notices and Codex owns permission prompts. The executor can finish verified routine work locally, consult at a material fork, and continue after an ordinary provider failure. A caller-classified critical action requires an affirmative review on its current evidence.
 
 1. Install the advisor skill above and configure a [working text transport](#3-transport-setup---transport). From the root of a checkout containing the [hook installer](../integrations/codex/install.py), run:
 
@@ -79,7 +79,7 @@ For fewer interruptions in 2.5.1-rc.1, select the quiet `deep` profile. The exec
 
 3. In a disposable directory, ask Codex to verify a known local file and finish. Then try a lookup with two plausible sources. Have Codex obtain its gate ID with `review_gate.py context`, request one review with `--decision-kind source_lookup`, and read the recommended record. Inspect the local session journal for the provider receipt.
 
-Planning and each QA revision start with five dispatches. To extend an exhausted pool, explicitly pass `--review-limit 10`, then `--review-limit 15` if the next five are also exhausted. For the three-call cap, install with `--review-profile balanced`. A fresh installation without a profile uses the original mandatory plan and QA workflow. Reinstalling preserves an existing choice. Upgrade the skill and adapter together. [Codex hook guide](../integrations/codex/README.md) · [Defaults comparison](plans/spot-advisor-2.5-balanced-defaults.md)
+Planning and each QA revision start with five dispatches. To extend an exhausted pool, explicitly pass `--review-limit 10`, then `--review-limit 15` if the next five are also exhausted. For the three-call cap, install with `--review-profile balanced`. A fresh installation without a profile uses legacy plan and QA reminders. Reinstalling preserves an existing choice. Upgrade the skill and adapter together. [Codex hook guide](../integrations/codex/README.md) · [Defaults comparison](plans/spot-advisor-2.5-balanced-defaults.md)
 
 ---
 

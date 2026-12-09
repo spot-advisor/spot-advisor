@@ -1,7 +1,7 @@
 ---
 name: advisor
 metadata:
-  version: "2.5.2"
+  version: "2.6.0-dev"
 description: "Consult before choosing a diagnosis, planning a material change, making a consequential judgment, or accepting delivery. Also use for critique, options, tradeoffs and missing evidence."
 ---
 

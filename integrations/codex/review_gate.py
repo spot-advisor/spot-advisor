@@ -49,8 +49,8 @@ def db():
     con.execute("""CREATE TABLE IF NOT EXISTS reviews (
         task TEXT, revision TEXT, fingerprint TEXT, receipt TEXT NOT NULL,
         PRIMARY KEY(task, revision, fingerprint))""")
-    con.execute("""CREATE TABLE IF NOT EXISTS reminders (
-        task TEXT, edits INTEGER, PRIMARY KEY(task, edits))""")
+    con.execute("""CREATE TABLE IF NOT EXISTS qa_notices (
+        task TEXT, revision TEXT, PRIMARY KEY(task, revision))""")
     con.execute("CREATE TABLE IF NOT EXISTS task_profiles (task TEXT PRIMARY KEY, profile TEXT NOT NULL)")
     con.execute("CREATE TABLE IF NOT EXISTS task_routes (task TEXT PRIMARY KEY, config TEXT NOT NULL)")
     con.execute("""CREATE TABLE IF NOT EXISTS critical_reviews (
@@ -253,13 +253,6 @@ def checkpoint_command(command):
                         rf"(?:search|show|list|add|update)(?: {token})+", command)
 
 
-def block(event, reason):
-    if event == "PreToolUse":
-        return {"hookSpecificOutput": {"hookEventName": event, "permissionDecision": "deny",
-                                       "permissionDecisionReason": reason}}
-    return {"decision": "block", "reason": reason}
-
-
 def legacy_stop(con, task, row, turn, continued):
     failed = False
     scope = con.execute("SELECT * FROM qa_scopes WHERE id=?", (turn["scope"],)).fetchone()
@@ -272,58 +265,58 @@ def legacy_stop(con, task, row, turn, continued):
         if snapshot != "unverified" and snapshot == scope["snapshot"]:
             key = (scope["id"], scope["generation"], scope["packet"])
             if approved(con, *key):
-                return {}
-            if con.execute("UPDATE qa_followups SET spent=1 WHERE task=? AND scope=? AND generation=? "
-                           "AND packet=? AND spent=0", (task, *key)).rowcount:
-                con.execute("UPDATE qa_turns SET notice=2 WHERE task=?", (task,))
-                return block("Stop", "Spot Advisor final QA gave unresolved feedback. Resume the original task now. "
-                             "Use the latest review to do one feasible, authorized local check or correction, "
-                             "and verify the result before replying. Do not just summarize the feedback or "
-                             "resubmit the same QA request. If the next action needs permission, unavailable "
-                             "access, or user input, report the specific blocker instead. This continuation "
-                             "is offered once.")
+                return None
+            followup = con.execute("SELECT spent FROM qa_followups WHERE task=? AND scope=? "
+                                   "AND generation=? AND packet=?", (task, *key)).fetchone()
+            if followup:
+                if followup["spent"]:
+                    return None
+                con.execute("UPDATE qa_followups SET spent=1 WHERE task=?", (task,))
+                return ("Spot Advisor final QA has unresolved feedback. "
+                        "Review the latest findings and record any remaining verification.")
             failed = con.execute("SELECT 1 FROM qa_failures WHERE scope=? AND generation=? AND packet=?",
                                  key).fetchone() is not None
-    elif turn["baseline"] is None or ordinary_snapshot(turn["cwd"], row["edits"]) == turn["baseline"]:
-        return {}
-    if turn["notice"] == 2 or (turn["notice"] == 1 and not continued):
-        return {}
+    else:
+        if turn["baseline"] is None:
+            return None
+        snapshot = ordinary_snapshot(turn["cwd"], row["edits"])
+        if snapshot == turn["baseline"]:
+            return None
+    packet = scope["packet"] if scope and snapshot == scope["snapshot"] else None
+    revision = digest([turn["scope"], snapshot, packet])
+    first = con.execute("INSERT OR IGNORE INTO qa_notices VALUES (?,?)", (task, revision)).rowcount
+    if not first:
+        return None
     if continued or failed:
-        con.execute("UPDATE qa_turns SET notice=2 WHERE task=?", (task,))
-        return {"systemMessage": "Spot Advisor final QA incomplete for this revision. Report the missing review."}
-    con.execute("UPDATE qa_turns SET notice=1 WHERE task=?", (task,))
-    reason = ("Spot Advisor final QA review required. Supply the actual changes, verification results "
+        return "Spot Advisor final QA is incomplete for this revision."
+    reason = ("Spot Advisor final QA review is pending. Supply the actual changes, verification results "
               "and remaining question. Preview with --preview, then repeat without it. "
-              "This is the only blocking reminder this turn. Report any missing review as incomplete. "
+              "This is a reminder for the current revision. "
               + example(task, "qa"))
     if scope and scope["manifest"]:
         reason = reason.rstrip() + " --resume-qa " + scope["id"]
-    return block("Stop", reason)
+    return reason
 
 
 def handle(data):
     event = data["hook_event_name"]
     if event not in ("PreToolUse", "Stop", "UserPromptSubmit"):
-        return {}
+        return None
     identity = [data.get("session_id"), data.get("turn_id")]
     continued = data.get("stop_hook_active") is True
     if not all(isinstance(x, str) and x for x in identity):
-        if event == "UserPromptSubmit":
-            return {}
-        if event == "Stop":
-            return {} if continued else {"systemMessage": "Spot Advisor cannot verify QA without Codex session and turn IDs."}
-        return block(event, "Spot Advisor needs Codex session_id and turn_id.")
+        return None if continued else "Spot Advisor cannot check reviews without Codex session and turn IDs."
     task = hashlib.sha256(json.dumps(identity).encode()).hexdigest()[:32]
     shell = data.get("tool_name", "").lower() in ("bash", "shell", "shell_command", "exec_command", "powershell")
     command = shell_text(data) if shell else ""
     if shell and (READ.fullmatch(command) or checkpoint_command(command)):
-        return {}
+        return None
     gate = gate_command(command) if shell else None
     if gate and gate["task"]:
         if gate["task"] == task:
-            return {}
-        return block(event, f"Stale Spot Advisor gate ID. Current gate ID: {task}. "
-                     "Run the installed gate's standalone context command before retrying.")
+            return None
+        return (f"Stale Spot Advisor gate ID. Current gate ID: {task}. "
+                "Use the current ID for reviews of this turn.")
     config = settings()
     profile = config.get("review_profile")
     with db() as con:
@@ -347,7 +340,7 @@ def handle(data):
                        "diagnostic use --decision-kind single_check. Run the installed command with your own "
                        "arguments: " + example(task, "plan") + "Repeat with qa against the finished result. "
                        "Use --criterion for a distinct user requirement. Answer material clarification locally.")
-            return {"hookSpecificOutput": {"hookEventName": event, "additionalContext": context}}
+            return context
         row = con.execute("SELECT * FROM tasks WHERE id=?", (task,)).fetchone()
         if not profile:
             # Older adapters didn't store a starting snapshot for in-flight edits.
@@ -357,39 +350,31 @@ def handle(data):
             turn = con.execute("SELECT * FROM qa_turns WHERE task=?", (task,)).fetchone()
         if event == "PreToolUse":
             if gate and gate["context"]:
-                if profile:
-                    return {"hookSpecificOutput": {"hookEventName": event, "permissionDecision": "allow",
-                            "updatedInput": {"command": gate["prefix"] + " context --task " + task}}}
-                return block(event, f"Current gate ID: {task}. Use " + example(task, "plan"))
-            if profile:
-                held = con.execute("SELECT 1 FROM critical_reviews WHERE task=? AND (approved=0 OR needs_user IS NOT NULL)",
-                                   (task,)).fetchone()
-                if held:
-                    return quiet_hook(con, task, block(event, "Critical action awaits its matching review or caller input."))
-                con.execute("UPDATE tasks SET edits=edits+1 WHERE id=?", (task,))
-                return {}
-            if not row["plan"]:
-                return block(event, "Spot Advisor plan review required before this edit-capable tool. "
-                             "Run the following as a standalone shell command, replacing the three quoted "
-                             "arguments with current evidence. Preview with --preview, then repeat without it. "
-                             + example(task, "plan"))
-            if turn["baseline"] is None:
+                return f"Current gate ID: {task}."
+            if not profile and turn["baseline"] is None:
                 con.execute("UPDATE qa_turns SET baseline=? WHERE task=?",
                             (ordinary_snapshot(turn["cwd"], row["edits"]), task))
             con.execute("UPDATE tasks SET edits=edits+1 WHERE id=?", (task,))
-            return {}
+            if profile:
+                return critical_notice(con, task)
+            if not row["plan"] and turn["baseline"] is None and row["edits"] == 0:
+                return "Spot Advisor plan review is pending. " + example(task, "plan")
+            return None
         if profile:
-            return quiet_hook(con, task, {})
+            return critical_notice(con, task)
         return legacy_stop(con, task, row, turn, continued)
 
 
-def quiet_hook(con, task, output):
-    row = con.execute("SELECT rowid, needs_user FROM critical_reviews WHERE task=? AND needs_user IS NOT NULL "
-                      "AND notified=0 ORDER BY rowid LIMIT 1", (task,)).fetchone()
+def critical_notice(con, task):
+    row = con.execute("SELECT decision FROM critical_reviews AS pending WHERE task=? "
+                      "AND (approved=0 OR needs_user IS NOT NULL) AND NOT EXISTS "
+                      "(SELECT 1 FROM critical_reviews AS shown WHERE shown.task=pending.task "
+                      "AND shown.decision=pending.decision AND shown.notified=1) ORDER BY rowid LIMIT 1",
+                      (task,)).fetchone()
     if row:
-        con.execute("UPDATE critical_reviews SET notified=1 WHERE rowid=?", (row["rowid"],))
-        output["systemMessage"] = f"Spot Advisor needs your {row['needs_user']} for the pending critical action."
-    return output
+        con.execute("UPDATE critical_reviews SET notified=1 WHERE task=? AND decision=?", (task, row["decision"]))
+        return "Spot Advisor critical review is pending."
+    return None
 
 
 def qa_spec(con, args):
@@ -696,21 +681,16 @@ def validate_receipt(reply, task, revision, task_dir=None, *, kind=None, critica
 
 def main():
     if sys.argv[1:] == ["hook"]:
-        event = ""
-        data = {}
         try:
             payload = json.load(sys.stdin)
-            event = payload["hook_event_name"]
-            output = handle(payload)
-        except (OSError, sqlite3.Error, KeyError, ValueError, TypeError) as exc:
-            if event == "Stop":
-                output = {} if data.get("stop_hook_active") is True else {
-                    "systemMessage": "Spot Advisor could not check final QA. Report the review as unverified."}
-            elif event == "PreToolUse":
-                output = block(event, f"Spot Advisor gate could not check the review: {exc}")
+            message = handle(payload)
+            if message and payload["hook_event_name"] in ("PreToolUse", "UserPromptSubmit"):
+                output = {"hookSpecificOutput": {"hookEventName": payload["hook_event_name"], "additionalContext": message}}
             else:
-                print(f"Invalid Spot Advisor hook input: {exc}", file=sys.stderr)
-                return 2
+                output = {"systemMessage": message} if message else {}
+        except Exception:
+            # A review or input failure must leave authorization with the host.
+            output = {"systemMessage": "Spot Advisor could not check local review state."}
         print(json.dumps(output))
         return 0
     parser = argparse.ArgumentParser(description=__doc__)
@@ -743,7 +723,7 @@ def main():
             print(json.dumps({"status": "hook_context_unavailable", "disposition": "continue_locally",
                               "critical_disposition": "hold_critical", "notify_user": False}))
             return 1
-        parser.exit(1, "No active Codex pre-tool hook intercepted this command. Check hook trust.\n")
+        parser.exit(1, "Look for the current gate ID in Codex hook context. If it is missing, check hook trust.\n")
     try:
         print(json.dumps(review(args), ensure_ascii=True))
     except (ValueError, OSError, sqlite3.Error) as exc:
