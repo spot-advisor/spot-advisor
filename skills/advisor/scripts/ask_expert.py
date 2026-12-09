@@ -703,6 +703,7 @@ class SessionReadError(RuntimeError):
         if isinstance(cause, json.JSONDecodeError):
             report.update(line=cause.lineno, column=cause.colno)
         return {"status": "unavailable", "error": str(self), "bug_report": report,
+                "attempts": [], "live_requests": 0,
                 "recovery": "Preserve the session and journal. Check the file or restore a verified copy. "
                             "Run --status on the same session before retrying a consultation."}
 
@@ -716,7 +717,7 @@ def load_session(path: Path | None, max_rounds: int) -> dict:
         if not isinstance(data, dict):
             raise ValueError("Session state must be a JSON object.")
     except (OSError, ValueError) as exc:
-        raise SessionReadError(f"Unable to read advisor session file {path}: {exc}") from exc
+        raise SessionReadError("Unable to read the saved advisor session.") from exc
     session = {
         "task_id": data.get("task_id"),
         "round": int(data.get("round", 0)),
