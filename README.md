@@ -16,7 +16,7 @@
   <a href="#research-and-paper">Research and paper</a>
 </p>
 
-When a coding agent keeps searching the same terms, another model call only helps if it changes the next action. Spot Advisor lets the agent send one compact question to a frontier model, then execute and verify the suggested step itself.
+Bring the user's actual problem to Spot Advisor before choosing a diagnosis or implementation. Ask for an independent judgment, a route or critical feedback, then use the answer and its decision graph in the work. Review important deliveries against current evidence. [Agent workflow and example](skills/advisor/SKILL.md)
 
 **New 2.5.1 paper.** Tiered advice cost 80.27% less on 20 observed pairs. One first-action regression stopped the study even though both arms completed 17 tasks. [Read the paper (PDF)](https://github.com/spot-advisor/spot-advisor/releases/download/paper-2.5.1-v1/paper.pdf) · [Reproduce both tables](paper/manuscript251/README.md)
 
@@ -24,7 +24,7 @@ When a coding agent keeps searching the same terms, another model call only help
 
 ![Spot Advisor highlights: choosing a new search after two attempts, verifying real advice about a falsey key, and the cost of one passing repair.](docs/assets/readme-highlights.en.gif)
 
-When two searches leave the same gap, ask for a better query, source or action and verify the result. Select `--review-profile deep` for five calls per pool with explicit extensions to ten and fifteen. Fixed routing defaults to Terra; a host can configure Astra for trusted critical decisions. Tiered routing remains opt-in because its earlier quality gate was not met. [Profile results](docs/plans/spot-advisor-2.5-balanced-defaults.md) · [Stable v2.4.0](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.4.0)
+New skill installations use Sol medium for bounded decisions, Astra low for planning and ordinary acceptance, and Astra high for consequential judgments. Verified routine work makes zero calls. Historical comparisons below use their original protocols.
 
 ## Six ways to fix the same bug
 
@@ -78,6 +78,8 @@ flowchart TB
 ~~~
 
 The skill does not inspect your repository on its own. Your coding agent selects the evidence, and you can preview the exact packet before sending it. The advisor answers from that packet without repository tools.
+
+Compact packets keep their 4,000-character first-round and 1,000-character follow-up defaults. For a review that needs the complete source text or patch, use `--extended-evidence` with a v2 state and preview that exact command first. It allows at most 16,000 characters for the whole packet, keeps source text and line endings intact, and rejects overflow before dispatch. Provider-specific request limits still apply.
 
 ## Try it offline
 

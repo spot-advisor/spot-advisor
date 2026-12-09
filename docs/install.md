@@ -1,5 +1,8 @@
 # Install and Use Spot Advisor
 
+Use the new graph workflow in the [advisor skill](../skills/advisor/SKILL.md) for text consultations. The optional [Codex installer](../integrations/codex/README.md) uses the same tiers on fresh installations. Fixed and tiered options below remain available for existing integrations.
+
+
 **Spot Advisor** (`spot-advisor`) is a host-agnostic, token-efficient skill ([`skills/advisor/SKILL.md`](../skills/advisor/SKILL.md)) that lets a fast, low-cost coding agent consult a frontier advisor in 1 tool-free turn.
 
 Official release repository: [spot-advisor/spot-advisor](https://github.com/spot-advisor/spot-advisor) · Website: [spot-advisor.github.io](https://spot-advisor.github.io/).
@@ -60,23 +63,23 @@ Copy-Item -Path '.\skills\advisor\*' -Destination $dest -Recurse -Force
 
 Choose one discoverable Codex copy. An existing `SKILL.md.disabled` marks an inactive copy. Claude Code has its own skill directory.
 
-### Set up the two optional Codex review hooks
+### Set up the optional Codex integration
 
 Select the quiet `deep` profile for decision-based reviews. Starting in 2.5.3 the hooks provide advisory notices and Codex owns permission prompts. The executor can finish verified routine work locally, consult at a material fork, and continue after an ordinary provider failure. A caller-classified critical action requires an affirmative review on its current evidence.
 
 1. Install the advisor skill above and configure a [working text transport](#3-transport-setup---transport). From the root of a checkout containing the [hook installer](../integrations/codex/install.py), run:
 
    ```sh
-   python integrations/codex/install.py --review-profile deep
+   python integrations/codex/install.py --routing counsel
    ```
 
-   The default advisor path is `~/.agents/skills/advisor/scripts/ask_expert.py`. If yours is elsewhere, append `--advisor "/absolute/path/to/ask_expert.py"`. The installer adds both handlers to your user-level Codex `hooks.json` alongside existing hooks.
+   The default advisor path is `~/.agents/skills/advisor/scripts/ask_expert.py`. If yours is elsewhere, append `--advisor "/absolute/path/to/ask_expert.py"`. The installer adds the counsel handlers to your user-level Codex `hooks.json` alongside existing hooks.
 
-2. Open `/hooks` in Codex. Under `PreToolUse`, review and trust **Spot Advisor plan review**. Under `Stop`, review and trust **Spot Advisor final QA**. Start a fresh Codex session.
+2. Open `/hooks` in Codex. Under `UserPromptSubmit`, review **Spot Advisor consultation context**. Under `PreToolUse`, review and trust **Spot Advisor plan review**. Under `Stop`, review and trust **Spot Advisor final QA**. Start a fresh Codex session.
 
 3. In a disposable directory, ask Codex to verify a known local file and finish. Then try a lookup with two plausible sources. Have Codex obtain its gate ID with `review_gate.py context`, request one review with `--decision-kind source_lookup`, and read the recommended record. Inspect the local session journal for the provider receipt.
 
-Planning and each QA revision start with five dispatches. To extend an exhausted pool, explicitly pass `--review-limit 10`, then `--review-limit 15` if the next five are also exhausted. For the three-call cap, install with `--review-profile balanced`. A fresh installation without a profile uses legacy plan and QA reminders. Reinstalling preserves an existing choice. Upgrade the skill and adapter together. [Codex hook guide](../integrations/codex/README.md) · [Defaults comparison](plans/spot-advisor-2.5-balanced-defaults.md)
+Planning and each QA revision start with five dispatches. To extend an exhausted pool, explicitly pass `--review-limit 10`, then `--review-limit 15` if the next five are also exhausted. For the three-call cap, install with `--review-profile balanced`. A fresh install uses counsel with the deep budget. Reinstalling preserves an existing choice. Upgrade the skill and adapter together. [Codex hook guide](../integrations/codex/README.md) · [Defaults comparison](plans/spot-advisor-2.5-balanced-defaults.md)
 
 ---
 

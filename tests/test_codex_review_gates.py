@@ -72,7 +72,7 @@ def event(script, kind, tool="Bash", command="", turn="1", continued=False, cwd=
     if "hookSpecificOutput" in output:
         assert set(output) == {"hookSpecificOutput"}
         context = output["hookSpecificOutput"]
-        assert kind == context["hookEventName"] == "PreToolUse"
+        assert kind == context["hookEventName"] and kind in ("PreToolUse", "UserPromptSubmit")
         assert set(context) == {"hookEventName", "additionalContext"}
         assert isinstance(context["additionalContext"], str)
         return {"notice": context["additionalContext"]}
@@ -169,7 +169,7 @@ print(json.dumps(dict(status='ok', disposition='reviewed', task_id='other' if ev
 """, encoding="utf-8")
     folder = tmp_path / "profile home"
     subprocess.run([sys.executable, str(ADAPTER / "install.py"), "--codex-home", str(folder),
-                    "--advisor", str(advisor), "--review-profile", "deep"], check=True)
+                    "--advisor", str(advisor), "--review-profile", "deep", "--routing", "fixed"], check=True)
     assert json.loads((folder / "hooks/spot_advisor/settings.json").read_text())["review_profile"] == "deep"
     script = folder / "hooks/spot_advisor/review_gate.py"
     missing = subprocess.run([sys.executable, str(script), "context"], capture_output=True, text=True)
@@ -199,7 +199,9 @@ def test_fresh_default_and_explicit_profile_change_keep_active_turn(tmp_path):
     cmd = [sys.executable, str(ADAPTER / "install.py"), "--codex-home", str(home), "--advisor", str(source)]
     subprocess.run(cmd, check=True)
     script = home / "hooks/spot_advisor/review_gate.py"
-    assert not json.loads(script.with_name("settings.json").read_text()).get("review_profile")
+    config = json.loads(script.with_name("settings.json").read_text())
+    assert (config["routing"], config["review_profile"]) == ("counsel", "deep")
+    subprocess.run([*cmd, "--routing", "fixed", "--review-profile", "legacy"], check=True)
     assert "plan review is pending" in event(script, "PreToolUse", command="Set-Content work first")["notice"]
     subprocess.run([*cmd, "--review-profile", "deep", "--routing", "tiered"], check=True)
     subprocess.run(cmd, check=True)
@@ -262,3 +264,74 @@ def test_unavailable_review_state_is_advisory(home, kind):
     home.with_name("settings.json").write_text("{}", encoding="utf-8")
     home.with_name("tasks.sqlite3").mkdir()
     assert event(home, kind) == {"systemMessage": "Spot Advisor could not check local review state."}
+
+def test_counsel_turn_context_preview_and_migration(tmp_path):
+    folder = tmp_path / "home"
+    source = ADAPTER.parents[1] / "skills/advisor/scripts/ask_expert.py"
+    install = [sys.executable, str(ADAPTER / "install.py"), "--codex-home", str(folder), "--advisor", str(source)]
+    subprocess.run([*install, "--routing", "fixed", "--review-profile", "deep",
+                    "--model", "gpt-6.1-terra", "--critical-model", "gpt-6.1-terra"], check=True)
+    gate = folder / "hooks/spot_advisor/review_gate.py"
+    old_context = event(gate, "PreToolUse", command=f"python '{gate.as_posix()}' context", turn="old")
+    old_task = re.search(r"[0-9a-f]{32}", old_context["notice"])[0]
+    subprocess.run([*install, "--routing", "counsel"], check=True)
+    subprocess.run(install, check=True)
+    migrated = json.loads(gate.with_name("settings.json").read_text())
+    assert "model" not in migrated and "critical_model" not in migrated
+    assert migrated["previous_settings"]["model"] == "gpt-6.1-terra"
+    preview = json.loads(consult(gate, old_task, "plan", "--preview").stdout)
+    assert preview["routing"]["requested_model"] == "gpt-6.1-terra"
+    context = event(gate, "UserPromptSubmit", turn="new", cwd=ADAPTER)
+    key = re.search(r"review ([0-9a-f]{32}) plan", context["notice"])[1]
+    plan = json.loads(consult(gate, key, "plan", "--criterion", "preserve scripts", "--preview").stdout)
+    assert "preserve scripts" in plan["packet"]
+    assert "Return a checkable next action" not in plan["packet"]
+    assert plan["routing"]["reasoning_effort"] == "low" and plan["live_requests"] == 0
+    qa = json.loads(consult(gate, key, "qa", "--preview", "--decision-kind", "release").stdout)
+    assert qa["routing"]["reasoning_effort"] == "high" and "git:" in qa["revision"]
+
+    # Simulate a previous critical decision on this enrolled task without issuing a live request.
+    with sqlite3.connect(gate.parent / "tasks.sqlite3") as con:
+        route = json.loads(con.execute("SELECT config FROM task_routes WHERE task=?", (key,)).fetchone()[0])
+        route["critical_kind"] = "release"
+        con.execute("UPDATE task_routes SET config=? WHERE task=?", (json.dumps(route), key))
+    qa = json.loads(consult(gate, key, "qa", "--preview", "--decision-kind", "acceptance").stdout)
+    assert qa["routing"]["decision_kind"] == "release" and qa["routing"]["reasoning_effort"] == "high"
+
+    packet = tmp_path / "packet with spaces.json"
+    packet.write_text(json.dumps(dict(goal="Judge tomorrow’s cutover", evidence="One mismatch\nNo reversal test",
+                                      question="Would you proceed?", acceptance=["Preserve existing data"])),
+                      encoding="utf-8-sig")
+    command = [sys.executable, str(gate), "review", key, "plan", "--packet-file", str(packet),
+               "--decision-kind", "release", "--preview"]
+    result = json.loads(subprocess.check_output(command, text=True))
+    assert "tomorrow’s cutover" in result["packet"] and "Preserve existing data" in result["packet"]
+    assert result["routing"]["reasoning_effort"] == "high" and result["live_requests"] == 0
+
+def test_graph_manifest_also_binds_unlisted_git_changes(tmp_path):
+    import runpy
+    snapshot = runpy.run_path(str(ADAPTER / "review_gate.py"))["counsel_qa_snapshot"]
+    (tmp_path / "target").write_text("reviewed")
+    (tmp_path / "manifest.json").write_text(json.dumps(dict(target="result", artifacts=["target"],
+                                                           verification=["observed"], caveats=[])))
+    standalone, _ = snapshot(str(tmp_path), "manifest.json")
+    assert standalone.startswith("manifest:")
+    subprocess.run(["git", "-C", str(tmp_path), "init", "-q"], check=True)
+    subprocess.run(["git", "-C", str(tmp_path), "add", "."], check=True)
+    subprocess.run(["git", "-C", str(tmp_path), "-c", "user.name=Fixture", "-c", "user.email=f@example.invalid",
+                    "commit", "-qm", "base"], check=True)
+    before, _ = snapshot(str(tmp_path), "manifest.json")
+    (tmp_path / "unlisted").write_text("a change the manifest omits")
+    after, _ = snapshot(str(tmp_path), "manifest.json")
+    assert before.startswith("git:") and before.endswith(standalone) and before != after
+
+    (tmp_path / ".gitignore").write_text("generated.log\n")
+    generated = tmp_path / "generated.log"
+    generated.write_text("first result")
+    (tmp_path / "manifest.json").write_text(json.dumps(dict(target="result", artifacts=["target", "generated.log"],
+                                                           verification=["observed"], caveats=[])))
+    before, _ = snapshot(str(tmp_path), "manifest.json")
+    generated.write_text("changed ignored input")
+    after, _ = snapshot(str(tmp_path), "manifest.json")
+    assert before.split("-manifest:")[0] == after.split("-manifest:")[0]
+    assert before != after

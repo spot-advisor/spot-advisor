@@ -50,9 +50,10 @@ def test_formal_benchmark_opens_the_page(page):
 
 
 @pytest.mark.parametrize("page", ["index.html", "zh-CN/index.html"])
-def test_prerelease_install_links_match_the_packaged_version(page):
-    skill = (SITE.parent / "skills/advisor/SKILL.md").read_text(encoding="utf-8")
-    version = next(line.split('"')[1] for line in skill.splitlines() if line.startswith("  version:"))
+def test_prerelease_install_links_target_the_published_prerelease(page):
+    # CLI install links point to the published tag; the downloadable source ZIP
+    # tracks the checkout and is byte-verified by the packaging test below.
+    version = "2.5.1-rc.3"
     source = (SITE / page).read_text(encoding="utf-8")
     repo = "https://github.com/spot-advisor/spot-advisor"
     assert f'href="{repo}/releases/tag/v{version}"' in source

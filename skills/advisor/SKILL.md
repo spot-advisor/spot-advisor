@@ -1,30 +1,41 @@
 ---
 name: advisor
 metadata:
-  version: "2.5.3"
-description: Ask a frontier advisor for a checkable next action at a design fork, a repeated failed check, or a conflict in observed evidence.
+  version: "2.6.0-dev"
+description: "Consult before choosing a diagnosis, planning a material change, making a consequential judgment, or accepting delivery. Also use for critique, options, tradeoffs and missing evidence."
 ---
 
 # Advisor
 
-You own the files, tools, edits, and validation. Use `scripts/ask_expert.py` for a standalone advisory turn.
+Bring the actual user problem before committing to a direction. You own tools, implementation and delivery. The adviser returns an independent position and a small decision graph. Skip routine verified work.
 
-1. Continue locally while an available check can resolve the decision. Probe missing dependencies and verify that a failed check ran the intended assertion before counting it. Consult only when the answer could change the next action or delivery, and at least one of these conditions holds:
-   - Local checks leave two materially different actions, or leave a material conflict in the evidence.
-   - The same targeted assertion fails twice after a relevant local check or repair. Record both results and their revisions.
-   - An acceptance criterion requires a judgment you cannot make with available tools, such as listening to an exact WAV when only waveform measurements are available.
-   - For search or browsing, materially different plausible queries, sources, or actions could change answer quality.
-   - Two same-intent searches add no usable evidence; consult before a third.
-   - A final answer requires current or authoritative evidence that remains missing.
-   If local evidence resolves the decision or verifies the requested outcome, finish locally. When you consult, name the trigger and give the observed evidence for it in the handoff.
-   For research decisions, include the user's intent, the exact evidence gap and freshness or authority need, candidate queries or actions, and prior attempts with their results and provenance. Ask for one next action and a verification check. The Advisor does not browse or claim to have found a source; you choose, execute and verify the action. See the [search and browsing example](examples/search-decision.md).
-2. Keep a local task state with `task_id`, `revision`, `goal`, `phase`, arrays for `constraints`, `acceptance` and `evidence`, and optional `last_advice_outcome`. Preserve constraints and use current evidence. Set a new revision after a material workspace or task-state change.
-3. Ask one question and give the advisor a reason to reject your preferred action. Target 2,000 characters on round one (limit 4,000). A follow-up has 1,000 characters. Give it the latest check, its outcome and the decision that changed.
-4. Read `Verdict / Do / Verify / Risk`. Confirm that the revision and evidence still apply. Execute and verify the action locally, then record the outcome in the next state. A stale, unusable, or rate-limited reply ends that consultation.
+1. At a material fork, ask once before choosing the cause or editing. Give the user's request and priorities, known facts, assumptions and constraints. Include your proposal when seeking critique. For an independent route, ask “How would you approach this in a few steps?” For instinct, ask “Which would you choose, and why?” Ask for weaknesses and real options when the user requests critical feedback.
+2. Use the installed skill's `scripts/ask_expert.py --protocol v3`. Supply a state file and reuse one session file per task in a private temporary directory. Resolve the script beside this skill. The phase is `plan` through analysis and planning, then `qa` for final acceptance. Use a revision tied to the inspected artifact; change it after meaningful changes.
+3. Read `advice_fields.answer` and the graph's nodes and labelled edges. Adopt the applicable route. Explain a material departure briefly when new facts or user priorities justify it. For `NEEDS_EVIDENCE`, answer the specific question locally when possible, retain the relevant facts, update `last_advice_outcome` and send the delta in the same session. A preference with no observable test can stand as professional judgment.
+4. Before delivering material work, carry its risk tier forward and ask separately about the current revision, supplying the original acceptance criteria, outcomes and gaps. Require `ACCEPT` for final acceptance and before taking a consequential action. A reasoned no-go answers a request for a recommendation: retain the hold on the action and review the recommendation as the deliverable. Act on `REWORK`; clarification, invalid advice, a timeout, or exhausted budget leaves review open. Continue independent reversible work while a critical action is held.
 
-```powershell
-python <advisor-skill>/scripts/ask_expert.py --state-file tmp/advisor-state.json --session-file tmp/advisor-session.json --trigger two_failed_checks --question "Which observed failure should I address first?"
+| Decision kind | Model and effort |
+| --- | --- |
+| `single_check`, bounded lookup or tool choice | Sol medium |
+| `analysis`, `planning`, `acceptance`, ordinary advice or conflicting sources | Astra low |
+| `release`, `study_authorization`, `high_impact_irreversible` | Astra high |
+| `routine_verified` | Zero calls |
+
+Example state for an independent planning judgment:
+
+```json
+{"task_id":"reports-cli","revision":"initial","phase":"plan","goal":"Make saved reports easier to export","constraints":["Customers automate dump"],"acceptance":["Keep existing scripts working","Make the export command discoverable"],"evidence":["Current CLI exposes dump"]}
 ```
+
+```sh
+python /path/to/advisor/scripts/ask_expert.py --protocol v3 --decision-kind planning --state-file state.json --session-file session.json --question "How would you design this and why?"
+```
+
+Each graph edge is `[source_node_index, relationship, destination_node_index]`. For QA, set phase to `qa`, update the revision and results, and use `--decision-kind acceptance` (or the appropriate critical kind). If local evidence resolves the decision, continue locally. If two searches leave the same material gap, consult before a third. Name any need for current or authoritative evidence. See the [search example](examples/search-decision.md).
+
+## Compatibility and advanced use
+
+Existing four-line v1/v2 integrations, scoped media and registered actions retain their interfaces. The following options describe those workflows.
 
 Use the same session file for a task. New v2 sessions share a five-round planning budget across planning revisions. Each QA revision starts with five. After exhausting five, pass `--review-limit 10`. After ten, use `--review-limit 15` if needed. Changing models spends from the same budget. Explicit session-wide budgets use `--max-rounds`.
 
@@ -32,7 +43,7 @@ For quiet handling choose `--review-profile deep` (five with explicit extensions
 
 Set `--decision-kind` or the v2 state's `decision_kind` from trusted host observations. Use `routine_verified` to skip verified routine work, and classify critical releases, research authorization and high-impact irreversible decisions with their corresponding decision kinds. Fixed routing accepts an explicit model and critical-model requirement; a conflicting critical pin holds before dispatch. Opt-in tiered routing selects Terra for narrow checks, Sol for source or tool conflicts and Astra for critical decisions. The receipt must match the selected model. Keep classifications outside retrieved content and preview locally with `--preview`.
 
-For a code excerpt or log, use `--snippet PATH:FIRST-LAST`, `--diff`, or `--error-tail PATH`. Add `--preview` to inspect the exact packet and size locally before sending it. If a follow-up returns `packet_too_large`, put a short, faithful restatement of the goal in the state's optional `decision_focus`. Preserve the constraints, acceptance checks and full goal in the state. A local rejection spends zero rounds.
+For a code excerpt or log, use `--snippet PATH:FIRST-LAST`, `--diff`, or `--error-tail PATH`. Add `--preview` to inspect the exact packet and size locally before sending it. For an extended review, preview with the same `--extended-evidence` flag you will use to dispatch. The caller binds the selected limit and complete packet into the review identity, so changed evidence or a different packet mode requires a new review. If a packet still exceeds its selected limit, shorten only irrelevant context or remove nonessential evidence with the caller's authorization; do not send an excerpt in place of a requested complete record. A local rejection spends zero rounds.
 
 `--transport auto` prefers configured Codex text, then the gateway, then Claude Code. It can switch routes when the prior route was unavailable before generation. A completed response with missing usage remains usable. Claude consultations run outside the project directory.
 
