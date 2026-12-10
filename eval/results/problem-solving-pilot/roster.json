@@ -1,0 +1,22 @@
+[
+  {
+    "id": "boot-current_prompt",
+    "case": "boot",
+    "arm": "current_prompt"
+  },
+  {
+    "id": "export-candidate_prompt",
+    "case": "export",
+    "arm": "candidate_prompt"
+  },
+  {
+    "id": "export-current_prompt",
+    "case": "export",
+    "arm": "current_prompt"
+  },
+  {
+    "id": "boot-candidate_prompt",
+    "case": "boot",
+    "arm": "candidate_prompt"
+  }
+]

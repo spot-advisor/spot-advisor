@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "plan": "docs/plans/problem-solving.md",
+  "files": {
+    "docs/plans/problem-solving.md": "8a4e3826ee4a5874bb9c7769a370d286f07cd87d3d046f8a55397e0337c62d7b",
+    "eval/problem_solving/cases.py": "5b6447be8df371c40d822cbbe0c067652cf439f5964f9e4ecb21928e1d94c8c2",
+    "eval/problem_solving/pilot.py": "640b2fd556738b15d3dd437de4369dd3d0e737efd08e2f115884212be0feee31",
+    "eval/results/problem-solving-pilot/roster.json": "c651d1d61d6f0707d9ab8242b36063121fdc5e5a7f9f926d300aa228ef749319",
+    "eval/results/problem-solving-pilot/inputs.json": "3c0235a93be94a9f36aa5c491cc73156e5a516fcf6f1a24f7e56f1fc6459db49"
+  },
+  "collection": {
+    "roster": "eval/results/problem-solving-pilot/roster.json",
+    "settings": {
+      "model": "gpt-6-luna",
+      "effort": "high",
+      "service_tier": "default",
+      "advisor": "gpt-6.2-astra",
+      "advisor_effort": "low",
+      "transport": "codex",
+      "seconds": 120,
+      "tools": 40,
+      "consultations": 1
+    },
+    "effective_model": "gpt-6-luna"
+  }
+}

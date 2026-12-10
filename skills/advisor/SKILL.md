@@ -2,20 +2,22 @@
 name: advisor
 metadata:
   version: "2.6.1"
-description: "Consult before choosing a diagnosis, planning a material change, making a consequential judgment, or accepting delivery. Also use for critique, options, tradeoffs and missing evidence."
+description: "A problem-solving adviser for stalled work, consequential diagnoses and plans, tradeoffs, and final acceptance."
 ---
 
 # Advisor
 
-Bring the actual user problem before committing to a direction. You own tools, implementation and delivery. The adviser returns an independent position and a small decision graph. Skip routine verified work.
+Bring the user's observable goal, hard constraints and the latest evidence to Spot Advisor. At a material fork, ask for a next move and the observation that would change it. The adviser can propose a route outside your shortlist. You operate the tools and verify the original outcome. Skip routine verified work.
 
 Choose the next action from the observed state:
 - **Working:** If the current step advances the user's goal, continue and verify. An advancing checkpoint is a reason to resume. Finish routine work locally.
-- **Blocked:** Name the failed assumption. Spend the next effort on the smallest check that can distinguish the remaining routes. Drop a disproved route immediately. After two unchanged failures, stop repeating it.
+- **Blocked:** Name the expectation the result contradicted. Work backward from success. If every option depends on the same doubtful assumption, look for another way to reach the goal. Choose the smallest observation whose possible results lead to different actions. Drop a disproved route immediately. After two unchanged failures, stop repeating it.
 - **Missing a solution:** Inspect the project and its dependencies, then open a relevant upstream fix or official example. Extract the core behavior, check its assumptions and use the smallest clear implementation. Prefer one existing API call when it covers the requirement. Preserve required attribution when copying. Apply the fix and test it before optimizing.
 - **Wrong level of fix:** If multiple callers keep breaking the same invariant, consider a focused refactor at its owner and test the callers. If the feature no longer serves the user's outcome, bring that evidence to the advisor for a stop or pivot decision before investing further.
 
-1. At an unresolved material fork, give the advisor the goal, observations and viable alternatives. Ask which route to keep, drop or investigate. When a decisive fact is missing, the advisor can suggest a precise query and what to verify. The executor opens the source, acts on the evidence and verifies the result. Reconsult when new evidence leaves a decision open.
+When the current framing leaves you stuck, use the [problem-solving field guide](references/problem-solving.md) to choose a question that fits the situation.
+
+1. At an unresolved material fork, give the advisor the goal, observations and any options you have found. Explain which user priority or uncertain fact could change the choice. The executor opens suggested sources, acts on the answer and checks the result. Reconsult when new evidence leaves a decision open.
 2. Use the installed skill's `scripts/ask_expert.py --protocol v3`. Supply a state file and reuse one session file per task in a private temporary directory. Resolve the script beside this skill. The phase is `plan` through analysis and planning, then `qa` for final acceptance. Use a revision tied to the inspected artifact; change it after meaningful changes.
 3. Read `advice_fields.answer` and the graph's nodes and labelled edges. Adopt the applicable route. Explain a material departure briefly when new facts or user priorities justify it. For `NEEDS_EVIDENCE`, answer the specific question locally when possible, retain the relevant facts, update `last_advice_outcome` and send the delta in the same session. A preference with no observable test can stand as professional judgment.
 4. Before delivering material work, carry its risk tier forward and ask separately about the current revision, supplying the original acceptance criteria, outcomes and gaps. Require `ACCEPT` for final acceptance and before taking a consequential action. A reasoned no-go answers a request for a recommendation: retain the hold on the action and review the recommendation as the deliverable. Act on `REWORK`; clarification, invalid advice, a timeout, or exhausted budget leaves review open. Continue independent reversible work while a critical action is held.

@@ -57,13 +57,14 @@ def visible_response_output(output: list) -> list[dict]:
 
 
 class DirectSession:
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, *, service_tier=None):
         raw_token, account = transport.read_codex_credentials()
         self.headers = {
             "Authorization": f"Bearer {raw_token}", "ChatGPT-Account-ID": account,
             "User-Agent": "OpenAI-Codex/0.154.0", "Content-Type": "application/json", "Accept": "text/event-stream",
         }
         self.journal = path
+        self.service_tier = service_tier
         self.event_journal = path.with_name("events.jsonl")
         self.instructions = DEFAULT_INSTRUCTIONS
         self.attempts = []
@@ -99,6 +100,8 @@ class DirectSession:
                        "parameters": tool["inputSchema"]} for tool in tools],
             "include": ["reasoning.encrypted_content"],
         }
+        if tier := getattr(self, "service_tier", None):
+            payload["service_tier"] = tier
         request = Request(transport.CODEX_API_BASE_URL + "/responses", headers=self.headers,
                           data=json.dumps(payload, ensure_ascii=False).encode("utf-8"), method="POST")
         request_timeout = min(90, remaining)
@@ -139,6 +142,8 @@ class DirectSession:
             usage = transport.normalized_usage({"usage": terminal.get("usage")})
             receipt.update(model=terminal.get("model"), request_id=terminal.get("id"), status=status,
                            usage=usage, elapsed_seconds=round(time.monotonic() - started, 3))
+            if tier:
+                receipt.update(requested_service_tier=tier, returned_service_tier=terminal.get("service_tier"))
             if terminal.get("id"):
                 self.record_event("assistant_output", {
                     "attempt_id": receipt["attempt_id"], "response_id": terminal["id"],

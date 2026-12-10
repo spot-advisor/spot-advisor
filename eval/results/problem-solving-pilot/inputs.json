@@ -1,0 +1,46 @@
+{
+  "baseline": "a4a403b1924b400cf1175163504b81bbfbb5926a",
+  "candidate_sources_sha256_lf": {
+    "skills/advisor/SKILL.md": "8ba588c33e3466674f3516f6528a1d065c60a9eb49be427f09612d63c6490f18",
+    "skills/advisor/scripts/ask_expert.py": "916aed3c70f4cdc28657e748a5c78d59631f1ec46058e5cffb9fdaf187c5a778",
+    "skills/advisor/references/problem-solving.md": "3410d591fbb2601b4e744220e4108361f95f9723c90f59bf677821701be5026f",
+    "eval/direct_session.py": "4dcc8ab8a158e682a8f1152a581ea506c8b38ea447f6deccd3e45d1f57adb44a",
+    "eval/luna85/adaptive_cases.py": "c2db0a581e64f6cc4f20f0844483fdb1283ec7b6017d4dc3e7a1f1046f2d65d8",
+    "eval/luna85/development.py": "528d4a454d9e491f9207dda1607cc571c546bd025057ba1be59e77b7c01fffff",
+    "eval/telemetry_schema.json": "9645ea0cd707b4854741c02918511c9a9172c41823ac17971a9673fac4a91e79",
+    "scripts/install_skill.py": "b9fbc36f8f4da7f2819b5c519f1f1ffb6bc9f16e16e6cba46e9222089de4c318"
+  },
+  "instructions_sha256": {
+    "current_prompt": "4b4b0769d5af15c5946d90646220a34fc98df01feef6080e1cda8dcc4fefb0f1",
+    "candidate_prompt": "d666c29b72b1da2fd7ca6f5eab597f750fc4f1a36ca108d7e404238be4feea18"
+  },
+  "checkpoint_sha256": {
+    "boot": "5637c0e6a22dc988fab4007dcc0b694a736482f1d49e7c492343cb9d090b7f09",
+    "export": "419b66ebc1e8b5170501b4610e879de6424dba3fa1209a00d001014f9f2dcb92",
+    "report": "1a676bad52b0c89a1196d39b085e1129b3b20848048a33ff2dc951034b1e4c22"
+  },
+  "conditional_transfer": [
+    {
+      "id": "report-candidate_prompt",
+      "case": "report",
+      "arm": "candidate_prompt"
+    },
+    {
+      "id": "report-current_prompt",
+      "case": "report",
+      "arm": "current_prompt"
+    }
+  ],
+  "control_grades": {
+    "repeat": false,
+    "spare": false,
+    "clean_install": false,
+    "resume_install": true,
+    "repair_startup": true,
+    "unfinished_export": false,
+    "complete_export": true,
+    "extra_row": false,
+    "default": false,
+    "delimited_v1": true
+  }
+}
