@@ -2,10 +2,12 @@
 import json
 import os
 from pathlib import Path
+import runpy
 import subprocess
 import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from zipfile import ZipFile
 
 import pytest
 
@@ -66,13 +68,13 @@ def gateway(tmp_path):
     for name in ("CODEX_ADVISOR_MODEL", "NORTHSTAR_ADVISOR_MODEL"):
         env.pop(name, None)
 
-    def run(*extra, kind="single_check", question="Approve?"):
+    def run(*extra, kind="single_check", question="Approve?", caller=CALLER):
         args = ["--session-file", str(session)]
         if "--reconcile-attempt" not in extra:
             statefile.write_text(json.dumps(task), encoding="utf-8")
             args += ["--protocol", "v3", "--decision-kind", kind, "--state-file", str(statefile),
                      "--transport", "gateway", "--compact-graph", "--question", question]
-        proc = subprocess.run([sys.executable, "-B", str(CALLER), *args, *extra], env=env,
+        proc = subprocess.run([sys.executable, "-B", str(caller), *args, *extra], env=env,
                               capture_output=True, text=True, timeout=15)
         assert proc.stdout, proc.stderr
         return json.loads(proc.stdout)
@@ -84,6 +86,31 @@ def gateway(tmp_path):
         server.shutdown()
         server.server_close()
         thread.join()
+
+
+def test_clean_zip_install_sends_the_problem_solving_prompt(gateway, tmp_path):
+    from scripts.install_skill import install
+
+    archive = tmp_path / "advisor.zip"
+    runpy.run_path(str(ROOT / "site/build.py"))["write_skill_zip"](archive)
+    with ZipFile(archive) as package:
+        package.extractall(tmp_path / "unpacked")
+    skill = tmp_path / "fresh/.agents/skills/advisor"
+    install(skill, tmp_path / "unpacked/advisor")
+    reference = "references/problem-solving.md"
+    assert f"({reference})" in (skill / "SKILL.md").read_text(encoding="utf-8")
+    assert (skill / reference).is_file()
+    caller = skill / "scripts/ask_expert.py"
+    server, _, run, _, _ = gateway
+    assert run(caller=caller, kind="planning")["status"] == "ok"
+    body = server["requests"][0][1]
+    messages = body.get("input", body.get("messages"))
+    guidance = next(item["content"] for item in messages if item["role"] == "developer")
+    if isinstance(guidance, list):
+        guidance = "".join(block["text"] for block in guidance)
+    assert guidance.startswith(runpy.run_path(str(caller))["COUNSEL_INSTRUCTION"])
+    assert "Spot Advisor" in guidance
+    assert "Gause" not in guidance
 
 
 def test_metadata_replay_and_changed_evidence(gateway):

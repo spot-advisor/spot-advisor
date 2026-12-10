@@ -1,4 +1,4 @@
 interface:
   display_name: "Spot Advisor"
-  short_description: "Independent judgment at material decisions and final acceptance"
-  default_prompt: "Use $advisor before choosing a consequential diagnosis or plan, and when judging the finished result against the user's goals."
+  short_description: "Problem-solving advice at consequential forks and final acceptance"
+  default_prompt: "Use $advisor to choose a productive route, reconsider a failed assumption, or judge the result against the user's goal."
