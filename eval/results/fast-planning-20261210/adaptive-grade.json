@@ -1,0 +1,10 @@
+{
+  "arm": "adaptive",
+  "changed": [
+    "integrations/codex/install.py",
+    "tests/test_codex_review_gates.py"
+  ],
+  "independent_grader_exit": 1,
+  "patch_sha256": "f8caf5f1a53652cdc6ff8ec038dd34d348c0abbe208018abfb1e3ddbc528a33c",
+  "observation": "The installed status command rejected --task. Installer checks passed before this failure."
+}
