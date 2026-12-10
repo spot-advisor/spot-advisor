@@ -70,6 +70,7 @@ def test_download_contains_only_the_installable_skill(tmp_path):
         assert set(package.namelist()) == {
             "advisor/SKILL.md", "advisor/agents/openai.yaml", "advisor/scripts/ask_expert.py",
             "advisor/examples/registered-action.md", "advisor/examples/search-decision.md",
+            "advisor/references/problem-solving.md",
         }
         for member in package.namelist():
             source = SITE.parent / "skills" / member

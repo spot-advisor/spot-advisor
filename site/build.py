@@ -77,6 +77,7 @@ def write_skill_zip(destination: Path) -> None:
             "agents/openai.yaml",
             "examples/registered-action.md",
             "examples/search-decision.md",
+            "references/problem-solving.md",
             "scripts/ask_expert.py",
         ):
             member = ZipInfo(f"advisor/{name}")

@@ -8,7 +8,7 @@
     "properties": {
       "schema_version": {"const": 3},
       "phase": {"enum": ["pilot", "formal"]},
-      "arm": {"enum": ["full", "summary", "scoped"]},
+      "arm": {"enum": ["full", "summary", "scoped", "current_prompt", "candidate_prompt"]},
       "modality": {"enum": ["text", "image", "audio"]},
       "id": {"type":"string","minLength":1},
       "case": {"type":"string","minLength":1},
