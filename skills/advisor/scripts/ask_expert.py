@@ -877,6 +877,7 @@ def attachment_text(args: argparse.Namespace):
         changes = subprocess.run(
             ["git", "--no-pager", "diff", "--no-ext-diff", "--no-textconv", "--no-color", "HEAD", "--"],
             capture_output=True, encoding="utf-8", errors="replace", timeout=min(10, remaining_seconds(args)), check=False,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
         if changes.returncode:
             raise ValueError("Unable to read the tracked git diff from HEAD.")
@@ -1878,6 +1879,7 @@ def consult_claude(
             completed = subprocess.run(
                 command, input=packet, capture_output=True, text=True, encoding="utf-8",
                 timeout=remaining_seconds(args), check=False, cwd=sandbox,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             )
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise RuntimeError(f"Claude Code CLI consultation failed: {exc}") from exc

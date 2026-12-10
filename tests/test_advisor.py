@@ -495,7 +495,8 @@ def test_consult_claude_cli(monkeypatch, tmp_path, protocol):
 
     recorded = {}
 
-    def fake_run(cmd, input, capture_output, text, encoding, timeout, check, cwd):
+    def fake_run(cmd, input, capture_output, text, encoding, timeout, check, cwd, creationflags):
+        assert creationflags == getattr(ask_expert.subprocess, "CREATE_NO_WINDOW", 0)
         recorded["cmd"] = cmd
         recorded["input"] = input
         assert Path(cwd) != tmp_path
