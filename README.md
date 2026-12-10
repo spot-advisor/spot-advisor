@@ -25,7 +25,7 @@ From a clean checkout of v2.7.1, run this one-line preview:
 
 <p><code>python skills/advisor/scripts/ask_expert.py --preview --protocol v3 --decision-kind single_check --question 'False still falls back. What should I test?'</code></p>
 
-The observed JSON reported <code>status: preview</code>, <code>live_requests: 0</code>, and <code>attempts: []</code>. No provider was contacted.
+Observed output: <code>status: preview</code> · <code>live_requests: 0</code> · <code>attempts: []</code>.
 ## One worked repair
 
 A configuration explicitly sets <code>False</code>, but a truthiness fallback returns the default. The recorded v2 preview contains 922 characters and makes zero calls. One authenticated Codex consultation using <code>gpt-6.2-astra</code> recommends checking whether the key exists. The executor applies a one-line fix and reruns the same four checks; all pass.

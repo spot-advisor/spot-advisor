@@ -25,7 +25,7 @@
 
 <p><code>python skills/advisor/scripts/ask_expert.py --preview --protocol v3 --decision-kind single_check --question 'False still falls back. What should I test?'</code></p>
 
-实际 JSON 显示 <code>status: preview</code>、<code>live_requests: 0</code> 和 <code>attempts: []</code>，没有联系模型服务商。
+实际输出：<code>status: preview</code> · <code>live_requests: 0</code> · <code>attempts: []</code>。
 ## 一次真实修复
 
 配置明确设成了 <code>False</code>，代码却因真假回退而返回默认值。记录中的 v2 预览包含 922 个字符，未调用模型。一次使用 <code>gpt-6.2-astra</code> 的 Codex 咨询建议检查键是否存在。执行者只改一行，再次运行原来的四项检查，全部通过。
