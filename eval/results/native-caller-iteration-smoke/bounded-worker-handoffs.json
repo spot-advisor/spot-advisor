@@ -1,0 +1,69 @@
+{
+  "run_id": "20261210-aligned-native-acceptance",
+  "request_utc": [],
+  "parent_consultation": "fea96c78d6f94dabb096db802a7b508f",
+  "parent_consultation_usage": {
+    "input_tokens": 764,
+    "output_tokens": 385,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "reasoning_output_tokens": 0
+  },
+  "workers": [
+    {
+      "scope": "A",
+      "native_thread": "01a26248-0dc3-7242-9d66-4a2e7142b015",
+      "start": "2026-12-10T23:26:59.609Z",
+      "checked_return": "2026-12-10T23:28:11.081Z",
+      "observed_native_usage": {
+        "input_tokens": 342498,
+        "cached_input_tokens": 315392,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2491,
+        "reasoning_output_tokens": 802,
+        "total_tokens": 344989
+      },
+      "advisor_task": "f84341d6d8398f693f45d3e0d7e1bec5",
+      "advisor_receipt": "9198aa448bf24877b87f62a6557437fb",
+      "advisor_usage": {
+        "input_tokens": 639,
+        "output_tokens": 176,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "scope": "B",
+      "native_thread": "01a26248-26eb-7340-92a1-fcfb0f62208a",
+      "start": "2026-12-10T23:27:05.965Z",
+      "checked_return": "2026-12-10T23:28:00.966Z",
+      "observed_native_usage": {
+        "input_tokens": 206562,
+        "cached_input_tokens": 199808,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1782,
+        "reasoning_output_tokens": 612,
+        "total_tokens": 208344
+      },
+      "advisor_task": "0386cc1a229d3556eedf1bf5218c2e30",
+      "advisor_receipt": "ba878b80a29744d3aab29b341a9b8023",
+      "advisor_usage": {
+        "input_tokens": 588,
+        "output_tokens": 228,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ],
+  "parent_integration_observed_utc": "2026-12-10T23:28:16.738726+00:00",
+  "checks": [
+    "A: hold always-parallel promotion; the faster High delegated patch failed the backup receipt contract.",
+    "B: the progress hook returned a handoff while the same test PID remained alive. This does not establish receipt of advice while that same test was still running."
+  ],
+  "hook_response_elapsed_s": 0.124,
+  "native_window_events": 0,
+  "foreground_changed": false,
+  "checked_scope": "Actual two native background workers independently consulted with different tasks and returned evidence on their assigned branches. Shared parent thread was also performing other work; its allocation to this smoke is unknown. No end-to-end token saving or speed superiority inferred from this demonstration."
+}
