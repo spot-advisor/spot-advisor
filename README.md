@@ -103,16 +103,7 @@ This is one run per workflow on one repair, not a population estimate or general
 
 The five historical runs paired Luna Max with Astra 6.2 High and required a consultation. The later Astra-only run used Astra 6.2 High for both executor calls. Total USD prices all calls at the same API-equivalent rates; frontier tokens count all Astra input and output. Second Opinion covers only its review counterpart. [Native Astra receipts](eval/results/peer251/continuation-20261130/astra-only/native-receipts.json) · [Independent test result](eval/results/peer251/continuation-20261130/astra-only/regrade.json) · [Historical repair evidence](eval/results/peer251/continuation-20261130/quick-evidence/README.md)
 
-From the root of the [2.5.1 README branch](https://github.com/spot-advisor/spot-advisor/tree/release/2.5.1-rc.3), replay the six rows offline:
-
-    archive='eval/results/'
-    archive="${archive}peer251/"
-    archive="${archive}continuation-20261130/"
-    archive="${archive}calibration-astra"
-    python -B -m \
-      eval.peer251.quick_report \
-      --archive "$archive" \
-      --view readme
+From the root of the [2.5.1 README branch](https://github.com/spot-advisor/spot-advisor/tree/release/2.5.1-rc.3), replay the six rows with <code>python -B -m eval.peer251.quick_report --archive eval/results/peer251/continuation-20261130/calibration-astra --view readme</code>.
 
 The next research step is a separately registered non-inferable confirmation set and matched quality and cost gates. The original intended confirmation identities are inferable from public files if its split is valid, so formal collection is on hold. [Integrity finding](eval/results/peer251/continuation-20261130/holdout-inference/README.md)
 
@@ -144,17 +135,6 @@ The linked preprint PDF covers the earlier repair study. The [2.4 evidence packa
 
 ## Install and report an issue
 
-Install stable v2.7.1 ([download the complete skill](https://github.com/spot-advisor/spot-advisor/releases/download/v2.7.1/advisor.zip)):
-
-    $skill = 'https://github.com/' +
-    'spot-advisor/spot-advisor/tree/' +
-    'v2.7.1'
-    npx skills add `
-    $skill `
-    --skill advisor `
-    --global
-    python `
-    '<skill-root>/scripts/ask_expert.py' `
-    --doctor
+Install stable v2.7.1 ([download the complete skill](https://github.com/spot-advisor/spot-advisor/releases/download/v2.7.1/advisor.zip)) with <code>npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.7.1 --skill advisor --global</code>. Optional setup check: <code>python '&lt;skill-root&gt;/scripts/ask_expert.py' --doctor</code>.
 
 To report a problem, include the <code>--doctor</code> version, host, returned status, and the shortest redacted reproduction. [Project issue tracker](https://github.com/spot-advisor/spot-advisor/issues) · [Official site](https://spot-advisor.github.io/)

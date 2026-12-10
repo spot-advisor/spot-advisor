@@ -103,16 +103,7 @@
 
 前五条历史路径由 Luna Max 执行，均要求咨询 Astra 6.2 High。随后补测的 Astra-only 路径由 Astra 6.2 High 完成两次执行调用。总费用按同一 API 等价费率计算；前沿模型 tokens 统计 Astra 的全部输入与输出。Second Opinion 只覆盖审查环节。[Astra 原始回执](eval/results/peer251/continuation-20261130/astra-only/native-receipts.json) · [独立测试结果](eval/results/peer251/continuation-20261130/astra-only/regrade.json) · [历史修复记录](eval/results/peer251/continuation-20261130/quick-evidence/README.md)
 
-在 [2.5.1 README 分支](https://github.com/spot-advisor/spot-advisor/tree/release/2.5.1-rc.3)的仓库根目录重放六行结果：
-
-    archive='eval/results/'
-    archive="${archive}peer251/"
-    archive="${archive}continuation-20261130/"
-    archive="${archive}calibration-astra"
-    python -B -m \
-      eval.peer251.quick_report \
-      --archive "$archive" \
-      --view readme
+从 [2.5.1 README 分支](https://github.com/spot-advisor/spot-advisor/tree/release/2.5.1-rc.3)的仓库根目录，用 <code>python -B -m eval.peer251.quick_report --archive eval/results/peer251/continuation-20261130/calibration-astra --view readme</code> 离线重放六行结果。
 
 下一步研究需要另行登记无法从公开文件推断的确认集，并完成同任务的质量与成本门槛。若原分组有效，预期确认集身份可以从公开文件推断，因此正式采集仍暂停。[完整性发现](eval/results/peer251/continuation-20261130/holdout-inference/README.md)
 
@@ -144,17 +135,6 @@
 
 ## 安装与反馈
 
-安装稳定版 v2.7.1（[下载完整技能包](https://github.com/spot-advisor/spot-advisor/releases/download/v2.7.1/advisor.zip)）：
-
-    $skill = 'https://github.com/' +
-    'spot-advisor/spot-advisor/tree/' +
-    'v2.7.1'
-    npx skills add `
-    $skill `
-    --skill advisor `
-    --global
-    python `
-    '<skill-root>/scripts/ask_expert.py' `
-    --doctor
+安装稳定版 v2.7.1（[下载完整技能包](https://github.com/spot-advisor/spot-advisor/releases/download/v2.7.1/advisor.zip)）：<code>npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.7.1 --skill advisor --global</code>。可选诊断：<code>python '&lt;skill-root&gt;/scripts/ask_expert.py' --doctor</code>。
 
 反馈问题时，请附上 <code>--doctor</code> 显示的版本、宿主、返回状态和最短脱敏复现步骤。[规范仓库 Issues](https://github.com/spot-advisor/spot-advisor/issues) · [官方网站](https://spot-advisor.github.io/)
