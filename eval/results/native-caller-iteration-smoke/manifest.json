@@ -1,0 +1,59 @@
+{
+  "run_id": "20261210-async-two-task-smoke",
+  "base": "3675e5b",
+  "installed_sha256": {
+    "review_gate.py": "0258dca2141dc5fbb9e6c0595e262c38907c3f4e407cdebe24041f80cefe6b95",
+    "async_review.py": "1cb81bd7cef3069de600db7c9bf044cf5f577dc8c504ba5f16d34315e675c190"
+  },
+  "method": "Installed integration into a clean temporary Codex home. Submitted two distinct single_check packets from independent gate tasks in concurrent callers. Read each status to completion. Times are attempt journal UTC or local monotonic seconds since the common run start, including installation.",
+  "checks": [
+    {
+      "packet": {
+        "goal": "Verify fast Spot Advisor caller handoffs",
+        "evidence": "The caller submitted a plan and the user then corrected the requirement.",
+        "question": "What one piece of evidence tells the caller whether to use the late answer?"
+      },
+      "task": "769d34dde9a0866e44c3b79f7f7b04bc",
+      "status": "complete",
+      "receipt": "ef527db3e7dd49a09fc93567dda4fee8",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 518,
+        "output_tokens": 105,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "reasoning_output_tokens": 29
+      },
+      "submit_return_s": 1.559,
+      "observed_complete_s": 6.714,
+      "dispatch_utc": "2026-12-10T23:02:06.974170+00:00",
+      "finish_utc": "2026-12-10T23:02:10.007884+00:00"
+    },
+    {
+      "packet": {
+        "goal": "Verify fast Spot Advisor caller handoffs",
+        "evidence": "The caller has had no verified result for 90 seconds and an existing test job is live.",
+        "question": "Which observation justifies keeping this job handle and asking Advisor a direction question in parallel?"
+      },
+      "task": "b10b176ccca39d426e3297eaa7c3380e",
+      "status": "complete",
+      "receipt": "b6cfe9a7d9784ca19cdfcfb445cf6b54",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "usage": {
+        "input_tokens": 526,
+        "output_tokens": 173,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "reasoning_output_tokens": 0
+      },
+      "submit_return_s": 1.523,
+      "observed_complete_s": 7.451,
+      "dispatch_utc": "2026-12-10T23:02:06.973163+00:00",
+      "finish_utc": "2026-12-10T23:02:11.356948+00:00"
+    }
+  ],
+  "scope": "Live functional overlap for different tasks. Single run without serial control. Timing is not an end-to-end speed or cost comparison.",
+  "offline_replay": "python -B -m pytest -q -p no:cacheprovider tests/test_async_review.py"
+}
