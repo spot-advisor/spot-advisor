@@ -11,15 +11,15 @@ For version 2.4, use the [install, rollback and first consultation walkthrough](
 
 ---
 
-To install the 2.7.1 source candidate and verify the installed caller, follow the [source installation example](release-2.7.1.md#install-from-this-checkout).
+To install the 2.7.1 skill from a Git checkout and verify the installed caller, follow the [source installation example](release-2.7.1.md#install-from-this-checkout).
 
 ## Quick install with the Skills CLI
 
-Install the v2.6.1 release globally for your user account with the Skills CLI.
+Install the v2.7.1 release globally for your user account with the Skills CLI.
 
-<code>npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.6.1 --skill advisor --global</code>
+<code>npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.7.1 --skill advisor --global</code>
 
-For a manual install, download [advisor.zip](https://github.com/spot-advisor/spot-advisor/releases/download/v2.6.1/advisor.zip) and compare its SHA-256 with [SHA256SUMS.txt](https://github.com/spot-advisor/spot-advisor/releases/download/v2.6.1/SHA256SUMS.txt). Extract the enclosed advisor directory into the host location below. For the optional Codex hooks, use the [same tagged checkout](https://github.com/spot-advisor/spot-advisor/tree/v2.6.1). Run the installed caller with `--doctor` and check for version `2.6.1`.
+For a manual install, download [advisor.zip](https://github.com/spot-advisor/spot-advisor/releases/download/v2.7.1/advisor.zip) and compare its SHA-256 with [SHA256SUMS.txt](https://github.com/spot-advisor/spot-advisor/releases/download/v2.7.1/SHA256SUMS.txt). Extract the enclosed advisor directory into the host location below. For the optional Codex hooks, use the [same tagged checkout](https://github.com/spot-advisor/spot-advisor/tree/v2.7.1). Run the installed caller with `--doctor` and check for version `2.7.1`.
 
 Use <code>--list</code> to inspect the repository's available skills first. The command installs the skill named <code>advisor</code>; the manual host-specific methods below remain available if you prefer to copy the files yourself.
 

@@ -18,9 +18,7 @@
 
 Luna 在认定根因、选择重要方案和判断能否交付时，把用户的实际问题带给 Spot Advisor。Advisor 可以给直觉、分步路线或批评，并用一张图说明取舍或依赖。Luna 根据回答执行。
 
-**v2.7.1 源码候选版。** Spot Advisor 延续 v3 问题解决流程，并可通过面向 Agent Skills 的 Second Brain 学习并复用已验证的会话锁恢复方式。[安装并验证候选版](docs/release-2.7.1.md)
-
-**v2.6.1 正式版。** Luna 负责查找来源、实施和验证。当已有路线停滞时，Advisor 判断应该继续、换路还是停止。会话读取支持 UTF-8 BOM；损坏输入会在派发前返回脱敏诊断。[发布说明](docs/release-2.6.1.md) · [下载安装包](https://github.com/spot-advisor/spot-advisor/releases/download/v2.6.1/advisor.zip)
+**v2.7.1 正式版。** Spot Advisor 通过 v3 决策图检验失效的假设、提出下一步并核验结果。启用 Skill Memory 后，技能会从已验证的会话锁恢复中学习，并在后续进程中自动复用。[GitHub 发布](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.7.1) · [下载完整技能包](https://github.com/spot-advisor/spot-advisor/releases/download/v2.7.1/advisor.zip) · [运行恢复演示](docs/skill-memory.md)
 
 **2.5.1 研究论文。** 在已观察的 20 对任务中，分档咨询的 API 等价费用低了 80.27%。两组都完成了 17 项任务，但分档组有一次首步动作退化，触发了预先登记的停止条件。[阅读论文（PDF）](https://github.com/spot-advisor/spot-advisor/releases/download/paper-2.5.1-v1/paper.pdf) · [复现两张结果表](paper/manuscript251/README.md)
 
@@ -76,7 +74,7 @@ python -B -m eval.peer251.quick_report --archive eval/results/peer251/continuati
 
 下一步研究需要另行登记无法从公开文件推断的确认集，并完成同任务的质量和成本门槛。若原分组有效，其预期确认集身份可以从公开文件推断，因此正式实验仍暂停。[完整性发现](eval/results/peer251/continuation-20261130/holdout-inference/README.md)
 
-运行 <code>npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.6.1 --skill advisor --global</code> 安装 v2.6.1 正式版。用已安装脚本的 `--doctor` 查看实际版本。[离线预览](#离线试一试) · [终端演示](demo/README.md)
+运行 <code>npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.7.1 --skill advisor --global</code> 安装 v2.7.1 正式版。用已安装脚本的 `--doctor` 查看实际版本。[离线预览](#离线试一试) · [终端演示](demo/README.md)
 
 ## 什么时候值得问
 
@@ -104,7 +102,7 @@ flowchart TB
 给 Codex 或 Claude Code 这个任务：“针对下面 `False` 覆盖值的问题运行 Spot Advisor 预览，返回材料，并确认没有调用模型。”装好 Git 和 Python 后，智能体可运行以下命令；如果已有仓库，在根目录运行最后一行即可。
 
 ~~~sh
-git clone --depth 1 --branch v2.6.1 https://github.com/spot-advisor/spot-advisor.git
+git clone --depth 1 --branch v2.7.1 https://github.com/spot-advisor/spot-advisor.git
 cd spot-advisor
 python skills/advisor/scripts/ask_expert.py --preview --protocol v3 --decision-kind single_check --question "配置测试期望得到 False，却读到了默认值。代码使用 overrides.get(name) or defaults[name]。该怎么改，怎么验证？"
 ~~~
