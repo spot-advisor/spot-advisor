@@ -5,7 +5,7 @@ Use the new graph workflow in the [advisor skill](../skills/advisor/SKILL.md) fo
 
 **Spot Advisor** (`spot-advisor`) is a host-agnostic, token-efficient skill ([`skills/advisor/SKILL.md`](../skills/advisor/SKILL.md)) that lets a fast, low-cost coding agent consult a frontier advisor in 1 tool-free turn.
 
-Official release repository: [spot-advisor/spot-advisor](https://github.com/spot-advisor/spot-advisor) · Website: [spot-advisor.github.io](https://spot-advisor.github.io/).
+Official release repository: [spot-advisor/spot-advisor](https://github.com/spot-advisor/spot-advisor) Â· Website: [spot-advisor.github.io](https://spot-advisor.github.io/).
 
 For version 2.4, use the [install, rollback and first consultation walkthrough](first-consultation-24.md). It covers scoped text, images and original audio from Codex and Claude Code.
 
@@ -13,11 +13,11 @@ For version 2.4, use the [install, rollback and first consultation walkthrough](
 
 ## Quick install with the Skills CLI
 
-From your project directory, use the Skills CLI to select a host and install the 2.5.1-rc.2 prerelease.
+Install the v2.6.1 release globally for your user account with the Skills CLI.
 
-<code>npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.5.1-rc.2 --skill advisor</code>
+<code>npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.6.1 --skill advisor --global</code>
 
-The release also has a standalone `advisor.zip` and its SHA-256 checksum. Extract the `advisor` folder into the host's skills directory. To install the optional Codex hooks, use the source checkout at the same tag. For the stable version, substitute `v2.4.0` in the install command. [Prerelease downloads](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.5.1-rc.2) · [Stable release](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.4.0)
+For a manual install, download [advisor.zip](https://github.com/spot-advisor/spot-advisor/releases/download/v2.6.1/advisor.zip) and compare its SHA-256 with [SHA256SUMS.txt](https://github.com/spot-advisor/spot-advisor/releases/download/v2.6.1/SHA256SUMS.txt). Extract the enclosed advisor directory into the host location below. For the optional Codex hooks, use the [same tagged checkout](https://github.com/spot-advisor/spot-advisor/tree/v2.6.1). Run the installed caller with `--doctor` and check for version `2.6.1`.
 
 Use <code>--list</code> to inspect the repository's available skills first. The command installs the skill named <code>advisor</code>; the manual host-specific methods below remain available if you prefer to copy the files yourself.
 
@@ -79,7 +79,7 @@ Select the quiet `deep` profile for decision-based reviews. Starting in 2.5.3 th
 
 3. In a disposable directory, ask Codex to verify a known local file and finish. Then try a lookup with two plausible sources. Have Codex obtain its gate ID with `review_gate.py context`, request one review with `--decision-kind source_lookup`, and read the recommended record. Inspect the local session journal for the provider receipt.
 
-Planning and each QA revision start with five dispatches. To extend an exhausted pool, explicitly pass `--review-limit 10`, then `--review-limit 15` if the next five are also exhausted. For the three-call cap, install with `--review-profile balanced`. A fresh install uses counsel with the deep budget. Reinstalling preserves an existing choice. Upgrade the skill and adapter together. [Codex hook guide](../integrations/codex/README.md) · [Defaults comparison](plans/spot-advisor-2.5-balanced-defaults.md)
+Planning and each QA revision start with five dispatches. To extend an exhausted pool, explicitly pass `--review-limit 10`, then `--review-limit 15` if the next five are also exhausted. For the three-call cap, install with `--review-profile balanced`. A fresh install uses counsel with the deep budget. Reinstalling preserves an existing choice. Upgrade the skill and adapter together. [Codex hook guide](../integrations/codex/README.md) Â· [Defaults comparison](plans/spot-advisor-2.5-balanced-defaults.md)
 
 ---
 
@@ -124,7 +124,7 @@ The host sets the decision kind from observed task state. A verified routine tas
 
 Tiered generation requires an exact returned model ID. Direct Codex accepts text and scoped screenshots. A gateway must list the selected model at `/models` and support the input. For WAV, select the registered audio gateway model or one advertising audio in `input_modalities`. A failed dispatched request consumes a round even when usage is unknown. Each attempt records the policy, classification, tier and override source alongside the provider receipt. Use `--doctor` or `--preview` for an offline inspection. See the [model routing plan](plans/spot-advisor-2.5-model-routing.md).
 
-When a host offers concrete tool calls, register their exact IDs and arguments in a scoped decision's `action_catalog`. Execute the returned `advice_fields.action` on a current actionable receipt. [Action binding example](../skills/advisor/examples/registered-action.md) · [Paired results and development status](plans/spot-advisor-2.5-model-routing-results.md)
+When a host offers concrete tool calls, register their exact IDs and arguments in a scoped decision's `action_catalog`. Execute the returned `advice_fields.action` on a current actionable receipt. [Action binding example](../skills/advisor/examples/registered-action.md) Â· [Paired results and development status](plans/spot-advisor-2.5-model-routing-results.md)
 
 Append `--preview` to inspect the task packet before sending it. The Claude Code route adds a short reply-format reminder. The preview reads the current round and leaves the session and journal untouched. Use `--preview --protocol v2 --question` without either file to see a sample packet offline. On a tight follow-up, the packer keeps the question, constraints and acceptance checks, and excerpts the head and tail of long evidence. Supply a short `decision_focus` in the task state if the full goal leaves insufficient space. A `packet_too_large` result identifies an input to shorten and has an empty attempts list.
 

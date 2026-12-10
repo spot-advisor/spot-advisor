@@ -28,7 +28,7 @@
   <main id="main">
     <section class="cost-hero wrap" id="top" aria-labelledby="hero-title">
       <div class="cost-intro">
-        <a class="release-link" href="https://github.com/spot-advisor/spot-advisor/releases/tag/v2.5.1-rc.3">2.5.1-rc.3 prerelease</a>
+        <a class="release-link" href="https://github.com/spot-advisor/spot-advisor/releases/tag/v2.6.1">2.6.1 stable release</a>
         <h1 id="hero-title">Let a low-cost model code. <em>Ask an advisor when it gets stuck.</em></h1>
         <p>In the earlier fixed-Astra study, we ran both workflows on the same {repair[n]} public code repairs. These USD estimates use the study’s API rates and requests with priceable usage records.</p>
         <a class="setup-link" href="#install">Set up your executor and advisor <span aria-hidden="true">↓</span></a>
@@ -68,13 +68,13 @@
           <li><h3>Install the skill</h3>
             <div class="host-content" data-host="codex">
             <p>In your project directory, run</p>
-            <div class="command-line"><code id="install-codex">npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.5.1-rc.3 --skill advisor --agent codex</code><button type="button" class="copy-command" data-copy="install-codex" aria-label="Copy Codex install command" hidden>Copy</button></div>
+            <div class="command-line"><code id="install-codex">npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.6.1 --skill advisor --agent codex</code><button type="button" class="copy-command" data-copy="install-codex" aria-label="Copy Codex install command" hidden>Copy</button></div>
             <p>For the CLI installer, use Node.js with npx. The skill runs on Python 3.10+. First time using Codex? Run <code>codex login</code>.</p>
             <details><summary>Installing from ZIP?</summary><p>Extract the ZIP, then place its entire <code>advisor</code> folder inside <code>.agents/skills/</code> in your project and reopen Codex.</p></details>
           </div>
             <div class="host-content" data-host="claude-code">
             <p>In your project directory, run</p>
-            <div class="command-line"><code id="install-claude-code">npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.5.1-rc.3 --skill advisor --agent claude-code</code><button type="button" class="copy-command" data-copy="install-claude-code" aria-label="Copy Claude Code install command" hidden>Copy</button></div>
+            <div class="command-line"><code id="install-claude-code">npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.6.1 --skill advisor --agent claude-code</code><button type="button" class="copy-command" data-copy="install-claude-code" aria-label="Copy Claude Code install command" hidden>Copy</button></div>
             <p>For the CLI installer, use Node.js with npx. The skill runs on Python 3.10+. Sign in to Claude Code for execution and run <code>codex login</code> once for the advisor.</p>
             <details><summary>Installing from ZIP?</summary><p>Extract the ZIP, then place its entire <code>advisor</code> folder inside <code>.claude/skills/</code> in your project and reopen Claude Code.</p></details>
           </div>
@@ -82,11 +82,11 @@
           <li><h3>Choose who does what</h3>
             <div class="role-pair">
               <div><small>Executor</small><b data-host="codex">Luna</b><b data-host="claude-code">Your low-cost Claude model</b><p>Reads files, edits code and runs tests.</p></div>
-              <div><small>Advisor</small><b>Terra</b><p>Tagged prerelease model.</p></div>
+              <div><small>Advisor</small><b>Sol / Astra</b><p>Selected by decision type.</p></div>
             </div>
             <div data-host="codex"><div class="command-line"><code id="launch-luna">codex -m gpt-6-luna</code><button type="button" class="copy-command" data-copy="launch-luna" aria-label="Copy Luna launch command" hidden>Copy</button></div><p>Start this session in your project. The benchmark used Luna at max reasoning effort.</p></div>
             <p data-host="claude-code">Start <code>claude</code> in your project and use <code>/model</code> to select a low-cost executor available to your account. The cost study above used Luna Max.</p>
-            <p>The tagged prerelease defaults to <code>gpt-6.1-terra</code>. Configure Astra for trusted critical reviews; optional tiers can also route source and tool conflicts to Sol. Critical reviews verify the selected model in the provider receipt.</p>
+            <p>In the v3 counsel protocol, Sol handles bounded checks. Astra handles planning and final review. Verified routine work can finish locally.</p>
             <details><summary>Pin the advisor model</summary><p>To override an existing setting, run the command for your shell before starting the executor.</p>
               <p>PowerShell<br><code>$env:CODEX_ADVISOR_MODEL = 'gpt-6.1-terra'</code></p>
               <p>Bash / Zsh<br><code>export CODEX_ADVISOR_MODEL=gpt-6.1-terra</code></p>
@@ -98,7 +98,7 @@
             <p class="recorded-demo"><a href="https://github.com/spot-advisor/spot-advisor/blob/v2.4.0/demo/transcript.md">Recorded example</a> · An explicit <code>False</code> kept reverting to a default. Astra suggested checking if the key existed. The agent changed one line and all four tests passed.</p>
           </li>
         </ol>
-        <div class="setup-links"><a href="#try-it">Try the offline preview</a><a href="https://github.com/spot-advisor/spot-advisor/blob/v2.4.0/docs/first-consultation-24.md">First consultation walkthrough</a><a href="https://github.com/spot-advisor/spot-advisor/blob/v2.5.1-rc.3/docs/install.md">Connection settings</a></div>
+        <div class="setup-links"><a href="#try-it">Try the offline preview</a><a href="https://github.com/spot-advisor/spot-advisor/blob/v2.4.0/docs/first-consultation-24.md">First consultation walkthrough</a><a href="https://github.com/spot-advisor/spot-advisor/blob/v2.6.1/docs/install.md">Connection settings</a></div>
       </div>
     </section>
 
@@ -173,12 +173,12 @@
       <div class="wrap try-grid">
         <div class="section-heading">
           <h2>See exactly what would be sent.</h2>
-          <p>With Git and Python 3.10+ installed, run these commands in a terminal. If you already have the v2.5.1-rc.3 checkout, run the last line from its root. The preview prints the request locally.</p>
-          <a class="text-link" href="https://github.com/spot-advisor/spot-advisor/blob/v2.5.1-rc.3/demo/README.md">Follow the full demo <span aria-hidden="true">↗</span></a>
+          <p>With Git and Python 3.10+ installed, run these commands in a terminal. If you already have the v2.6.1 checkout, run the last line from its root. The preview prints the request locally.</p>
+          <a class="text-link" href="https://github.com/spot-advisor/spot-advisor/blob/v2.6.1/demo/README.md">Follow the full demo <span aria-hidden="true">↗</span></a>
         </div>
         <div class="terminal">
           <div class="terminal-bar"><span>Offline preview</span><button type="button" class="copy-command" data-copy="preview-command" aria-label="Copy offline preview commands" hidden>Copy</button></div>
-          <pre><code id="preview-command">git clone --depth 1 --branch v2.5.1-rc.3 https://github.com/spot-advisor/spot-advisor.git
+          <pre><code id="preview-command">git clone --depth 1 --branch v2.6.1 https://github.com/spot-advisor/spot-advisor.git
 cd spot-advisor
 python skills/advisor/scripts/ask_expert.py --preview --state-file demo/state.json --session-file demo-preview.json --question "How should this lookup handle an explicit False?"</code></pre>
           <div class="terminal-result">
@@ -194,13 +194,13 @@ python skills/advisor/scripts/ask_expert.py --preview --state-file demo/state.js
     </section>
 
     <section class="market-section wrap" id="market" aria-labelledby="market-title">
-      <div class="market-heading"><p class="eyebrow"><time datetime="2026-12-01">December 1, 2026</time></p><h2 id="market-title">Spot Advisor <em>2.5.1-rc.3</em></h2></div>
+      <div class="market-heading"><p class="eyebrow"><time datetime="2026-12-09">December 9, 2026</time></p><h2 id="market-title">Spot Advisor <em>2.6.1</em></h2></div>
       <div class="market-copy">
         <p>The matched study configures Luna Max with Astra High for Spot, Oracle, PAL and a Claude Code counterpart-style review through the same Subroute gateway. Inspect the recorded pilots, model-specific receipts and USD costs. The 64-family study has separate quality and cost gates.</p>
         <div class="install-links">
-          <a href="https://github.com/spot-advisor/spot-advisor/releases/tag/v2.5.1-rc.3">Prerelease notes and downloads <span aria-hidden="true">↗</span></a>
-          <a href="https://github.com/spot-advisor/spot-advisor/blob/v2.5.1-rc.3/eval/results/peer251/README.md">Matched-tool evidence <span aria-hidden="true">↗</span></a>
-          <a href="https://github.com/spot-advisor/spot-advisor/releases/tag/v2.4.0">Stable v2.4.0 <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/spot-advisor/spot-advisor/releases/tag/v2.6.1">Release notes and downloads <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/spot-advisor/spot-advisor/blob/v2.6.1/eval/results/peer251/README.md">Matched-tool evidence <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/spot-advisor/spot-advisor/releases/download/v2.6.1/SHA256SUMS.txt">Package checksums <span aria-hidden="true">↗</span></a>
         </div>
       </div>
     </section>

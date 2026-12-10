@@ -18,9 +18,9 @@
 
 Luna 在认定根因、选择重要方案和判断能否交付时，把用户的实际问题带给 Spot Advisor。Advisor 可以给直觉、分步路线或批评，并用一张图说明取舍或依赖。Luna 根据回答执行。
 
-**2.5.1 新论文。** 在已观察的 20 对任务中，分档咨询的 API 等价费用低了 80.27%。两组都完成了 17 项任务，但分档组有一次首步动作退化，触发了预先登记的停止条件。[阅读论文（PDF）](https://github.com/spot-advisor/spot-advisor/releases/download/paper-2.5.1-v1/paper.pdf) · [复现两张结果表](paper/manuscript251/README.md)
+**v2.6.1 正式版。** Luna 负责查找来源、实施和验证。当已有路线停滞时，Advisor 判断应该继续、换路还是停止。会话读取支持 UTF-8 BOM；损坏输入会在派发前返回脱敏诊断。[发布说明](docs/release-2.6.1.md) · [下载安装包](https://github.com/spot-advisor/spot-advisor/releases/download/v2.6.1/advisor.zip)
 
-**2.5.1 候选版。** 执行模型可以预览要发给顾问的证据，拿到具体的下一步，再在本地验证。 [实测结果](eval/results/peer251/README.md) · [实验方案](docs/plans/spot-advisor-2.5.1-benchmark.md) · [发布说明](docs/release-2.5.1-rc.3.md)
+**2.5.1 研究论文。** 在已观察的 20 对任务中，分档咨询的 API 等价费用低了 80.27%。两组都完成了 17 项任务，但分档组有一次首步动作退化，触发了预先登记的停止条件。[阅读论文（PDF）](https://github.com/spot-advisor/spot-advisor/releases/download/paper-2.5.1-v1/paper.pdf) · [复现两张结果表](paper/manuscript251/README.md)
 
 ![Spot Advisor 演示：两次搜索无进展后调整查询，核实关于假值 key 的真实建议，并查看这次修复的费用。](docs/assets/readme-highlights.zh-CN.gif)
 
@@ -74,7 +74,7 @@ python -B -m eval.peer251.quick_report --archive eval/results/peer251/continuati
 
 下一步研究需要另行登记无法从公开文件推断的确认集，并完成同任务的质量和成本门槛。若原分组有效，其预期确认集身份可以从公开文件推断，因此正式实验仍暂停。[完整性发现](eval/results/peer251/continuation-20261130/holdout-inference/README.md)
 
-运行 <code>npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.5.1-rc.3 --skill advisor</code> 安装预发布版。用已安装脚本的 `--doctor` 查看实际版本。[离线预览](#离线试一试) · [终端演示](demo/README.md)
+运行 <code>npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.6.1 --skill advisor</code> 安装 v2.6.1 正式版。用已安装脚本的 `--doctor` 查看实际版本。[离线预览](#离线试一试) · [终端演示](demo/README.md)
 
 ## 什么时候值得问
 
@@ -102,7 +102,7 @@ flowchart TB
 给 Codex 或 Claude Code 这个任务：“针对下面 `False` 覆盖值的问题运行 Spot Advisor 预览，返回材料，并确认没有调用模型。”装好 Git 和 Python 后，智能体可运行以下命令；如果已有仓库，在根目录运行最后一行即可。
 
 ~~~sh
-git clone --depth 1 --branch v2.5.1-rc.3 https://github.com/spot-advisor/spot-advisor.git
+git clone --depth 1 --branch v2.6.1 https://github.com/spot-advisor/spot-advisor.git
 cd spot-advisor
 python skills/advisor/scripts/ask_expert.py --preview --protocol v2 --question "配置测试期望得到 False，却读到了默认值。代码使用 overrides.get(name) or defaults[name]。该怎么改，怎么验证？"
 ~~~

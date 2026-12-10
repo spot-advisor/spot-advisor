@@ -50,17 +50,17 @@ def test_formal_benchmark_opens_the_page(page):
 
 
 @pytest.mark.parametrize("page", ["index.html", "zh-CN/index.html"])
-def test_prerelease_install_links_target_the_published_prerelease(page):
+def test_install_links_match_the_bundled_skill_version(page):
     # CLI install links point to the published tag; the downloadable source ZIP
     # tracks the checkout and is byte-verified by the packaging test below.
-    version = "2.5.1-rc.3"
+    version = runpy.run_path(str(SITE.parent / "skills/advisor/scripts/ask_expert.py"))["SKILL_VERSION"]
     source = (SITE / page).read_text(encoding="utf-8")
     repo = "https://github.com/spot-advisor/spot-advisor"
     assert f'href="{repo}/releases/tag/v{version}"' in source
     assert f'--branch v{version} {repo}.git' in source
     for host in ("codex", "claude-code"):
         assert f"npx skills add {repo}/tree/v{version} --skill advisor --agent {host}" in source
-    assert f'href="{repo}/releases/tag/v2.4.0"' in source
+    assert f'href="{repo}/releases/download/v{version}/SHA256SUMS.txt"' in source
 
 
 def test_download_contains_only_the_installable_skill(tmp_path):

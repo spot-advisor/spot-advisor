@@ -18,9 +18,9 @@
 
 Bring the user's actual problem to Spot Advisor before choosing a diagnosis or implementation. Ask for an independent judgment, a route or critical feedback, then use the answer and its decision graph in the work. Review important deliveries against current evidence. [Agent workflow and example](skills/advisor/SKILL.md)
 
-**New 2.5.1 paper.** Tiered advice cost 80.27% less on 20 observed pairs. One first-action regression stopped the study even though both arms completed 17 tasks. [Read the paper (PDF)](https://github.com/spot-advisor/spot-advisor/releases/download/paper-2.5.1-v1/paper.pdf) · [Reproduce both tables](paper/manuscript251/README.md)
+**v2.6.1 stable release.** The executor finds sources, applies fixes and verifies the result. When progress stalls, Advisor helps decide whether to continue, change approach or stop. Saved sessions accept a UTF-8 BOM and report corrupt input before dispatch. [Release notes](docs/release-2.6.1.md) · [Download the skill](https://github.com/spot-advisor/spot-advisor/releases/download/v2.6.1/advisor.zip)
 
-**2.5.1 release candidate.** Preview the evidence that goes to the advisor, get a concrete next action, and verify it locally. [Measured results](eval/results/peer251/README.md) · [Study plan](docs/plans/spot-advisor-2.5.1-benchmark.md) · [Release notes](docs/release-2.5.1-rc.3.md)
+**2.5.1 research paper.** Tiered advice cost 80.27% less on 20 observed pairs. One first-action regression stopped the study even though both arms completed 17 tasks. [Read the paper (PDF)](https://github.com/spot-advisor/spot-advisor/releases/download/paper-2.5.1-v1/paper.pdf) · [Reproduce both tables](paper/manuscript251/README.md)
 
 ![Spot Advisor highlights: choosing a new search after two attempts, verifying real advice about a falsey key, and the cost of one passing repair.](docs/assets/readme-highlights.en.gif)
 
@@ -58,7 +58,7 @@ python -B -m eval.peer251.quick_report --archive eval/results/peer251/continuati
 
 The next research step is a separately registered non-inferable confirmation set and the matched quality and cost gates. The original intended confirmation identities are inferable from public files if its split is valid, so formal collection is on hold. [Integrity finding](eval/results/peer251/continuation-20261130/holdout-inference/README.md)
 
-Install the prerelease with <code>npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.5.1-rc.3 --skill advisor</code>. Run the installed caller with `--doctor` to check its version. [Offline preview](#try-it-offline) · [Terminal demo](demo/README.md)
+Install v2.6.1 with <code>npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.6.1 --skill advisor</code>. Run the installed caller with `--doctor` to check its version. [Offline preview](#try-it-offline) · [Terminal demo](demo/README.md)
 
 ## When to use it
 
@@ -88,7 +88,7 @@ Compact packets keep their 4,000-character first-round and 1,000-character follo
 Give Codex or Claude Code this task: “Run the Spot Advisor preview for the `False` override bug below. Return the packet and verify that it made no model calls.” With Git and Python installed, the agent can run the following. If the checkout already exists, run the last line from its root.
 
 ~~~sh
-git clone --depth 1 --branch v2.5.1-rc.3 https://github.com/spot-advisor/spot-advisor.git
+git clone --depth 1 --branch v2.6.1 https://github.com/spot-advisor/spot-advisor.git
 cd spot-advisor
 python skills/advisor/scripts/ask_expert.py --preview --protocol v2 --question "A config test expects False but gets the default. The code uses overrides.get(name) or defaults[name]. What should I change and how should I check it?"
 ~~~

@@ -1,7 +1,7 @@
 # Spot Advisor: market position and maturity
 
 **Reviewed on November 27, 2026**<br>
-**Product readiness.** Version 2.4 is a public software release. Automated first-use testers installed the skill in Codex and Claude Code, consulted on text, a chart and a WAV recording, and verified each resulting file. See the [host and backend qualifications](release-2.4.md) for the exact routes and their limits.<br>
+**Product readiness.** [v2.6.1](release-2.6.1.md) is the current software release. During v2.4 qualification, automated first-use testers installed the skill in Codex and Claude Code, consulted on text, a chart and a WAV recording, and verified each resulting file. See the [host and backend qualifications](release-2.4.md) for the exact routes and their limits.<br>
 **Market validation:** hypothesis. The repository has no measured external repeat-use cohort, customer demand, paid usage, or willingness-to-pay result.
 
 ## Audience and job
