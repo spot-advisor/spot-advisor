@@ -97,6 +97,10 @@ python skills/advisor/scripts/ask_expert.py --preview --protocol v3 --decision-k
 
 Check that the JSON reports `status: preview`, `live_requests: 0` and an empty `attempts` list. Its `packet` contains the question, constraints and verification target. The preview needs no account or API key.
 
+## Teach Spot Advisor a recovery
+
+With [Second Brain for Agent Skills](docs/skill-memory.md), Spot Advisor learns from a verified lock recovery and can reuse it in a fresh session. Run the local demo to see the lesson, both runs, and the correlated telemetry.
+
 ## See one consultation
 
 A configuration explicitly sets <code>False</code>, but the code returns the default. Here is a condensed reply from a live consultation.
