@@ -6,13 +6,13 @@
   <a href="README.md">English</a> · <strong>简体中文</strong>
 </p>
 
-由 coding agent 选择证据、决定是否采纳，并负责修改和本地验证。Spot Advisor 只在难点上提供一次聚焦、无工具的判断。
+由 coding agent 选择证据、修改代码并本地验证。Spot Advisor 只在难点上提供一次聚焦判断。
 
-**v2.7.1 正式版** · v3 决策图 · 可选 Skill Memory，可复用一次已验证的会话锁恢复。[发布说明](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.7.1)
+**[v2.7.1 正式版](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.7.1)** · v3 决策图 · 可选 Skill Memory。
 
 <p align="center"><a href="#离线预览"><strong>先预览一次咨询 ↓</strong></a></p>
 
-**长期方向，尚未验证：**让有能力的本地模型承担更多日常工作，并复用已验证的方法。
+**未来方向，尚未验证：**本地模型承担更多工作，并复用已验证的方法。
 
 <picture>
   <source media="(max-width: 640px)" srcset="docs/assets/readme-case-mobile.svg">
@@ -179,7 +179,7 @@ skills/advisor/scripts/ask_expert.py \
 
 ## 安装与反馈
 
-安装稳定版 v2.7.1：
+安装稳定版 v2.7.1（[下载完整技能包](https://github.com/spot-advisor/spot-advisor/releases/download/v2.7.1/advisor.zip)）：
 
     $skill = 'https://github.com/' +
     'spot-advisor/spot-advisor/tree/' +

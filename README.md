@@ -6,13 +6,13 @@
   <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
 </p>
 
-Your agent chooses the evidence and owns the change and local checks. Spot Advisor adds one focused, tool-free judgment for the hard call.
+Your coding agent picks evidence, owns the edit, and verifies locally. Spot Advisor adds one focused judgment for the hard call.
 
-**v2.7.1 stable** · v3 decision graph · optional Skill Memory for one verified session-lock recovery. [Release notes](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.7.1)
+**[v2.7.1 stable](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.7.1)** · v3 decision graph · optional Skill Memory.
 
 <p align="center"><a href="#try-it-offline"><strong>Preview a consultation ↓</strong></a></p>
 
-**Longer-term direction, not yet proven:** capable local models handle more routine work and reuse verified methods.
+**Future, not yet proven:** local models take on more work and reuse verified methods.
 
 <picture>
   <source media="(max-width: 640px)" srcset="docs/assets/readme-case-mobile.svg">
@@ -177,7 +177,7 @@ The linked preprint PDF covers the earlier repair study. The [2.4 evidence packa
 
 ## Install and report an issue
 
-Install stable v2.7.1:
+Install stable v2.7.1 ([download the complete skill](https://github.com/spot-advisor/spot-advisor/releases/download/v2.7.1/advisor.zip)):
 
     $skill = 'https://github.com/' +
     'spot-advisor/spot-advisor/tree/' +
