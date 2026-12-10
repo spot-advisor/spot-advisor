@@ -27,6 +27,8 @@ a, _ = p.parse_known_args()
 state = json.load(open(a.state_file, encoding='utf-8'))
 if a.preview:
     packet = json.dumps({'state': state, 'decision_kind': a.decision_kind}, sort_keys=True)
+    if os.getenv("FAKE_PRIOR_VERDICT"):
+        packet += " prior decision"
     print(json.dumps({'status': 'preview', 'packet': packet, 'task_id': state['task_id'],
                       'revision': state['revision'], 'routing': {'mode': 'counsel', 'decision_kind': a.decision_kind},
                       'live_requests': 0}))
@@ -511,6 +513,7 @@ def test_installed_split_shares_one_planning_receipt_with_submit(tmp_path, monke
                                                        "integrated acceptance test"))
     original = tmp_path / "plan.json"
     original.write_text(json.dumps(packet), encoding="utf-8")
+    monkeypatch.setenv("FAKE_PRIOR_VERDICT", "1")
     for replay in (args, command(bridge, "submit", task, "--packet-file", original, "--decision-kind", "planning")):
         assert json.loads(subprocess.check_output(replay, timeout=10))["review_id"] == started["review_id"]
     assert len(provider_calls(log)) == 1

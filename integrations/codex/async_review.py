@@ -508,6 +508,17 @@ def enqueue(task, packet, decision_kind, review_limit):
         con.execute("BEGIN IMMEDIATE")
         row = con.execute("SELECT * FROM reviews WHERE task=? AND request_hash=?",
                           (task, request_hash)).fetchone()
+        if not row:
+            # A finished decision adds its verdict to the next preview. The caller's
+            # exact retry still refers to that completed job, even across CLI forms.
+            last = con.execute("SELECT * FROM reviews WHERE task=? ORDER BY rowid DESC LIMIT 1",
+                               (task,)).fetchone()
+            if last and last["status"] == "complete":
+                saved = json.loads(last["request_json"])
+                saved["advisor_packet_sha256"] = request["advisor_packet_sha256"]
+                if saved == request:
+                    con.commit()
+                    return job_view(last)
         if row:
             review_id = row["id"]
             if row["status"] == "retryable":
