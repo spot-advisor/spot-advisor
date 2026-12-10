@@ -80,7 +80,7 @@
 
 ## 同一问题的六种修复方式
 
-这是对同一个修复的单次运行，不是总体估计或通用排名。六种流程都通过同样的 12 项测试。Spot 使用 **483 个 Astra tokens**，费用 **$0.0086425**；Astra 独立执行使用 **985 个 tokens**，费用 **$0.0132560**。Oracle 使用的 Astra tokens 最少（351 个）。
+同一个修复，每种流程只运行一次。六种方式都通过 12/12 项测试；这不是通用排名。
 
 <picture>
   <source media="(max-width: 640px)" srcset="docs/assets/readme-workflows-mobile.zh-CN.svg">
@@ -88,7 +88,7 @@
 </picture>
 
 <details>
-<summary>展开并复制六行结果</summary>
+<summary>结果、重放命令与研究限制</summary>
 
 | 工作流 | 总费用（美元） | 前沿模型 tokens | 通过测试 |
 | --- | ---: | ---: | ---: |
@@ -99,42 +99,52 @@
 | Second Opinion（仅审查环节） | $0.1206935 | 13,764 | 12/12 |
 | Astra 独立执行 | $0.0132560 | 985 | 12/12 |
 
+前五次历史运行由 Luna Max 执行并咨询 Astra 6.2 High；之后的 Astra-only 运行由 Astra 完成两次调用。总费用按相同 API 等价费率计算；前沿模型 tokens 统计 Astra 的输入和输出。Second Opinion 只覆盖审查环节。
+
+从 [2.5.1 README 分支](https://github.com/spot-advisor/spot-advisor/tree/release/2.5.1-rc.3)根目录重放：`python -B -m eval.peer251.quick_report --archive eval/results/peer251/continuation-20261130/calibration-astra --view readme`。
+
+若原分组有效，预期确认集身份可能从公开文件中推断出来。正式采集暂停，直至另行登记无法推断的确认集，并设定匹配的质量与成本门槛。[完整性发现](eval/results/peer251/continuation-20261130/holdout-inference/README.md) · [Astra 原始回执](eval/results/peer251/continuation-20261130/astra-only/native-receipts.json) · [独立测试结果](eval/results/peer251/continuation-20261130/astra-only/regrade.json) · [历史证据](eval/results/peer251/continuation-20261130/quick-evidence/README.md)
+
 </details>
-
-前五条历史路径由 Luna Max 执行，均要求咨询 Astra 6.2 High。随后补测的 Astra-only 路径由 Astra 6.2 High 完成两次执行调用。总费用按同一 API 等价费率计算；前沿模型 tokens 统计 Astra 的全部输入与输出。Second Opinion 只覆盖审查环节。[Astra 原始回执](eval/results/peer251/continuation-20261130/astra-only/native-receipts.json) · [独立测试结果](eval/results/peer251/continuation-20261130/astra-only/regrade.json) · [历史修复记录](eval/results/peer251/continuation-20261130/quick-evidence/README.md)
-
-从 [2.5.1 README 分支](https://github.com/spot-advisor/spot-advisor/tree/release/2.5.1-rc.3)的仓库根目录，用 <code>python -B -m eval.peer251.quick_report --archive eval/results/peer251/continuation-20261130/calibration-astra --view readme</code> 离线重放六行结果。
-
-下一步研究需要另行登记无法从公开文件推断的确认集，并完成同任务的质量与成本门槛。若原分组有效，预期确认集身份可以从公开文件推断，因此正式采集仍暂停。[完整性发现](eval/results/peer251/continuation-20261130/holdout-inference/README.md)
 
 ## 发起第一次真实咨询
 
-在 Codex、Claude Code 或其他兼容环境中[安装技能](docs/install.md)，再给 coding agent 一个具体的决策点：
+先在 [Codex、Claude Code 或其他兼容环境中安装技能](docs/install.md)，再给 agent 这个任务：
 
-> 用 Spot Advisor 看一下这个失败的测试。先确认目标断言确实执行、相关依赖可用。如果本地检查后仍有两个不同的合理下一步，预览包含失败信息和两种方案的精简材料。只问一个会影响下一次修改的问题，然后在本地验证建议。
+> 这个失败的测试有两种合理修复时，用 Spot Advisor 预览两种方案，只问一个会影响修改的问题，然后在本地验证。
 
-如需复现 fixture 任务，请按[演示步骤](demo/README.md)操作：运行失败的 unittest，预览或发送一个问题，应用已检查的改动，再运行 <code>python -m unittest -v</code>。成功时 Advisor 返回 <code>ok</code>，四项示例测试全部通过。路由不可用或模型不匹配时要报告失败，不能当成有效建议。
+[运行 fixture 演示](demo/README.md) · [Codex hooks 配置](integrations/codex/README.md)
 
-- **Codex** 可以使用现有的 Codex 登录发起文本咨询。
-- **Claude Code** 可以通过已登录的本地 CLI 发起文本咨询。
-- **兼容网关**可以处理文本；如果路由支持视觉输入，也可以咨询图片。
+<details>
+<summary>宿主、路由与 fixture 结果</summary>
 
-新安装的默认路由将有限决策交给 Sol Medium，将规划和常规验收交给 Astra Low，将重大判断交给 Astra High。可在本地核验的日常工作不调用模型。直接调用 skill 不需要 hooks；Codex 自动咨询使用三个事件：<code>UserPromptSubmit</code>、<code>PreToolUse</code> 和 <code>Stop</code>。[Codex hooks 配置](integrations/codex/README.md)
+Codex 可使用现有登录；Claude Code 使用已登录的本地 CLI；兼容网关支持文本，视觉路由还可支持图片。
+
+fixture 演示的预期结果是 Advisor 返回 `ok`，四项测试通过。路由不可用或不匹配都算失败。
+
+新安装默认将有限决策交给 Sol Medium，将规划和常规验收交给 Astra Low，将重大判断交给 Astra High。可在本地核验的日常工作不调用模型。直接调用 skill 不需要 hooks；Codex 自动咨询使用 `UserPromptSubmit`、`PreToolUse` 和 `Stop`。
+
+</details>
 
 ## 研究与论文
 
-2.5.1 分档建议研究在 20 个观察配对中报告了 80.27% 的 API 等价费用下降。两组都完成 17 项任务，但一次首步动作退化触发了研究停止条件；这是有限结果，不是通用节省结论。[阅读论文](https://github.com/spot-advisor/spot-advisor/releases/download/paper-2.5.1-v1/paper.pdf) · [复现两张表](paper/manuscript251/README.md)
+- **2.5.1 分档建议研究：**20 个观察配对的 API 等价费用低 80.27%；两组各完成 17 项任务后，一次首步动作退化触发停止条件。这是有限结果，不是通用节省结论。[论文](https://github.com/spot-advisor/spot-advisor/releases/download/paper-2.5.1-v1/paper.pdf) · [复现](paper/manuscript251/README.md)
+- **2.4 上下文压缩：**在配对任务上比较完整记录、自由摘要和结构化材料。[论文与复现](paper/compression24/README.md)
+- **较早的修复研究：**Stan Chen，*Frontier Advice or Frontier Execution?* [arXiv 草稿](paper/spot-advisor-preprint.pdf) · [研究与复现](paper/README.md)
 
-2.4 研究比较了配对任务上的完整记录、自由摘要与结构化材料。[2.4 论文源码与复现](paper/compression24/README.md)
-
-较早的配对修复研究由 **Stan Chen** 撰写，题为 *Frontier Advice or Frontier Execution?*
-
-[阅读 arXiv 草稿（PDF）](paper/spot-advisor-preprint.pdf) · [研究与复现](paper/README.md) · [研究方案](docs/research-protocol.md) · [引用软件](CITATION.cff)
-
-上面的预印本对应较早的修复研究。[2.4 证据包](paper/compression24/README.md)对应多模态发布。软件使用 [MIT 许可证](LICENSE)。
+[研究方案](docs/research-protocol.md) · [引用软件](CITATION.cff) · [MIT 许可证](LICENSE)
 
 ## 安装与反馈
 
-安装稳定版 v2.7.1（[下载完整技能包](https://github.com/spot-advisor/spot-advisor/releases/download/v2.7.1/advisor.zip)）：<code>npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.7.1 --skill advisor --global</code>。可选诊断：<code>python '&lt;skill-root&gt;/scripts/ask_expert.py' --doctor</code>。
+[下载 v2.7.1 稳定版](https://github.com/spot-advisor/spot-advisor/releases/download/v2.7.1/advisor.zip) · [安装指南](docs/install.md) · [Issues](https://github.com/spot-advisor/spot-advisor/issues) · [官方网站](https://spot-advisor.github.io/)
 
-反馈问题时，请附上 <code>--doctor</code> 显示的版本、宿主、返回状态和最短脱敏复现步骤。[规范仓库 Issues](https://github.com/spot-advisor/spot-advisor/issues) · [官方网站](https://spot-advisor.github.io/)
+<details>
+<summary>复制安装和诊断命令</summary>
+
+安装：`npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.7.1 --skill advisor --global`
+
+诊断：`python '<skill-root>/scripts/ask_expert.py' --doctor`
+
+反馈问题时请附上诊断版本、宿主、返回状态和最短脱敏复现步骤。
+
+</details>

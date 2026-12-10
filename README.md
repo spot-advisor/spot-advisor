@@ -80,7 +80,7 @@ The estimates apply the study's November 20, 2026 API rates to recorded input, c
 
 ## Six ways to fix the same bug
 
-This is one run per workflow on one repair, not a population estimate or general ranking. All six workflows passed the same 12 tests. Spot used **483 Astra tokens** and cost **$0.0086425**; Astra alone used **985 tokens** and cost **$0.0132560**. Oracle used the fewest Astra tokens (351).
+One repair, one run per workflow. All six passed 12/12 tests; this is not a general ranking.
 
 <picture>
   <source media="(max-width: 640px)" srcset="docs/assets/readme-workflows-mobile.en.svg">
@@ -88,7 +88,7 @@ This is one run per workflow on one repair, not a population estimate or general
 </picture>
 
 <details>
-<summary>Read or copy all six results</summary>
+<summary>Results, replay and study limits</summary>
 
 | Workflow | Total USD | Frontier tokens | Tests passed |
 | --- | ---: | ---: | ---: |
@@ -99,42 +99,52 @@ This is one run per workflow on one repair, not a population estimate or general
 | Second Opinion (review counterpart) | $0.1206935 | 13,764 | 12/12 |
 | Astra only | $0.0132560 | 985 | 12/12 |
 
+Five historical runs paired Luna Max with Astra 6.2 High; a later Astra-only run used Astra for both calls. USD prices all calls at the same API-equivalent rates; frontier tokens count Astra input and output. Second Opinion covers review only.
+
+Replay from the root of the [2.5.1 README branch](https://github.com/spot-advisor/spot-advisor/tree/release/2.5.1-rc.3): `python -B -m eval.peer251.quick_report --archive eval/results/peer251/continuation-20261130/calibration-astra --view readme`.
+
+If the original split is valid, intended confirmation identities may be inferable from public files. Collection is on hold pending a separately registered, non-inferable set with matched quality and cost gates. [Integrity finding](eval/results/peer251/continuation-20261130/holdout-inference/README.md) · [Native Astra receipts](eval/results/peer251/continuation-20261130/astra-only/native-receipts.json) · [Independent test result](eval/results/peer251/continuation-20261130/astra-only/regrade.json) · [Historical evidence](eval/results/peer251/continuation-20261130/quick-evidence/README.md)
+
 </details>
-
-The five historical runs paired Luna Max with Astra 6.2 High and required a consultation. The later Astra-only run used Astra 6.2 High for both executor calls. Total USD prices all calls at the same API-equivalent rates; frontier tokens count all Astra input and output. Second Opinion covers only its review counterpart. [Native Astra receipts](eval/results/peer251/continuation-20261130/astra-only/native-receipts.json) · [Independent test result](eval/results/peer251/continuation-20261130/astra-only/regrade.json) · [Historical repair evidence](eval/results/peer251/continuation-20261130/quick-evidence/README.md)
-
-From the root of the [2.5.1 README branch](https://github.com/spot-advisor/spot-advisor/tree/release/2.5.1-rc.3), replay the six rows with <code>python -B -m eval.peer251.quick_report --archive eval/results/peer251/continuation-20261130/calibration-astra --view readme</code>.
-
-The next research step is a separately registered non-inferable confirmation set and matched quality and cost gates. The original intended confirmation identities are inferable from public files if its split is valid, so formal collection is on hold. [Integrity finding](eval/results/peer251/continuation-20261130/holdout-inference/README.md)
 
 ## First live consultation
 
-Install the skill in [Codex, Claude Code, or another supported host](docs/install.md), then give your coding agent a real decision point:
+Install in [Codex, Claude Code, or another supported host](docs/install.md), then ask:
 
-> Use Spot Advisor on this failing test. Confirm the intended assertion ran and its dependencies are available. If local checks leave two plausible next steps, preview a short packet with the failure and both options. Ask one question that would change your next edit, then verify the recommendation locally.
+> If this failing test leaves two plausible fixes, preview both with Spot Advisor, ask one decision-changing question, then verify locally.
 
-For a reproducible fixture task, follow the [walkthrough](demo/README.md): run the failing unittest, preview or send one question, apply the checked edit, and rerun <code>python -m unittest -v</code>. A successful result has an <code>ok</code> advisor response and four passing fixture tests. An unavailable or mismatched route must be reported as a failure, not treated as advice.
+[Run the fixture walkthrough](demo/README.md) · [Codex hooks](integrations/codex/README.md)
 
-- **Codex** can use an existing Codex login for text consultations.
-- **Claude Code** can use its signed-in local CLI for text consultations.
-- **Compatible gateways** support text and, on a vision-capable route, image consultations.
+<details>
+<summary>Host, routing and fixture details</summary>
 
-New installations route bounded decisions to Sol Medium, planning and ordinary acceptance to Astra Low, and consequential judgments to Astra High. Verified routine work makes zero calls. Direct skill calls require zero hooks. Automatic counsel in Codex uses three events: <code>UserPromptSubmit</code>, <code>PreToolUse</code>, and <code>Stop</code>. [Codex hook setup](integrations/codex/README.md)
+Codex can use an existing login; Claude Code uses its signed-in local CLI; compatible gateways support text and vision-capable routes support images.
+
+The fixture walkthrough returns `ok` and four passing tests. An unavailable or mismatched route is a failure.
+
+New installations route bounded decisions to Sol Medium, planning and ordinary acceptance to Astra Low, and consequential judgments to Astra High. Verified routine work makes zero calls. Direct skill calls need no hooks; automatic Codex counsel uses `UserPromptSubmit`, `PreToolUse`, and `Stop`.
+
+</details>
 
 ## Research and paper
 
-The 2.5.1 tiered-advice study reported 80.27% lower API-equivalent cost on 20 observed pairs. One first-action regression stopped the study even though both arms completed 17 tasks; this is a limited result, not a general savings claim. [Read the paper](https://github.com/spot-advisor/spot-advisor/releases/download/paper-2.5.1-v1/paper.pdf) · [Reproduce both tables](paper/manuscript251/README.md)
+- **2.5.1 tiered advice:** 80.27% lower API-equivalent cost across 20 observed pairs; a first-action regression stopped the study after both arms completed 17 tasks. A limited result, not a general savings claim. [Paper](https://github.com/spot-advisor/spot-advisor/releases/download/paper-2.5.1-v1/paper.pdf) · [Reproduce](paper/manuscript251/README.md)
+- **2.4 context compression:** matched comparison of complete records, free summaries, and structured packets. [Paper and reproduction](paper/compression24/README.md)
+- **Earlier repair study:** Stan Chen, *Frontier Advice or Frontier Execution?* [arXiv draft](paper/spot-advisor-preprint.pdf) · [Research and reproduction](paper/README.md)
 
-The 2.4 study compares complete records, free summaries, and structured packets on matched tasks. [2.4 paper source and reproduction](paper/compression24/README.md)
-
-Earlier paired repair study by **Stan Chen** · *Frontier Advice or Frontier Execution?*
-
-[Read the arXiv draft (PDF)](paper/spot-advisor-preprint.pdf) · [Research and reproduction](paper/README.md) · [Study protocol](docs/research-protocol.md) · [Cite the software](CITATION.cff)
-
-The linked preprint PDF covers the earlier repair study. The [2.4 evidence package](paper/compression24/README.md) accompanies the multimodal release. The software uses the [MIT license](LICENSE).
+[Study protocol](docs/research-protocol.md) · [Cite the software](CITATION.cff) · [MIT license](LICENSE)
 
 ## Install and report an issue
 
-Install stable v2.7.1 ([download the complete skill](https://github.com/spot-advisor/spot-advisor/releases/download/v2.7.1/advisor.zip)) with <code>npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.7.1 --skill advisor --global</code>. Optional setup check: <code>python '&lt;skill-root&gt;/scripts/ask_expert.py' --doctor</code>.
+[Download stable v2.7.1](https://github.com/spot-advisor/spot-advisor/releases/download/v2.7.1/advisor.zip) · [Install guide](docs/install.md) · [Issues](https://github.com/spot-advisor/spot-advisor/issues) · [Official site](https://spot-advisor.github.io/)
 
-To report a problem, include the <code>--doctor</code> version, host, returned status, and the shortest redacted reproduction. [Project issue tracker](https://github.com/spot-advisor/spot-advisor/issues) · [Official site](https://spot-advisor.github.io/)
+<details>
+<summary>Copy install and doctor commands</summary>
+
+Install: `npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.7.1 --skill advisor --global`
+
+Doctor: `python '<skill-root>/scripts/ask_expert.py' --doctor`
+
+For issues, include the doctor version, host, returned status, and shortest redacted reproduction.
+
+</details>
