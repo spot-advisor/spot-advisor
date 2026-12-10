@@ -3,19 +3,16 @@
 <p align="center"><strong>Keep the work with your coding agent. Bring in frontier judgment for the hard call.</strong></p>
 
 <p align="center">
-  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a><br>
-  <a href="https://spot-advisor.github.io/">Official site</a> ·
-  <a href="#try-it-offline">Preview a consultation</a> ·
-  <a href="#one-worked-repair">See a worked repair</a> ·
-  <a href="#research-and-paper">Research</a> ·
-  <a href="docs/install.md">Install</a>
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
 </p>
 
-When local checks leave two plausible next steps, Spot Advisor turns evidence chosen by your coding agent into one focused, tool-free judgment. Your agent decides whether to use the answer, makes the change, and verifies it locally.
+Your agent chooses the evidence and owns the change and local checks. Spot Advisor adds one focused, tool-free judgment for the hard call.
 
-**v2.7.1 stable** · v3 decision graph · optional Skill Memory for a verified session-lock recovery. [Release](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.7.1) · [Download the complete skill](https://github.com/spot-advisor/spot-advisor/releases/download/v2.7.1/advisor.zip) · [Skill Memory demo](docs/skill-memory.md)
+**v2.7.1 stable** · v3 decision graph · optional Skill Memory for one verified session-lock recovery. [Release notes](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.7.1)
 
-<a href="#try-it-offline"><strong>Preview a consultation ↓</strong></a>
+<p align="center"><a href="#try-it-offline"><strong>Preview a consultation ↓</strong></a></p>
+
+**Longer-term direction, not yet proven:** capable local models handle more routine work and reuse verified methods.
 
 <picture>
   <source media="(max-width: 640px)" srcset="docs/assets/readme-case-mobile.svg">

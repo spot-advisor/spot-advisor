@@ -3,19 +3,16 @@
 <p align="center"><strong>把执行留给你的 coding agent。关键分岔上，再请前沿模型给个判断。</strong></p>
 
 <p align="center">
-  <a href="README.md">English</a> · <strong>简体中文</strong><br>
-  <a href="https://spot-advisor.github.io/">官方网站</a> ·
-  <a href="#离线预览">预览一次咨询</a> ·
-  <a href="#一次真实修复">看一个修复案例</a> ·
-  <a href="#研究与论文">研究</a> ·
-  <a href="docs/install.md">安装</a>
+  <a href="README.md">English</a> · <strong>简体中文</strong>
 </p>
 
-当本地检查仍留下两个合理的下一步时，Spot Advisor 会把 coding agent 选出的证据整理成一次聚焦、无工具的判断。由你的 agent 决定是否采纳、修改代码，并在本地验证。
+由 coding agent 选择证据、决定是否采纳，并负责修改和本地验证。Spot Advisor 只在难点上提供一次聚焦、无工具的判断。
 
-**v2.7.1 正式版** · v3 决策图 · 可选的 Skill Memory，目前可学习并复用已验证的会话锁恢复。[发布页](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.7.1) · [下载完整技能包](https://github.com/spot-advisor/spot-advisor/releases/download/v2.7.1/advisor.zip) · [Skill Memory 演示](docs/skill-memory.md)
+**v2.7.1 正式版** · v3 决策图 · 可选 Skill Memory，可复用一次已验证的会话锁恢复。[发布说明](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.7.1)
 
-<a href="#离线预览"><strong>先预览一次咨询 ↓</strong></a>
+<p align="center"><a href="#离线预览"><strong>先预览一次咨询 ↓</strong></a></p>
+
+**长期方向，尚未验证：**让有能力的本地模型承担更多日常工作，并复用已验证的方法。
 
 <picture>
   <source media="(max-width: 640px)" srcset="docs/assets/readme-case-mobile.svg">
