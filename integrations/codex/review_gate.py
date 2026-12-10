@@ -531,7 +531,7 @@ def handle(data, now=None, boot_marker=None):
                        "and constraints. This preserves quotes and multiline user text. Invoke "
                        f"python '{SCRIPT.as_posix()}' review {task} plan --packet-file 'ABSOLUTE_PACKET_PATH' "
                        "with the appropriate --decision-kind. Repeat with qa and updated evidence for delivery. "
-                       "For a large change, ask which first working slice to build, then return its checked output. "
+                       "For substantial work, ask Advisor for the first slice, independent subtasks and the integrated acceptance check before dispatch. Return the first checked output. "
                        "If independent work is ready, submit the plan packet with the sibling async_review.py "
                        f"submit {task} --packet-file PATH --decision-kind KIND, do that work, then read status REVIEW_ID. "
                        "Answer material clarification locally. "
