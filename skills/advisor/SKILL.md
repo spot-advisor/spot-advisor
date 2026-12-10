@@ -86,6 +86,10 @@ For later reconciliation, configure `SPOT_ADVISOR_ACCOUNTING_LEDGER` with the ab
 
 Use only authoritative gateway records. Run `ask_expert.py --session-file SESSION --reconcile-attempt ID` with Python. The command returns `reconciled` after applying the missing usage once under the session lock. `reconciliation_required` gives the reason when proof is unavailable or conflicts. Confirmed generation settles accounting; a usable decision still requires a validated receipt. Older attempts without a recorded gateway route cannot use this export.
 
+## Optional skill-owned recovery
+
+When required for this workspace, set `SKILL_MEMORY_DIR` to a local directory outside source control. A real session-lock collision can teach the skill its bounded recovery when a consultation includes `--learn-recovery`. Later calls can use the verified lesson automatically. Inspect it with `python <skill_root>/scripts/skill_memory_cli.py recall --error session_busy`. If dispatch was possible, use the existing receipt workflow.
+
 ## Compatibility and advanced use
 
 Existing four-line v1/v2 integrations, scoped media and registered actions retain their interfaces. The following options describe those workflows.

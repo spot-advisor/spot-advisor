@@ -16,3 +16,4 @@
 /eval/problem_solving/*.py text eol=lf
 /eval/results/problem-solving-pilot/** text eol=lf
 /eval/results/peer251/continuation-20261130/astra-only/*.json* -text whitespace=cr-at-eol
+/skills/advisor/scripts/skill_memory/** text eol=lf

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import errno
 import hashlib
 import importlib.util
 import json
@@ -20,7 +21,7 @@ import sys
 import tempfile
 import threading
 import time
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import TextIO
@@ -660,6 +661,8 @@ def parse_args() -> argparse.Namespace:
                         help="Opt a new v2 pooled session into quiet handling and a balanced or deep budget.")
     parser.add_argument("--stop-after-tokens", type=int,
                         help="Persist a session threshold that stops additional rounds once reached.")
+    parser.add_argument("--learn-recovery", action="store_true",
+                        help="Allow one verified Skill Memory recovery trial in this invocation.")
     args = parser.parse_args()
     # v3 uses the existing revisioned v2 session and budget engine.
     if args.protocol == "v3" or args.routing == "counsel":
@@ -770,6 +773,10 @@ def save_session(path: Path | None, state: dict) -> None:
     tmp.replace(path)
 
 
+class SessionBusy(RuntimeError):
+    """The nonblocking session lock is already held."""
+
+
 @contextmanager
 def session_lock(path: Path | None):
     if path is None:
@@ -787,7 +794,9 @@ def session_lock(path: Path | None):
                 import fcntl
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError as exc:
-            raise RuntimeError("Another advisor call is using this session.") from exc
+            if exc.errno in (errno.EACCES, errno.EAGAIN) or getattr(exc, "winerror", None) == 33:
+                raise SessionBusy("Another advisor call is using this session.") from exc
+            raise
         yield
 
 
@@ -2583,6 +2592,76 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
     return result
 
 
+SESSION_LOCK_RETRY_SECONDS = 0.2
+
+
+def run_with_skill_memory(args, packet, memory):
+    path = None if args.preview else args.session_file
+    with ExitStack() as stack:
+        try:
+            stack.enter_context(session_lock(path))
+        except SessionBusy:
+            if memory is None:
+                raise
+        else:
+            return run_consultation(args, packet)
+
+        from skill_memory import ErrorKind, Recovery
+
+        def retry():
+            time.sleep(SESSION_LOCK_RETRY_SECONDS)
+            if time.monotonic() >= args.deadline:
+                return None
+            with session_lock(path):
+                if time.monotonic() >= args.deadline:
+                    return None
+                return run_consultation(args, packet)
+
+        def verify(result):
+            return (result is not None and result.get("status", "ok") == "ok"
+                    and bool(result.get("advice"))
+                    and sum(attempt["dispatch_possible"] for attempt in result.get("attempts", [])) <= 1)
+
+        attempted, result = memory.recover(Recovery(
+            ErrorKind("session_busy", "Another advisor call is using this session."),
+            "reacquire-session-lock", "1",
+            lambda: time.monotonic() + SESSION_LOCK_RETRY_SECONDS < args.deadline,
+            retry, verify,
+        ), trial=args.learn_recovery)
+        if attempted and result is not None:
+            return result
+        raise SessionBusy("Another advisor call is using this session.")
+
+
+def record_skill_run(memory, args, result):
+    from skill_memory import ErrorKind
+
+    for attempt in result.get("attempts", getattr(getattr(args, "consultation", None), "calls", [])):
+        if attempt.get("dispatch_possible"):
+            memory.observe_dispatch(attempt.get("usage") or {})
+    errors = {
+        "unavailable": "Advisor consultation was unavailable.",
+        "incomplete": "The advisor did not complete the response.",
+        "invalid_advice": "The response did not satisfy the advisor contract.",
+        "stale": "Task state changed while the advisor was responding.",
+        "dispatch_unresolved": "A prior advisor dispatch remains unresolved.",
+        "packet_too_large": "The advisor packet exceeded its size limit.",
+        "budget_exhausted": "The advisor budget is exhausted.",
+        "budget_unavailable": "The advisor budget could not be established.",
+        "rate_limited": "The advisor route was rate limited.",
+        "previous_attempt_failed": "A prior advisor attempt failed.",
+    }
+    outcome = result.get("status", "ok")
+    if outcome not in errors and outcome not in {
+        "ok", "skipped", "local_review", "verification_stopped", "classification_required", "recovered_receipt"
+    }:
+        outcome = "unavailable"
+    error = memory.error or (ErrorKind(outcome, errors[outcome]) if outcome in errors else None)
+    if memory.finish(outcome, error=error):
+        result["skill_memory"] = {"run_id": memory.run_id, "error_code": error.code if error else None,
+                                  "recovery": memory.recovery, "lesson_id": memory.lesson_id}
+
+
 def main() -> int:
     started = time.monotonic()
     configure_utf8_stdout()
@@ -2642,9 +2721,12 @@ def main() -> int:
         args.effort = args.effort or ("medium" if args.protocol == "v2" and not args.audio else "low")
 
     packet = read_packet(args)
+    memory = None
+    if not args.preview and os.environ.get("SKILL_MEMORY_DIR"):
+        from skill_memory import Run
+        memory = Run.from_environment("spot-advisor", SKILL_VERSION)
     try:
-        with session_lock(None if args.preview else args.session_file):
-            result = run_consultation(args, packet)
+        result = run_with_skill_memory(args, packet, memory)
     except PacketBudgetError as exc:
         result = {"status": "packet_too_large", "error": str(exc), "attempts": []}
     except SessionReadError as exc:
@@ -2682,6 +2764,8 @@ def main() -> int:
         result.update(attempts=[], live_requests=0)
     if args.routing == "counsel":
         add_incremental_usage(result)
+    if memory is not None:
+        record_skill_run(memory, args, result)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     if result.get("status") in ("local_review", "verification_stopped") and result.get("disposition") == "continue_locally":
         return 0 if result.get("critical_disposition") != "hold_critical" else 1
