@@ -9,6 +9,8 @@ description: "A problem-solving adviser for stalled work, consequential diagnose
 
 Bring the user's observable goal, hard constraints and the latest evidence to Spot Advisor. At a material fork, ask for a next move and the observation that would change it. The adviser can propose a route outside your shortlist. You operate the tools and verify the original outcome. Skip routine verified work.
 
+On Codex with the async integration, start ordinary multi-part work with `python async_review.py split TASK --goal 'OUTCOME AND CONSTRAINTS' --evidence 'FACTS'` from the hook directory. Use the task ID in the hook prompt. Run an independent check, then read `python async_review.py status REVIEW_ID`. Use the returned plan to dispatch. Critical decisions still require their specific decision kind.
+
 For a large or ambiguous change, show Advisor the smallest useful framework first. Give it one input, the expected output, the open decision and a check. Before dispatch, ask Advisor which slice to build first, which work can proceed independently and which end-to-end check will accept the integrated result. The parent assigns each bounded deliverable and its check, then verifies the whole result. While the reply is in flight, do work that remains useful under either answer. Build the slice, run its check, then show the actual output or diff and ask whether to continue, adjust or stop. Forward a user's correction at the next decision with the evidence it changes. If a review cannot be sent, surface that status. A draft or a local check alone does not mean Advisor saw it.
 
 ### Delegate independent work

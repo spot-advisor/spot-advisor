@@ -71,7 +71,16 @@ See the [Codex review gate installer and live verification guide](../integration
 
 ## Work while Advisor reviews a plan
 
-With the Codex integration installed, take the current task ID from its prompt and write the usual review packet. From the installed hook directory, submit the question and retain the returned `review_id`:
+For ordinary work with several parts, run this from the installed hook directory using the task ID in the prompt.
+
+```sh
+python async_review.py split TASK_ID --goal "Recover a lost review ID and keep the existing status command" --evidence "Each persisted review has a task ID"
+python async_review.py status REVIEW_ID
+```
+
+Use the returned `review_id` in the second command. Check the decision and split before assigning work. The parent dispatches the workers and checks their combined result. The optional `--evidence` argument carries facts you have already checked.
+
+For a custom question, multiline evidence or explicit acceptance criteria, submit the usual packet file. Use the required decision kind for critical work.
 
 ```sh
 python async_review.py submit TASK_ID --packet-file packet.json --decision-kind planning

@@ -319,6 +319,7 @@ def test_counsel_turn_context_preview_and_migration(tmp_path):
                         "fork_turns=none", "their own task and session", "offload is optional"):
         assert instruction in context["notice"]
     key = re.search(r"review ([0-9a-f]{32}) plan", context["notice"])[1]
+    assert f"async_review.py' split {key} --goal" in context["notice"]
     plan = json.loads(consult(gate, key, "plan", "--criterion", "preserve scripts", "--preview").stdout)
     assert "preserve scripts" in plan["packet"]
     assert "Return a checkable next action" not in plan["packet"]

@@ -29,6 +29,11 @@ DECISION_KINDS = (
 PACKET_FIELDS = {"goal", "evidence", "question", "acceptance", "constraints"}
 MAX_PACKET_BYTES = 64 * 1024
 LAUNCH_GRACE_SECONDS = 30
+SPLIT_QUESTION = (
+    "Review this plan before dispatch. Give ACCEPT if the scope is sound, or narrow it and name "
+    "the missing check. Specify the first testable slice, independent worker scopes with one check "
+    "each, and the integrated acceptance test. Keep tightly coupled work with one owner."
+)
 
 
 class BridgeError(ValueError):
@@ -104,6 +109,10 @@ def read_packet(path):
         packet = json.loads(data.decode("utf-8-sig"))
     except (UnicodeError, ValueError) as exc:
         raise BridgeError("Packet must be valid UTF-8 JSON.") from exc
+    return validate_packet(packet)
+
+
+def validate_packet(packet):
     if not isinstance(packet, dict) or set(packet) - PACKET_FIELDS:
         raise BridgeError("Packet must be an object with goal, evidence, question and optional acceptance/constraints.")
     for name in ("goal", "evidence", "question"):
@@ -470,11 +479,14 @@ def get_status(review_id):
 
 
 def submit(task, packet_path, decision_kind, review_limit):
+    return enqueue(task, read_packet(packet_path), decision_kind, review_limit)
+
+
+def enqueue(task, packet, decision_kind, review_limit):
     if not TASK_ID.fullmatch(task):
         raise BridgeError("Use the existing gate ID from Codex hook context.")
     if decision_kind not in DECISION_KINDS:
         raise BridgeError("Unsupported decision kind.")
-    packet = read_packet(packet_path)
     gate_digest = digest(GATE.read_bytes()) if GATE.is_file() else ""
     packet_check = preview(task, packet, decision_kind, review_limit)
     if digest(GATE.read_bytes()) != gate_digest:
@@ -644,6 +656,11 @@ def main():
                                help="UTF-8 JSON packet with goal, evidence, question and optional acceptance/constraints.")
     submit_parser.add_argument("--decision-kind", choices=DECISION_KINDS, required=True)
     submit_parser.add_argument("--review-limit", type=int, choices=(5, 10, 15))
+    split_parser = subs.add_parser("split", help="Ask Advisor for a bounded plan and integrated check.")
+    split_parser.add_argument("task", help="Existing gate ID from Codex hook context.")
+    split_parser.add_argument("--goal", required=True, help="Observable outcome and hard constraints.")
+    split_parser.add_argument("--evidence", default="Only the stated goal is available so far.",
+                              help="Relevant facts, including checks already performed.")
     status_parser = subs.add_parser("status", help="Recover the state and receipt for a submitted review.")
     status_parser.add_argument("review_id")
     reconcile_parser = subs.add_parser("reconcile", help="Read local receipt records for an unknown review; never dispatches.")
@@ -655,6 +672,10 @@ def main():
     try:
         if args.command == "submit":
             output = submit(args.task, args.packet_file, args.decision_kind, args.review_limit)
+        elif args.command == "split":
+            packet = validate_packet({"goal": args.goal, "evidence": args.evidence,
+                                      "question": SPLIT_QUESTION})
+            output = enqueue(args.task, packet, "planning", None)
         elif args.command == "status":
             output = get_status(args.review_id)
         elif args.command == "reconcile":

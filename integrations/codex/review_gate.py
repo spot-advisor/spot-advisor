@@ -509,8 +509,13 @@ def handle(data, now=None, boot_marker=None):
         if event == "UserPromptSubmit":
             context = None
             if profile and config.get("routing") == "counsel":
+                bridge = SCRIPT.with_name("async_review.py").as_posix()
                 context = ("Use Spot Advisor before committing to a material diagnosis, design or plan, and again "
                        "before reporting important work complete. Skip routine verified requests. "
+                       "For substantial ordinary work, ask for a split first: "
+                       f"python '{bridge}' split {task} --goal 'OUTCOME AND CONSTRAINTS' "
+                       "--evidence 'FACTS'. Continue independent checks, then read status REVIEW_ID. "
+                       "Use the first checked slice and integrated test to guide dispatch. "
                        "For substantial independent subtasks, use native subagents first when available. "
                        "Use gpt-6-luna for workers. Choose reasoning_effort=high for bounded work by default, "
                        "or max per subtask for conflicting cross-component requirements or competing explanations "
@@ -531,9 +536,6 @@ def handle(data, now=None, boot_marker=None):
                        "and constraints. This preserves quotes and multiline user text. Invoke "
                        f"python '{SCRIPT.as_posix()}' review {task} plan --packet-file 'ABSOLUTE_PACKET_PATH' "
                        "with the appropriate --decision-kind. Repeat with qa and updated evidence for delivery. "
-                       "For substantial work, ask Advisor for the first slice, independent subtasks and the integrated acceptance check before dispatch. Return the first checked output. "
-                       "If independent work is ready, submit the plan packet with the sibling async_review.py "
-                       f"submit {task} --packet-file PATH --decision-kind KIND, do that work, then read status REVIEW_ID. "
                        "Answer material clarification locally. "
                        "For final QA, preview the revision and pass --criteria-file with checked evidence. "
                        "For a consequential task carry its critical kind into QA. Keep the original question on a "

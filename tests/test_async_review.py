@@ -479,3 +479,38 @@ else:
     assert any("provider.py" in row["argv"][0] for row in records)
     assert all(row["console_window"] == 0 for row in records)
     assert all(not row["console_count"] or row["pid"] in row["console_pids"] for row in records)
+
+@pytest.mark.parametrize("with_evidence", [False, True])
+def test_installed_split_shares_one_planning_receipt_with_submit(tmp_path, monkeypatch, with_evidence):
+    home = tmp_path / "codex home"
+    advisor = tmp_path / "fake advisor.py"
+    advisor.write_text(FAKE_ADVISOR, encoding="utf-8")
+    install(home, advisor, "--review-profile", "deep", "--routing", "counsel")
+    root = home / "hooks/spot_advisor"
+    bridge = root / "async_review.py"
+    task = task_for(root / "review_gate.py", "split-session", "turn-one")
+    log = tmp_path / "provider.jsonl"
+    monkeypatch.setenv("FAKE_ADVISOR_LOG", str(log))
+    goal = "验证既有配置 and report one JSON receipt"
+    evidence = "Backup writes to stdout.\nKeep the backup."
+    args = command(bridge, "split", task, "--goal", goal)
+    if with_evidence:
+        args.extend(["--evidence", evidence])
+    bad = subprocess.run(command(bridge, "split", task, "--goal", "  "), capture_output=True, timeout=5)
+    assert bad.returncode == 2 and not log.exists()
+    started = json.loads(subprocess.check_output(args, timeout=10))
+    assert started["decision_kind"] == "planning"
+    finished = status_until(bridge, started["review_id"], {"complete"})
+    assert finished["result"]["consultation_id"]
+    with sqlite3.connect(root / "async_reviews.sqlite3") as con:
+        stored = con.execute("SELECT request_json FROM reviews WHERE id=?", (started["review_id"],)).fetchone()
+    packet = json.loads(stored[0])["packet"]
+    assert packet["goal"] == goal
+    assert packet["evidence"] == (evidence if with_evidence else "Only the stated goal is available so far.")
+    assert all(term in packet["question"] for term in ("ACCEPT", "first testable slice", "independent worker",
+                                                       "integrated acceptance test"))
+    original = tmp_path / "plan.json"
+    original.write_text(json.dumps(packet), encoding="utf-8")
+    for replay in (args, command(bridge, "submit", task, "--packet-file", original, "--decision-kind", "planning")):
+        assert json.loads(subprocess.check_output(replay, timeout=10))["review_id"] == started["review_id"]
+    assert len(provider_calls(log)) == 1
