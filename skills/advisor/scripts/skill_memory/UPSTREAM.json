@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/stancsz/second-brain",
+  "revision": "17e2f16e49d6129818bb9ece58f0ebcc0a583586",
+  "sha256": {
+    "LICENSE": "abcba08647c9169c028e62ce4f7b7f5888e4629cdb73f5ff86799db2531f8392",
+    "__init__.py": "79db0ef0e6541c8a674301b5c5e32593e5dd67f6d26bbc26c990381adb960334",
+    "_okf.py": "3a455c8b6cdb15d4d20e7480e62d6776bb900f432cfeade95df5b32e664d9189",
+    "cli.py": "a922b6dbae4418d54a3ce1f9f4aafa080572a223bda8b7afbad4fae44e57030a",
+    "otlp.py": "b466f4c5466dd9c17a8dc5f6c66ffe913d15b1e3bb714a1393a0ba1fa7fbc6f7"
+  }
+}
