@@ -167,7 +167,7 @@ python skills/advisor/scripts/ask_expert.py --preview --protocol v3 --decision-k
 
 [市场定位与成熟度](docs/market-position.md) · [官方网站](https://spot-advisor.github.io/)
 
-报告问题时，请附上 `--doctor` 显示的版本、使用的宿主、返回状态和最短的脱敏复现步骤。[项目问题反馈](https://github.com/stancsz/spot-advisor/issues)
+报告问题时，请附上 `--doctor` 显示的版本、使用的宿主、返回状态和最短的脱敏复现步骤。[项目问题反馈](https://github.com/spot-advisor/spot-advisor/issues)
 
 ## 研究与论文
 

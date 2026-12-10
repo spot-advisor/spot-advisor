@@ -153,7 +153,7 @@ Astra completed grading sooner on all 36 issues both workflows passed. The study
 
 [Market position and maturity](docs/market-position.md) · [Official site](https://spot-advisor.github.io/)
 
-To report a problem, include the version from `--doctor`, the host, the returned status and the shortest redacted reproduction. [Project issue tracker](https://github.com/stancsz/spot-advisor/issues)
+To report a problem, include the version from `--doctor`, the host, the returned status and the shortest redacted reproduction. [Project issue tracker](https://github.com/spot-advisor/spot-advisor/issues)
 
 ## Research and paper
 
