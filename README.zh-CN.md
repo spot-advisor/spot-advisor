@@ -128,7 +128,7 @@ fixture 演示的预期结果是 Advisor 返回 `ok`，四项测试通过。路�
 
 ## 研究与论文
 
-**2.5.1 分档建议：**20 组观察配对的 API 等价费用低 80.27%；一次首步动作回归令研究停止。仅为有限结果，不代表普遍节省。[论文](https://github.com/spot-advisor/spot-advisor/releases/download/paper-2.5.1-v1/paper.pdf) · [复现](paper/manuscript251/README.md)
+**2.5.1 分档建议**：20 组观察配对的 API 等价费用低 80.27%；一次首步动作回归令研究停止。仅为有限结果，不代表普遍节省。[论文](https://github.com/spot-advisor/spot-advisor/releases/download/paper-2.5.1-v1/paper.pdf) · [复现](paper/manuscript251/README.md)
 
 <details>
 <summary>其他研究与论文链接</summary>
@@ -138,6 +138,7 @@ fixture 演示的预期结果是 Advisor 返回 `ok`，四项测试通过。路�
 [2.4 上下文压缩](paper/compression24/README.md) · [较早的修复研究预印本](paper/spot-advisor-preprint.pdf) · [研究与复现](paper/README.md) · [研究方案](docs/research-protocol.md) · [引用软件](CITATION.cff) · [MIT 许可证](LICENSE)
 
 </details>
+
 ## 安装与反馈
 
 [下载 v2.7.1 稳定版](https://github.com/spot-advisor/spot-advisor/releases/download/v2.7.1/advisor.zip) · [安装指南](docs/install.md) · [Issues](https://github.com/spot-advisor/spot-advisor/issues) · [官方网站](https://spot-advisor.github.io/)

@@ -138,6 +138,7 @@ Both arms in 2.5.1 completed 17 tasks before the study stopped.
 [2.4 context compression](paper/compression24/README.md) · [Earlier repair preprint](paper/spot-advisor-preprint.pdf) · [Research and reproduction](paper/README.md) · [Study protocol](docs/research-protocol.md) · [Cite the software](CITATION.cff) · [MIT license](LICENSE)
 
 </details>
+
 ## Install and report an issue
 
 [Download stable v2.7.1](https://github.com/spot-advisor/spot-advisor/releases/download/v2.7.1/advisor.zip) · [Install guide](docs/install.md) · [Issues](https://github.com/spot-advisor/spot-advisor/issues) · [Official site](https://spot-advisor.github.io/)
