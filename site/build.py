@@ -81,6 +81,13 @@ def write_skill_zip(destination: Path) -> None:
             "examples/search-decision.md",
             "references/problem-solving.md",
             "scripts/ask_expert.py",
+            "scripts/skill_memory_cli.py",
+            "scripts/skill_memory/LICENSE",
+            "scripts/skill_memory/UPSTREAM.json",
+            "scripts/skill_memory/__init__.py",
+            "scripts/skill_memory/_okf.py",
+            "scripts/skill_memory/cli.py",
+            "scripts/skill_memory/otlp.py",
         ):
             member = ZipInfo(f"advisor/{name}")
             member.create_system = 3

@@ -11,7 +11,7 @@ For version 2.4, use the [install, rollback and first consultation walkthrough](
 
 ---
 
-To install the 2.7.0 source version and verify the installed caller, follow the [source installation example](release-2.7.0.md#install-from-this-checkout).
+To install the 2.7.1 source candidate and verify the installed caller, follow the [source installation example](release-2.7.1.md#install-from-this-checkout).
 
 ## Quick install with the Skills CLI
 

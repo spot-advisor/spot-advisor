@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -12,6 +13,7 @@ import sys
 from tempfile import TemporaryDirectory
 import threading
 import time
+from zipfile import ZipFile
 
 from opentelemetry.proto.collector.logs.v1.logs_service_pb2 import ExportLogsServiceRequest
 from opentelemetry.proto.collector.metrics.v1.metrics_service_pb2 import ExportMetricsServiceRequest
@@ -111,9 +113,13 @@ def invoke(cmd, env, expected=0):
     return json.loads(result.stdout)
 
 
-def scenario(work, server):
+def scenario(work, server, archive=None):
     install = work / "installed" / "advisor"
-    invoke([sys.executable, "-B", str(ROOT / "scripts/install_skill.py"), str(install)], os.environ)
+    if archive is None:
+        invoke([sys.executable, "-B", str(ROOT / "scripts/install_skill.py"), str(install)], os.environ)
+    else:
+        with ZipFile(archive) as package:
+            package.extractall(install.parent)
     caller = [sys.executable, "-B", str(install / "scripts/ask_expert.py")]
     cli = [sys.executable, "-B", str(install / "scripts/skill_memory_cli.py")]
     endpoint = f"http://127.0.0.1:{server.server_port}"
@@ -262,6 +268,9 @@ def scenario(work, server):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--archive", type=Path, help="Test a trusted advisor.zip built from this checkout.")
+    args = parser.parse_args()
     with TemporaryDirectory(prefix="skill-memory-demo-") as directory:
         with ThreadingHTTPServer(("127.0.0.1", 0), Receiver) as server:
             server.questions, server.export = [], {}
@@ -270,7 +279,7 @@ def main():
             worker = threading.Thread(target=server.serve_forever, daemon=True)
             worker.start()
             try:
-                output = scenario(Path(directory), server)
+                output = scenario(Path(directory), server, args.archive)
             finally:
                 server.release.set()
                 server.shutdown()
