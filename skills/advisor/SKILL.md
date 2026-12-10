@@ -9,6 +9,12 @@ description: "A problem-solving adviser for stalled work, consequential diagnose
 
 Bring the user's observable goal, hard constraints and the latest evidence to Spot Advisor. At a material fork, ask for a next move and the observation that would change it. The adviser can propose a route outside your shortlist. You operate the tools and verify the original outcome. Skip routine verified work.
 
+### Delegate independent work
+
+When the host supports native subagents, use them first for substantial, independent subtasks. Default execution workers to Luna Max (`gpt-6-luna`, reasoning effort `max`) unless the user selects another setting. On Codex Desktop, call `spawn_agent` with `fork_turns="none"` to set the model and effort explicitly. Give each worker the goal, relevant facts, a disjoint scope and a check. Keep tightly coupled work together. If native delegation is unavailable, the caller can execute locally or use an available, authorized `offload` workflow.
+
+A worker can ask Advisor directly as soon as a judgment would change its next action. Use its own task and session for that subtask, reusing the session for follow-ups. Return the result, verification evidence and any consultation ID to the parent. The parent continues independent work and verifies the integrated result. The decision-kind table below selects the consulting model separately.
+
 Choose the next action from the observed state:
 - **Working:** If the current step advances the user's goal, continue and verify. An advancing checkpoint is a reason to resume. Finish routine work locally.
 - **Blocked:** Name the expectation the result contradicted. Work backward from success. If every option depends on the same doubtful assumption, look for another way to reach the goal. Choose the smallest observation whose possible results lead to different actions. Drop a disproved route immediately. After two unchanged failures, stop repeating it.

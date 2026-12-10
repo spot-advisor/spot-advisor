@@ -350,7 +350,12 @@ def handle(data):
             if not profile or config.get("routing") != "counsel":
                 return None
             context = ("Use Spot Advisor before committing to a material diagnosis, design or plan, and again "
-                       "before reporting important work complete. Skip routine verified requests. Bring the actual "
+                       "before reporting important work complete. Skip routine verified requests. "
+                       "For substantial independent subtasks, use native subagents first when available. "
+                       "Default execution workers to gpt-6-luna with reasoning_effort=max unless the user overrides. "
+                       "On Codex Desktop set fork_turns=none and pass each worker its scope and check. Workers can "
+                       "ask Advisor directly using their own task and session and return evidence and the receipt. "
+                       "If native delegation is unavailable, offload is optional. Bring the actual "
                        "problem, user criteria, facts and unknowns. Ask for a lean, a route, or critical feedback; "
                        "use its answer and decision graph. Choose the lowest-cost check likely to change the decision. "
                        "On repeated failure, name the failed assumption, search and open relevant sources when "

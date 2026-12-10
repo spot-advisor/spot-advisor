@@ -315,6 +315,9 @@ def test_counsel_turn_context_preview_and_migration(tmp_path):
     preview = json.loads(consult(gate, old_task, "plan", "--preview").stdout)
     assert preview["routing"]["requested_model"] == "gpt-6.1-terra"
     context = event(gate, "UserPromptSubmit", turn="new", cwd=ADAPTER)
+    for instruction in ("native subagents first", "gpt-6-luna", "reasoning_effort=max",
+                        "fork_turns=none", "their own task and session", "offload is optional"):
+        assert instruction in context["notice"]
     key = re.search(r"review ([0-9a-f]{32}) plan", context["notice"])[1]
     plan = json.loads(consult(gate, key, "plan", "--criterion", "preserve scripts", "--preview").stdout)
     assert "preserve scripts" in plan["packet"]
