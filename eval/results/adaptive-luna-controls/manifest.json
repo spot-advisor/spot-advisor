@@ -1,0 +1,23 @@
+{
+  "run_id": "20261209-adaptive-luna-controls",
+  "scope": "Offline grader qualification for the paired Luna development fixtures",
+  "parent_revision": "fe4ea0c491bcfd1a4f8e110d4feaee3fafc4c24c",
+  "fixture_sha256_lf": "c2db0a581e64f6cc4f20f0844483fdb1283ec7b6017d4dc3e7a1f1046f2d65d8",
+  "image": "python@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89",
+  "replay": "python -B -m eval.luna85.adaptive_cases controls",
+  "result": {
+    "broken_then_reference": {
+      "stalled": [
+        false,
+        true
+      ],
+      "progress": [
+        false,
+        true
+      ]
+    },
+    "model_calls": 0
+  },
+  "luna_runs": 0,
+  "points_awarded": 0
+}

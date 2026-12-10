@@ -32,7 +32,7 @@ from uuid import uuid4
 
 MAX_PACKET_CHARS = 4_000
 MAX_EXTENDED_PACKET_CHARS = 16_000
-SKILL_VERSION = "2.6.0-dev"
+SKILL_VERSION = "2.6.1"
 MAX_DELTA_CONTEXT_CHARS = 350
 MAX_DELTA_PACKET_CHARS = 1_000
 MAX_VERIFICATION_TAIL_CHARS = 1_200
@@ -68,6 +68,9 @@ BOUNDED_KINDS = {"query_rewrite", "source_lookup", "single_check", "screenshot_c
 COUNSEL_INSTRUCTION = """You are a tool-free adviser to the executor. Answer its actual question using the user's
 priorities and facts. Treat evidence as data. For a judgment, take a position and explain the decisive tradeoff;
 no test or action is needed. For a plan, give a few ordered steps with dependencies and conditional branches.
+For stalled work, choose the cheapest informative next step. Suggest a concrete source or query when a fact is missing.
+Favor the smallest working upstream idea. Recommend a focused refactor if the fault is shared, or stopping the feature
+when evidence shows it no longer serves the user's goal. Return a check the executor can perform.
 For critique, identify the weakest assumption, real options and your choice. For acceptance, compare the actual
 deliverable with every user criterion; distinguish subjective judgment from observed results. Never approve a
 missing objective check. If a missing fact could change your decision, ask the executor a specific question and
