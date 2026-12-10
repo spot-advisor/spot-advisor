@@ -1,34 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="440" height="830" viewBox="0 0 440 830" role="img" aria-labelledby="title desc">
-  <title id="title">01 → 02 → 03 → 04</title>
-  <desc id="desc">False → default; preview → ask; if key in map; 4 / 4 locally checked.</desc>
-  <defs>
-    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7183a5"/></marker>
-  </defs>
-  <rect width="440" height="830" rx="24" fill="#101a2d"/>
-  <path d="M84 196V260M84 386V450M84 576V640" stroke="#7183a5" stroke-width="3" marker-end="url(#arrow)"/>
-  <g font-family="Arial, sans-serif">
-    <rect x="30" y="35" width="380" height="160" rx="18" fill="#17243b" stroke="#394a68"/>
-    <circle cx="84" cy="95" r="28" fill="#0d1729" stroke="#f4b34d" stroke-width="3"/>
-    <path d="M70 81L98 109M98 81L70 109" stroke="#f4b34d" stroke-width="4" stroke-linecap="round"/>
-    <text x="130" y="83" fill="#97a8c7" font-size="16" font-weight="700" letter-spacing="1">01</text>
-    <text x="130" y="121" fill="#f5f7fb" font-size="24" font-weight="700">False → default</text>
-
-    <rect x="30" y="260" width="380" height="126" rx="18" fill="#17243b" stroke="#394a68"/>
-    <rect x="58" y="293" width="52" height="60" rx="8" fill="#0d1729" stroke="#91aaff" stroke-width="2"/>
-    <path d="M70 308H98M70 320H98M70 332H92" stroke="#91aaff" stroke-width="3" stroke-linecap="round"/>
-    <text x="130" y="306" fill="#97a8c7" font-size="16" font-weight="700" letter-spacing="1">02</text>
-    <text x="130" y="350" fill="#91aaff" font-family="Consolas, monospace" font-size="19">preview → ask</text>
-
-    <rect x="30" y="450" width="380" height="126" rx="18" fill="#17243b" stroke="#69533a"/>
-    <path d="M58 486Q58 474 72 474H96Q110 474 110 488V506Q110 520 96 520H84L70 532V520Q58 518 58 506Z" fill="#0d1729" stroke="#f4b34d" stroke-width="2"/>
-    <text x="84" y="506" text-anchor="middle" fill="#f4b34d" font-size="25" font-weight="700">?</text>
-    <text x="130" y="496" fill="#f4b34d" font-size="16" font-weight="700" letter-spacing="1">03</text>
-    <text x="130" y="540" fill="#f4b34d" font-family="Consolas, monospace" font-size="17">if key in map</text>
-
-    <rect x="30" y="640" width="380" height="160" rx="18" fill="#17243b" stroke="#286c5b"/>
-    <circle cx="84" cy="700" r="28" fill="#0d1729" stroke="#67d7b1" stroke-width="3"/>
-    <path d="M70 701L80 711L100 689" fill="none" stroke="#67d7b1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="130" y="688" fill="#97a8c7" font-size="16" font-weight="700" letter-spacing="1">04</text>
-    <text x="130" y="726" fill="#67d7b1" font-family="Consolas, monospace" font-size="24" font-weight="700">4 / 4</text>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="430" viewBox="0 0 360 430" role="img" aria-labelledby="title desc">
+  <title id="title">One recorded repair · not a benchmark</title>
+  <desc id="desc">One False-override repair: zero-call preview, one Codex advice call, then four local fixture checks passed. Version, executor model and independent review were not recorded.</desc>
+  <rect x="1" y="1" width="358" height="430" rx="12" fill="#ffffff" stroke="#d1d9e0"/>
+  <rect x="16" y="12" width="32" height="4" rx="2" fill="#1f883d"/>
+  <text x="16" y="29" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13" font-weight="650" text-anchor="start">One recorded repair · not a benchmark</text>
+  <rect x="16" y="38" width="328" height="68" rx="9" fill="#ffffff" stroke="#d1d9e0"/>
+  <text x="29" y="55" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="10.7" font-weight="700" text-anchor="start">01 · FAILED CHECK</text>
+  <text x="29" y="77" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14.5" font-weight="650" text-anchor="start">False → default</text>
+  <text x="29" y="95" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11.3" font-weight="450" text-anchor="start">Explicit False is lost.</text>
+  <line x1="25" y1="106" x2="25" y2="113" stroke="#8c959f" stroke-width="1.2"/>
+  <path d="M22 111 L25 115 L28 111" fill="none" stroke="#8c959f" stroke-width="1.2"/>
+  <rect x="16" y="118" width="328" height="68" rx="9" fill="#ffffff" stroke="#d1d9e0"/>
+  <text x="29" y="135" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="10.7" font-weight="700" text-anchor="start">02 · OFFLINE PREVIEW</text>
+  <text x="29" y="157" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14.5" font-weight="650" text-anchor="start">922 characters</text>
+  <text x="29" y="175" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11.3" font-weight="450" text-anchor="start">Zero provider calls.</text>
+  <line x1="25" y1="186" x2="25" y2="193" stroke="#8c959f" stroke-width="1.2"/>
+  <path d="M22 191 L25 195 L28 191" fill="none" stroke="#8c959f" stroke-width="1.2"/>
+  <rect x="16" y="198" width="328" height="68" rx="9" fill="#ffffff" stroke="#d1d9e0"/>
+  <text x="29" y="215" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="10.7" font-weight="700" text-anchor="start">03 · FRONTIER ADVICE</text>
+  <text x="29" y="237" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14.5" font-weight="650" text-anchor="start">Check key presence</text>
+  <text x="29" y="255" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11.3" font-weight="450" text-anchor="start">One Codex call · gpt-6.2-astra</text>
+  <line x1="25" y1="266" x2="25" y2="273" stroke="#8c959f" stroke-width="1.2"/>
+  <path d="M22 271 L25 275 L28 271" fill="none" stroke="#8c959f" stroke-width="1.2"/>
+  <rect x="16" y="278" width="328" height="68" rx="9" fill="#dafbe1" stroke="#a6d4ae"/>
+  <text x="29" y="295" fill="#1f883d" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="10.7" font-weight="700" text-anchor="start">04 · LOCAL VERIFY</text>
+  <text x="29" y="317" fill="#1f883d" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14.5" font-weight="650" text-anchor="start">One-line edit</text>
+  <text x="29" y="335" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11.3" font-weight="450" text-anchor="start">Four fixture checks passed locally.</text>
+  <text x="16" y="374" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="10.6" font-weight="450" text-anchor="start">Product version, executor and independent review unrecorded.</text>
 </svg>

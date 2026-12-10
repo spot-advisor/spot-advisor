@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="460" viewBox="0 0 360 460" role="img" aria-labelledby="title desc">
+  <title id="title">48 assignments · public repair study</title>
+  <desc id="desc">Public 48-assignment study comparing Astra alone with Luna Max and Spot Advisor.</desc>
+  <rect x="1" y="1" width="358" height="458" rx="12" fill="#ffffff" stroke="#d1d9e0"/>
+  <rect x="16" y="12" width="32" height="4" rx="2" fill="#1f883d"/>
+  <text x="16" y="29" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13" font-weight="650" text-anchor="start">48 assignments · public repair study</text>
+  <text x="22" y="51" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="10.5" font-weight="650" text-anchor="start">Astra alone</text>
+  <text x="185" y="51" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="10.5" font-weight="650" text-anchor="start">Luna Max + Advisor</text>
+  <rect x="12" y="57" width="336" height="61" rx="8" fill="#ffffff" stroke="#d1d9e0"/>
+  <text x="22" y="75" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11.6" font-weight="600" text-anchor="start">API priceable-request cost (USD)</text>
+  <text x="22" y="99" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11.7" font-weight="550" text-anchor="start">Astra $82.82</text>
+  <text x="185" y="99" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11.7" font-weight="550" text-anchor="start">Advisor $4.22</text>
+  <rect x="12" y="123" width="336" height="61" rx="8" fill="#ffffff" stroke="#d1d9e0"/>
+  <text x="22" y="141" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11.6" font-weight="600" text-anchor="start">Frontier tokens (millions)</text>
+  <text x="22" y="165" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11.7" font-weight="550" text-anchor="start">Astra 11.81</text>
+  <text x="185" y="165" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11.7" font-weight="550" text-anchor="start">Advisor 0.0095</text>
+  <rect x="12" y="189" width="336" height="61" rx="8" fill="#ffffff" stroke="#d1d9e0"/>
+  <text x="22" y="207" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11.6" font-weight="600" text-anchor="start">Total tokens (millions)</text>
+  <text x="22" y="231" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11.7" font-weight="550" text-anchor="start">Astra 11.81</text>
+  <text x="185" y="231" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11.7" font-weight="550" text-anchor="start">Advisor 58.14</text>
+  <rect x="12" y="255" width="336" height="61" rx="8" fill="#ffffff" stroke="#d1d9e0"/>
+  <text x="22" y="273" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11.6" font-weight="600" text-anchor="start">Final independent passes</text>
+  <text x="22" y="297" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11.7" font-weight="550" text-anchor="start">Astra 39 / 48</text>
+  <text x="185" y="297" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11.7" font-weight="550" text-anchor="start">Advisor 39 / 48</text>
+  <rect x="12" y="321" width="336" height="61" rx="8" fill="#ffffff" stroke="#d1d9e0"/>
+  <text x="22" y="339" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11.6" font-weight="600" text-anchor="start">Passes within 15 minutes</text>
+  <text x="22" y="363" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11.7" font-weight="550" text-anchor="start">Astra 39 / 48</text>
+  <text x="185" y="363" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11.7" font-weight="550" text-anchor="start">Advisor 31 / 48</text>
+  <rect x="12" y="387" width="336" height="61" rx="8" fill="#ffffff" stroke="#d1d9e0"/>
+  <text x="22" y="405" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11.6" font-weight="600" text-anchor="start">Complete receipt tasks</text>
+  <text x="22" y="429" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11.7" font-weight="550" text-anchor="start">Astra 44 / 48</text>
+  <text x="185" y="429" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11.7" font-weight="550" text-anchor="start">Advisor 40 / 48</text>
+</svg>

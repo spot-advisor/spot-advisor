@@ -10,68 +10,22 @@
 
 **[v2.7.1 正式版](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.7.1)** · v3 决策图 · 可选 Skill Memory。
 
-<p align="center"><a href="#离线预览"><strong>先预览一次咨询 ↓</strong></a></p>
+<p align="center"><a href="#离线预览"><img src="docs/assets/readme-cta.zh-CN.svg" alt="离线预览一次咨询" width="256" height="48"></a></p>
 
 <strong>未来方向，尚未验证：</strong>本地模型承担更多工作，并复用已验证的方法。
 
 <picture>
-  <source media="(max-width: 640px)" srcset="docs/assets/readme-case-mobile.svg">
+  <source media="(max-width: 640px)" srcset="docs/assets/readme-case-mobile.zh-CN.svg">
   <img src="docs/assets/readme-case.zh-CN.svg" alt="一次假值覆盖问题的记录回放：v2 材料预览为 922 字符且未调用模型；一次使用 gpt-6.2-astra 的 Codex 咨询建议检查键是否存在；执行者只改一行，同一组 4 项 fixture 测试全部通过。产品版本、执行模型和独立复核均未记录。这不是基准测试。" width="1200">
 </picture>
 
 ## 离线预览
 
-**调用方和请求：**让 coding agent 处理：“配置明确设置了 <code>False</code>，但回退逻辑仍返回默认值。请为这个决策生成 v3 <code>single_check</code> 预览，并说明是否联系了服务商。”
+在 v2.7.1 的干净检出目录运行这一行：
 
-**运行：**这个离线预览会生成完整的问题材料，不会联系模型。只需安装 Git 和 Python；不需要账号或 API 密钥。从干净的 v2.7.1 检出运行；已有仓库时可跳过克隆。
+<p><code>python skills/advisor/scripts/ask_expert.py --preview --protocol v3 --decision-kind single_check --question 'False still falls back. What should I test?'</code></p>
 
-**PowerShell**
-
-    $repo = 'https://github.com/' +
-    'spot-advisor/spot-advisor.git'
-    $question = 'False 仍回退'
-    $question += '默认值，该如何'
-    $question += '验证？'
-    git clone `
-    --depth 1 `
-    --branch v2.7.1 `
-    $repo
-    cd spot-advisor
-    python `
-    skills/advisor/scripts/ask_expert.py `
-    --preview `
-    --protocol v3 `
-    --decision-kind single_check `
-    --question $question
-
-<details>
-<summary>Bash 或 zsh</summary>
-
-```bash
-repo='https://github.com/'
-repo="${repo}spot-advisor/"
-repo="${repo}spot-advisor.git"
-question='False 仍回退'
-question="${question}默认值，"
-question="${question}该如何"
-question="${question}验证？"
-git clone \
---depth 1 \
---branch v2.7.1 \
-"$repo"
-cd spot-advisor
-python \
-skills/advisor/scripts/ask_expert.py \
---preview \
---protocol v3 \
---decision-kind single_check \
---question "$question"
-```
-
-</details>
-
-**预期结果：**JSON 显示 <code>status: preview</code>、<code>live_requests: 0</code>，且 <code>attempts</code> 为空。<code>packet</code> 中包含问题和本地检查目标；零次实时请求表示没有联系服务商。
-
+实际 JSON 显示 <code>status: preview</code>、<code>live_requests: 0</code> 和 <code>attempts: []</code>，没有联系模型服务商。
 ## 一次真实修复
 
 配置明确设成了 <code>False</code>，代码却因真假回退而返回默认值。记录中的 v2 预览包含 922 个字符，未调用模型。一次使用 <code>gpt-6.2-astra</code> 的 Codex 咨询建议检查键是否存在。执行者只改一行，再次运行原来的四项检查，全部通过。
@@ -103,7 +57,13 @@ skills/advisor/scripts/ask_expert.py \
 
 只看用量回执足以估算价格的请求，Astra 独立执行折合 **82.82 美元**，Luna Max 搭配 Spot Advisor 折合 **4.22 美元**。Spot Advisor 方案记录到的前沿模型 Token 更少，但总 Token 更多，因为大部分执行用量来自 Luna Max。
 
-![图表比较两种研究流程中可计价请求的费用、已记录的前沿与总 Token、最终通过数和 15 分钟通过数。](docs/assets/token-comparison.zh-CN.png)
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/assets/readme-study-mobile.zh-CN.svg">
+  <img src="docs/assets/readme-study.zh-CN.svg" alt="48 项任务的六项指标表：可计价请求估算费用、前沿与总 Token、最终通过、15 分钟内通过和回执完整任务数。" width="1200">
+</picture>
+
+<details>
+<summary>查看或复制研究数据</summary>
 
 | 公开修复研究 | Astra 独立执行 | Luna Max + Spot Advisor |
 | --- | ---: | ---: |
@@ -114,13 +74,18 @@ skills/advisor/scripts/ask_expert.py \
 | 15 分钟内通过评测 | 39 / 48 | 31 / 48 |
 | 用量回执完整的任务 | 44 / 48 | 40 / 48 |
 
+</details>
+
 估算采用研究记录的 2026 年 11 月 20 日 API 费率，分别计算普通输入、缓存读取、缓存写入和输出。Astra 独立执行有 4 个请求、Spot Advisor 方案有 8 个请求无法计价。因此数字只代表可计价请求，无法确定整轮成本或净节省，也未确立两组修复质量相当。[研究费率表](eval/pricing.json) · [请求回执](eval/results/2026-11-20/formal-collection/evidence.jsonl) · [记录指标](eval/results/2026-11-20/formal-collection/metrics.json) · [运行清单](eval/results/2026-11-20/formal-collection/manifest.json) · [用时核查](eval/results/2026-11-20/formal-collection/delivery.json)
 
 ## 同一问题的六种修复方式
 
-六种流程各运行一次，都通过同样的 12 项测试。Spot 使用 **483 个 Astra tokens**，费用 **$0.0086425**；Astra 独立执行使用 **985 个 tokens**，费用 **$0.0132560**。Oracle 使用的 Astra tokens 最少（351 个）。
+这是对同一个修复的单次运行，不是总体估计或通用排名。六种流程都通过同样的 12 项测试。Spot 使用 **483 个 Astra tokens**，费用 **$0.0086425**；Astra 独立执行使用 **985 个 tokens**，费用 **$0.0132560**。Oracle 使用的 Astra tokens 最少（351 个）。
 
-![六种修复同一个 bug 的单次对照。](docs/assets/readme-comparison.zh-CN.png)
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/assets/readme-workflows-mobile.zh-CN.svg">
+  <img src="docs/assets/readme-workflows.zh-CN.svg" alt="六种单次修复流程的文字表，列出 API 等价总费用、前沿模型 tokens 和通过的测试数。" width="1200">
+</picture>
 
 <details>
 <summary>展开并复制六行结果</summary>

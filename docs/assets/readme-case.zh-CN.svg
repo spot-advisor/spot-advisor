@@ -1,44 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="470" viewBox="0 0 1200 470" role="img" aria-labelledby="title desc">
-  <title id="title">一个修复，四个步骤</title>
-  <desc id="desc">coding agent 先运行本地检查，挑选证据提出一个问题，接收前沿模型建议，再由它自己修改并在本地验证。</desc>
-  <defs>
-    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7183a5"/></marker>
-  </defs>
-  <rect width="1200" height="470" rx="28" fill="#101a2d"/>
-  <text x="42" y="55" fill="#a9b7d2" font-family="Arial, sans-serif" font-size="19" font-weight="700" letter-spacing="2">SPOT ADVISOR  /  已记录的 V2 回放</text>
-  <text x="42" y="96" fill="#f4f5f8" font-family="Arial, sans-serif" font-size="30" font-weight="700">执行者负责每一步。</text>
-  <text x="42" y="127" fill="#91aaff" font-family="Arial, sans-serif" font-size="16">建议路由：CODEX · gpt-6.2-astra</text>
-  <text x="1155" y="127" text-anchor="end" fill="#a9b7d2" font-family="Arial, sans-serif" font-size="16">产品版本：未记录 · 执行模型：未记录</text>
-  <text x="1155" y="55" text-anchor="end" fill="#a9b7d2" font-family="Arial, sans-serif" font-size="17">一个 fixture · 非基准测试</text>
-  <path d="M286 270H324M574 270H612M862 270H900" stroke="#7183a5" stroke-width="3" marker-end="url(#arrow)"/>
-  <g font-family="Arial, sans-serif">
-    <rect x="42" y="145" width="244" height="235" rx="18" fill="#17243b" stroke="#394a68"/>
-    <text x="64" y="181" fill="#97a8c7" font-size="17" font-weight="700" letter-spacing="1">01  ·  本地检查</text>
-    <text x="64" y="231" fill="#f5f7fb" font-size="25" font-weight="700">False 变成默认值</text>
-    <rect x="62" y="254" width="204" height="57" rx="10" fill="#0d1729"/>
-    <text x="78" y="290" fill="#f4b34d" font-family="Consolas, monospace" font-size="17">False → default</text>
-    <text x="64" y="347" fill="#c4cde0" font-size="17">针对性测试失败。</text>
-
-    <rect x="330" y="145" width="244" height="235" rx="18" fill="#17243b" stroke="#394a68"/>
-    <text x="352" y="181" fill="#97a8c7" font-size="17" font-weight="700" letter-spacing="1">02  ·  挑选证据</text>
-    <text x="352" y="231" fill="#f5f7fb" font-size="25" font-weight="700">一个清晰分岔</text>
-    <rect x="350" y="254" width="204" height="57" rx="10" fill="#0d1729"/>
-    <text x="367" y="290" fill="#91aaff" font-family="Consolas, monospace" font-size="17">预览 → 提问</text>
-    <text x="352" y="347" fill="#c4cde0" font-size="17">由调用方选择 packet。</text>
-
-    <rect x="618" y="145" width="244" height="235" rx="18" fill="#17243b" stroke="#69533a"/>
-    <text x="640" y="181" fill="#f4b34d" font-size="17" font-weight="700" letter-spacing="1">03  ·  一次建议</text>
-    <text x="640" y="231" fill="#f5f7fb" font-size="25" font-weight="700">改法 · 验证 · 风险</text>
-    <rect x="638" y="254" width="204" height="57" rx="10" fill="#0d1729"/>
-    <text x="655" y="290" fill="#f4b34d" font-family="Consolas, monospace" font-size="17">if key in map</text>
-    <text x="640" y="347" fill="#c4cde0" font-size="17">Advisor 建议，agent 执行。</text>
-
-    <rect x="906" y="145" width="244" height="235" rx="18" fill="#17243b" stroke="#286c5b"/>
-    <text x="928" y="181" fill="#67d7b1" font-size="17" font-weight="700" letter-spacing="1">04  ·  本地验证</text>
-    <text x="928" y="231" fill="#f5f7fb" font-size="25" font-weight="700">重新运行测试</text>
-    <rect x="926" y="254" width="204" height="57" rx="10" fill="#0d1729"/>
-    <text x="947" y="290" fill="#67d7b1" font-family="Consolas, monospace" font-size="19">4 项检查通过</text>
-    <text x="928" y="347" fill="#c4cde0" font-size="17">结果仍由 agent 负责。</text>
-  </g>
-  <text x="42" y="433" fill="#a9b7d2" font-family="Arial, sans-serif" font-size="16">Advisor 返回可检查的建议；它不会读取仓库，也不会运行测试。</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="350" viewBox="0 0 1200 350" role="img" aria-labelledby="title desc">
+  <title id="title">一次记录回放 · 不是基准测试</title>
+  <desc id="desc">一次 False 覆盖修复的记录回放：离线预览没有调用服务商；一次使用 gpt-6.2-astra 的 Codex 咨询建议检查键是否存在；执行者只改一行，四项 fixture 检查全部通过。产品版本、执行模型和独立复核未记录。这不是基准测试。</desc>
+  <rect x="1" y="1" width="1198" height="348" rx="14" fill="#ffffff" stroke="#d1d9e0"/>
+  <rect x="24" y="16" width="42" height="4" rx="2" fill="#1f883d"/>
+  <text x="24" y="42" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="15" font-weight="650" text-anchor="start">一次记录回放 · 不是基准测试</text>
+  <rect x="24" y="62" width="270" height="238" rx="12" fill="#ffffff" stroke="#d1d9e0"/>
+  <text x="42" y="93" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12.5" font-weight="700" text-anchor="start">01 · 检查失败</text>
+  <text x="42" y="142" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="19" font-weight="650" text-anchor="start">False → 默认值</text>
+  <text x="42" y="173" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13.5" font-weight="450" text-anchor="start">显式 False 被丢失。</text>
+  <line x1="296" y1="181" x2="308" y2="181" stroke="#8c959f" stroke-width="1.5"/>
+  <path d="M304 177 L310 181 L304 185" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="318" y="62" width="270" height="238" rx="12" fill="#ffffff" stroke="#d1d9e0"/>
+  <text x="336" y="93" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12.5" font-weight="700" text-anchor="start">02 · 离线预览</text>
+  <text x="336" y="142" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="19" font-weight="650" text-anchor="start">922 个字符</text>
+  <text x="336" y="173" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13.5" font-weight="450" text-anchor="start">零次服务商调用。</text>
+  <line x1="590" y1="181" x2="602" y2="181" stroke="#8c959f" stroke-width="1.5"/>
+  <path d="M598 177 L604 181 L598 185" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="612" y="62" width="270" height="238" rx="12" fill="#ffffff" stroke="#d1d9e0"/>
+  <text x="630" y="93" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12.5" font-weight="700" text-anchor="start">03 · 前沿建议</text>
+  <text x="630" y="142" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="19" font-weight="650" text-anchor="start">检查键是否存在</text>
+  <text x="630" y="173" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13.5" font-weight="450" text-anchor="start">一次 Codex 咨询 · gpt-6.2-astra</text>
+  <line x1="884" y1="181" x2="896" y2="181" stroke="#8c959f" stroke-width="1.5"/>
+  <path d="M892 177 L898 181 L892 185" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="906" y="62" width="270" height="238" rx="12" fill="#dafbe1" stroke="#a6d4ae"/>
+  <text x="924" y="93" fill="#1f883d" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12.5" font-weight="700" text-anchor="start">04 · 本地复核</text>
+  <text x="924" y="142" fill="#1f883d" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="19" font-weight="650" text-anchor="start">只改一行</text>
+  <text x="924" y="173" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13.5" font-weight="450" text-anchor="start">四项 fixture 检查在本地通过。</text>
+  <text x="24" y="331" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12.5" font-weight="450" text-anchor="start">产品版本、执行模型和独立复核未记录。</text>
 </svg>

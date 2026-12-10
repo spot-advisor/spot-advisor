@@ -10,7 +10,7 @@ Your coding agent picks evidence, owns the edit, and verifies locally. Spot Advi
 
 **[v2.7.1 stable](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.7.1)** · v3 decision graph · optional Skill Memory.
 
-<p align="center"><a href="#try-it-offline"><strong>Preview a consultation ↓</strong></a></p>
+<p align="center"><a href="#try-it-offline"><img src="docs/assets/readme-cta.en.svg" alt="Preview a consultation" width="256" height="48"></a></p>
 
 **Future, not yet proven:** local models take on more work and reuse verified methods.
 
@@ -21,55 +21,11 @@ Your coding agent picks evidence, owns the edit, and verifies locally. Spot Advi
 
 ## Try it offline
 
-**Caller and request:** Ask your coding agent: “A setting explicitly sets <code>False</code>, but the fallback returns the default. Build a v3 <code>single_check</code> preview for this decision and report whether a provider was contacted.”
+From a clean checkout of v2.7.1, run this one-line preview:
 
-**Invocation:** This offline preview builds the exact question packet without contacting a model. You need Git and Python; no account or API key is required. Run it from a clean v2.7.1 checkout, or skip cloning if you already have it.
+<p><code>python skills/advisor/scripts/ask_expert.py --preview --protocol v3 --decision-kind single_check --question 'False still falls back. What should I test?'</code></p>
 
-**PowerShell**
-
-    $repo = 'https://github.com/' +
-    'spot-advisor/spot-advisor.git'
-    $question = 'False still falls back. ' +
-    'What should I test?'
-    git clone `
-    --depth 1 `
-    --branch v2.7.1 `
-    $repo
-    cd spot-advisor
-    python `
-    skills/advisor/scripts/ask_expert.py `
-    --preview `
-    --protocol v3 `
-    --decision-kind single_check `
-    --question $question
-
-<details>
-<summary>Bash or zsh</summary>
-
-```bash
-repo='https://github.com/'
-repo="${repo}spot-advisor/"
-repo="${repo}spot-advisor.git"
-question='False still falls back. '
-question="${question}What should I "
-question="${question}test?"
-git clone \
---depth 1 \
---branch v2.7.1 \
-"$repo"
-cd spot-advisor
-python \
-skills/advisor/scripts/ask_expert.py \
---preview \
---protocol v3 \
---decision-kind single_check \
---question "$question"
-```
-
-</details>
-
-**Expected result:** The JSON shows <code>status: preview</code>, <code>live_requests: 0</code>, and an empty <code>attempts</code> list. The <code>packet</code> contains the question and a local-check target; zero live requests means no provider was contacted.
-
+The observed JSON reported <code>status: preview</code>, <code>live_requests: 0</code>, and <code>attempts: []</code>. No provider was contacted.
 ## One worked repair
 
 A configuration explicitly sets <code>False</code>, but a truthiness fallback returns the default. The recorded v2 preview contains 922 characters and makes zero calls. One authenticated Codex consultation using <code>gpt-6.2-astra</code> recommends checking whether the key exists. The executor applies a one-line fix and reruns the same four checks; all pass.
@@ -101,7 +57,13 @@ The public repair study compares Astra acting alone with Luna Max using Spot Adv
 
 For requests with priceable usage receipts, the estimated API-equivalent cost was **$82.82 for Astra alone** and **$4.22 for Luna Max with Spot Advisor**. The Spot Advisor workflow recorded fewer frontier tokens but more total tokens, because most execution usage came from Luna Max.
 
-![Research comparison of priceable-request cost, recorded frontier and total tokens, final passes, and 15-minute passes for the two study arms.](docs/assets/token-comparison.en.png)
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/assets/readme-study-mobile.en.svg">
+  <img src="docs/assets/readme-study.en.svg" alt="Table comparing six metrics for 48 assignments: estimated priceable-request cost, frontier and total tokens, final passes, passes within 15 minutes, and complete usage receipts." width="1200">
+</picture>
+
+<details>
+<summary>Read or copy the study values</summary>
 
 | Public repair study | Astra alone | Luna Max + Spot Advisor |
 | --- | ---: | ---: |
@@ -112,13 +74,18 @@ For requests with priceable usage receipts, the estimated API-equivalent cost wa
 | Passes graded within 15 minutes | 39 / 48 | 31 / 48 |
 | Tasks with complete usage receipts | 44 / 48 | 40 / 48 |
 
+</details>
+
 The estimates apply the study's November 20, 2026 API rates to recorded input, cache reads, cache writes, and output. Four Astra-only requests and eight Spot Advisor requests could not be priced. The estimates describe priceable requests only; full-run cost, net savings, and equivalent repair quality remain unresolved. [Study rate card](eval/pricing.json) · [Request receipts](eval/results/2026-11-20/formal-collection/evidence.jsonl) · [Recorded metrics](eval/results/2026-11-20/formal-collection/metrics.json) · [Run manifest](eval/results/2026-11-20/formal-collection/manifest.json) · [Timing audit](eval/results/2026-11-20/formal-collection/delivery.json)
 
 ## Six ways to fix the same bug
 
-All six workflows passed the same 12 tests in one run each. Spot used **483 Astra tokens** and cost **$0.0086425**. Astra running alone used **985 tokens** and cost **$0.0132560**. Oracle used the fewest Astra tokens (351).
+This is one run per workflow on one repair, not a population estimate or general ranking. All six workflows passed the same 12 tests. Spot used **483 Astra tokens** and cost **$0.0086425**; Astra alone used **985 tokens** and cost **$0.0132560**. Oracle used the fewest Astra tokens (351).
 
-![One-run comparison of six ways to repair the same bug.](docs/assets/readme-comparison.en.png)
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/assets/readme-workflows-mobile.en.svg">
+  <img src="docs/assets/readme-workflows.en.svg" alt="Text table of six one-run repair workflows, showing total API-equivalent USD, frontier tokens, and tests passed." width="1200">
+</picture>
 
 <details>
 <summary>Read or copy all six results</summary>
