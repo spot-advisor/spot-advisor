@@ -1,0 +1,21 @@
+{
+  "run_id": "20261210-native-background",
+  "revision": "3038561",
+  "route": "Codex Desktop native gpt-6-luna high",
+  "thread": "01a26242-3ea9-7bb3-8000-2c889f8bdbfa",
+  "start_utc": "2026-12-10T23:20:31.676662+00:00",
+  "end_utc": "2026-12-10T23:20:58.926921+00:00",
+  "native_work": "Read installed skill via noninteractive exec and check whether GetConsoleWindow returned a visible window. Returned results to parent.",
+  "worker_observed": {
+    "background_instruction_present": true,
+    "console_window_visible": false
+  },
+  "observer": {
+    "method": "SetWinEventHook for top-level EVENT_OBJECT_SHOW and EVENT_SYSTEM_FOREGROUND, armed before spawn through native reply. Positive control announced the already-visible foreground window without changing focus.",
+    "positive_control_observed": true,
+    "show_events": 0,
+    "foreground_events": 0,
+    "same_foreground_after": true
+  },
+  "scope": "One Windows desktop run on the existing trusted hook registration with updated worker and review code. No other hosts or user-launched GUI measured."
+}
