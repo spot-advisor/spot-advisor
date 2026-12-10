@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="470" viewBox="0 0 1200 470" role="img" aria-labelledby="title desc">
+  <title id="title">一个修复，四个步骤</title>
+  <desc id="desc">coding agent 先运行本地检查，挑选证据提出一个问题，接收前沿模型建议，再由它自己修改并在本地验证。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7183a5"/></marker>
+  </defs>
+  <rect width="1200" height="470" rx="28" fill="#101a2d"/>
+  <text x="42" y="55" fill="#a9b7d2" font-family="Arial, sans-serif" font-size="19" font-weight="700" letter-spacing="2">SPOT ADVISOR  /  已记录的 V2 回放</text>
+  <text x="42" y="96" fill="#f4f5f8" font-family="Arial, sans-serif" font-size="30" font-weight="700">执行者负责每一步。</text>
+  <text x="42" y="127" fill="#91aaff" font-family="Arial, sans-serif" font-size="16">建议路由：CODEX · gpt-6.2-astra</text>
+  <text x="1155" y="127" text-anchor="end" fill="#a9b7d2" font-family="Arial, sans-serif" font-size="16">产品版本：未记录 · 执行模型：未记录</text>
+  <text x="1155" y="55" text-anchor="end" fill="#a9b7d2" font-family="Arial, sans-serif" font-size="17">一个 fixture · 非基准测试</text>
+  <path d="M286 270H324M574 270H612M862 270H900" stroke="#7183a5" stroke-width="3" marker-end="url(#arrow)"/>
+  <g font-family="Arial, sans-serif">
+    <rect x="42" y="145" width="244" height="235" rx="18" fill="#17243b" stroke="#394a68"/>
+    <text x="64" y="181" fill="#97a8c7" font-size="17" font-weight="700" letter-spacing="1">01  ·  本地检查</text>
+    <text x="64" y="231" fill="#f5f7fb" font-size="25" font-weight="700">False 变成默认值</text>
+    <rect x="62" y="254" width="204" height="57" rx="10" fill="#0d1729"/>
+    <text x="78" y="290" fill="#f4b34d" font-family="Consolas, monospace" font-size="17">False → default</text>
+    <text x="64" y="347" fill="#c4cde0" font-size="17">针对性测试失败。</text>
+
+    <rect x="330" y="145" width="244" height="235" rx="18" fill="#17243b" stroke="#394a68"/>
+    <text x="352" y="181" fill="#97a8c7" font-size="17" font-weight="700" letter-spacing="1">02  ·  挑选证据</text>
+    <text x="352" y="231" fill="#f5f7fb" font-size="25" font-weight="700">一个清晰分岔</text>
+    <rect x="350" y="254" width="204" height="57" rx="10" fill="#0d1729"/>
+    <text x="367" y="290" fill="#91aaff" font-family="Consolas, monospace" font-size="17">预览 → 提问</text>
+    <text x="352" y="347" fill="#c4cde0" font-size="17">由调用方选择 packet。</text>
+
+    <rect x="618" y="145" width="244" height="235" rx="18" fill="#17243b" stroke="#69533a"/>
+    <text x="640" y="181" fill="#f4b34d" font-size="17" font-weight="700" letter-spacing="1">03  ·  一次建议</text>
+    <text x="640" y="231" fill="#f5f7fb" font-size="25" font-weight="700">改法 · 验证 · 风险</text>
+    <rect x="638" y="254" width="204" height="57" rx="10" fill="#0d1729"/>
+    <text x="655" y="290" fill="#f4b34d" font-family="Consolas, monospace" font-size="17">if key in map</text>
+    <text x="640" y="347" fill="#c4cde0" font-size="17">Advisor 建议，agent 执行。</text>
+
+    <rect x="906" y="145" width="244" height="235" rx="18" fill="#17243b" stroke="#286c5b"/>
+    <text x="928" y="181" fill="#67d7b1" font-size="17" font-weight="700" letter-spacing="1">04  ·  本地验证</text>
+    <text x="928" y="231" fill="#f5f7fb" font-size="25" font-weight="700">重新运行测试</text>
+    <rect x="926" y="254" width="204" height="57" rx="10" fill="#0d1729"/>
+    <text x="947" y="290" fill="#67d7b1" font-family="Consolas, monospace" font-size="19">4 项检查通过</text>
+    <text x="928" y="347" fill="#c4cde0" font-size="17">结果仍由 agent 负责。</text>
+  </g>
+  <text x="42" y="433" fill="#a9b7d2" font-family="Arial, sans-serif" font-size="16">Advisor 返回可检查的建议；它不会读取仓库，也不会运行测试。</text>
+</svg>

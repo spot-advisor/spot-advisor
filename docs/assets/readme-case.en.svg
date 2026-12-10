@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="470" viewBox="0 0 1200 470" role="img" aria-labelledby="title desc">
+  <title id="title">One repair, four stages</title>
+  <desc id="desc">The coding agent runs a local check, chooses evidence for one question, receives a frontier opinion, then applies and verifies the edit locally.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7183a5"/></marker>
+  </defs>
+  <rect width="1200" height="470" rx="28" fill="#101a2d"/>
+  <text x="42" y="55" fill="#a9b7d2" font-family="Arial, sans-serif" font-size="19" font-weight="700" letter-spacing="2">SPOT ADVISOR  /  RECORDED V2 REPLAY</text>
+  <text x="42" y="96" fill="#f4f5f8" font-family="Arial, sans-serif" font-size="30" font-weight="700">The executor owns every step.</text>
+  <text x="42" y="127" fill="#91aaff" font-family="Arial, sans-serif" font-size="16">ADVICE ROUTE: CODEX · gpt-6.2-astra</text>
+  <text x="1155" y="127" text-anchor="end" fill="#a9b7d2" font-family="Arial, sans-serif" font-size="16">PRODUCT VERSION: NOT RECORDED · EXECUTOR MODEL: NOT RECORDED</text>
+  <text x="1155" y="55" text-anchor="end" fill="#a9b7d2" font-family="Arial, sans-serif" font-size="17">ONE FIXTURE · NOT A BENCHMARK</text>
+  <path d="M286 270H324M574 270H612M862 270H900" stroke="#7183a5" stroke-width="3" marker-end="url(#arrow)"/>
+  <g font-family="Arial, sans-serif">
+    <rect x="42" y="145" width="244" height="235" rx="18" fill="#17243b" stroke="#394a68"/>
+    <text x="64" y="181" fill="#97a8c7" font-size="17" font-weight="700" letter-spacing="1">01  ·  LOCAL CHECK</text>
+    <text x="64" y="231" fill="#f5f7fb" font-size="25" font-weight="700">False falls back</text>
+    <rect x="62" y="254" width="204" height="57" rx="10" fill="#0d1729"/>
+    <text x="78" y="290" fill="#f4b34d" font-family="Consolas, monospace" font-size="17">False → default</text>
+    <text x="64" y="347" fill="#c4cde0" font-size="17">A focused test fails.</text>
+
+    <rect x="330" y="145" width="244" height="235" rx="18" fill="#17243b" stroke="#394a68"/>
+    <text x="352" y="181" fill="#97a8c7" font-size="17" font-weight="700" letter-spacing="1">02  ·  CHOOSE EVIDENCE</text>
+    <text x="352" y="231" fill="#f5f7fb" font-size="25" font-weight="700">One clear fork</text>
+    <rect x="350" y="254" width="204" height="57" rx="10" fill="#0d1729"/>
+    <text x="367" y="290" fill="#91aaff" font-family="Consolas, monospace" font-size="17">preview → ask</text>
+    <text x="352" y="347" fill="#c4cde0" font-size="17">The caller picks the packet.</text>
+
+    <rect x="618" y="145" width="244" height="235" rx="18" fill="#17243b" stroke="#69533a"/>
+    <text x="640" y="181" fill="#f4b34d" font-size="17" font-weight="700" letter-spacing="1">03  ·  ONE OPINION</text>
+    <text x="640" y="231" fill="#f5f7fb" font-size="25" font-weight="700">Do · Verify · Risk</text>
+    <rect x="638" y="254" width="204" height="57" rx="10" fill="#0d1729"/>
+    <text x="655" y="290" fill="#f4b34d" font-family="Consolas, monospace" font-size="17">if key in map</text>
+    <text x="640" y="347" fill="#c4cde0" font-size="17">Advisor suggests; agent acts.</text>
+
+    <rect x="906" y="145" width="244" height="235" rx="18" fill="#17243b" stroke="#286c5b"/>
+    <text x="928" y="181" fill="#67d7b1" font-size="17" font-weight="700" letter-spacing="1">04  ·  LOCAL VERIFY</text>
+    <text x="928" y="231" fill="#f5f7fb" font-size="25" font-weight="700">Run the tests</text>
+    <rect x="926" y="254" width="204" height="57" rx="10" fill="#0d1729"/>
+    <text x="947" y="290" fill="#67d7b1" font-family="Consolas, monospace" font-size="19">4 checks pass</text>
+    <text x="928" y="347" fill="#c4cde0" font-size="17">The agent owns the result.</text>
+  </g>
+  <text x="42" y="433" fill="#a9b7d2" font-family="Arial, sans-serif" font-size="16">The advisor returns a checkable suggestion. It does not inspect the repository or run the tests.</text>
+</svg>

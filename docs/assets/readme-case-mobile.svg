@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="830" viewBox="0 0 440 830" role="img" aria-labelledby="title desc">
+  <title id="title">01 → 02 → 03 → 04</title>
+  <desc id="desc">False → default; preview → ask; if key in map; 4 / 4 locally checked.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7183a5"/></marker>
+  </defs>
+  <rect width="440" height="830" rx="24" fill="#101a2d"/>
+  <path d="M84 196V260M84 386V450M84 576V640" stroke="#7183a5" stroke-width="3" marker-end="url(#arrow)"/>
+  <g font-family="Arial, sans-serif">
+    <rect x="30" y="35" width="380" height="160" rx="18" fill="#17243b" stroke="#394a68"/>
+    <circle cx="84" cy="95" r="28" fill="#0d1729" stroke="#f4b34d" stroke-width="3"/>
+    <path d="M70 81L98 109M98 81L70 109" stroke="#f4b34d" stroke-width="4" stroke-linecap="round"/>
+    <text x="130" y="83" fill="#97a8c7" font-size="16" font-weight="700" letter-spacing="1">01</text>
+    <text x="130" y="121" fill="#f5f7fb" font-size="24" font-weight="700">False → default</text>
+
+    <rect x="30" y="260" width="380" height="126" rx="18" fill="#17243b" stroke="#394a68"/>
+    <rect x="58" y="293" width="52" height="60" rx="8" fill="#0d1729" stroke="#91aaff" stroke-width="2"/>
+    <path d="M70 308H98M70 320H98M70 332H92" stroke="#91aaff" stroke-width="3" stroke-linecap="round"/>
+    <text x="130" y="306" fill="#97a8c7" font-size="16" font-weight="700" letter-spacing="1">02</text>
+    <text x="130" y="350" fill="#91aaff" font-family="Consolas, monospace" font-size="19">preview → ask</text>
+
+    <rect x="30" y="450" width="380" height="126" rx="18" fill="#17243b" stroke="#69533a"/>
+    <path d="M58 486Q58 474 72 474H96Q110 474 110 488V506Q110 520 96 520H84L70 532V520Q58 518 58 506Z" fill="#0d1729" stroke="#f4b34d" stroke-width="2"/>
+    <text x="84" y="506" text-anchor="middle" fill="#f4b34d" font-size="25" font-weight="700">?</text>
+    <text x="130" y="496" fill="#f4b34d" font-size="16" font-weight="700" letter-spacing="1">03</text>
+    <text x="130" y="540" fill="#f4b34d" font-family="Consolas, monospace" font-size="17">if key in map</text>
+
+    <rect x="30" y="640" width="380" height="160" rx="18" fill="#17243b" stroke="#286c5b"/>
+    <circle cx="84" cy="700" r="28" fill="#0d1729" stroke="#67d7b1" stroke-width="3"/>
+    <path d="M70 701L80 711L100 689" fill="none" stroke="#67d7b1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="130" y="688" fill="#97a8c7" font-size="16" font-weight="700" letter-spacing="1">04</text>
+    <text x="130" y="726" fill="#67d7b1" font-family="Consolas, monospace" font-size="24" font-weight="700">4 / 4</text>
+  </g>
+</svg>
