@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="docs/assets/spot-advisor-hero.webp" alt="Spot Advisor: one focused frontier judgment, followed by work and verification in the coding agent's own workspace." width="900">
-</p>
-
 <h1 align="center">Spot Advisor</h1>
 
 <p align="center"><strong>Keep the work with your coding agent. Bring in frontier judgment for the hard call.</strong></p>
@@ -20,6 +16,11 @@ When local checks leave two plausible next steps, Spot Advisor turns evidence ch
 **v2.7.1 stable** · v3 decision graph · optional Skill Memory for a verified session-lock recovery. [Release](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.7.1) · [Download the complete skill](https://github.com/spot-advisor/spot-advisor/releases/download/v2.7.1/advisor.zip) · [Skill Memory demo](docs/skill-memory.md)
 
 <a href="#try-it-offline"><strong>Preview a consultation ↓</strong></a>
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/assets/readme-case-mobile.svg">
+  <img src="docs/assets/readme-case.en.svg" alt="Recorded replay of one falsey-override repair: a v2 packet preview made zero calls; one Codex advice call using gpt-6.2-astra suggested checking key presence; the executor made a one-line edit and all four fixture tests passed. The product version, executor model, and independent review were not recorded. This is not a benchmark." width="1200">
+</picture>
 
 ## Try it offline
 
@@ -73,11 +74,6 @@ skills/advisor/scripts/ask_expert.py \
 **Expected result:** The JSON shows <code>status: preview</code>, <code>live_requests: 0</code>, and an empty <code>attempts</code> list. The <code>packet</code> contains the question and a local-check target; zero live requests means no provider was contacted.
 
 ## One worked repair
-
-<picture>
-  <source media="(max-width: 640px)" srcset="docs/assets/readme-case-mobile.svg">
-  <img src="docs/assets/readme-case.en.svg" alt="Recorded replay of one falsey-override repair: a v2 packet preview made zero calls; one Codex advice call using gpt-6.2-astra suggested checking key presence; the executor made a one-line edit and all four fixture tests passed. The product version, executor model, and independent review were not recorded. This is not a benchmark." width="1200">
-</picture>
 
 A configuration explicitly sets <code>False</code>, but a truthiness fallback returns the default. The recorded v2 preview contains 922 characters and makes zero calls. One authenticated Codex consultation using <code>gpt-6.2-astra</code> recommends checking whether the key exists. The executor applies a one-line fix and reruns the same four checks; all pass.
 

@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="docs/assets/spot-advisor-hero.zh-CN.webp" alt="Spot Advisor：一次聚焦的前沿判断，之后由 coding agent 在自己的工作区继续修改和验证。" width="900">
-</p>
-
 <h1 align="center">Spot Advisor</h1>
 
 <p align="center"><strong>把执行留给你的 coding agent。关键分岔上，再请前沿模型给个判断。</strong></p>
@@ -20,6 +16,11 @@
 **v2.7.1 正式版** · v3 决策图 · 可选的 Skill Memory，目前可学习并复用已验证的会话锁恢复。[发布页](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.7.1) · [下载完整技能包](https://github.com/spot-advisor/spot-advisor/releases/download/v2.7.1/advisor.zip) · [Skill Memory 演示](docs/skill-memory.md)
 
 <a href="#离线预览"><strong>先预览一次咨询 ↓</strong></a>
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/assets/readme-case-mobile.svg">
+  <img src="docs/assets/readme-case.zh-CN.svg" alt="一次假值覆盖问题的记录回放：v2 材料预览为 922 字符且未调用模型；一次使用 gpt-6.2-astra 的 Codex 咨询建议检查键是否存在；执行者只改一行，同一组 4 项 fixture 测试全部通过。产品版本、执行模型和独立复核均未记录。这不是基准测试。" width="1200">
+</picture>
 
 ## 离线预览
 
@@ -75,11 +76,6 @@ skills/advisor/scripts/ask_expert.py \
 **预期结果：**JSON 显示 <code>status: preview</code>、<code>live_requests: 0</code>，且 <code>attempts</code> 为空。<code>packet</code> 中包含问题和本地检查目标；零次实时请求表示没有联系服务商。
 
 ## 一次真实修复
-
-<picture>
-  <source media="(max-width: 640px)" srcset="docs/assets/readme-case-mobile.svg">
-  <img src="docs/assets/readme-case.zh-CN.svg" alt="一次假值覆盖问题的记录回放：v2 材料预览为 922 字符且未调用模型；一次使用 gpt-6.2-astra 的 Codex 咨询建议检查键是否存在；执行者只改一行，同一组 4 项 fixture 测试全部通过。产品版本、执行模型和独立复核均未记录。这不是基准测试。" width="1200">
-</picture>
 
 配置明确设成了 <code>False</code>，代码却因真假回退而返回默认值。记录中的 v2 预览包含 922 个字符，未调用模型。一次使用 <code>gpt-6.2-astra</code> 的 Codex 咨询建议检查键是否存在。执行者只改一行，再次运行原来的四项检查，全部通过。
 
