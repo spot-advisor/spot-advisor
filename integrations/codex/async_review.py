@@ -43,6 +43,13 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def utf8_environment():
+    env = dict(os.environ)
+    env["PYTHONUTF8"] = "1"
+    env["PYTHONIOENCODING"] = "utf-8"
+    return env
+
+
 def connect():
     con = sqlite3.connect(DATABASE, timeout=10, isolation_level=None)
     con.row_factory = sqlite3.Row
@@ -114,13 +121,13 @@ def preview(task, packet, decision_kind, review_limit):
         stream.write(packet_bytes)
         packet_path = Path(stream.name)
     try:
-        command = [sys.executable, str(GATE), "review", task, "plan", "--packet-file", str(packet_path),
+        command = [sys.executable, "-X", "utf8", str(GATE), "review", task, "plan", "--packet-file", str(packet_path),
                    "--decision-kind", decision_kind, "--preview"]
         if review_limit is not None:
             command.extend(["--review-limit", str(review_limit)])
         try:
             result = subprocess.run(command, capture_output=True, text=True, encoding="utf-8",
-                                    errors="replace", timeout=20, check=False)
+                                    errors="replace", timeout=20, check=False, env=utf8_environment())
         except subprocess.TimeoutExpired as exc:
             raise BridgeError("Local plan preview timed out; no provider request was started.") from exc
     finally:
@@ -223,7 +230,7 @@ def process_alive(pid):
 
 def quiet_popen(command):
     kwargs = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL,
-              "stderr": subprocess.DEVNULL, "close_fds": True}
+              "stderr": subprocess.DEVNULL, "close_fds": True, "env": utf8_environment()}
     if os.name == "nt":
         kwargs["creationflags"] = (getattr(subprocess, "DETACHED_PROCESS", 0x00000008)
                                    | getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000))
@@ -252,7 +259,7 @@ def ensure_started(review_id):
     if not changed:
         return
     try:
-        proc = quiet_popen([sys.executable, str(SCRIPT), "_worker", review_id, token])
+        proc = quiet_popen([sys.executable, "-X", "utf8", str(SCRIPT), "_worker", review_id, token])
     except OSError as exc:
         with database() as con:
             con.execute("BEGIN IMMEDIATE")
@@ -560,14 +567,14 @@ def worker(review_id, token):
                                          dir=ROOT, delete=False) as stream:
             stream.write(packet_bytes)
             packet_path = Path(stream.name)
-        command = [sys.executable, str(GATE), "review", request["task"], "plan", "--packet-file",
+        command = [sys.executable, "-X", "utf8", str(GATE), "review", request["task"], "plan", "--packet-file",
                    str(packet_path), "--decision-kind", request["requested_decision_kind"]]
         if request["review_limit"] is not None:
             command.extend(["--review-limit", str(request["review_limit"])])
         try:
             try:
                 result = subprocess.run(command, capture_output=True, text=True, encoding="utf-8",
-                                        errors="replace", check=False)
+                                        errors="replace", check=False, env=utf8_environment())
             except OSError as exc:
                 finish(review_id, "retryable", error=f"Review process could not start before dispatch: {exc}")
                 return 1
@@ -655,10 +662,11 @@ def main():
             output = job_view(fetch_job(args.review_id))
         else:
             return worker(args.review_id, args.token)
-        print(json.dumps(output, ensure_ascii=False))
+        # ASCII JSON stays portable even when the caller's redirected console uses a legacy code page.
+        print(json.dumps(output, ensure_ascii=True))
         return 0
     except (BridgeError, OSError, sqlite3.Error) as exc:
-        print(json.dumps({"error": str(exc)}, ensure_ascii=False), file=sys.stderr)
+        print(json.dumps({"error": str(exc)}, ensure_ascii=True), file=sys.stderr)
         return 2
 
 

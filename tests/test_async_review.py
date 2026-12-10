@@ -76,11 +76,12 @@ task, revision = state['task_id'], state['revision']
 model = a.model or 'gpt-6.2-astra'
 kind = a.decision_kind or 'ordinary'
 receipt = 'fixture-' + task[:8]
+advice = os.environ.get('FAKE_ADVISOR_ADVICE', 'Use the captured packet.')
 attempt = dict(status='ok', dispatch_possible=True, model=model, task_id=task,
                revision=revision, reasoning_effort='low',
                routing={'mode': 'counsel', 'decision_kind': kind}, consultation_id=receipt)
 print(json.dumps(dict(status='ok', disposition='reviewed', task_id=task, revision=revision,
-                      consultation_id=receipt, model=model, attempts=[attempt], advice='Use the captured packet.',
+                      consultation_id=receipt, model=model, attempts=[attempt], advice=advice,
                       contract='grounded-2',
                       advice_fields={'verdict':'ACCEPT. The captured evidence supports the plan.'})))
 """
@@ -143,9 +144,13 @@ def test_installed_submit_is_prompt_duplicate_safe_and_recovers_receipt(tmp_path
     log, release = tmp_path / "provider.jsonl", tmp_path / "release.signal"
     monkeypatch.setenv("FAKE_ADVISOR_LOG", str(log))
     monkeypatch.setenv("FAKE_ADVISOR_RELEASE", str(release))
-    original = packet_file(tmp_path / "packet.json", evidence="  Observed evidence\nwith a second line  ",
+    monkeypatch.setenv("PYTHONIOENCODING", "cp1252")
+    monkeypatch.setenv("FAKE_ADVISOR_ADVICE", "Stan’s café — 已核对")
+    original = packet_file(tmp_path / "packet.json", goal="Plan for Stan’s café",
+                           evidence="  观察结果—Observed\nwith a second line  ", question="Which step first? “one” ?",
                            acceptance=["  Preserve the existing task identity  ", "Keep the second criterion"])
-    duplicate = packet_file(tmp_path / "same packet.json", evidence="  Observed evidence\nwith a second line  ",
+    duplicate = packet_file(tmp_path / "same packet.json", goal="Plan for Stan’s café",
+                            evidence="  观察结果—Observed\nwith a second line  ", question="Which step first? “one” ?",
                             acceptance=["  Preserve the existing task identity  ", "Keep the second criterion"])
 
     started = time.monotonic()
@@ -172,8 +177,8 @@ def test_installed_submit_is_prompt_duplicate_safe_and_recovers_receipt(tmp_path
     assert blocked.returncode == 2 and "active review" in blocked.stderr
     assert len(provider_calls(log)) == 1
     captured = provider_calls(log)[0]
-    assert captured["state"]["goal"] == "Captured plan"
-    assert captured["state"]["evidence"] == ["  Observed evidence\nwith a second line  "]
+    assert captured["state"]["goal"] == "Plan for Stan’s café"
+    assert captured["state"]["evidence"] == ["  观察结果—Observed\nwith a second line  "]
     assert captured["state"]["acceptance"] == ["  Preserve the existing task identity  ", "Keep the second criterion"]
     assert captured["decision_kind"] == "planning"
 
@@ -182,7 +187,7 @@ def test_installed_submit_is_prompt_duplicate_safe_and_recovers_receipt(tmp_path
     assert finished["task_id"] == task
     assert finished["decision_kind"] == "planning" and finished["revision"] == "plan-0"
     assert finished["result"]["consultation_id"] == "fixture-" + task[:8]
-    assert finished["result"]["advice"] == "Use the captured packet."
+    assert finished["result"]["advice"] == "Stan’s café — 已核对"
     replay = subprocess.run(command(bridge, "submit", task, "--packet-file", duplicate,
                                     "--decision-kind", "planning"), capture_output=True,
                            text=True, check=True, timeout=3)
