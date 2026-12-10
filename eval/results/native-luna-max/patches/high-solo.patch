@@ -1,0 +1,50 @@
+diff --git a/docs/codex-setup.md b/docs/codex-setup.md
+index 03a636a..ef0e5c7 100644
+--- a/docs/codex-setup.md
++++ b/docs/codex-setup.md
+@@ -61,6 +61,14 @@ trust_level = "trusted"
+ 
+ See the [Codex review gate installer and live verification guide](../integrations/codex/README.md) to require a plan review before covered edits and a QA review before finishing.
+ 
++To install into a selected Codex home and receive a machine-readable success receipt, add `--json`:
++
++```sh
++python integrations/codex/install.py --codex-home /path/to/codex-home --json
++```
++
++On success, stdout contains one JSON object with `status` set to `installed` and `hooks_path` set to the absolute path of the `hooks.json` file written in that Codex home. Installation errors exit unsuccessfully without an installed receipt. Without `--json`, the installer keeps its human-readable output.
++
+ ## 3. Codex-Specific Tips & Gotchas
+ 
+ - **Never use Codex Desktop's native subagent (`spawn_agent`) as the advisor:** Native subagents start full agentic tool loops and burn tokens on unnecessary file reads and side exploration. Always call `ask_expert.py` for a **1-turn, tool-free** response while keeping all tools and heavy lifting on the caller CLI executor.
+diff --git a/integrations/codex/install.py b/integrations/codex/install.py
+index 23fe59c..615455d 100644
+--- a/integrations/codex/install.py
++++ b/integrations/codex/install.py
+@@ -1,5 +1,6 @@
+ """Install the optional Spot Advisor hooks in the selected Codex home."""
+ import argparse
++from contextlib import redirect_stdout
+ import json
+ import os
+ from pathlib import Path
+@@ -136,7 +137,16 @@ if __name__ == "__main__":
+                         help="Replace all user-level hook registrations with the three counsel hooks.")
+     parser.add_argument("--model", help="Exact advisor model for this host.")
+     parser.add_argument("--critical-model", help="Exact model required for critical review receipts.")
++    parser.add_argument("--json", action="store_true",
++                        help="Print a machine-readable installation receipt to stdout.")
+     args = parser.parse_args()
+-    print(install(args.codex_home.resolve(), args.advisor, args.review_profile, args.routing,
+-                  args.model, args.critical_model, args.advisor_only))
+-    print("Review the installed script and trust its Spot Advisor registrations in Codex /hooks.")
++    if args.json:
++        # Keep optional installer notices off stdout so the receipt is the only output.
++        with redirect_stdout(sys.stderr):
++            hooks_path = install(args.codex_home.resolve(), args.advisor, args.review_profile, args.routing,
++                                 args.model, args.critical_model, args.advisor_only)
++        print(json.dumps({"status": "installed", "hooks_path": str(hooks_path.resolve())}))
++    else:
++        print(install(args.codex_home.resolve(), args.advisor, args.review_profile, args.routing,
++                      args.model, args.critical_model, args.advisor_only))
++        print("Review the installed script and trust its Spot Advisor registrations in Codex /hooks.")
