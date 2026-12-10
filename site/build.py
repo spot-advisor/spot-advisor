@@ -18,6 +18,8 @@ sys.path.insert(0, str(ROOT / "eval"))
 from receipt_costs import estimate, fully_observed, requests
 
 PAGES = ("index.html", "zh-CN/index.html")
+# Install links follow the published GitHub Release. The ZIP is built from this checkout.
+PUBLISHED_VERSION = "2.6.1"
 
 SOURCES = {
     SITE / "assets/commands.js": DIST / "assets/commands.js",
@@ -77,6 +79,7 @@ def write_skill_zip(destination: Path) -> None:
             "agents/openai.yaml",
             "examples/registered-action.md",
             "examples/search-decision.md",
+            "references/problem-solving.md",
             "scripts/ask_expert.py",
         ):
             member = ZipInfo(f"advisor/{name}")
@@ -98,6 +101,7 @@ def scorecard() -> dict:
     if len(packets) != paired["n"] or paired["n"] != manifest["sample_size"]["tasks"]:
         raise ValueError("Scorecard sources disagree on the number of matched tasks.")
     return {
+        "published_version": PUBLISHED_VERSION,
         "repair": repair_comparison(),
         "scores": metrics["summary"],
         "tasks": paired["n"],

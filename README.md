@@ -18,6 +18,8 @@
 
 Bring the user's actual problem to Spot Advisor before choosing a diagnosis or implementation. Ask for an independent judgment, a route or critical feedback, then use the answer and its decision graph in the work. Review important deliveries against current evidence. [Agent workflow and example](skills/advisor/SKILL.md)
 
+**v2.7.0 source version.** When work stalls, Advisor can challenge a failed assumption and suggest a different route to the user's goal. The skill includes a ten-book problem-solving guide. [Install from this checkout and inspect the pilot](docs/release-2.7.0.md)
+
 **v2.6.1 stable release.** The executor finds sources, applies fixes and verifies the result. When progress stalls, Advisor helps decide whether to continue, change approach or stop. Saved sessions accept a UTF-8 BOM and report corrupt input before dispatch. [Release notes](docs/release-2.6.1.md) · [Download the skill](https://github.com/spot-advisor/spot-advisor/releases/download/v2.6.1/advisor.zip)
 
 **2.5.1 research paper.** Tiered advice cost 80.27% less on 20 observed pairs. One first-action regression stopped the study even though both arms completed 17 tasks. [Read the paper (PDF)](https://github.com/spot-advisor/spot-advisor/releases/download/paper-2.5.1-v1/paper.pdf) · [Reproduce both tables](paper/manuscript251/README.md)

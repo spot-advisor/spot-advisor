@@ -1,0 +1,34 @@
+{
+  "run_id": "20261210-problem-solving-01",
+  "stage": "development",
+  "baseline_revision": "a4a403b1924b400cf1175163504b81bbfbb5926a",
+  "candidate_revision": "a9d9e1dcc8739acf39029906fc29475db2044237",
+  "pilot_approval": {
+    "receipt": "3e9204e4b6454f25b8d50de1af248b49",
+    "study_packet_sha256": "aef17e018a2e6e3164e0bfd7bdd27d86b4c9260ffc858fd101a4be36b45101fd"
+  },
+  "study_packet": "study.json",
+  "settings_and_results": "scorecard.json",
+  "raw_local_directory": "eval/runs/20261210-problem-solving-01",
+  "public_replay": "python -B -m eval.problem_solving.pilot replay eval/results/problem-solving-pilot/receipts.jsonl",
+  "live_repetition": "python -B -m eval.problem_solving.pilot collect eval/runs/NEW_RUN_ID --candidate a9d9e1dcc8739acf39029906fc29475db2044237",
+  "evidence_sha256": {
+    "receipts.jsonl": "63e49b89ab155990c4a4cee3d7a49a1b5521228b1d365205372e2437b6d346fb",
+    "scorecard.json": "dce746a342036dfd8c59a193987fbeefdc45707e2c635093f7a0f15d3b7fe9c4",
+    "roster.json": "c651d1d61d6f0707d9ab8242b36063121fdc5e5a7f9f926d300aa228ef749319",
+    "inputs.json": "3c0235a93be94a9f36aa5c491cc73156e5a516fcf6f1a24f7e56f1fc6459db49"
+  },
+  "qualified_by_arm": {
+    "current_prompt": {
+      "qualified": 2,
+      "assigned": 2
+    },
+    "candidate_prompt": {
+      "qualified": 2,
+      "assigned": 2
+    }
+  },
+  "outcome": "Both arms passed both cases. The registered condition for transfer was not met.",
+  "interpretation": "The stalled arm demonstrates acting on a required real consultation. The exporter measures continuation without consultation. One paired example of each does not establish an improvement in recovery, speed, cost, or spontaneous escalation. The guest is a local simulation; the exporter is executable.",
+  "evidence_boundary": "The replay reconstructs observations, mutations and grades offline. A new live run generates new responses. Raw visible worker events and journals stay in the local run directory."
+}
