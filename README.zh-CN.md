@@ -74,7 +74,7 @@ python -B -m eval.peer251.quick_report --archive eval/results/peer251/continuati
 
 下一步研究需要另行登记无法从公开文件推断的确认集，并完成同任务的质量和成本门槛。若原分组有效，其预期确认集身份可以从公开文件推断，因此正式实验仍暂停。[完整性发现](eval/results/peer251/continuation-20261130/holdout-inference/README.md)
 
-运行 <code>npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.6.1 --skill advisor</code> 安装 v2.6.1 正式版。用已安装脚本的 `--doctor` 查看实际版本。[离线预览](#离线试一试) · [终端演示](demo/README.md)
+运行 <code>npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.6.1 --skill advisor --global</code> 安装 v2.6.1 正式版。用已安装脚本的 `--doctor` 查看实际版本。[离线预览](#离线试一试) · [终端演示](demo/README.md)
 
 ## 什么时候值得问
 
@@ -104,7 +104,7 @@ flowchart TB
 ~~~sh
 git clone --depth 1 --branch v2.6.1 https://github.com/spot-advisor/spot-advisor.git
 cd spot-advisor
-python skills/advisor/scripts/ask_expert.py --preview --protocol v2 --question "配置测试期望得到 False，却读到了默认值。代码使用 overrides.get(name) or defaults[name]。该怎么改，怎么验证？"
+python skills/advisor/scripts/ask_expert.py --preview --protocol v3 --decision-kind single_check --question "配置测试期望得到 False，却读到了默认值。代码使用 overrides.get(name) or defaults[name]。该怎么改，怎么验证？"
 ~~~
 
 检查 JSON 中的 `status: preview`、`live_requests: 0` 和空的 `attempts` 列表。`packet` 字段包含问题、约束和验证目标；预览不需要账号或 API 密钥。

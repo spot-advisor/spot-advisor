@@ -58,7 +58,7 @@ python -B -m eval.peer251.quick_report --archive eval/results/peer251/continuati
 
 The next research step is a separately registered non-inferable confirmation set and the matched quality and cost gates. The original intended confirmation identities are inferable from public files if its split is valid, so formal collection is on hold. [Integrity finding](eval/results/peer251/continuation-20261130/holdout-inference/README.md)
 
-Install v2.6.1 with <code>npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.6.1 --skill advisor</code>. Run the installed caller with `--doctor` to check its version. [Offline preview](#try-it-offline) · [Terminal demo](demo/README.md)
+Install v2.6.1 with <code>npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.6.1 --skill advisor --global</code>. Run the installed caller with `--doctor` to check its version. [Offline preview](#try-it-offline) · [Terminal demo](demo/README.md)
 
 ## When to use it
 
@@ -90,7 +90,7 @@ Give Codex or Claude Code this task: “Run the Spot Advisor preview for the `Fa
 ~~~sh
 git clone --depth 1 --branch v2.6.1 https://github.com/spot-advisor/spot-advisor.git
 cd spot-advisor
-python skills/advisor/scripts/ask_expert.py --preview --protocol v2 --question "A config test expects False but gets the default. The code uses overrides.get(name) or defaults[name]. What should I change and how should I check it?"
+python skills/advisor/scripts/ask_expert.py --preview --protocol v3 --decision-kind single_check --question "A config test expects False but gets the default. The code uses overrides.get(name) or defaults[name]. What should I change and how should I check it?"
 ~~~
 
 Check that the JSON reports `status: preview`, `live_requests: 0` and an empty `attempts` list. Its `packet` contains the question, constraints and verification target. The preview needs no account or API key.

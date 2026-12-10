@@ -5,7 +5,7 @@ Use the new graph workflow in the [advisor skill](../skills/advisor/SKILL.md) fo
 
 **Spot Advisor** (`spot-advisor`) is a host-agnostic, token-efficient skill ([`skills/advisor/SKILL.md`](../skills/advisor/SKILL.md)) that lets a fast, low-cost coding agent consult a frontier advisor in 1 tool-free turn.
 
-Official release repository: [spot-advisor/spot-advisor](https://github.com/spot-advisor/spot-advisor) Â· Website: [spot-advisor.github.io](https://spot-advisor.github.io/).
+Official release repository: [spot-advisor/spot-advisor](https://github.com/spot-advisor/spot-advisor) Ã‚Â· Website: [spot-advisor.github.io](https://spot-advisor.github.io/).
 
 For version 2.4, use the [install, rollback and first consultation walkthrough](first-consultation-24.md). It covers scoped text, images and original audio from Codex and Claude Code.
 
@@ -79,7 +79,7 @@ Select the quiet `deep` profile for decision-based reviews. Starting in 2.5.3 th
 
 3. In a disposable directory, ask Codex to verify a known local file and finish. Then try a lookup with two plausible sources. Have Codex obtain its gate ID with `review_gate.py context`, request one review with `--decision-kind source_lookup`, and read the recommended record. Inspect the local session journal for the provider receipt.
 
-Planning and each QA revision start with five dispatches. To extend an exhausted pool, explicitly pass `--review-limit 10`, then `--review-limit 15` if the next five are also exhausted. For the three-call cap, install with `--review-profile balanced`. A fresh install uses counsel with the deep budget. Reinstalling preserves an existing choice. Upgrade the skill and adapter together. [Codex hook guide](../integrations/codex/README.md) Â· [Defaults comparison](plans/spot-advisor-2.5-balanced-defaults.md)
+Planning and each QA revision start with five dispatches. To extend an exhausted pool, explicitly pass `--review-limit 10`, then `--review-limit 15` if the next five are also exhausted. For the three-call cap, install with `--review-profile balanced`. A fresh install uses counsel with the deep budget. Reinstalling preserves an existing choice. Upgrade the skill and adapter together. [Codex hook guide](../integrations/codex/README.md) Ã‚Â· [Defaults comparison](plans/spot-advisor-2.5-balanced-defaults.md)
 
 ---
 
@@ -124,7 +124,7 @@ The host sets the decision kind from observed task state. A verified routine tas
 
 Tiered generation requires an exact returned model ID. Direct Codex accepts text and scoped screenshots. A gateway must list the selected model at `/models` and support the input. For WAV, select the registered audio gateway model or one advertising audio in `input_modalities`. A failed dispatched request consumes a round even when usage is unknown. Each attempt records the policy, classification, tier and override source alongside the provider receipt. Use `--doctor` or `--preview` for an offline inspection. See the [model routing plan](plans/spot-advisor-2.5-model-routing.md).
 
-When a host offers concrete tool calls, register their exact IDs and arguments in a scoped decision's `action_catalog`. Execute the returned `advice_fields.action` on a current actionable receipt. [Action binding example](../skills/advisor/examples/registered-action.md) Â· [Paired results and development status](plans/spot-advisor-2.5-model-routing-results.md)
+When a host offers concrete tool calls, register their exact IDs and arguments in a scoped decision's `action_catalog`. Execute the returned `advice_fields.action` on a current actionable receipt. [Action binding example](../skills/advisor/examples/registered-action.md) Ã‚Â· [Paired results and development status](plans/spot-advisor-2.5-model-routing-results.md)
 
 Append `--preview` to inspect the task packet before sending it. The Claude Code route adds a short reply-format reminder. The preview reads the current round and leaves the session and journal untouched. Use `--preview --protocol v2 --question` without either file to see a sample packet offline. On a tight follow-up, the packer keeps the question, constraints and acceptance checks, and excerpts the head and tail of long evidence. Supply a short `decision_focus` in the task state if the full goal leaves insufficient space. A `packet_too_large` result identifies an input to shorten and has an empty attempts list.
 
@@ -136,7 +136,7 @@ For exact local evidence, select `--snippet PATH:FIRST-LAST`, `--diff`, or `--er
 
 [`skills/advisor/scripts/ask_expert.py`](../skills/advisor/scripts/ask_expert.py) defaults to `--transport auto`, routing as follows:
 
-1. **Direct Codex (`--transport auto` #1 default / `--transport codex`):** Uses `~/.codex/auth.json` (`codex login`) directly against ChatGPT OAuth for `gpt-6.1-terra` or `gpt-6-luna`. No gateway or separate API key is required.
+1. **Direct Codex (`--transport auto` #1 default / `--transport codex`):** Uses `~/.codex/auth.json` (`codex login`) directly against ChatGPT OAuth for the supported Sol, Astra, Terra and Luna models. No gateway or separate API key is required.
 2. **OpenAI-compatible gateway (`--transport gateway`).** Configure `EXPERTS_BASE_URL` and the gateway credential. Text and image routes require both `/responses/input_tokens` and `/chat/completions`. Audio uses bounded PCM bytes and an exact audio-capable model on `/chat/completions`. A scoped screenshot can also use direct Codex vision. See the [tested release paths](release-2.4.md).
 3. **Claude Code CLI (`--transport claude`):** Invokes `claude -p --no-session-persistence --tools ""` for text consultations when Codex auth and gateway are unavailable.
 
