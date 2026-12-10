@@ -19,7 +19,7 @@ from receipt_costs import estimate, fully_observed, requests
 
 PAGES = ("index.html", "zh-CN/index.html")
 # Install links follow the published GitHub Release. The ZIP is built from this checkout.
-PUBLISHED_VERSION = "2.6.1"
+PUBLISHED_VERSION = "2.7.1"
 
 SOURCES = {
     SITE / "assets/commands.js": DIST / "assets/commands.js",
