@@ -143,7 +143,8 @@ def git_snapshot(cwd):
         with tempfile.TemporaryFile() as output:
             subprocess.run(["git", "-C", cwd, "-c", "core.fsmonitor=false", *args],
                            stdout=output, stderr=subprocess.DEVNULL,
-                           timeout=max(0.01, deadline - time.monotonic()), check=True, env=env)
+                           timeout=max(0.01, deadline - time.monotonic()), check=True, env=env,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             output.seek(0)
             data = output.read(128 * 1024 + 1)
         if len(data) > 128 * 1024:
@@ -514,7 +515,7 @@ def handle(data, now=None, boot_marker=None):
                        "Use gpt-6-luna for workers. Choose reasoning_effort=high for bounded work by default, "
                        "or max per subtask for conflicting cross-component requirements or competing explanations "
                        "left after a cheap check. Honor explicit user effort choices. "
-                       "On Codex Desktop set fork_turns=none and pass each worker its scope and check. Workers can "
+                       "On Codex Desktop set fork_turns=none and pass each worker its scope and check. Run workers in the background with quiet, noninteractive commands. Workers can "
                        "ask Advisor directly using their own task and session and return evidence and the receipt. "
                        "If native delegation is unavailable, offload is optional. Bring the actual "
                        "problem, user criteria, facts and unknowns. Ask for a lean, a route, or critical feedback; "
@@ -809,7 +810,8 @@ def review_packet(args, task_dir, spec=None):
         if args.remaining_seconds is not None:
             cmd.extend(["--remaining-seconds", str(args.remaining_seconds)])
         result = subprocess.run(cmd + (["--preview"] if args.preview else []),
-                                capture_output=True, text=True, encoding="utf-8")
+                                capture_output=True, text=True, encoding="utf-8",
+                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         if profile:
             try:
                 reply = json.loads(result.stdout)
@@ -1018,7 +1020,8 @@ def main():
         advisor = json.loads(saved["config"])["advisor"]
         session = ROOT / "sessions" / args.task / "session.json"
         return subprocess.run([sys.executable, advisor, "--session-file", str(session),
-                               "--reconcile-attempt", args.reconcile_attempt]).returncode
+                               "--reconcile-attempt", args.reconcile_attempt],
+                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).returncode
     if args.command == "progress":
         if not re.fullmatch(KEY, args.task):
             parser.error("Supply a valid gate ID.")
