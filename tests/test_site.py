@@ -1,8 +1,11 @@
 """Keep the formal comparison beside the install actions on both Pages editions."""
 
 from html.parser import HTMLParser
+import json
 from pathlib import Path
 import runpy
+import subprocess
+import sys
 from zipfile import ZipFile
 
 import pytest
@@ -50,12 +53,13 @@ def test_formal_benchmark_opens_the_page(page):
 
 
 @pytest.mark.parametrize("page", ["index.html", "zh-CN/index.html"])
-def test_install_links_match_the_bundled_skill_version(page):
-    # CLI install links point to the published tag; the downloadable source ZIP
-    # tracks the checkout and is byte-verified by the packaging test below.
-    version = runpy.run_path(str(SITE.parent / "skills/advisor/scripts/ask_expert.py"))["SKILL_VERSION"]
-    source = (SITE / page).read_text(encoding="utf-8")
+def test_install_links_match_the_published_release(page):
+    values = runpy.run_path(str(SITE / "build.py"))["scorecard"]()
+    version = values["published_version"]
+    source = (SITE / page).read_text(encoding="utf-8").format_map(values)
     repo = "https://github.com/spot-advisor/spot-advisor"
+    install_guide = (SITE.parent / "docs/install.md").read_text(encoding="utf-8")
+    assert f"npx skills add {repo}/tree/v{version} --skill advisor --global" in install_guide
     assert f'href="{repo}/releases/tag/v{version}"' in source
     assert f'--branch v{version} {repo}.git' in source
     for host in ("codex", "claude-code"):
@@ -75,3 +79,15 @@ def test_download_contains_only_the_installable_skill(tmp_path):
         for member in package.namelist():
             source = SITE.parent / "skills" / member
             assert package.read(member).decode() == source.read_text(encoding="utf-8")
+        package.extractall(tmp_path)
+
+    installed = tmp_path / "advisor"
+    report = json.loads(subprocess.check_output(
+        [sys.executable, "-B", installed / "scripts/ask_expert.py", "--doctor"], encoding="utf-8"
+    ))
+    version = report["version"]
+    skill = (installed / "SKILL.md").read_text(encoding="utf-8").splitlines()
+    citation = (SITE.parent / "CITATION.cff").read_text(encoding="utf-8").splitlines()
+    assert Path(report["script"]) == installed / "scripts/ask_expert.py"
+    assert f'  version: "{version}"' in skill
+    assert f"version: {version}" in citation
