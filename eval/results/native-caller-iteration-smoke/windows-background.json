@@ -17,5 +17,19 @@
     "foreground_events": 0,
     "same_foreground_after": true
   },
-  "scope": "One Windows desktop run on the existing trusted hook registration with updated worker and review code. No other hosts or user-launched GUI measured."
+  "scope": "One Windows desktop run on the existing trusted hook registration with updated worker and review code. No other hosts or user-launched GUI measured.",
+  "fresh_install": {
+    "version": "fc0ab77",
+    "setup": "Installed into a fresh temporary Codex home with spaces and repeated installation. Exact original hook registrations remained stable.",
+    "hosts": [
+      "cmd.exe /D /S /C",
+      "powershell.exe -NoProfile -NonInteractive -Command"
+    ],
+    "result": "Each registered command consumed JSON on stdin and returned the expected task ID and background-worker instructions on stdout, exit 0.",
+    "monitor_start_utc": "2026-12-10T23:21:56.748033+00:00",
+    "monitor_end_utc": "2026-12-10T23:22:16.752996+00:00",
+    "top_level_show_events": 0,
+    "foreground_events": 0,
+    "positive_control_observed": true
+  }
 }
