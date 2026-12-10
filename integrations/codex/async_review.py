@@ -50,6 +50,15 @@ def utf8_environment():
     return env
 
 
+def no_window_kwargs():
+    if os.name != "nt":
+        return {}
+    startup = subprocess.STARTUPINFO()
+    startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+    startup.wShowWindow = subprocess.SW_HIDE
+    return {"creationflags": getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000), "startupinfo": startup}
+
+
 def connect():
     con = sqlite3.connect(DATABASE, timeout=10, isolation_level=None)
     con.row_factory = sqlite3.Row
@@ -127,7 +136,8 @@ def preview(task, packet, decision_kind, review_limit):
             command.extend(["--review-limit", str(review_limit)])
         try:
             result = subprocess.run(command, capture_output=True, text=True, encoding="utf-8",
-                                    errors="replace", timeout=20, check=False, env=utf8_environment())
+                                    errors="replace", timeout=20, check=False, env=utf8_environment(),
+                                    **no_window_kwargs())
         except subprocess.TimeoutExpired as exc:
             raise BridgeError("Local plan preview timed out; no provider request was started.") from exc
     finally:
@@ -232,12 +242,7 @@ def quiet_popen(command):
     kwargs = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL,
               "stderr": subprocess.DEVNULL, "close_fds": True, "env": utf8_environment()}
     if os.name == "nt":
-        kwargs["creationflags"] = (getattr(subprocess, "DETACHED_PROCESS", 0x00000008)
-                                   | getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000))
-        startup = subprocess.STARTUPINFO()
-        startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
-        startup.wShowWindow = subprocess.SW_HIDE
-        kwargs["startupinfo"] = startup
+        kwargs.update(no_window_kwargs())
     else:
         kwargs["start_new_session"] = True
     return subprocess.Popen(command, **kwargs)
@@ -574,7 +579,8 @@ def worker(review_id, token):
         try:
             try:
                 result = subprocess.run(command, capture_output=True, text=True, encoding="utf-8",
-                                        errors="replace", check=False, env=utf8_environment())
+                                        errors="replace", check=False, env=utf8_environment(),
+                                        **no_window_kwargs())
             except OSError as exc:
                 finish(review_id, "retryable", error=f"Review process could not start before dispatch: {exc}")
                 return 1

@@ -386,7 +386,7 @@ def test_repeated_status_polls_do_not_terminate_a_live_windows_worker(tmp_path):
                "packet": packet, "review_limit": None, "gate_digest": module.digest((bridge.parent / "review_gate.py").read_bytes())}
     request_json = module.canonical_json(request)
     request_hash = module.digest(request_json.encode("utf-8"))
-    flags = getattr(subprocess, "DETACHED_PROCESS", 0x00000008) | getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
     child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"], stdin=subprocess.DEVNULL,
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=flags)
     try:
@@ -407,3 +407,75 @@ def test_repeated_status_polls_do_not_terminate_a_live_windows_worker(tmp_path):
         if child.poll() is None:
             child.terminate()
             child.wait(timeout=5)
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Win32 console inheritance must be exercised on Windows")
+def test_submit_from_consoleless_parent_keeps_worker_and_descendants_consoleless(tmp_path):
+    home = tmp_path / "codex"
+    advisor = tmp_path / "provider.py"
+    advisor.write_text(FAKE_ADVISOR, encoding="utf-8")
+    install(home, advisor, "--review-profile", "deep", "--routing", "counsel")
+    bridge, gate = home / "hooks/spot_advisor/async_review.py", home / "hooks/spot_advisor/review_gate.py"
+    task = task_for(gate, "consoleless-session", "turn-one")
+    packet = packet_file(tmp_path / "consoleless.json", goal="Check UTF-8 — 接受")
+    log = tmp_path / "consoleless-provider.jsonl"
+    probe_dir = tmp_path / "probe"
+    probe_dir.mkdir()
+    probe_log = tmp_path / "console-processes.jsonl"
+    sitecustomize = r"""
+import ctypes, json, os, sys
+k = ctypes.WinDLL('kernel32', use_last_error=True)
+window = k.GetConsoleWindow
+window.restype = ctypes.c_void_p
+processes = k.GetConsoleProcessList
+processes.argtypes = (ctypes.POINTER(ctypes.c_ulong), ctypes.c_ulong)
+processes.restype = ctypes.c_ulong
+buffer = (ctypes.c_ulong * 128)()
+count = int(processes(buffer, len(buffer)))
+row = {'pid': os.getpid(), 'argv': sys.argv, 'console_window': int(window() or 0),
+       'console_count': count, 'console_pids': list(buffer[:min(count, len(buffer))])}
+with open(os.environ['CONSOLE_PROBE_LOG'], 'a', encoding='utf-8') as stream:
+    stream.write(json.dumps(row) + '\n')
+    stream.flush()
+"""
+    (probe_dir / "sitecustomize.py").write_text(sitecustomize, encoding="utf-8")
+    wrapper = tmp_path / "launch_from_consoleless_parent.py"
+    wrapper.write_text(r"""
+import json, os, subprocess, sys, time
+bridge, task, packet = sys.argv[1:]
+hidden = getattr(subprocess, 'CREATE_NO_WINDOW', 0x08000000)
+env = dict(os.environ, PYTHONIOENCODING='cp1252')
+def invoke(*args):
+    return subprocess.run([sys.executable, '-X', 'utf8', bridge, *args], capture_output=True,
+                          text=True, encoding='utf-8', errors='strict', env=env,
+                          creationflags=hidden, check=True, timeout=5)
+submitted = json.loads(invoke('submit', task, '--packet-file', packet, '--decision-kind', 'planning').stdout)
+deadline = time.monotonic() + 20
+while time.monotonic() < deadline:
+    state = json.loads(invoke('status', submitted['review_id']).stdout)
+    if state['status'] in ('complete', 'unknown', 'retryable', 'failed'):
+        print(json.dumps(state))
+        break
+    time.sleep(0.05)
+else:
+    raise SystemExit('async status timed out')
+""", encoding="utf-8")
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(probe_dir) + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+    env["PYTHONIOENCODING"] = "cp1252"
+    env["CONSOLE_PROBE_LOG"] = str(probe_log)
+    env["FAKE_ADVISOR_LOG"] = str(log)
+    hidden = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
+    result = subprocess.run([sys.executable, "-X", "utf8", str(wrapper), str(bridge), task, str(packet)],
+                            capture_output=True, text=True, encoding="utf-8", errors="strict", env=env,
+                            creationflags=hidden, check=True, timeout=30)
+    job = json.loads(result.stdout)
+    assert job["status"] == "complete"
+    assert job["result"]["consultation_id"] == "fixture-" + task[:8]
+    assert len(provider_calls(log)) == 1
+    records = [json.loads(line) for line in probe_log.read_text(encoding="utf-8").splitlines()]
+    assert any("_worker" in row["argv"] and "async_review.py" in row["argv"][0] for row in records)
+    assert any("review_gate.py" in row["argv"][0] and "review" in row["argv"] for row in records)
+    assert any("provider.py" in row["argv"][0] for row in records)
+    assert all(row["console_window"] == 0 for row in records)
+    assert all(not row["console_count"] or row["pid"] in row["console_pids"] for row in records)
