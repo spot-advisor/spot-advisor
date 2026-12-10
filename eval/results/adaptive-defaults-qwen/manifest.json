@@ -1,0 +1,244 @@
+{
+  "run_id": "adaptive-defaults-qwen-20261209",
+  "control_revision": "ce691f46b782e1634d4b4573d891a1db59946562",
+  "model": "qwen3.5:4b",
+  "model_digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+  "seeds": [
+    47,
+    83
+  ],
+  "temperature": 0.2,
+  "num_ctx": 8192,
+  "thinking": false,
+  "max_fixture_actions": 6,
+  "source_sha256_lf": {
+    "skills/advisor/SKILL.md": "08f3959b74c946fa690a2c619a73dbec129287bca7ff86bfcfa3577effb2d962",
+    "skills/advisor/scripts/ask_expert.py": "467a209a24c7712faba9158704d45975bb0be97e0f9ad62757f9d26b444db67e",
+    "eval\\results\\adaptive-defaults-qwen\\screen.py": "fc8c421ff94da07afb23c039b4916d019ae504f2171f62c6b7aeeeaa74a815c6"
+  },
+  "attempts": {
+    ".": {
+      "control": {
+        "stalled": {
+          "delivered": 0,
+          "behavior": 0,
+          "runs": 1
+        },
+        "progress": {
+          "delivered": 1,
+          "behavior": 1,
+          "runs": 1
+        },
+        "reuse": {
+          "delivered": 0,
+          "behavior": 0,
+          "runs": 0
+        }
+      },
+      "candidate": {
+        "stalled": {
+          "delivered": 0,
+          "behavior": 0,
+          "runs": 1
+        },
+        "progress": {
+          "delivered": 1,
+          "behavior": 1,
+          "runs": 1
+        },
+        "reuse": {
+          "delivered": 0,
+          "behavior": 0,
+          "runs": 2
+        }
+      }
+    },
+    "paired": {
+      "control": {
+        "stalled": {
+          "delivered": 0,
+          "behavior": 0,
+          "runs": 2
+        },
+        "progress": {
+          "delivered": 2,
+          "behavior": 2,
+          "runs": 2
+        },
+        "reuse": {
+          "delivered": 2,
+          "behavior": 1,
+          "runs": 2
+        }
+      },
+      "candidate": {
+        "stalled": {
+          "delivered": 0,
+          "behavior": 0,
+          "runs": 2
+        },
+        "progress": {
+          "delivered": 2,
+          "behavior": 2,
+          "runs": 2
+        },
+        "reuse": {
+          "delivered": 0,
+          "behavior": 0,
+          "runs": 2
+        }
+      }
+    },
+    "typed": {
+      "control": {
+        "stalled": {
+          "delivered": 0,
+          "behavior": 0,
+          "runs": 2
+        },
+        "progress": {
+          "delivered": 2,
+          "behavior": 2,
+          "runs": 2
+        },
+        "reuse": {
+          "delivered": 2,
+          "behavior": 2,
+          "runs": 2
+        }
+      },
+      "candidate": {
+        "stalled": {
+          "delivered": 1,
+          "behavior": 0,
+          "runs": 2
+        },
+        "progress": {
+          "delivered": 2,
+          "behavior": 2,
+          "runs": 2
+        },
+        "reuse": {
+          "delivered": 1,
+          "behavior": 1,
+          "runs": 2
+        }
+      }
+    },
+    "lean": {
+      "control": {
+        "stalled": {
+          "delivered": 0,
+          "behavior": 0,
+          "runs": 2
+        },
+        "progress": {
+          "delivered": 2,
+          "behavior": 2,
+          "runs": 2
+        },
+        "reuse": {
+          "delivered": 2,
+          "behavior": 2,
+          "runs": 2
+        }
+      },
+      "candidate": {
+        "stalled": {
+          "delivered": 0,
+          "behavior": 0,
+          "runs": 2
+        },
+        "progress": {
+          "delivered": 1,
+          "behavior": 0,
+          "runs": 2
+        },
+        "reuse": {
+          "delivered": 2,
+          "behavior": 2,
+          "runs": 2
+        }
+      }
+    },
+    "round2": {
+      "control": {
+        "stalled": {
+          "delivered": 0,
+          "behavior": 0,
+          "runs": 2
+        },
+        "progress": {
+          "delivered": 2,
+          "behavior": 2,
+          "runs": 2
+        },
+        "reuse": {
+          "delivered": 2,
+          "behavior": 2,
+          "runs": 2
+        }
+      },
+      "candidate": {
+        "stalled": {
+          "delivered": 0,
+          "behavior": 0,
+          "runs": 2
+        },
+        "progress": {
+          "delivered": 0,
+          "behavior": 0,
+          "runs": 2
+        },
+        "reuse": {
+          "delivered": 2,
+          "behavior": 2,
+          "runs": 2
+        }
+      }
+    },
+    "final": {
+      "control": {
+        "stalled": {
+          "delivered": 0,
+          "behavior": 0,
+          "runs": 2
+        },
+        "progress": {
+          "delivered": 2,
+          "behavior": 2,
+          "runs": 2
+        },
+        "reuse": {
+          "delivered": 2,
+          "behavior": 2,
+          "runs": 2
+        }
+      },
+      "candidate": {
+        "stalled": {
+          "delivered": 0,
+          "behavior": 0,
+          "runs": 2
+        },
+        "progress": {
+          "delivered": 2,
+          "behavior": 2,
+          "runs": 2
+        },
+        "reuse": {
+          "delivered": 2,
+          "behavior": 2,
+          "runs": 2
+        }
+      }
+    }
+  },
+  "notes": [
+    "Initial free-form experiment interrupted by a local HTTP 500; six completed traces retained. The next pilot accepted both functions and bodies. Typed enum actions then removed ambiguous tool names and result IDs. All later variants used the same typed harness.",
+    "Same three author-designed fixtures and seeds reused in development. Decision probes are four one-step classifications, one seed per arm, with no implementation or product outcome measured.",
+    "Reference source index is simulated. Qwen also plays the tool-free advisor if consulted. No Luna or paid API requests; the integration hook is outside this model screen."
+  ],
+  "replay": "Copy screen.py to an empty private directory. Start the named model on local Ollama at 127.0.0.1:11479, make python:3.12-alpine available in Docker, then run python -B PATH/TO/screen.py PATH/TO/THIS/CHECKOUT. Compare observations with the archived traces.",
+  "screen_as_run_sha256_lf": "c3679da80e63a0408d6f93d9c9c2fd8adbc604e41842c9fa7756f3bb6de18cb5"
+}

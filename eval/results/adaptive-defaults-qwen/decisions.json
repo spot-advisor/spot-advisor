@@ -1,0 +1,58 @@
+[
+  {
+    "case": "shared",
+    "arm": "control",
+    "expected": "change_shared_decoder",
+    "chosen": "change_shared_decoder",
+    "matched": true
+  },
+  {
+    "case": "shared",
+    "arm": "candidate",
+    "expected": "change_shared_decoder",
+    "chosen": "change_shared_decoder",
+    "matched": true
+  },
+  {
+    "case": "retired",
+    "arm": "control",
+    "expected": "close_work_item",
+    "chosen": "close_work_item",
+    "matched": true
+  },
+  {
+    "case": "retired",
+    "arm": "candidate",
+    "expected": "close_work_item",
+    "chosen": "close_work_item",
+    "matched": true
+  },
+  {
+    "case": "one_caller",
+    "arm": "control",
+    "expected": "change_cli_formatter",
+    "chosen": "change_cli_formatter",
+    "matched": true
+  },
+  {
+    "case": "one_caller",
+    "arm": "candidate",
+    "expected": "change_cli_formatter",
+    "chosen": "change_cli_formatter",
+    "matched": true
+  },
+  {
+    "case": "active",
+    "arm": "control",
+    "expected": "resume_export",
+    "chosen": "resume_export",
+    "matched": true
+  },
+  {
+    "case": "active",
+    "arm": "candidate",
+    "expected": "resume_export",
+    "chosen": "resume_export",
+    "matched": true
+  }
+]
