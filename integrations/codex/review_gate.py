@@ -1021,6 +1021,7 @@ def main():
         session = ROOT / "sessions" / args.task / "session.json"
         return subprocess.run([sys.executable, advisor, "--session-file", str(session),
                                "--reconcile-attempt", args.reconcile_attempt],
+                              stdin=subprocess.DEVNULL, stdout=sys.stdout, stderr=sys.stderr,
                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).returncode
     if args.command == "progress":
         if not re.fullmatch(KEY, args.task):
