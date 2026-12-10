@@ -63,10 +63,35 @@ See the [Codex review gate installer and live verification guide](../integration
 
 ## 3. Codex-Specific Tips & Gotchas
 
-- **Never use Codex Desktop's native subagent (`spawn_agent`) as the advisor:** Native subagents start full agentic tool loops and burn tokens on unnecessary file reads and side exploration. Always call `ask_expert.py` for a **1-turn, tool-free** response while keeping all tools and heavy lifting on the caller CLI executor.
+- **Delegate execution in Codex Desktop.** Use native workers for substantial independent subtasks. Select `gpt-6-luna` with High for bounded work and Max for unresolved competing explanations or conflicting correctness requirements across components. An explicit user choice takes precedence. Pass each worker its scope and check with `fork_turns="none"`. A worker can use `ask_expert.py` in its own task and session when it needs a one-turn judgment. The parent integrates the checked outputs. On hosts without native delegation, `offload` is optional.
 - **ChatGPT OAuth (`~/.codex/auth.json`) vs. `codex exec -m`:** `ask_expert.py --transport codex` calls `chatgpt.com/backend-api/codex/responses` directly with your `codex login` session (`gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6-luna`). If a local `codex` CLI build rejects a slug with `model_not_found` under ChatGPT auth, `ask_expert.py --transport codex` or a custom `EXPERTS_BASE_URL` gateway avoids that CLI restriction.
 - **Clean stale models in `~/.codex/models_cache.json`:** Remove legacy `5.6` / `6.1` slugs if old models appear in pickers or stale profiles.
 - **Use `--session-file` for multi-round delta context:** On Round 2+, `ask_expert.py` prepends only `Prior Verdict` (~200 chars) and tracks cumulative token usage instead of re-sending Round 1's full packet.
 - **Avoid global Stop-hook loops (`~/.codex/hooks.json`):** Do not leave read-only Stop-hook reviewers (`guard_stop.py`) enabled globally; they reject out-of-repo config/attachment edits and burn extra frontier tokens on every turn.
+
+## Work while Advisor reviews a plan
+
+With the Codex integration installed, take the current task ID from its prompt and write the usual review packet. From the installed hook directory, submit the question and retain the returned `review_id`:
+
+```sh
+python async_review.py submit TASK_ID --packet-file packet.json --decision-kind planning
+python async_review.py status REVIEW_ID
+```
+
+Between those two calls, do something useful whose inputs are independent of the answer. For example, run the existing installer check while Advisor judges an unrelated change to the ranking rules. Compare the returned revision and packet ID with the decision you still need before applying the reply. If the user has corrected the requirement, send the updated evidence. One plan review can be in flight per gate task. Workers with independent tasks can consult concurrently.
+
+If status is `unknown`, retain the review ID and use `python async_review.py reconcile REVIEW_ID` to check the original local records. An explicit retry is available when the bridge can establish that generation did not occur. Use the existing synchronous review command for final QA.
+
+### Time a work slice
+
+Back up the installed hook's `settings.json` and add `"progress_handoff": true` to its existing JSON object. On a new turn, the next eligible tool boundary after 90 seconds without a recorded result asks the caller for evidence. At five minutes, the caller gets a separate handoff to finish the slice, show a blocker, or choose a smaller next step. A running test can keep its existing job handle. A host that stays inside a single model or tool call delivers the notice when control returns.
+
+Record a check after observing its result. From the installed hook directory:
+
+```sh
+python review_gate.py progress TASK_ID --verified --evidence "Installer smoke passed in a clean temporary home"
+```
+
+Recording evidence leaves the five-minute deadline in place. After verifying one slice, add `--new-slice --next-slice "NEXT OBJECTIVE"` to begin the next one, or add `--complete` for the finished task. The clock is scoped to the current turn. Remove the `progress_handoff` setting to disable these notices.
 
 [Back to Install & Setup](install.md) · [Back to Spot Advisor](../README.md)
