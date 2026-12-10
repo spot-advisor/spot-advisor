@@ -1,0 +1,179 @@
+{
+  "study_id": "native-luna-max-install-receipt-2026-12-10",
+  "accounting": "Successful external Advisor provider requests are separately metered. Their input is not cache-adjusted; cached tokens are zero in the receipts below. Total equals input plus output. These amounts are not included in native-usage.json.",
+  "arms": {
+    "high-solo": {
+      "successful_consultations": 3,
+      "usage": {
+        "input_tokens": 3203,
+        "cached_input_tokens": 0,
+        "input_tokens_excluding_cache": 3203,
+        "output_tokens": 692,
+        "reasoning_output_tokens": 31,
+        "total_tokens": 3895
+      },
+      "attempts": [
+        {
+          "phase": "planning",
+          "model": "gpt-6.1-terra",
+          "request_id": "resp_0aa222eaf82ec803016b1b2f00fea887d0b32b202b17550d58",
+          "consultation_id": "edc16978c7124b1eafa8de1eb9ad809a",
+          "status": "ok",
+          "decision": "not present in normalized receipt",
+          "usage": {
+            "input_tokens": 461,
+            "cached_input_tokens": 0,
+            "output_tokens": 139,
+            "reasoning_output_tokens": 0,
+            "total_tokens": 600
+          }
+        },
+        {
+          "phase": "acceptance round 1",
+          "model": "gpt-6.2-astra",
+          "request_id": "resp_0696d508750a33d2016b1b2f8f04ec87d093ba0faad8f4d233",
+          "consultation_id": "fbaad6cdb3a244ebb91ebf63ccd624bc",
+          "status": "ok",
+          "decision": "NEEDS_EVIDENCE",
+          "usage": {
+            "input_tokens": 1251,
+            "cached_input_tokens": 0,
+            "output_tokens": 257,
+            "reasoning_output_tokens": 31,
+            "total_tokens": 1508
+          }
+        },
+        {
+          "phase": "acceptance round 2",
+          "model": "gpt-6.2-astra",
+          "request_id": "resp_0c7e918a5333a935016b1b2fdd454087d09ddb7aa591c3b82d",
+          "consultation_id": "f3e8e18b4d3341c8ac09010e15aca0ce",
+          "status": "ok",
+          "decision": "ACCEPT per final QA record",
+          "usage": {
+            "input_tokens": 1491,
+            "cached_input_tokens": 0,
+            "output_tokens": 296,
+            "reasoning_output_tokens": 0,
+            "total_tokens": 1787
+          }
+        }
+      ],
+      "zero_usage_events": []
+    },
+    "high-delegated": {
+      "successful_consultations": 0,
+      "usage": {
+        "input_tokens": 0,
+        "cached_input_tokens": 0,
+        "input_tokens_excluding_cache": 0,
+        "output_tokens": 0,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 0
+      },
+      "attempts": [],
+      "zero_usage_events": []
+    },
+    "max-solo": {
+      "successful_consultations": 1,
+      "usage": {
+        "input_tokens": 899,
+        "cached_input_tokens": 0,
+        "input_tokens_excluding_cache": 899,
+        "output_tokens": 393,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 1292
+      },
+      "attempts": [
+        {
+          "phase": "planning",
+          "model": "gpt-6.2-astra",
+          "request_id": "resp_0f16d8f12895d942016b1b2f9a685487d09d91cacab00e106b",
+          "consultation_id": "651b3035d63141d08784ad1da3092dae",
+          "status": "ok",
+          "decision": "ADVISE",
+          "usage": {
+            "input_tokens": 899,
+            "cached_input_tokens": 0,
+            "output_tokens": 393,
+            "reasoning_output_tokens": 0,
+            "total_tokens": 1292
+          }
+        }
+      ],
+      "zero_usage_events": [
+        {
+          "phase": "acceptance preflight",
+          "status": "NEEDS_EVIDENCE; bounded verification preview, no provider request returned before interruption",
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          }
+        }
+      ]
+    },
+    "max-delegated": {
+      "successful_consultations": 0,
+      "usage": {
+        "input_tokens": 0,
+        "cached_input_tokens": 0,
+        "input_tokens_excluding_cache": 0,
+        "output_tokens": 0,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 0
+      },
+      "attempts": [],
+      "zero_usage_events": []
+    }
+  },
+  "study_authorization": {
+    "separate_from_arm_costs": true,
+    "packet_sha256": "ab57278e78bd1ce2b4d4ff74115bbd8175e980167cc619e9d90c9b71b81782e9",
+    "consultation_id": "451e69b9115a4ce685080f2818a5be74",
+    "successful_consultations": 2,
+    "usage": {
+      "input_tokens": 2146,
+      "cached_input_tokens": 0,
+      "input_tokens_excluding_cache": 2146,
+      "output_tokens": 776,
+      "reasoning_output_tokens": 285,
+      "total_tokens": 2922
+    },
+    "rounds": [
+      {
+        "round": 1,
+        "decision": "NEEDS_EVIDENCE",
+        "usage": {
+          "input_tokens": 1002,
+          "cached_input_tokens": 0,
+          "output_tokens": 427,
+          "reasoning_output_tokens": 255,
+          "total_tokens": 1429
+        }
+      },
+      {
+        "round": 2,
+        "decision": "ACCEPT",
+        "usage": {
+          "input_tokens": 1144,
+          "cached_input_tokens": 0,
+          "output_tokens": 349,
+          "reasoning_output_tokens": 30,
+          "total_tokens": 1493
+        }
+      }
+    ],
+    "zero_usage_events": [
+      {
+        "status": "local CLI rejected --max-rounds 1 configuration before provider dispatch",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0
+        }
+      }
+    ]
+  },
+  "excluded_record_note": "A consultation ID text match found while reviewing the high-delegated rg output belongs to a pre-existing fixture in eval/results/problem-solving-pilot/receipts.jsonl in the pinned 23108917 input revision. No Advisor invocation occurred in that arm; the fixture is excluded from these totals."
+}

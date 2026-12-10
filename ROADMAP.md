@@ -2,6 +2,14 @@
 
 The [Luna scorecard and acceptance study](docs/plans/spot-advisor-luna-scorecard.md) tracks verified timely repairs, whole-task cost, and the additional value of consulting Spot over Luna working alone.
 
+## Current caller objective
+
+Reduce elapsed time from the user's request to the first verified working slice and to an accepted integrated result. For a substantial task, the parent asks Advisor for the first slice, dependency order, independent work and the overall acceptance check. The parent dispatches the proposed bounded tasks to background native workers, continues independent work and owns integration.
+
+Each worker owns an observable deliverable, a check and its own Advisor session. Workers can consult concurrently when judgment would change their next action. Bring the first checked result, changed requirements or a failed assumption back for a continue, adjust or stop decision. Keep a shared interface and its acceptance check together. Default to Luna High and select Max for a difficult unresolved decision; an explicit effort choice takes precedence.
+
+Evaluate the whole assignment on time to first verified output, time to final acceptance, correctness, rework and all contributors' tokens. Count timeouts and failed checks. Expand parallelism when independent tasks complete sooner at comparable quality on representative cases. The [four-arm pilot protocol](docs/plans/native-luna-max-install-receipt.md) defines the first controlled comparison.
+
 ## Spot Advisor 2.4 release and paper handoff
 
 The [release record](docs/release-2.4.md) covers installation, upgrade, rollback, native host consultations and independent artifact checks. The [diagnostic findings](docs/spot-advisor-2.4-findings.md) motivated the changes to acceptance conditions, evidence identity and bilingual questions. The [original candidate plan](docs/spot-advisor-2.4-plan.md) preserves the design history.

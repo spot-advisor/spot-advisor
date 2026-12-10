@@ -1,0 +1,55 @@
+diff --git a/docs/codex-setup.md b/docs/codex-setup.md
+index 03a636a..a1ab042 100644
+--- a/docs/codex-setup.md
++++ b/docs/codex-setup.md
+@@ -61,6 +61,20 @@ trust_level = "trusted"
+ 
+ See the [Codex review gate installer and live verification guide](../integrations/codex/README.md) to require a plan review before covered edits and a QA review before finishing.
+ 
++To receive a machine-readable installation result, run the installer from the repository root with `--json`:
++
++```sh
++python integrations/codex/install.py --json
++```
++
++After a successful install, stdout contains exactly one JSON object, for example:
++
++```json
++{"status":"installed","hooks_path":"/absolute/path/to/hooks.json"}
++```
++
++`hooks_path` is the absolute path of the `hooks.json` written in the selected Codex home (`CODEX_HOME`, or `~/.codex` by default). Use `--codex-home` and `--advisor` to select another Codex home or installed Advisor script. A failed install exits unsuccessfully and does not emit an `installed` receipt. Omitting `--json` retains the existing human-readable output. The linked guide documents the hook changes and rollback steps.
++
+ ## 3. Codex-Specific Tips & Gotchas
+ 
+ - **Never use Codex Desktop's native subagent (`spawn_agent`) as the advisor:** Native subagents start full agentic tool loops and burn tokens on unnecessary file reads and side exploration. Always call `ask_expert.py` for a **1-turn, tool-free** response while keeping all tools and heavy lifting on the caller CLI executor.
+diff --git a/integrations/codex/install.py b/integrations/codex/install.py
+index 23fe59c..879563d 100644
+--- a/integrations/codex/install.py
++++ b/integrations/codex/install.py
+@@ -1,5 +1,6 @@
+ """Install the optional Spot Advisor hooks in the selected Codex home."""
+ import argparse
++import contextlib
+ import json
+ import os
+ from pathlib import Path
+@@ -136,7 +137,15 @@ if __name__ == "__main__":
+                         help="Replace all user-level hook registrations with the three counsel hooks.")
+     parser.add_argument("--model", help="Exact advisor model for this host.")
+     parser.add_argument("--critical-model", help="Exact model required for critical review receipts.")
++    parser.add_argument("--json", action="store_true",
++                        help="Print a JSON success receipt after installation.")
+     args = parser.parse_args()
+-    print(install(args.codex_home.resolve(), args.advisor, args.review_profile, args.routing,
+-                  args.model, args.critical_model, args.advisor_only))
+-    print("Review the installed script and trust its Spot Advisor registrations in Codex /hooks.")
++    if args.json:
++        with contextlib.redirect_stdout(sys.stderr):
++            hooks_path = install(args.codex_home.resolve(), args.advisor, args.review_profile, args.routing,
++                                 args.model, args.critical_model, args.advisor_only)
++        print(json.dumps({"status": "installed", "hooks_path": str(hooks_path.resolve())}))
++    else:
++        print(install(args.codex_home.resolve(), args.advisor, args.review_profile, args.routing,
++                      args.model, args.critical_model, args.advisor_only))
++        print("Review the installed script and trust its Spot Advisor registrations in Codex /hooks.")
