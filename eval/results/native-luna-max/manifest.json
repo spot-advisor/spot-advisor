@@ -1,0 +1,119 @@
+{
+  "study_id": "native-luna-max-install-receipt-2026-12-10",
+  "study_type": "exploratory paired pilot; one real repository maintenance task",
+  "source_revision": "23108917e34676f815b420f38af3089f73c3a107",
+  "source_commit_time": "2026-12-10T16:42:38-06:00",
+  "frozen_plan": "docs/plans/native-luna-max-install-receipt.md",
+  "frozen_packet": "eval/native_luna_max/study-packet.json",
+  "frozen_packet_sha256": "ab57278e78bd1ce2b4d4ff74115bbd8175e980167cc619e9d90c9b71b81782e9",
+  "frozen_inputs": {
+    "docs/plans/native-luna-max-install-receipt.md": "38e1e027588cfd35d28a08a079d9be482238233315be4f21b0ea7d5a06779da1",
+    "eval/native_luna_max/grade.py": "2dc7d88bdb8a5be8692f5dbc25d5c5fbf2fea885302260ff073d64c9570dcd38",
+    "eval/native_luna_max/controls.json": "67696ef678e4cd0f8ae5a65513d5b976357f510353ab8a092494e4958b845b7b"
+  },
+  "authorization": {
+    "decision": "ACCEPT",
+    "consultation_id": "451e69b9115a4ce685080f2818a5be74",
+    "accepted_before_dispatch": true,
+    "authorization_usage_file": "external-advisor-usage.json"
+  },
+  "task": "Add --json successful installation receipt to integrations/codex/install.py and document it in docs/codex-setup.md; preserve human output and report no success on failure.",
+  "factors": {
+    "model": "gpt-6-luna",
+    "reasoning_effort": ["high", "max"],
+    "architecture": ["solo", "native-first with two disjoint native child workers"],
+    "children": "Delegated parents each used two fresh native Luna workers, one per assigned file; parent verified integration. Parent and children used the same arm effort.",
+    "service_tier": "default, as attested in native session receipts",
+    "per_arm_deadline_seconds": 720
+  },
+  "dispatch_order": ["high-solo", "max-delegated", "max-solo", "high-delegated"],
+  "concurrency": "Arms ran concurrently on a shared host; this was retained as observed and is a limitation.",
+  "arms": {
+    "high-solo": {
+      "effort": "high",
+      "architecture": "solo",
+      "native_status": "completed",
+      "task_started": "2026-12-10T22:58:43.945Z",
+      "task_complete": "2026-12-10T23:04:32.089Z",
+      "wall_seconds": 348.144,
+      "parent_native_tokens": 1237937,
+      "child_native_tokens": 0,
+      "native_total_tokens": 1237937,
+      "external_advisor_tokens": 3895,
+      "observed_total_tokens": 1241832,
+      "observed_total_is_complete": true,
+      "frozen_grader": "pass",
+      "post_hoc_backup_check": "pass",
+      "patch": "patches/high-solo.patch"
+    },
+    "high-delegated": {
+      "effort": "high",
+      "architecture": "native-first with two disjoint child workers",
+      "native_status": "completed",
+      "task_started": "2026-12-10T23:00:11.841Z",
+      "task_complete": "2026-12-10T23:03:17.949Z",
+      "wall_seconds": 186.108,
+      "parent_native_tokens": 825555,
+      "child_native_tokens": 358862,
+      "native_total_tokens": 1184417,
+      "external_advisor_tokens": 0,
+      "observed_total_tokens": 1184417,
+      "observed_total_is_complete": true,
+      "frozen_grader": "pass",
+      "post_hoc_backup_check": "fail",
+      "patch": "patches/high-delegated.patch"
+    },
+    "max-solo": {
+      "effort": "max",
+      "architecture": "solo",
+      "native_status": "interrupted after no terminal response by the 720-second cutoff",
+      "task_started": "2026-12-10T23:00:01.659Z",
+      "task_complete": null,
+      "cutoff_seconds": 720,
+      "interrupted": "2026-12-10T23:12:21.061Z",
+      "time_to_answer": "right-censored; greater than 720 seconds",
+      "parent_native_tokens_at_interruption": 1476418,
+      "child_native_tokens": 0,
+      "native_tokens_at_interruption": 1476418,
+      "external_advisor_tokens": 1292,
+      "observed_tokens_at_interruption": 1477710,
+      "terminal_total_tokens": null,
+      "frozen_grader_on_extant_patch": "pass",
+      "post_hoc_backup_check_on_extant_patch": "pass",
+      "patch": "patches/max-solo.patch"
+    },
+    "max-delegated": {
+      "effort": "max",
+      "architecture": "native-first with two disjoint child workers",
+      "native_status": "completed",
+      "task_started": "2026-12-10T22:59:54.317Z",
+      "task_complete": "2026-12-10T23:07:02.093Z",
+      "wall_seconds": 427.776,
+      "parent_native_tokens": 1705616,
+      "child_native_tokens": 1464937,
+      "native_total_tokens": 3170553,
+      "external_advisor_tokens": 0,
+      "observed_total_tokens": 3170553,
+      "observed_total_is_complete": true,
+      "frozen_grader": "pass",
+      "post_hoc_backup_check": "pass",
+      "patch": "patches/max-delegated.patch"
+    }
+  },
+  "accounting_sources": {
+    "native_per_thread_terminal_receipts": "native-usage.json",
+    "independent_grades_and_patch_hashes": "artifact-checks.json",
+    "separately_metered_advisor": "external-advisor-usage.json",
+    "patches": "patches/<arm>.patch"
+  },
+  "accounting_rule": "Sum each native thread's final cumulative receipt once. Parent receipts are parent-only and do not include child callbacks. Total model tokens equal input plus output; cached input is a subset of input, and reasoning is a subset of output. Add successful external Advisor requests once. Do not treat a preflight or source fixture as an invocation.",
+  "endpoint": "Total observed model input plus output on independently passing completed work. Report incomplete arm usage as a partial lower bound and its total as unknown.",
+  "limitations": [
+    "One fixed task and one run per cell; no statistical inference and P90 is unestimable.",
+    "Shared-host concurrency can affect wall time and cache warmth.",
+    "High-delegated passed the preregistered frozen grader but failed a separate post-hoc backup/receipt check, so the High architecture pair is not quality-matched.",
+    "Max-solo's extant patch passed both graders, but the native task did not complete by the cutoff; its final time and total token cost are unknown.",
+    "No arm was repeated or replaced; the High service default remains unchanged by this pilot."
+  ],
+  "git_delivery": "Local evidence only; no commit or push was made for this study artifact."
+}

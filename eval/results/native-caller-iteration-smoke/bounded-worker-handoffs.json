@@ -1,6 +1,6 @@
 {
   "run_id": "20261210-aligned-native-acceptance",
-  "request_utc": [],
+  "request_utc": "2026-12-10T23:24:56.951Z",
   "parent_consultation": "fea96c78d6f94dabb096db802a7b508f",
   "parent_consultation_usage": {
     "input_tokens": 764,
@@ -65,5 +65,8 @@
   "hook_response_elapsed_s": 0.124,
   "native_window_events": 0,
   "foreground_changed": false,
-  "checked_scope": "Actual two native background workers independently consulted with different tasks and returned evidence on their assigned branches. Shared parent thread was also performing other work; its allocation to this smoke is unknown. No end-to-end token saving or speed superiority inferred from this demonstration."
+  "checked_scope": "Actual two native background workers independently consulted with different tasks and returned evidence on their assigned branches. Shared parent thread was also performing other work; its allocation to this smoke is unknown. No end-to-end token saving or speed superiority inferred from this demonstration.",
+  "clarification_utc": "2026-12-10T23:25:07.716Z",
+  "seconds_to_first_checked_return": 184.015,
+  "seconds_to_integrated_check": 199.788
 }
