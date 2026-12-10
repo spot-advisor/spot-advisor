@@ -32,6 +32,11 @@ KINDS = ("ordinary", "routine_verified", "query_rewrite", "source_lookup", "sing
 MAX_FILES = 64
 MAX_BYTES = 16 * 1024 * 1024
 GIT_TIMEOUT = 4
+PROGRESS_IDLE_SECONDS = 90
+PROGRESS_SLICE_SECONDS = 5 * 60
+# A coarse boot-time signature lets persisted monotonic timestamps be reset safely
+# after a host reboot or a wall-clock discontinuity, without using wall time for elapsed durations.
+PROGRESS_BOOT_MARKER = int(round(time.time() - time.monotonic(), -1))
 ACCEPT = re.compile(r"^ACCEPT(?:$|[\s:,.—–-])")
 FOLLOWUP = re.compile(r"^(?:REWORK|NEEDS_EVIDENCE)(?:$|[\s:,.—–-])")
 
@@ -53,6 +58,12 @@ def db():
         task TEXT, revision TEXT, PRIMARY KEY(task, revision))""")
     con.execute("CREATE TABLE IF NOT EXISTS task_profiles (task TEXT PRIMARY KEY, profile TEXT NOT NULL)")
     con.execute("CREATE TABLE IF NOT EXISTS task_routes (task TEXT PRIMARY KEY, config TEXT NOT NULL)")
+    con.execute("""CREATE TABLE IF NOT EXISTS progress_handoffs (
+        task TEXT PRIMARY KEY, session TEXT NOT NULL, cwd TEXT NOT NULL,
+        boot_marker INTEGER NOT NULL, started_at REAL NOT NULL, slice_started_at REAL NOT NULL,
+        last_evidence_at REAL NOT NULL, last_evidence_hash TEXT, last_evidence TEXT,
+        idle_notice_at REAL, slice_notice_at REAL,
+        next_slice TEXT, completed INTEGER NOT NULL DEFAULT 0)""")
     con.execute("""CREATE TABLE IF NOT EXISTS critical_reviews (
         task TEXT, revision TEXT, decision TEXT, approved INTEGER DEFAULT 0,
         needs_user TEXT, notified INTEGER DEFAULT 0, PRIMARY KEY(task, revision, decision))""")
@@ -132,7 +143,8 @@ def git_snapshot(cwd):
         with tempfile.TemporaryFile() as output:
             subprocess.run(["git", "-C", cwd, "-c", "core.fsmonitor=false", *args],
                            stdout=output, stderr=subprocess.DEVNULL,
-                           timeout=max(0.01, deadline - time.monotonic()), check=True, env=env)
+                           timeout=max(0.01, deadline - time.monotonic()), check=True, env=env,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             output.seek(0)
             data = output.read(128 * 1024 + 1)
         if len(data) > 128 * 1024:
@@ -270,6 +282,134 @@ def checkpoint_command(command):
                         rf"(?:search|show|list|add|update)(?: {token})+", command)
 
 
+def progress_handoff_enabled(config):
+    if not isinstance(config, dict):
+        return False
+    value = config.get("progress_handoff")
+    return value is True or isinstance(value, dict) and value.get("enabled") is True
+
+
+def ensure_progress(con, task, session, cwd, now, boot_marker):
+    con.execute("""INSERT OR IGNORE INTO progress_handoffs
+        (task, session, cwd, boot_marker, started_at, slice_started_at, last_evidence_at)
+        VALUES (?,?,?,?,?,?,?)""", (task, session, cwd, boot_marker, now, now, now))
+
+
+def refresh_progress_clock(con, row, now, boot_marker):
+    if row["boot_marker"] != boot_marker or any(
+            now < row[field] for field in ("started_at", "slice_started_at", "last_evidence_at")):
+        con.execute("""UPDATE progress_handoffs SET boot_marker=?, started_at=?, slice_started_at=?,
+            last_evidence_at=?, idle_notice_at=NULL, slice_notice_at=NULL WHERE task=?""",
+            (boot_marker, now, now, now, row["task"]))
+        return con.execute("SELECT * FROM progress_handoffs WHERE task=?", (row["task"],)).fetchone()
+    return row
+
+
+def progress_context(task):
+    command = f"python '{SCRIPT.as_posix()}' progress {task} --verified --evidence 'RESULT'"
+    return ("Bounded progress handoff is enabled: after 90 seconds without a distinct verified result, "
+            "the next safe hook asks you to forward the unresolved decision and evidence to Advisor before retrying, "
+            "while continuing independent authorized work. The five-minute slice clock is separate. "
+            f"Record verified progress with {command}; append --new-slice --next-slice 'NEXT OBJECTIVE' "
+            "to record a completed slice and start another, or --complete to close the task. "
+            "Generic progress resets only the 90-second clock. Hooks do not poll or interrupt running calls; "
+            "Stop notices are advisory.")
+
+
+def progress_notice(con, task, now, boot_marker):
+    row = con.execute("SELECT * FROM progress_handoffs WHERE task=?", (task,)).fetchone()
+    if not row or row["completed"]:
+        return None
+    row = refresh_progress_clock(con, row, now, boot_marker)
+    idle_due = now - row["last_evidence_at"] >= PROGRESS_IDLE_SECONDS
+    slice_due = now - row["slice_started_at"] >= PROGRESS_SLICE_SECONDS
+    if slice_due and row["slice_notice_at"] is None:
+        con.execute("UPDATE progress_handoffs SET slice_notice_at=? WHERE task=?", (now, task))
+        # A slice handoff subsumes an idle handoff due at the same boundary.
+        if idle_due and row["idle_notice_at"] is None:
+            con.execute("UPDATE progress_handoffs SET idle_notice_at=? WHERE task=?", (now, task))
+        detail = (f" The last recorded result was: {row['last_evidence']}"
+                  if row["last_evidence"] else " No verified result has been recorded in this slice.")
+        next_step = f" The recorded next objective is: {row['next_slice']}" if row["next_slice"] else ""
+        return ("Spot Advisor progress handoff: this five-minute work slice has reached its safe-boundary limit. "
+                "Pause new work, summarize the verified result, and decide whether to finish or open a new slice."
+                + detail + next_step + " The hook does not interrupt an in-flight call.")
+    if idle_due and row["idle_notice_at"] is None:
+        con.execute("UPDATE progress_handoffs SET idle_notice_at=? WHERE task=?", (now, task))
+        detail = (f" Last verified result: {row['last_evidence']}"
+                  if row["last_evidence"] else " No verified result has been recorded yet.")
+        return ("Spot Advisor progress handoff: no distinct verified evidence has been recorded for 90 seconds. "
+                "Forward the unresolved decision and observed evidence to Advisor for judgment before another retry; "
+                "continue independent authorized work while it responds. State what is known and the precise blocker."
+                + detail + " The hook does not interrupt an in-flight call.")
+    return None
+
+
+def record_progress(task, evidence, verified, new_slice=False, next_slice=None, complete=False,
+                    now=None, boot_marker=None):
+    if not re.fullmatch(KEY, task):
+        raise ValueError("Supply a valid gate ID.")
+    if not verified:
+        raise ValueError("Progress must be marked --verified and describe an observed, completed result.")
+    evidence = evidence.strip() if isinstance(evidence, str) else ""
+    if not 12 <= len(evidence) <= 1000 or any(ord(char) < 32 for char in evidence):
+        raise ValueError("Verified evidence must contain 12 to 1000 characters.")
+    next_slice = next_slice.strip() if isinstance(next_slice, str) else ""
+    if new_slice and (not 8 <= len(next_slice) <= 300 or any(ord(char) < 32 for char in next_slice)):
+        raise ValueError("--new-slice needs a concrete --next-slice objective (8 to 300 characters).")
+    if not new_slice and next_slice:
+        raise ValueError("--next-slice is valid only with --new-slice.")
+    if new_slice and complete:
+        raise ValueError("Choose --new-slice or --complete, not both.")
+    now = time.monotonic() if now is None else now
+    boot_marker = PROGRESS_BOOT_MARKER if boot_marker is None else boot_marker
+    digest_value = digest(evidence)
+    with db() as con:
+        con.execute("BEGIN IMMEDIATE")
+        if not progress_handoff_enabled(settings()):
+            raise ValueError("Progress handoff is not enabled in settings.json.")
+        row = con.execute("SELECT * FROM progress_handoffs WHERE task=?", (task,)).fetchone()
+        if not row:
+            raise ValueError("Request the current Codex hook context before recording progress.")
+        row = refresh_progress_clock(con, row, now, boot_marker)
+        if row["completed"]:
+            raise ValueError("This progress task is complete; start a new Codex turn for new work.")
+        if new_slice:
+            if row["last_evidence_hash"] == digest_value and row["next_slice"] == next_slice:
+                return {"status": "duplicate", "task": task,
+                        "slice_seconds": PROGRESS_SLICE_SECONDS}
+            con.execute("""UPDATE progress_handoffs SET slice_started_at=?, last_evidence_at=?,
+                last_evidence_hash=?, last_evidence=?, idle_notice_at=NULL, slice_notice_at=NULL,
+                next_slice=?, completed=0, boot_marker=? WHERE task=?""",
+                (now, now, digest_value, evidence, next_slice, boot_marker, task))
+            return {"status": "new_slice", "task": task,
+                    "slice_seconds": PROGRESS_SLICE_SECONDS, "idle_seconds": PROGRESS_IDLE_SECONDS}
+        if complete:
+            con.execute("""UPDATE progress_handoffs SET last_evidence_at=?, last_evidence_hash=?,
+                last_evidence=?, completed=1, boot_marker=? WHERE task=?""",
+                (now, digest_value, evidence, boot_marker, task))
+            return {"status": "complete", "task": task}
+        if row["last_evidence_hash"] == digest_value:
+            return {"status": "duplicate", "task": task,
+                    "idle_seconds": PROGRESS_IDLE_SECONDS}
+        con.execute("""UPDATE progress_handoffs SET last_evidence_at=?, last_evidence_hash=?,
+            last_evidence=?, idle_notice_at=NULL, boot_marker=? WHERE task=?""",
+            (now, digest_value, evidence, boot_marker, task))
+        return {"status": "progress_recorded", "task": task,
+                "idle_seconds": PROGRESS_IDLE_SECONDS, "slice_seconds": PROGRESS_SLICE_SECONDS}
+
+
+def progress_command(command):
+    """Recognize a literal progress command so the hook leaves its own receipt alone."""
+    script = re.escape(str(SCRIPT))
+    script_posix = re.escape(SCRIPT.as_posix())
+    text_arg = r"(?:'[^'\u2018\u2019\u201a\u201b\r\n]+'|\"[^\"$%`!\\\u201c\u201d\u201e\u201f\r\n]+\")"
+    return re.fullmatch(
+        rf"python(?:\.exe)? (?:'{script}'|'{script_posix}'|\"{script}\"|\"{script_posix}\") "
+        rf"progress (?P<task>{KEY}) --verified --evidence {text_arg}"
+        rf"(?: --new-slice --next-slice {text_arg}| --complete)?", command)
+
+
 def legacy_stop(con, task, row, turn, continued):
     failed = False
     scope = con.execute("SELECT * FROM qa_scopes WHERE id=?", (turn["scope"],)).fetchone()
@@ -315,10 +455,12 @@ def legacy_stop(con, task, row, turn, continued):
     return reason
 
 
-def handle(data):
+def handle(data, now=None, boot_marker=None):
     event = data["hook_event_name"]
     if event not in ("PreToolUse", "Stop", "UserPromptSubmit"):
         return None
+    now = time.monotonic() if now is None else now
+    boot_marker = PROGRESS_BOOT_MARKER if boot_marker is None else boot_marker
     identity = [data.get("session_id"), data.get("turn_id")]
     continued = data.get("stop_hook_active") is True
     if not all(isinstance(x, str) and x for x in identity):
@@ -326,7 +468,16 @@ def handle(data):
     task = hashlib.sha256(json.dumps(identity).encode()).hexdigest()[:32]
     shell = data.get("tool_name", "").lower() in ("bash", "shell", "shell_command", "exec_command", "powershell")
     command = shell_text(data) if shell else ""
-    if shell and (READ.fullmatch(command) or checkpoint_command(command)):
+    safe_read = shell and (READ.fullmatch(command) or checkpoint_command(command))
+    if safe_read:
+        try:
+            config = settings()
+            progress_enabled = progress_handoff_enabled(config)
+        except (OSError, ValueError, TypeError, AttributeError):
+            return None
+        if not progress_enabled:
+            return None
+    if shell and checkpoint_command(command):
         return None
     gate = gate_command(command) if shell else None
     if gate and gate["task"]:
@@ -334,6 +485,12 @@ def handle(data):
             return None
         return (f"Stale Spot Advisor gate ID. Current gate ID: {task}. "
                 "Use the current ID for reviews of this turn.")
+    progress = progress_command(command) if shell else None
+    if progress:
+        if progress["task"] == task:
+            return None
+        return (f"Stale Spot Advisor gate ID. Current gate ID: {task}. "
+                "Use the current ID for progress records in this turn.")
     config = settings()
     profile = config.get("review_profile")
     with db() as con:
@@ -346,16 +503,19 @@ def handle(data):
             con.execute("INSERT INTO task_routes VALUES (?,?)", (task, json.dumps({**config, "cwd": cwd})))
         stored = con.execute("SELECT profile FROM task_profiles WHERE task=?", (task,)).fetchone()
         profile = stored["profile"] if stored else None
+        bounded_progress = progress_handoff_enabled(config)
+        if bounded_progress:
+            ensure_progress(con, task, identity[0], cwd, now, boot_marker)
         if event == "UserPromptSubmit":
-            if not profile or config.get("routing") != "counsel":
-                return None
-            context = ("Use Spot Advisor before committing to a material diagnosis, design or plan, and again "
+            context = None
+            if profile and config.get("routing") == "counsel":
+                context = ("Use Spot Advisor before committing to a material diagnosis, design or plan, and again "
                        "before reporting important work complete. Skip routine verified requests. "
                        "For substantial independent subtasks, use native subagents first when available. "
                        "Use gpt-6-luna for workers. Choose reasoning_effort=high for bounded work by default, "
                        "or max per subtask for conflicting cross-component requirements or competing explanations "
                        "left after a cheap check. Honor explicit user effort choices. "
-                       "On Codex Desktop set fork_turns=none and pass each worker its scope and check. Workers can "
+                       "On Codex Desktop set fork_turns=none and pass each worker its scope and check. Run workers in the background with quiet, noninteractive commands. Workers can "
                        "ask Advisor directly using their own task and session and return evidence and the receipt. "
                        "If native delegation is unavailable, offload is optional. Bring the actual "
                        "problem, user criteria, facts and unknowns. Ask for a lean, a route, or critical feedback; "
@@ -371,6 +531,9 @@ def handle(data):
                        "and constraints. This preserves quotes and multiline user text. Invoke "
                        f"python '{SCRIPT.as_posix()}' review {task} plan --packet-file 'ABSOLUTE_PACKET_PATH' "
                        "with the appropriate --decision-kind. Repeat with qa and updated evidence for delivery. "
+                       "For substantial work, ask Advisor for the first slice, independent subtasks and the integrated acceptance check before dispatch. Return the first checked output. "
+                       "If independent work is ready, submit the plan packet with the sibling async_review.py "
+                       f"submit {task} --packet-file PATH --decision-kind KIND, do that work, then read status REVIEW_ID. "
                        "Answer material clarification locally. "
                        "For final QA, preview the revision and pass --criteria-file with checked evidence. "
                        "For a consequential task carry its critical kind into QA. Keep the original question on a "
@@ -378,7 +541,12 @@ def handle(data):
                        "A reasoned no-go can settle the recommendation while the action remains held. "
                        "Full acceptance needs ACCEPT. For ordinary work, finish with the returned verification scope when the 20/80 budget stops. After REWORK or invalid "
                        "advice, address the finding and review again within the same budget.")
+            if bounded_progress:
+                handoff = progress_context(task)
+                context = (context + " " + handoff) if context else handoff
             return context
+        if event == "PreToolUse" and safe_read:
+            return progress_notice(con, task, now, boot_marker) if bounded_progress else None
         row = con.execute("SELECT * FROM tasks WHERE id=?", (task,)).fetchone()
         if not profile:
             # Older adapters didn't store a starting snapshot for in-flight edits.
@@ -387,20 +555,40 @@ def handle(data):
                         (task, identity[0], cwd, baseline))
             turn = con.execute("SELECT * FROM qa_turns WHERE task=?", (task,)).fetchone()
         if event == "PreToolUse":
+            handoff = progress_notice(con, task, now, boot_marker) if bounded_progress else None
             if gate and gate["context"]:
-                return f"Current gate ID: {task}."
+                return "\n\n".join(part for part in (f"Current gate ID: {task}.", handoff) if part)
             if not profile and turn["baseline"] is None:
                 con.execute("UPDATE qa_turns SET baseline=? WHERE task=?",
                             (ordinary_snapshot(turn["cwd"], row["edits"]), task))
             con.execute("UPDATE tasks SET edits=edits+1 WHERE id=?", (task,))
             if profile:
-                return critical_notice(con, task)
+                return "\n\n".join(part for part in (critical_notice(con, task), handoff) if part) or None
             if not row["plan"] and turn["baseline"] is None and row["edits"] == 0:
-                return "Spot Advisor plan review is pending. " + example(task, "plan")
-            return None
+                handoff = "\n\n".join(part for part in
+                                        ("Spot Advisor plan review is pending. " + example(task, "plan"), handoff)
+                                        if part)
+            return handoff
+        handoff = (progress_notice(con, task, now, boot_marker)
+                   if bounded_progress and not continued else None)
         if profile:
-            return critical_notice(con, task)
-        return legacy_stop(con, task, row, turn, continued)
+            review = critical_notice(con, task)
+        else:
+            review = legacy_stop(con, task, row, turn, continued)
+        return "\n\n".join(part for part in (review, handoff) if part) or None
+
+
+def hook_response(payload, now=None, boot_marker=None):
+    try:
+        message = handle(payload, now=now, boot_marker=boot_marker)
+        event = payload["hook_event_name"]
+        if message and event in ("PreToolUse", "UserPromptSubmit"):
+            return {"hookSpecificOutput": {
+                "hookEventName": event, "additionalContext": message}}
+        return {"systemMessage": message} if message else {}
+    except Exception:
+        # A review or input failure must leave authorization with the host.
+        return {"systemMessage": "Spot Advisor could not check local review state."}
 
 
 def critical_notice(con, task):
@@ -622,7 +810,8 @@ def review_packet(args, task_dir, spec=None):
         if args.remaining_seconds is not None:
             cmd.extend(["--remaining-seconds", str(args.remaining_seconds)])
         result = subprocess.run(cmd + (["--preview"] if args.preview else []),
-                                capture_output=True, text=True, encoding="utf-8")
+                                capture_output=True, text=True, encoding="utf-8",
+                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         if profile:
             try:
                 reply = json.loads(result.stdout)
@@ -774,14 +963,8 @@ def validate_receipt(reply, task, revision, task_dir=None, *, kind=None, critica
 def main():
     if sys.argv[1:] == ["hook"]:
         try:
-            payload = json.load(sys.stdin)
-            message = handle(payload)
-            if message and payload["hook_event_name"] in ("PreToolUse", "UserPromptSubmit"):
-                output = {"hookSpecificOutput": {"hookEventName": payload["hook_event_name"], "additionalContext": message}}
-            else:
-                output = {"systemMessage": message} if message else {}
+            output = hook_response(json.load(sys.stdin))
         except Exception:
-            # A review or input failure must leave authorization with the host.
             output = {"systemMessage": "Spot Advisor could not check local review state."}
         print(json.dumps(output))
         return 0
@@ -789,6 +972,17 @@ def main():
     subs = parser.add_subparsers(dest="command", required=True)
     context = subs.add_parser("context", help="Ask the Codex PreToolUse hook for the active gate ID.")
     context.add_argument("--task", help=argparse.SUPPRESS)
+    progress = subs.add_parser("progress", help="Record a verified result for the opt-in bounded progress handoff.")
+    progress.add_argument("task")
+    progress.add_argument("--verified", action="store_true", required=True,
+                          help="Confirm the evidence describes an observed, completed result.")
+    progress.add_argument("--evidence", required=True, help="Short, distinct description of the verified result.")
+    progress_action = progress.add_mutually_exclusive_group()
+    progress_action.add_argument("--new-slice", action="store_true",
+                                 help="Record this slice's result and start a new five-minute slice.")
+    progress_action.add_argument("--complete", action="store_true",
+                                 help="Close this progress task after its verified result.")
+    progress.add_argument("--next-slice", help="Concrete next objective; required with --new-slice.")
     reconcile = subs.add_parser("reconcile", help="Reconcile a task attempt locally using trusted gateway accounting.")
     reconcile.add_argument("task")
     reconcile.add_argument("--reconcile-attempt", required=True)
@@ -826,7 +1020,21 @@ def main():
         advisor = json.loads(saved["config"])["advisor"]
         session = ROOT / "sessions" / args.task / "session.json"
         return subprocess.run([sys.executable, advisor, "--session-file", str(session),
-                               "--reconcile-attempt", args.reconcile_attempt]).returncode
+                               "--reconcile-attempt", args.reconcile_attempt],
+                              stdin=subprocess.DEVNULL, stdout=sys.stdout, stderr=sys.stderr,
+                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).returncode
+    if args.command == "progress":
+        if not re.fullmatch(KEY, args.task):
+            parser.error("Supply a valid gate ID.")
+        if args.new_slice != bool(args.next_slice):
+            parser.error("--new-slice and --next-slice must be used together.")
+        try:
+            result = record_progress(args.task, args.evidence, args.verified, args.new_slice,
+                                     args.next_slice, args.complete)
+        except (ValueError, OSError, sqlite3.Error) as exc:
+            parser.error(str(exc))
+        print(json.dumps(result))
+        return 0
     if args.command == "context":
         if args.task and re.fullmatch(KEY, args.task):
             print("Current gate ID: " + args.task)

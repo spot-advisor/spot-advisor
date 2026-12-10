@@ -409,3 +409,135 @@ def test_installed_counsel_qa_evidence_survives_bookkeeping(tmp_path):
     assert failed["disposition"] == "rework" and failed["live_requests"] == 0
     artifact.write_text("changed")
     assert qa("--criteria-file", str(manifest))["disposition"] == "continue_locally"
+
+
+def _progress_runtime(tmp_path):
+    import importlib.util
+    root = tmp_path / "progress-hooks"
+    root.mkdir()
+    (root / "settings.json").write_text(json.dumps({"progress_handoff": {"enabled": True}}), encoding="utf-8")
+    spec = importlib.util.spec_from_file_location("review_gate_progress_fixture", ADAPTER / "review_gate.py")
+    runtime = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(runtime)
+    runtime.ROOT = root
+    runtime.SCRIPT = ADAPTER / "review_gate.py"
+    return runtime, root
+
+
+def _progress_event(runtime, kind, now, turn="one", session="session", command="", continued=False):
+    payload = dict(hook_event_name=kind, session_id=session, turn_id=turn,
+                   tool_name="Bash", tool_input={"command": command}, stop_hook_active=continued)
+    return runtime.hook_response(payload, now=now, boot_marker=7)
+
+
+def _progress_task(session="session", turn="one"):
+    import hashlib
+    return hashlib.sha256(json.dumps([session, turn]).encode()).hexdigest()[:32]
+
+
+def test_progress_handoff_notifies_at_safe_hook_and_stop_stays_advisory(tmp_path):
+    runtime, _ = _progress_runtime(tmp_path)
+    start = _progress_event(runtime, "UserPromptSubmit", 100)
+    assert "90 seconds" in start["hookSpecificOutput"]["additionalContext"]
+    # Repeated context in the same turn does not restart the clock.
+    _progress_event(runtime, "UserPromptSubmit", 180)
+    assert _progress_event(runtime, "PreToolUse", 189.99, command="pwd") == {}
+    idle = _progress_event(runtime, "PreToolUse", 190, command="pwd")
+    assert idle["hookSpecificOutput"]["hookEventName"] == "PreToolUse"
+    assert "no distinct verified evidence" in idle["hookSpecificOutput"]["additionalContext"]
+    assert _progress_event(runtime, "PreToolUse", 200, command="pwd") == {}
+
+    # Stop is a real Codex warning path, never a blocking decision.
+    stop = _progress_event(runtime, "Stop", 400)
+    assert set(stop) == {"systemMessage"}
+    assert "five-minute work slice" in stop["systemMessage"]
+    assert _progress_event(runtime, "Stop", 401, continued=True) == {}
+
+
+def test_verified_progress_resets_idle_only_and_explicit_new_slice_resets_cap(tmp_path):
+    runtime, root = _progress_runtime(tmp_path)
+    task = _progress_task()
+    _progress_event(runtime, "UserPromptSubmit", 100)
+
+    verified_one = "Focused fixture test passed with exit code zero and expected output."
+    first = runtime.record_progress(task, verified_one, True, now=160, boot_marker=7)
+    assert first["status"] == "progress_recorded"
+    duplicate = runtime.record_progress(task, verified_one, True, now=200, boot_marker=7)
+    assert duplicate["status"] == "duplicate"
+    with sqlite3.connect(root / "tasks.sqlite3") as con:
+        assert con.execute("SELECT last_evidence_at FROM progress_handoffs WHERE task=?", (task,)).fetchone() == (160,)
+
+    assert _progress_event(runtime, "PreToolUse", 249.99, command="pwd") == {}
+    assert "90 seconds" in _progress_event(runtime, "PreToolUse", 250, command="pwd")[
+        "hookSpecificOutput"]["additionalContext"]
+
+    verified_two = "Regression fixture confirms both changed cases and all expected assertions."
+    runtime.record_progress(task, verified_two, True, now=251, boot_marker=7)
+    assert _progress_event(runtime, "PreToolUse", 340.99, command="pwd") == {}
+    assert "90 seconds" in _progress_event(runtime, "PreToolUse", 341, command="pwd")[
+        "hookSpecificOutput"]["additionalContext"]
+
+    # Generic evidence cannot restart the five-minute cap.
+    slice_notice = _progress_event(runtime, "PreToolUse", 400, command="pwd")
+    assert "five-minute work slice" in slice_notice["hookSpecificOutput"]["additionalContext"]
+    assert _progress_event(runtime, "PreToolUse", 401, command="pwd") == {}
+
+    next_result = "Completed prior fixture run; all four required outcomes passed."
+    next_objective = "Inspect the packaging entry point for clean-checkout behavior"
+    opened = runtime.record_progress(task, next_result, True, new_slice=True,
+                                     next_slice=next_objective, now=402, boot_marker=7)
+    assert opened["status"] == "new_slice"
+    duplicate_slice = runtime.record_progress(task, next_result, True, new_slice=True,
+                                              next_slice=next_objective, now=500, boot_marker=7)
+    assert duplicate_slice["status"] == "duplicate"
+    assert "90 seconds" in _progress_event(runtime, "Stop", 701.99)["systemMessage"]
+    stopped = _progress_event(runtime, "Stop", 702)
+    assert set(stopped) == {"systemMessage"} and "five-minute work slice" in stopped["systemMessage"]
+
+    closed = runtime.record_progress(task, "Packaging entry point passed the clean-checkout smoke test.",
+                                     True, complete=True, now=703, boot_marker=7)
+    assert closed["status"] == "complete"
+    assert _progress_event(runtime, "Stop", 2000) == {}
+
+
+def test_progress_clocks_are_independent_per_turn_and_reset_after_boot_change(tmp_path):
+    runtime, root = _progress_runtime(tmp_path)
+    _progress_event(runtime, "UserPromptSubmit", 100, turn="first")
+    _progress_event(runtime, "UserPromptSubmit", 170, turn="second")
+    first = _progress_event(runtime, "PreToolUse", 191, turn="first", command="pwd")
+    assert "90 seconds" in first["hookSpecificOutput"]["additionalContext"]
+    assert _progress_event(runtime, "PreToolUse", 191, turn="second", command="pwd") == {}
+
+    # Monotonic timestamps cannot be compared across host boots; a marker change restarts safely.
+    payload = dict(hook_event_name="PreToolUse", session_id="session", turn_id="second",
+                   tool_name="Bash", tool_input={"command": "pwd"}, stop_hook_active=False)
+    reboot = runtime.hook_response(payload, now=5, boot_marker=8)
+    assert reboot == {}
+    with sqlite3.connect(root / "tasks.sqlite3") as con:
+        times = con.execute("SELECT started_at, slice_started_at, last_evidence_at FROM progress_handoffs "
+                            "WHERE task=?", (_progress_task(turn="second"),)).fetchone()
+    assert times == (5, 5, 5)
+
+
+def test_installed_progress_cli_is_local_and_its_own_hook_call_is_skipped(tmp_path):
+    folder = tmp_path / "codex"
+    subprocess.run([sys.executable, str(ADAPTER / "install.py"), "--codex-home", str(folder),
+                    "--advisor", str(ADAPTER / "../../skills/advisor/scripts/ask_expert.py")], check=True)
+    gate = folder / "hooks/spot_advisor/review_gate.py"
+    settings_path = gate.with_name("settings.json")
+    config = json.loads(settings_path.read_text(encoding="utf-8"))
+    disabled = event(gate, "UserPromptSubmit", turn="disabled", cwd=tmp_path)
+    assert "progress handoff" not in json.dumps(disabled).lower()
+    config["progress_handoff"] = {"enabled": True}
+    settings_path.write_text(json.dumps(config), encoding="utf-8")
+    context = event(gate, "UserPromptSubmit", turn="work", cwd=tmp_path)
+    assert "progress" in context["notice"] and "five-minute" in context["notice"]
+    task = _progress_task(turn="work")
+    evidence = "Verified installed hook fixture completed with the expected local result."
+    command = [sys.executable, str(gate), "progress", task, "--verified", "--evidence", evidence]
+    result = json.loads(subprocess.check_output(command, text=True))
+    assert result["status"] == "progress_recorded"
+    repeated = json.loads(subprocess.check_output(command, text=True))
+    assert repeated["status"] == "duplicate"
+    hook_command = f"python '{gate.as_posix()}' progress {task} --verified --evidence '{evidence}'"
+    assert event(gate, "PreToolUse", command=hook_command, turn="work", cwd=tmp_path) == {}

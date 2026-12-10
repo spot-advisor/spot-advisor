@@ -1,0 +1,30 @@
+[
+  {
+    "arm": "high-solo",
+    "frozen_grader_exit": 0,
+    "post_hoc_backup_grader_exit": 0,
+    "patch_sha256": "eb97dc8a41e2258210b8a932b52c2158023fb9f7af396a9d295bb486a0fe4670",
+    "patch": "patches/high-solo.patch"
+  },
+  {
+    "arm": "max-delegated",
+    "frozen_grader_exit": 0,
+    "post_hoc_backup_grader_exit": 0,
+    "patch_sha256": "b747ec3ad47c7781bb7187d30f46716755eda6e6307a486176f77299edb9acb0",
+    "patch": "patches/max-delegated.patch"
+  },
+  {
+    "arm": "max-solo",
+    "frozen_grader_exit": 0,
+    "post_hoc_backup_grader_exit": 0,
+    "patch_sha256": "284611e770930a276b9c75fd83bed55eb31e49b8f4fb690f68e8a228b683ab9a",
+    "patch": "patches/max-solo.patch"
+  },
+  {
+    "arm": "high-delegated",
+    "frozen_grader_exit": 0,
+    "post_hoc_backup_grader_exit": 1,
+    "patch_sha256": "ea4882eef34ec9efb45af1c797d742e44d4001070cb8d06e38b9fdae579d8206",
+    "patch": "patches/high-delegated.patch"
+  }
+]

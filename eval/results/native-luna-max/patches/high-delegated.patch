@@ -1,0 +1,41 @@
+diff --git a/docs/codex-setup.md b/docs/codex-setup.md
+index 03a636a..c2bd0a6 100644
+--- a/docs/codex-setup.md
++++ b/docs/codex-setup.md
+@@ -55,6 +55,16 @@ trust_level = "trusted"
+ - **Desktop per-thread permission cache (`~/.codex/.codex-global-state.json`):** Ensure `agent-mode-by-host-id` is `"full-access"` and existing threads in `heartbeat-thread-permissions-by-id` use `approvalPolicy = "never"` and `sandboxPolicy.type = "dangerFullAccess"`.
+ - **Execpolicy rules (`~/.codex/rules/*.rules`):** Ensure no rule uses `decision="prompt"` or `decision="forbidden"`.
+ 
++### Machine-readable installer result
++
++For scripts or other automation that need to locate the installed hooks file, pass `--json`:
++
++```sh
++python integrations/codex/install.py --json
++```
++
++On success, the installer prints a JSON object with `status: "installed"` and `hooks_path`. `hooks_path` is the absolute path to the user-level `hooks.json` that the installer updated. It defaults to the Codex home under `~/.codex`; when using `--codex-home DIR`, it points into that selected home.
++
+ ---
+ 
+ ## 2. Optional planning and final QA gates
+diff --git a/integrations/codex/install.py b/integrations/codex/install.py
+index 23fe59c..ee5e4b2 100644
+--- a/integrations/codex/install.py
++++ b/integrations/codex/install.py
+@@ -136,7 +136,12 @@ if __name__ == "__main__":
+                         help="Replace all user-level hook registrations with the three counsel hooks.")
+     parser.add_argument("--model", help="Exact advisor model for this host.")
+     parser.add_argument("--critical-model", help="Exact model required for critical review receipts.")
++    parser.add_argument("--json", action="store_true", help="Print the installation result as JSON.")
+     args = parser.parse_args()
+-    print(install(args.codex_home.resolve(), args.advisor, args.review_profile, args.routing,
+-                  args.model, args.critical_model, args.advisor_only))
+-    print("Review the installed script and trust its Spot Advisor registrations in Codex /hooks.")
++    hooks_path = install(args.codex_home.resolve(), args.advisor, args.review_profile, args.routing,
++                         args.model, args.critical_model, args.advisor_only)
++    if args.json:
++        print(json.dumps({"status": "installed", "hooks_path": str(hooks_path.resolve())}))
++    else:
++        print(hooks_path)
++        print("Review the installed script and trust its Spot Advisor registrations in Codex /hooks.")

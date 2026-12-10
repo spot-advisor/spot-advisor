@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "plan": "docs/plans/native-luna-max-install-receipt.md",
+  "files": {
+    "docs/plans/native-luna-max-install-receipt.md": "38e1e027588cfd35d28a08a079d9be482238233315be4f21b0ea7d5a06779da1",
+    "eval/native_luna_max/grade.py": "2dc7d88bdb8a5be8692f5dbc25d5c5fbf2fea885302260ff073d64c9570dcd38",
+    "eval/native_luna_max/controls.json": "67696ef678e4cd0f8ae5a65513d5b976357f510353ab8a092494e4958b845b7b"
+  }
+}
