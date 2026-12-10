@@ -18,6 +18,8 @@
 
 Luna 在认定根因、选择重要方案和判断能否交付时，把用户的实际问题带给 Spot Advisor。Advisor 可以给直觉、分步路线或批评，并用一张图说明取舍或依赖。Luna 根据回答执行。
 
+**v2.7.0 源码版。** 遇到停滞时，Advisor 会检查哪条假设已经失效，并从用户的目标倒推其他可行路线。技能包内附十本书的方法摘要。[安装当前源码版并查看对照实验](docs/release-2.7.0.md)
+
 **v2.6.1 正式版。** Luna 负责查找来源、实施和验证。当已有路线停滞时，Advisor 判断应该继续、换路还是停止。会话读取支持 UTF-8 BOM；损坏输入会在派发前返回脱敏诊断。[发布说明](docs/release-2.6.1.md) · [下载安装包](https://github.com/spot-advisor/spot-advisor/releases/download/v2.6.1/advisor.zip)
 
 **2.5.1 研究论文。** 在已观察的 20 对任务中，分档咨询的 API 等价费用低了 80.27%。两组都完成了 17 项任务，但分档组有一次首步动作退化，触发了预先登记的停止条件。[阅读论文（PDF）](https://github.com/spot-advisor/spot-advisor/releases/download/paper-2.5.1-v1/paper.pdf) · [复现两张结果表](paper/manuscript251/README.md)
