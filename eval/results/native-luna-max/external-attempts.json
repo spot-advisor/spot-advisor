@@ -1,0 +1,62 @@
+[
+  {
+    "arm": "high-solo",
+    "consultation_id": "fbaad6cdb3a244ebb91ebf63ccd624bc",
+    "attempt_id": "5b23d7fdc5b94eb0a2cd58d66440427d",
+    "timestamp_utc": "2026-12-10T23:02:46.992805+00:00",
+    "model": "gpt-6.2-astra",
+    "status": "ok",
+    "usage": {
+      "input_tokens": 1251,
+      "output_tokens": 257,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "reasoning_output_tokens": 31
+    }
+  },
+  {
+    "arm": "high-solo",
+    "consultation_id": "f3e8e18b4d3341c8ac09010e15aca0ce",
+    "attempt_id": "26f1357c59b84807b11083e682014599",
+    "timestamp_utc": "2026-12-10T23:04:04.005503+00:00",
+    "model": "gpt-6.2-astra",
+    "status": "ok",
+    "usage": {
+      "input_tokens": 1491,
+      "output_tokens": 296,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "reasoning_output_tokens": 0
+    }
+  },
+  {
+    "arm": "high-solo",
+    "consultation_id": "edc16978c7124b1eafa8de1eb9ad809a",
+    "attempt_id": "4d553cdf00b94c8e9946d323734436f5",
+    "timestamp_utc": "2026-12-10T23:00:21.079442+00:00",
+    "model": "gpt-6.1-terra",
+    "status": "ok",
+    "usage": {
+      "input_tokens": 461,
+      "output_tokens": 139,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "reasoning_output_tokens": 0
+    }
+  },
+  {
+    "arm": "max-solo",
+    "consultation_id": "651b3035d63141d08784ad1da3092dae",
+    "attempt_id": "d4b543add74942d2a1296e4401746cd8",
+    "timestamp_utc": "2026-12-10T23:02:59.602062+00:00",
+    "model": "gpt-6.2-astra",
+    "status": "ok",
+    "usage": {
+      "input_tokens": 899,
+      "output_tokens": 393,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "reasoning_output_tokens": 0
+    }
+  }
+]

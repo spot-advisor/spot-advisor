@@ -17,3 +17,7 @@
 /eval/results/problem-solving-pilot/** text eol=lf
 /eval/results/peer251/continuation-20261130/astra-only/*.json* -text whitespace=cr-at-eol
 /skills/advisor/scripts/skill_memory/** text eol=lf
+/docs/plans/native-luna-max-install-receipt.md -text whitespace=cr-at-eol,-blank-at-eof
+/eval/native_luna_max/grade.py -text whitespace=cr-at-eol,-blank-at-eof
+/eval/native_luna_max/*.json -text whitespace=cr-at-eol
+/eval/results/native-luna-max/patches/*.patch -text whitespace=-blank-at-eol,-blank-at-eof

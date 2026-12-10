@@ -1,0 +1,59 @@
+diff --git a/docs/codex-setup.md b/docs/codex-setup.md
+index 03a636a..ad9d2d2 100644
+--- a/docs/codex-setup.md
++++ b/docs/codex-setup.md
+@@ -69,4 +69,19 @@ See the [Codex review gate installer and live verification guide](../integration
+ - **Use `--session-file` for multi-round delta context:** On Round 2+, `ask_expert.py` prepends only `Prior Verdict` (~200 chars) and tracks cumulative token usage instead of re-sending Round 1's full packet.
+ - **Avoid global Stop-hook loops (`~/.codex/hooks.json`):** Do not leave read-only Stop-hook reviewers (`guard_stop.py`) enabled globally; they reject out-of-repo config/attachment edits and burn extra frontier tokens on every turn.
+ 
++## 4. Machine-readable hook installation
++
++From the repository root, pass `--json` to the Codex hook installer for a machine-readable receipt. To target a specific Codex home, also pass `--codex-home`:
++
++```sh
++python integrations/codex/install.py --json
++python integrations/codex/install.py --codex-home '/absolute/path/to/codex-home' --json
++```
++
++On success, stdout contains one JSON object with `status: "installed"`. Its `hooks_path` value is the absolute path to the `hooks.json` file the installer wrote under the selected Codex home. For example:
++
++```json
++{"status":"installed","hooks_path":"/absolute/path/to/codex-home/hooks.json"}
++```
++
+ [Back to Install & Setup](install.md) · [Back to Spot Advisor](../README.md)
+diff --git a/integrations/codex/install.py b/integrations/codex/install.py
+index 23fe59c..4b921bc 100644
+--- a/integrations/codex/install.py
++++ b/integrations/codex/install.py
+@@ -1,5 +1,6 @@
+ """Install the optional Spot Advisor hooks in the selected Codex home."""
+ import argparse
++from contextlib import redirect_stdout
+ import json
+ import os
+ from pathlib import Path
+@@ -136,7 +137,20 @@ if __name__ == "__main__":
+                         help="Replace all user-level hook registrations with the three counsel hooks.")
+     parser.add_argument("--model", help="Exact advisor model for this host.")
+     parser.add_argument("--critical-model", help="Exact model required for critical review receipts.")
++    parser.add_argument("--json", action="store_true", help="Emit a machine-readable installation receipt.")
+     args = parser.parse_args()
+-    print(install(args.codex_home.resolve(), args.advisor, args.review_profile, args.routing,
+-                  args.model, args.critical_model, args.advisor_only))
+-    print("Review the installed script and trust its Spot Advisor registrations in Codex /hooks.")
++    if args.json:
++        try:
++            # Keep installer notices, such as the advisor-only backup location, off JSON stdout.
++            with redirect_stdout(sys.stderr):
++                hooks_path = install(args.codex_home.resolve(), args.advisor, args.review_profile, args.routing,
++                                     args.model, args.critical_model, args.advisor_only)
++        except Exception as exc:
++            print(json.dumps({"status": "error", "error": str(exc)}, separators=(",", ":")))
++            raise SystemExit(1)
++        print(json.dumps({"status": "installed", "hooks_path": str(Path(hooks_path).resolve())},
++                         separators=(",", ":")))
++    else:
++        print(install(args.codex_home.resolve(), args.advisor, args.review_profile, args.routing,
++                      args.model, args.critical_model, args.advisor_only))
++        print("Review the installed script and trust its Spot Advisor registrations in Codex /hooks.")

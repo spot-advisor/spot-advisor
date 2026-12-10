@@ -65,6 +65,7 @@ def install(home, advisor, review_profile=None, routing=None, model=None, critic
     if critical_model is not None:
         settings["critical_model"] = critical_model
     script = root / "review_gate.py"
+    async_script = root / "async_review.py"
     command = subprocess.list2cmdline([sys.executable, str(script), "hook"]) if os.name == "nt" else None
     previous_command = command
     launcher = None
@@ -101,22 +102,25 @@ def install(home, advisor, review_profile=None, routing=None, model=None, critic
             groups.append(group)
     root.mkdir(parents=True, exist_ok=True)
     script_bytes = Path(__file__).with_name("review_gate.py").read_bytes()
+    async_script_bytes = Path(__file__).with_name("async_review.py").read_bytes()
     if advisor_only and any((
         before is not None and config != json.loads(before),
         settings_path.is_file() and settings != json.loads(settings_path.read_bytes()),
         script.is_file() and script.read_bytes() != script_bytes,
+        async_script.is_file() and async_script.read_bytes() != async_script_bytes,
         launcher and (root / "run-hook.ps1").is_file() and (root / "run-hook.ps1").read_bytes() != launcher,
     )):
         backups = root / "backups"
         backups.mkdir(exist_ok=True)
         backup = Path(tempfile.mkdtemp(prefix="before-advisor-only-", dir=backups))
-        for source in (path, settings_path, script, root / "run-hook.ps1"):
+        for source in (path, settings_path, script, async_script, root / "run-hook.ps1"):
             if source.is_file():
                 shutil.copy2(source, backup / source.name)
         print(f"Saved previous configuration to {backup}")
     if before is not None and not (root / "hooks.before-install.json").exists():
         (root / "hooks.before-install.json").write_bytes(before)
     atomic_write(script, script_bytes)
+    atomic_write(async_script, async_script_bytes)
     if launcher:
         atomic_write(root / "run-hook.ps1", launcher)
     atomic_write(settings_path, json.dumps(settings).encode())
