@@ -12,7 +12,7 @@
 
 <p align="center"><a href="#离线预览"><strong>先预览一次咨询 ↓</strong></a></p>
 
-**未来方向，尚未验证：**本地模型承担更多工作，并复用已验证的方法。
+<strong>未来方向，尚未验证：</strong>本地模型承担更多工作，并复用已验证的方法。
 
 <picture>
   <source media="(max-width: 640px)" srcset="docs/assets/readme-case-mobile.svg">
