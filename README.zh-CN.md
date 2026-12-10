@@ -18,7 +18,7 @@
 
 Luna 在认定根因、选择重要方案和判断能否交付时，把用户的实际问题带给 Spot Advisor。Advisor 可以给直觉、分步路线或批评，并用一张图说明取舍或依赖。Luna 根据回答执行。
 
-**v2.7.0 源码版。** 遇到停滞时，Advisor 会检查哪条假设已经失效，并从用户的目标倒推其他可行路线。技能包内附十本书的方法摘要。[安装当前源码版并查看对照实验](docs/release-2.7.0.md)
+**v2.7.1 源码候选版。** Spot Advisor 延续 v3 问题解决流程，并可通过面向 Agent Skills 的 Second Brain 学习并复用已验证的会话锁恢复方式。[安装并验证候选版](docs/release-2.7.1.md)
 
 **v2.6.1 正式版。** Luna 负责查找来源、实施和验证。当已有路线停滞时，Advisor 判断应该继续、换路还是停止。会话读取支持 UTF-8 BOM；损坏输入会在派发前返回脱敏诊断。[发布说明](docs/release-2.6.1.md) · [下载安装包](https://github.com/spot-advisor/spot-advisor/releases/download/v2.6.1/advisor.zip)
 

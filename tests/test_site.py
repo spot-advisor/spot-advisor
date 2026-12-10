@@ -74,7 +74,10 @@ def test_download_contains_only_the_installable_skill(tmp_path):
         assert set(package.namelist()) == {
             "advisor/SKILL.md", "advisor/agents/openai.yaml", "advisor/scripts/ask_expert.py",
             "advisor/examples/registered-action.md", "advisor/examples/search-decision.md",
-            "advisor/references/problem-solving.md",
+            "advisor/references/problem-solving.md", "advisor/scripts/skill_memory_cli.py",
+            "advisor/scripts/skill_memory/LICENSE", "advisor/scripts/skill_memory/UPSTREAM.json",
+            "advisor/scripts/skill_memory/__init__.py", "advisor/scripts/skill_memory/_okf.py",
+            "advisor/scripts/skill_memory/cli.py", "advisor/scripts/skill_memory/otlp.py",
         }
         for member in package.namelist():
             source = SITE.parent / "skills" / member
@@ -91,3 +94,7 @@ def test_download_contains_only_the_installable_skill(tmp_path):
     assert Path(report["script"]) == installed / "scripts/ask_expert.py"
     assert f'  version: "{version}"' in skill
     assert f"version: {version}" in citation
+    assert subprocess.check_output(
+        [sys.executable, "-B", installed / "scripts/skill_memory_cli.py", "--version"],
+        encoding="utf-8",
+    ).strip() == "0.1.0"
