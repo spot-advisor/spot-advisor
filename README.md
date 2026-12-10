@@ -128,12 +128,16 @@ New installations route bounded decisions to Sol Medium, planning and ordinary a
 
 ## Research and paper
 
-- **2.5.1 tiered advice:** 80.27% lower API-equivalent cost across 20 observed pairs; a first-action regression stopped the study after both arms completed 17 tasks. A limited result, not a general savings claim. [Paper](https://github.com/spot-advisor/spot-advisor/releases/download/paper-2.5.1-v1/paper.pdf) · [Reproduce](paper/manuscript251/README.md)
-- **2.4 context compression:** matched comparison of complete records, free summaries, and structured packets. [Paper and reproduction](paper/compression24/README.md)
-- **Earlier repair study:** Stan Chen, *Frontier Advice or Frontier Execution?* [arXiv draft](paper/spot-advisor-preprint.pdf) · [Research and reproduction](paper/README.md)
+**2.5.1 tiered advice:** 80.27% lower API-equivalent cost across 20 observed pairs; one first-action regression halted the study. Limited result, not general savings. [Paper](https://github.com/spot-advisor/spot-advisor/releases/download/paper-2.5.1-v1/paper.pdf) · [Reproduction](paper/manuscript251/README.md)
 
-[Study protocol](docs/research-protocol.md) · [Cite the software](CITATION.cff) · [MIT license](LICENSE)
+<details>
+<summary>Other studies and research links</summary>
 
+Both arms in 2.5.1 completed 17 tasks before the study stopped.
+
+[2.4 context compression](paper/compression24/README.md) · [Earlier repair preprint](paper/spot-advisor-preprint.pdf) · [Research and reproduction](paper/README.md) · [Study protocol](docs/research-protocol.md) · [Cite the software](CITATION.cff) · [MIT license](LICENSE)
+
+</details>
 ## Install and report an issue
 
 [Download stable v2.7.1](https://github.com/spot-advisor/spot-advisor/releases/download/v2.7.1/advisor.zip) · [Install guide](docs/install.md) · [Issues](https://github.com/spot-advisor/spot-advisor/issues) · [Official site](https://spot-advisor.github.io/)
