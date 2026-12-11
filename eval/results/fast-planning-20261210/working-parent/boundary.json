@@ -1,0 +1,22 @@
+{
+  "solo": {
+    "empty_positional_and_task_rejected": true,
+    "review_and_empty_task_rejected": true,
+    "inconsistent_reservation_rejected": true
+  },
+  "working": {
+    "empty_positional_and_task_rejected": true,
+    "review_and_empty_task_rejected": true,
+    "inconsistent_reservation_rejected": true
+  },
+  "high": {
+    "empty_positional_and_task_rejected": false,
+    "review_and_empty_task_rejected": false,
+    "inconsistent_reservation_rejected": false
+  },
+  "repaired": {
+    "empty_positional_and_task_rejected": true,
+    "review_and_empty_task_rejected": true,
+    "inconsistent_reservation_rejected": true
+  }
+}

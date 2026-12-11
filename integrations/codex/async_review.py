@@ -31,8 +31,10 @@ MAX_PACKET_BYTES = 64 * 1024
 LAUNCH_GRACE_SECONDS = 30
 SPLIT_QUESTION = (
     "Review this plan before dispatch. Give ACCEPT if the scope is sound, or narrow it and name "
-    "the missing check. Specify the first testable slice, independent worker scopes with one check "
-    "each, and the integrated acceptance test. Keep tightly coupled work with one owner."
+    "the missing check. Give the first testable slice, work the parent can do now, and independent "
+    "worker scopes where useful. For each, name the source of truth and one compatibility check. "
+    "Only link tasks with an evidenced dependency. Keep coupled work together. End with the "
+    "integrated acceptance test."
 )
 
 

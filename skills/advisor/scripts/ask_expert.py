@@ -155,8 +155,21 @@ def parse_counsel(advice, phase, criteria=None, graph_required=True, *, allow_re
         return None
     decision, answer = reply.get("decision"), reply.get("answer")
     if recover and "decision" not in reply and isinstance(answer, str):
+        if set(reply) - {"answer", "graph"}:
+            return None
         decision = "ADVISE"
         repairs.append("advice_only")
+    elif (recover and set(reply) == {"decision", "answer"} and isinstance(decision, str)
+          and decision not in ("ACCEPT", "REWORK", "NEEDS_EVIDENCE", "ADVISE")):
+        # A display variation can retain a hold, but cannot manufacture approval.
+        label = decision.strip().casefold()
+        if label in ("rework", "needs_evidence"):
+            decision = label.upper()
+        elif label in ("accept", "advise", "advice", "suggestion", "recommendation"):
+            decision = "ADVISE"
+        else:
+            return None
+        repairs.append("decision_label")
     if (decision not in ("ACCEPT", "REWORK", "NEEDS_EVIDENCE", "ADVISE")
             or final and decision == "ADVISE" or not isinstance(answer, str) or not answer.strip()):
         return None

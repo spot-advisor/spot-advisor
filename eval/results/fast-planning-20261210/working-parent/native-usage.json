@@ -1,0 +1,89 @@
+[
+  {
+    "path": "/root/contract_solo_v7",
+    "thread": "01a26279-a8d3-78d2-b931-60c957c7dcd4",
+    "contexts": [
+      {
+        "model": "gpt-6-luna",
+        "effort": "max",
+        "service_tier": null
+      }
+    ],
+    "start": "2026-12-11T00:21:10.571Z",
+    "finish": {
+      "event": "task_complete",
+      "at": "2026-12-11T00:27:28.299Z"
+    },
+    "native_totals": {
+      "input_tokens": 1142081,
+      "cached_input_tokens": 1069568,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 16329,
+      "reasoning_output_tokens": 10508,
+      "total_tokens": 1158410
+    },
+    "attributed_provider_responses": 18,
+    "unique_response_input_plus_output": 1158410,
+    "response_id_set_sha256": "71b9487b6af378f4ddadee2a7c3ae7877458faa9415a7ad838995c5f5e9560c7",
+    "counter_reconciles_with_responses": true,
+    "elapsed_s": 377.728
+  },
+  {
+    "path": "/root/contract_working_v7",
+    "thread": "01a26279-ca8c-7b60-8899-40829f4f28c4",
+    "contexts": [
+      {
+        "model": "gpt-6-luna",
+        "effort": "max",
+        "service_tier": null
+      }
+    ],
+    "start": "2026-12-11T00:21:19.032Z",
+    "finish": {
+      "event": "task_complete",
+      "at": "2026-12-11T00:28:56.737Z"
+    },
+    "native_totals": {
+      "input_tokens": 1251872,
+      "cached_input_tokens": 1199488,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 21222,
+      "reasoning_output_tokens": 16227,
+      "total_tokens": 1273094
+    },
+    "attributed_provider_responses": 21,
+    "unique_response_input_plus_output": 1273094,
+    "response_id_set_sha256": "f6d1fb68d3ffd6475a0b10597ca7ad97c75379307c88f7382d681b50e5fe1e61",
+    "counter_reconciles_with_responses": true,
+    "elapsed_s": 457.705
+  },
+  {
+    "path": "/root/contract_working_v7/ticket_a_installer",
+    "thread": "01a2627b-1449-7481-89dd-7517c69817fb",
+    "contexts": [
+      {
+        "model": "gpt-6-luna",
+        "effort": "high",
+        "service_tier": null
+      }
+    ],
+    "start": "2026-12-11T00:22:43.366Z",
+    "finish": {
+      "event": "task_complete",
+      "at": "2026-12-11T00:24:25.359Z"
+    },
+    "native_totals": {
+      "input_tokens": 295619,
+      "cached_input_tokens": 269952,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 3825,
+      "reasoning_output_tokens": 1324,
+      "total_tokens": 299444
+    },
+    "attributed_provider_responses": 9,
+    "unique_response_input_plus_output": 299444,
+    "response_id_set_sha256": "19efafa599a55e6e5062b102d47f537749babda111719d6c372714b4ee53b8ef",
+    "counter_reconciles_with_responses": true,
+    "elapsed_s": 101.993
+  }
+]

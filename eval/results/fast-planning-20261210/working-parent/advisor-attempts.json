@@ -1,0 +1,21 @@
+{
+  "attempts": [
+    {
+      "arm": "shared",
+      "generated": true,
+      "consultation_id": "dcf450bf0dd8434597f05006e8dd0c08",
+      "usage": {
+        "input_tokens": 917,
+        "output_tokens": 344,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ],
+  "complete": {
+    "solo": true,
+    "working": true
+  },
+  "plan_seconds": 9.5475
+}

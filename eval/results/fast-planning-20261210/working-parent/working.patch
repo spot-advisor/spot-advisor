@@ -1,0 +1,279 @@
+diff --git a/integrations/codex/async_review.py b/integrations/codex/async_review.py
+index 23368d6..1d9eb52 100644
+--- a/integrations/codex/async_review.py
++++ b/integrations/codex/async_review.py
+@@ -469,6 +469,24 @@ def get_status(review_id):
+     return job_view(row)
+ 
+ 
++def get_status_for_task(task):
++    if not TASK_ID.fullmatch(task):
++        raise BridgeError("Use the 32-character gate task ID from Codex hook context.")
++    with database() as con:
++        active = con.execute("SELECT review_id FROM active_reviews WHERE task=?", (task,)).fetchone()
++        if active:
++            row = con.execute("SELECT id FROM reviews WHERE id=? AND task=?",
++                              (active["review_id"], task)).fetchone()
++            if not row:
++                raise BridgeError("Active review reservation has no matching persisted review.")
++        else:
++            row = con.execute("SELECT id FROM reviews WHERE task=? ORDER BY created DESC, id DESC LIMIT 1",
++                              (task,)).fetchone()
++    if not row:
++        raise BridgeError("No persisted review exists for this gate task.")
++    return get_status(row["id"])
++
++
+ def submit(task, packet_path, decision_kind, review_limit):
+     if not TASK_ID.fullmatch(task):
+         raise BridgeError("Use the existing gate ID from Codex hook context.")
+@@ -645,7 +663,8 @@ def main():
+     submit_parser.add_argument("--decision-kind", choices=DECISION_KINDS, required=True)
+     submit_parser.add_argument("--review-limit", type=int, choices=(5, 10, 15))
+     status_parser = subs.add_parser("status", help="Recover the state and receipt for a submitted review.")
+-    status_parser.add_argument("review_id")
++    status_parser.add_argument("review_id", nargs="?", help="Review ID returned by submit.")
++    status_parser.add_argument("--task", help="Find the active review or newest persisted review for a gate task.")
+     reconcile_parser = subs.add_parser("reconcile", help="Read local receipt records for an unknown review; never dispatches.")
+     reconcile_parser.add_argument("review_id")
+     worker_parser = subs.add_parser("_worker", help=argparse.SUPPRESS)
+@@ -656,7 +675,14 @@ def main():
+         if args.command == "submit":
+             output = submit(args.task, args.packet_file, args.decision_kind, args.review_limit)
+         elif args.command == "status":
+-            output = get_status(args.review_id)
++            if args.review_id is not None and args.task is not None:
++                raise BridgeError("Provide a review ID or --task, not both.")
++            if args.task is not None:
++                output = get_status_for_task(args.task)
++            elif args.review_id is not None:
++                output = get_status(args.review_id)
++            else:
++                raise BridgeError("Provide a review ID or --task TASK_ID.")
+         elif args.command == "reconcile":
+             if not re.fullmatch(r"[0-9a-f]{32}", args.review_id):
+                 raise BridgeError("Use the 32-character review ID returned by submit.")
+diff --git a/integrations/codex/install.py b/integrations/codex/install.py
+index d2fc3d8..5cf939a 100644
+--- a/integrations/codex/install.py
++++ b/integrations/codex/install.py
+@@ -28,7 +28,8 @@ def atomic_write(path, data):
+         temp.unlink(missing_ok=True)
+ 
+ 
+-def install(home, advisor, review_profile=None, routing=None, model=None, critical_model=None, advisor_only=False):
++def install(home, advisor, review_profile=None, routing=None, model=None, critical_model=None, advisor_only=False,
++            json_output=False):
+     if not advisor.is_file():
+         raise ValueError("Supply the installed ask_expert.py with --advisor.")
+     path = home / "hooks.json"
+@@ -116,7 +117,8 @@ def install(home, advisor, review_profile=None, routing=None, model=None, critic
+         for source in (path, settings_path, script, async_script, root / "run-hook.ps1"):
+             if source.is_file():
+                 shutil.copy2(source, backup / source.name)
+-        print(f"Saved previous configuration to {backup}")
++        if not json_output:
++            print(f"Saved previous configuration to {backup}")
+     if before is not None and not (root / "hooks.before-install.json").exists():
+         (root / "hooks.before-install.json").write_bytes(before)
+     atomic_write(script, script_bytes)
+@@ -138,9 +140,14 @@ if __name__ == "__main__":
+     parser.add_argument("--routing", choices=("fixed", "tiered", "counsel"), help="Model policy for profiled reviews.")
+     parser.add_argument("--advisor-only", action="store_true",
+                         help="Replace all user-level hook registrations with the three counsel hooks.")
++    parser.add_argument("--json", action="store_true", help="Print a machine-readable installation receipt.")
+     parser.add_argument("--model", help="Exact advisor model for this host.")
+     parser.add_argument("--critical-model", help="Exact model required for critical review receipts.")
+     args = parser.parse_args()
+-    print(install(args.codex_home.resolve(), args.advisor, args.review_profile, args.routing,
+-                  args.model, args.critical_model, args.advisor_only))
+-    print("Review the installed script and trust its Spot Advisor registrations in Codex /hooks.")
++    hooks_path = install(args.codex_home.resolve(), args.advisor, args.review_profile, args.routing,
++                         args.model, args.critical_model, args.advisor_only, args.json)
++    if args.json:
++        print(json.dumps({"status": "installed", "hooks_path": str(hooks_path.resolve())}))
++    else:
++        print(hooks_path)
++        print("Review the installed script and trust its Spot Advisor registrations in Codex /hooks.")
+diff --git a/tests/test_install_receipt.py b/tests/test_install_receipt.py
+new file mode 100644
+index 0000000..23a7e94
+--- /dev/null
++++ b/tests/test_install_receipt.py
+@@ -0,0 +1,62 @@
++"""Exercise the Codex installer receipt and human CLI output."""
++import json
++from pathlib import Path
++import subprocess
++import sys
++
++
++INSTALLER = Path(__file__).resolve().parents[1] / "integrations/codex/install.py"
++
++
++def _run(cwd, *args):
++    return subprocess.run([sys.executable, str(INSTALLER), *map(str, args)], cwd=cwd,
++                          capture_output=True, text=True)
++
++
++def test_json_receipt_resolves_fresh_relative_codex_home_and_keeps_human_output(tmp_path):
++    advisor = tmp_path / "ask_expert.py"
++    advisor.write_text("# fixture\n", encoding="utf-8")
++
++    result = _run(tmp_path, "--codex-home", "relative-home", "--advisor", advisor, "--json")
++
++    expected = (tmp_path / "relative-home/hooks.json").resolve()
++    assert result.returncode == 0, result.stderr
++    assert result.stdout.endswith("\n") and result.stdout.count("\n") == 1
++    assert json.loads(result.stdout) == {"status": "installed", "hooks_path": str(expected)}
++    assert expected.is_file()
++
++    human_home = tmp_path / "human-home"
++    human = _run(tmp_path, "--codex-home", human_home, "--advisor", advisor)
++    assert human.returncode == 0, human.stderr
++    assert human.stdout.splitlines() == [
++        str(human_home / "hooks.json"),
++        "Review the installed script and trust its Spot Advisor registrations in Codex /hooks.",
++    ]
++
++
++def test_advisor_only_json_keeps_backup_contents_out_of_stdout(tmp_path):
++    advisor = tmp_path / "ask_expert.py"
++    advisor.write_text("# fixture\n", encoding="utf-8")
++    home = tmp_path / "existing-home"
++    home.mkdir()
++    hooks = home / "hooks.json"
++    original = json.dumps({"description": "preserve me", "hooks": {"Stop": [{"hooks": [
++        {"type": "command", "command": "existing-handler"}]}]}}).encode()
++    hooks.write_bytes(original)
++
++    result = _run(tmp_path, "--codex-home", home, "--advisor", advisor, "--advisor-only", "--json")
++
++    assert result.returncode == 0, result.stderr
++    receipt = json.loads(result.stdout)
++    assert receipt == {"status": "installed", "hooks_path": str(hooks.resolve())}
++    assert result.stdout.count("\n") == 1
++    backup, = (home / "hooks/spot_advisor/backups").iterdir()
++    assert (backup / "hooks.json").read_bytes() == original
++
++
++def test_json_failure_has_no_success_receipt(tmp_path):
++    result = _run(tmp_path, "--codex-home", tmp_path / "home", "--advisor",
++                  tmp_path / "missing-advisor.py", "--json")
++
++    assert result.returncode != 0
++    assert result.stdout == ""
+diff --git a/tests/test_task_lookup.py b/tests/test_task_lookup.py
+new file mode 100644
+index 0000000..428462e
+--- /dev/null
++++ b/tests/test_task_lookup.py
+@@ -0,0 +1,108 @@
++"""CLI regressions for recovering an async review by its gate task ID."""
++import importlib.util
++import json
++from pathlib import Path
++import subprocess
++import sys
++import uuid
++
++
++ROOT = Path(__file__).resolve().parents[1]
++SOURCE = ROOT / "integrations/codex/async_review.py"
++
++
++def isolated_bridge(tmp_path):
++    bridge = tmp_path / "hooks" / "spot_advisor" / "async_review.py"
++    bridge.parent.mkdir(parents=True)
++    bridge.write_bytes(SOURCE.read_bytes())
++    name = f"async_review_task_lookup_{uuid.uuid4().hex}"
++    spec = importlib.util.spec_from_file_location(name, bridge)
++    module = importlib.util.module_from_spec(spec)
++    sys.modules[name] = module
++    spec.loader.exec_module(module)
++    return bridge, module
++
++
++def insert_review(module, review_id, task, *, created, status):
++    request_json = module.canonical_json({
++        "packet": {"goal": f"Goal for {review_id}", "evidence": "evidence", "question": "Next step?"}
++    })
++    request_hash = module.digest(request_json.encode("utf-8"))
++    with module.database() as con:
++        con.execute("INSERT INTO reviews(id,task,request_hash,request_json,gate_digest,revision,decision_kind,"
++                    "status,created,updated) VALUES (?,?,?,?,?,?,?,?,?,?)",
++                    (review_id, task, request_hash, request_json, "0" * 64, "plan-0", "planning",
++                     status, created, created))
++
++
++def cli(bridge, *args):
++    return subprocess.run([sys.executable, "-X", "utf8", str(bridge), *args], capture_output=True,
++                          text=True, timeout=5)
++
++
++def test_task_status_prefers_active_reservation_and_leaves_queued_job_unstarted(tmp_path):
++    bridge, module = isolated_bridge(tmp_path)
++    task = "1" * 32
++    stale_queued_id = "2" * 32
++    active_id = "3" * 32
++    insert_review(module, stale_queued_id, task, created=200, status="queued")
++    insert_review(module, active_id, task, created=100, status="queued")
++    with module.database() as con:
++        con.execute("INSERT INTO active_reviews(task,review_id) VALUES (?,?)", (task, active_id))
++
++    result = cli(bridge, "status", "--task", task)
++    assert result.returncode == 0
++    task_status = json.loads(result.stdout)
++    assert task_status["review_id"] == active_id
++    assert task_status["task_id"] == task
++    assert task_status["status"] == "queued"
++
++    with module.database() as con:
++        row = con.execute("SELECT status,worker_token,worker_pid FROM reviews WHERE id=?", (active_id,)).fetchone()
++        reservation = con.execute("SELECT review_id FROM active_reviews WHERE task=?", (task,)).fetchone()
++    assert tuple(row) == ("queued", None, None)
++    assert reservation["review_id"] == active_id
++
++    by_id = cli(bridge, "status", active_id)
++    assert by_id.returncode == 0
++    assert json.loads(by_id.stdout) == task_status
++
++
++def test_task_status_uses_newest_persisted_review_and_review_id_for_ties(tmp_path):
++    bridge, module = isolated_bridge(tmp_path)
++    task = "4" * 32
++    other_task = "5" * 32
++    insert_review(module, "a" * 32, task, created=10, status="complete")
++    insert_review(module, "b" * 32, task, created=20, status="failed")
++    insert_review(module, "c" * 32, task, created=20, status="complete")
++    insert_review(module, "f" * 32, other_task, created=999, status="complete")
++
++    result = cli(bridge, "status", "--task", task)
++    assert result.returncode == 0
++    task_status = json.loads(result.stdout)
++    assert task_status["review_id"] == "c" * 32
++    assert task_status["task_id"] == task
++    assert task_status["status"] == "complete"
++
++    by_id = cli(bridge, "status", "c" * 32)
++    assert by_id.returncode == 0
++    assert json.loads(by_id.stdout) == task_status
++
++
++def test_task_status_rejects_missing_malformed_and_conflicting_identifiers(tmp_path):
++    bridge, _ = isolated_bridge(tmp_path)
++    missing = cli(bridge, "status")
++    assert missing.returncode != 0
++    assert "review ID or --task" in json.loads(missing.stderr)["error"]
++
++    missing_task_value = cli(bridge, "status", "--task")
++    assert missing_task_value.returncode != 0
++    assert missing_task_value.stderr
++
++    malformed = cli(bridge, "status", "--task", "not-a-gate-task")
++    assert malformed.returncode == 2
++    assert "32-character gate task ID" in json.loads(malformed.stderr)["error"]
++
++    conflicting = cli(bridge, "status", "a" * 32, "--task", "b" * 32)
++    assert conflicting.returncode == 2
++    assert "not both" in json.loads(conflicting.stderr)["error"]

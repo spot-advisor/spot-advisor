@@ -1,0 +1,10 @@
+[
+  {
+    "id": "solo",
+    "role": "Max implements A+B"
+  },
+  {
+    "id": "working",
+    "role": "Max implements B, native High implements A"
+  }
+]
