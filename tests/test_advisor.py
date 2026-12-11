@@ -89,7 +89,7 @@ def test_tiered_critical_default_uses_astra(monkeypatch, capsys, tmp_path):
                         "--routing", "tiered", "--decision-kind", "release", "--question", "Accept?"])
     assert ask_expert.main() == 0
     result = json.loads(capsys.readouterr().out)
-    assert result["disposition"] == "reviewed" and calls == ["gpt-6.2-astra"]
+    assert result["disposition"] == "reviewed" and calls == ["gpt-6.3-astra"]
 
 
 @pytest.mark.parametrize("model", ["gpt-6.2-sol", "gpt-6.2-astra"])
@@ -1498,9 +1498,9 @@ def test_audio_gateway_rejects_unattributed_models_and_tool_calls(monkeypatch, r
     assert exc.value.receipt["usage"]["prompt_tokens"] == 11
 
 @pytest.mark.parametrize("kind,model,effort", [
-    ("single_check", "gpt-6.2-sol", "medium"), ("planning", "gpt-6.2-astra", "low"),
-    ("analysis", "gpt-6.2-astra", "low"), ("acceptance", "gpt-6.2-astra", "low"),
-    ("release", "gpt-6.2-astra", "high"),
+    ("single_check", "gpt-6.2-sol", "medium"), ("planning", "gpt-6.3-astra", "low"),
+    ("analysis", "gpt-6.3-astra", "low"), ("acceptance", "gpt-6.3-astra", "low"),
+    ("release", "gpt-6.3-astra", "high"),
 ])
 def test_counsel_followup_and_current_graph(monkeypatch, capsys, tmp_path, kind, model, effort):
     for key in ("CODEX_ADVISOR_MODEL", "NORTHSTAR_ADVISOR_MODEL"):
