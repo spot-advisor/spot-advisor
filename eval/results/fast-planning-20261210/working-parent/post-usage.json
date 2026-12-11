@@ -1,0 +1,60 @@
+[
+  {
+    "path": "/root/contract_high_v7",
+    "thread": "01a26282-60ec-7a60-86a5-86864ab7298b",
+    "contexts": [
+      {
+        "model": "gpt-6-luna",
+        "effort": "high",
+        "service_tier": null
+      }
+    ],
+    "start": "2026-12-11T00:30:41.945Z",
+    "finish": {
+      "event": "task_complete",
+      "at": "2026-12-11T00:35:15.350Z"
+    },
+    "native_totals": {
+      "input_tokens": 775192,
+      "cached_input_tokens": 745728,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 5863,
+      "reasoning_output_tokens": 1683,
+      "total_tokens": 781055
+    },
+    "attributed_provider_responses": 20,
+    "unique_response_input_plus_output": 781055,
+    "response_id_set_sha256": "d9965e1582d94ea8201ebf2ad23c7b46df771511aa17cf037efe1d36442359c4",
+    "counter_reconciles_with_responses": true,
+    "elapsed_s": 273.405
+  },
+  {
+    "path": "/root/contract_high_v7/install_receipt_a",
+    "thread": "01a26282-9d73-7a31-98a0-ec38b30da7f2",
+    "contexts": [
+      {
+        "model": "gpt-6-luna",
+        "effort": "high",
+        "service_tier": null
+      }
+    ],
+    "start": "2026-12-11T00:30:57.265Z",
+    "finish": {
+      "event": "task_complete",
+      "at": "2026-12-11T00:32:14.793Z"
+    },
+    "native_totals": {
+      "input_tokens": 245751,
+      "cached_input_tokens": 222848,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 2664,
+      "reasoning_output_tokens": 559,
+      "total_tokens": 248415
+    },
+    "attributed_provider_responses": 8,
+    "unique_response_input_plus_output": 248415,
+    "response_id_set_sha256": "f9a5fd0d6462a976119f021b51e3776ffb806bd4fb9fba8fd89e93161a4db716",
+    "counter_reconciles_with_responses": true,
+    "elapsed_s": 77.528
+  }
+]

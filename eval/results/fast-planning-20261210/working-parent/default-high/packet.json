@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "plan": "protocol.md",
+  "files": {
+    "advisor-attempts.json": "5fc027530861a1e9883646b91cae00f4b5a7b14d016e739900b418add5b89e05",
+    "brief.txt": "f553cbaf9147cbfb0df4155be000ba64159d7470ec394bb20f39e529977f7f18",
+    "controls.txt": "28e83886fb7ccf95b39929c8082060cfc258a8371e86c0b964dab79d82860437",
+    "grade.py": "7d4314ef2d9e0e10978d3f4d7b6c1232bd0a333a143c75a80ffcb6e70ce1b4ca",
+    "native-usage.json": "bffe0c597cfff58305a5caa1a7dbe68f8a6f1c92bbd00e78afc20d8e5f1e7d1c",
+    "protocol.md": "65e974957d132710658693612cde9945f93810db0c5220fdc2f24638c3dfdfe1",
+    "roster.json": "65c33618bfa6bb6e9104856c90e5d339539d6df501ebf08377632a2ec7a24137",
+    "scorecard.json": "c289da80de43ea34101625ffc9afdc5088c2d6979ad3674bac0ba6601d0fad27",
+    "solo-grade.json": "ee6642da3e0e783c3007183f6ba26a3e44c18aef82161aa096840783960977df",
+    "working-grade.json": "a1c4e25c56267137546aa0c7b4aa34af757ab7d995718f15b68b1bedffe839db"
+  },
+  "collection": {
+    "roster": "roster.json",
+    "settings": {
+      "model": "gpt-6-luna",
+      "parent_effort": "high",
+      "worker_effort": "high",
+      "deadline": 600,
+      "fast": false
+    },
+    "effective_model": "gpt-6-luna"
+  }
+}

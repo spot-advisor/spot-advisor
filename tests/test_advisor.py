@@ -1806,6 +1806,11 @@ def test_status_recovers_bom_and_reports_corrupt_session_offline(tmp_path, monke
     '{"decision":"REWORK","decision":"ACCEPT","answer":"Ship."}',
     '{"decision":"ACCEPT","answer":"truncated',
     '{"decision":"ACCEPT","answer":""}',
+    '{"decision":"action","answer":"Call a tool."}',
+    '{"decision":"REWORK / accept","answer":"Conflicting decisions."}',
+    '{"decision":"accept","answer":"Proceed.","action":"create"}',
+    '{"answer":"Proceed.","action":"create"}',
+    '{"decision":"accept","answer":"Yes.","answer":"No."}',
     '???',
     '```json\n{}\n```\n```json\n{}\n```',
     'x' * 4001,
@@ -1818,3 +1823,6 @@ def test_recovery_does_not_skip_qa_requirements():
     reply = json.dumps({"decision": "ACCEPT", "answer": "The checks pass."})
     assert ask_expert.parse_counsel(reply, "qa", {"check": {}}, allow_recovery=True) is None
     assert ask_expert.parse_counsel("ACCEPT: Good.", "qa", allow_recovery=True) is None
+    variant = '{"decision":" accept ","answer":"Test the CLI."}'
+    assert ask_expert.parse_counsel(variant, "qa", allow_recovery=True) is None
+    assert ask_expert.parse_counsel(variant, "plan", allow_recovery=False) is None

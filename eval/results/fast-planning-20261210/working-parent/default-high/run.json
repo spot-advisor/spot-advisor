@@ -1,0 +1,10 @@
+{
+  "settings": {
+    "model": "gpt-6-luna",
+    "parent_effort": "high",
+    "worker_effort": "high",
+    "deadline": 600,
+    "fast": false
+  },
+  "schedule_sha256": "65c33618bfa6bb6e9104856c90e5d339539d6df501ebf08377632a2ec7a24137"
+}

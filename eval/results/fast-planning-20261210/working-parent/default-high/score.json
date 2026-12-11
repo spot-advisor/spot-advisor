@@ -1,0 +1,34 @@
+{
+  "default_high": {
+    "arm": {
+      "elapsed_s": 143.892,
+      "deadline_passed": true,
+      "native_threads": 2,
+      "topology_matches_arm": true,
+      "model_effort_verified": true,
+      "independent_grade_passed": true,
+      "all_usage_known": true,
+      "advisor_provider_calls": 1,
+      "input_tokens": 795197,
+      "output_tokens": 7524,
+      "cached_input_tokens": 744576,
+      "reasoning_output_tokens": 1844,
+      "input_excluding_cache": 50621,
+      "observed_tokens": 802721
+    },
+    "valid": true
+  },
+  "relative_to": {
+    "solo": {
+      "time_saved_fraction": 0.6284510271744183,
+      "tokens_saved_fraction": 0.3078028164884695,
+      "excluding_cache_saved_fraction": 0.35468297392983583
+    },
+    "working": {
+      "time_saved_fraction": 0.6920462619742666,
+      "tokens_saved_fraction": 0.4899469373153751,
+      "excluding_cache_saved_fraction": 0.4428367462317577
+    }
+  },
+  "exploratory_threshold_met": true
+}
