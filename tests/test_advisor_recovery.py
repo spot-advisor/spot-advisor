@@ -46,6 +46,7 @@ def gateway(tmp_path):
                 return self.reply({"error": "rate limited"}, 429)
             state["generations"] += 1
             answer = json.dumps({"decision": "ACCEPT", "answer": "Keep alias.", "criteria": state["criteria"]})
+            answer = state.get("raw_answer", answer)
             receipt = {"model": body["model"], "id": "response-1", "usage": state["usage"]}
             if self.path.endswith("/responses"):
                 self.reply({**receipt, "status": "completed", "output": [{"type": "message", "content": [
@@ -68,12 +69,14 @@ def gateway(tmp_path):
     for name in ("CODEX_ADVISOR_MODEL", "NORTHSTAR_ADVISOR_MODEL"):
         env.pop(name, None)
 
-    def run(*extra, kind="single_check", question="Approve?", caller=CALLER):
+    def run(*extra, kind="single_check", question="Approve?", caller=CALLER, compact=True):
         args = ["--session-file", str(session)]
         if "--reconcile-attempt" not in extra:
             statefile.write_text(json.dumps(task), encoding="utf-8")
             args += ["--protocol", "v3", "--decision-kind", kind, "--state-file", str(statefile),
-                     "--transport", "gateway", "--compact-graph", "--question", question]
+                     "--transport", "gateway", "--question", question]
+            if compact:
+                args.append("--compact-graph")
         proc = subprocess.run([sys.executable, "-B", str(caller), *args, *extra], env=env,
                               capture_output=True, text=True, timeout=15)
         assert proc.stdout, proc.stderr
@@ -286,3 +289,34 @@ def test_reconcile_interrupted_attempt_without_a_finished_record(gateway, tmp_pa
     assert run("--reconcile-attempt", attempt)["unknown_usage_rounds"] == 0
     server["reject"] = False
     assert run()["task_round"] == 2 and server["generations"] == 1
+
+
+@pytest.mark.parametrize("answer, decision, repair", [
+    ('```json\n{"decision":"ACCEPT","answer":"Keep the alias."}\n```', "ACCEPT", "json_fence"),
+    ('{"decision":"REWORK","answer":"Fix stderr.","graph":{"edges":[]}}', "REWORK", "graph_omitted"),
+    ('{"answer":"Verify the backup."}', "ADVISE", "advice_only"),
+    ('{"decision":"NEEDS_EVIDENCE","answer":"Which tool failed?"}', "NEEDS_EVIDENCE", "gap_in_answer"),
+    ("Use the first failing check.", "ADVISE", "plain_text"),
+    ("REWORK: Restore the original stdout.", "REWORK", "plain_text"),
+    ("ACCEPT: Publish the patch.", "ADVISE", "plain_text"),
+])
+def test_recover_readable_plan_and_reuse_same_receipt(gateway, answer, decision, repair):
+    fixture, _, run, _, _ = gateway
+    fixture["raw_answer"] = answer
+    first = run(kind="planning", compact=False)
+    assert first["status"] == "ok" and first["advice_fields"]["decision"] == decision
+    assert repair in first["advice_fields"]["format_recovery"]
+    assert "graph" not in first["advice_fields"]
+    again = run(kind="planning", compact=False)
+    assert again["consultation_id"] == first["consultation_id"]
+    assert again["advice_fields"] == first["advice_fields"]
+    assert again["live_requests"] == 0 and fixture["generations"] == 1
+
+
+@pytest.mark.parametrize("kind", ["release", "study_authorization", "high_impact_irreversible"])
+def test_critical_decision_cannot_use_recovered_prose(gateway, kind):
+    fixture, _, run, _, _ = gateway
+    fixture["raw_answer"] = "ACCEPT: Proceed."
+    result = run(kind=kind, compact=False)
+    assert result["status"] == "invalid_advice"
+    assert result["disposition"] == "hold_critical"

@@ -539,10 +539,11 @@ def handle(data, now=None, boot_marker=None):
                        "Answer material clarification locally. "
                        "For final QA, preview the revision and pass --criteria-file with checked evidence. "
                        "For a consequential task carry its critical kind into QA. Keep the original question on a "
-                       "clarification and supply the new observations as evidence. Base the choice on the graph. "
+                       "clarification and supply the new observations as evidence. Use the answer and any valid graph. "
+                       "Never request a rewrite for formatting alone. "
                        "A reasoned no-go can settle the recommendation while the action remains held. "
-                       "Full acceptance needs ACCEPT. For ordinary work, finish with the returned verification scope when the 20/80 budget stops. After REWORK or invalid "
-                       "advice, address the finding and review again within the same budget.")
+                       "Full acceptance needs ACCEPT. For ordinary work, finish with the returned verification scope when the 20/80 budget stops. For a substantive gap or REWORK, "
+                       "send only the new evidence that could change the decision.")
             if bounded_progress:
                 handoff = progress_context(task)
                 context = (context + " " + handoff) if context else handoff

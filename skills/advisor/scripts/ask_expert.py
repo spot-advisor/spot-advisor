@@ -118,32 +118,68 @@ def valid_graph(graph):
     return len(referenced) == len(nodes) and not any(cyclic(n, set()) for n in referenced)
 
 
-def parse_counsel(advice, phase, criteria=None, graph_required=True):
-    if not isinstance(advice, str) or len(advice) > 4000:
+def unique_reply_fields(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Conflicting fields in the Advisor reply.")
+        result[key] = value
+    return result
+
+
+def parse_counsel(advice, phase, criteria=None, graph_required=True, *, allow_recovery=False):
+    if not isinstance(advice, str) or len(advice) > 4000 or not advice.strip():
         return None
+    final = phase in ("qa", "delivery", "acceptance")
+    recover = allow_recovery and phase in ("plan", "planning", "analysis")
+    text = advice.strip()
+    repairs = []
+    if recover and text.startswith("```"):
+        fence = re.fullmatch(r"```(?:json)?[ \t]*\r?\n(.*?)\r?\n[ \t]*```", text, re.I | re.S)
+        if not fence or "```" in fence[1]:
+            return None
+        text = fence[1].strip()
+        repairs.append("json_fence")
     try:
-        reply = json.loads(advice)
+        reply = json.loads(text, object_pairs_hook=unique_reply_fields)
     except (ValueError, RecursionError):
-        return None
+        if (not recover or repairs or any(c in text for c in "{}") or text.startswith(("[", '"'))
+                or "```" in text or not any(c.isalnum() for c in text)):
+            return None
+        # Prose can suggest an action, never grant approval or select a tool.
+        label = re.match(r"^(?:Verdict:\s*)?(REWORK|NEEDS_EVIDENCE)\s*[:：]", text, re.I)
+        decision = label[1].upper() if label else "ADVISE"
+        return {"decision": decision, "verdict": decision + ": " + text, "answer": text,
+                "format_recovery": ["plain_text"]}
     if not isinstance(reply, dict):
         return None
     decision, answer = reply.get("decision"), reply.get("answer")
-    final = phase in ("qa", "delivery", "acceptance")
+    if recover and "decision" not in reply and isinstance(answer, str):
+        decision = "ADVISE"
+        repairs.append("advice_only")
     if (decision not in ("ACCEPT", "REWORK", "NEEDS_EVIDENCE", "ADVISE")
             or final and decision == "ADVISE" or not isinstance(answer, str) or not answer.strip()):
         return None
     fields = {"decision": decision, "verdict": decision + ": " + answer, "answer": answer}
     if "graph" in reply or graph_required and decision != "NEEDS_EVIDENCE":
-        if not valid_graph(reply.get("graph")):
+        if valid_graph(reply.get("graph")):
+            fields["graph"] = reply["graph"]
+        elif recover:
+            repairs.append("graph_omitted")
+        else:
             return None
-        fields["graph"] = reply["graph"]
     if decision == "NEEDS_EVIDENCE":
         gap = reply.get("gap")
-        if (not isinstance(gap, dict) or not all(isinstance(gap.get(k), str) and gap[k].strip()
-                for k in ("missing", "affects", "question")) or not gap["question"].strip().endswith(("?", "？"))
-                or not any(c.isalnum() for c in gap["question"])):
+        if (isinstance(gap, dict) and all(isinstance(gap.get(k), str) and gap[k].strip()
+                for k in ("missing", "affects", "question")) and gap["question"].strip().endswith(("?", "？"))
+                and any(c.isalnum() for c in gap["question"])):
+            fields["gap"] = {k: gap[k] for k in ("missing", "affects", "question")}
+        elif recover:
+            repairs.append("gap_in_answer")
+        else:
             return None
-        fields["gap"] = {k: gap[k] for k in ("missing", "affects", "question")}
+    if repairs:
+        fields["format_recovery"] = repairs
     if final and decision == "ACCEPT":
         reasons = reply.get("criteria")
         if (not criteria or not isinstance(reasons, dict) or reasons.keys() != criteria.keys()
@@ -1129,7 +1165,10 @@ class Consultation:
                     phase = self.args.task["phase"].strip().lower()
                     if self.args.route["decision_kind"] == "acceptance":
                         phase = "qa"
-                    fields = parse_counsel(receipt["advice"], phase, self.args.criteria, not self.args.compact_graph)
+                    recover = (self.handoff is None
+                               and self.args.route["decision_kind"] not in CRITICAL_DECISIONS)
+                    fields = parse_counsel(receipt["advice"], phase, self.args.criteria,
+                                           not self.args.compact_graph, allow_recovery=recover)
                     if fields and fields["decision"] == "ACCEPT" and hasattr(self.args, "verification"):
                         scope = dict(self.args.verification)
                         reviewed = set(fields["criteria"])
@@ -1146,9 +1185,8 @@ class Consultation:
                     if fields:
                         receipt["advice"] = fields["answer"]
                     else:
-                        receipt["error"] = ("Invalid v3 decision graph: use the requested decision, a short answer, "
-                                            "and labelled edges between zero-based node indexes. QA needs ACCEPT, "
-                                            "REWORK or NEEDS_EVIDENCE.")
+                        receipt["error"] = ("No usable decision for this scope. Check for an ambiguous answer "
+                                            "or missing required evidence before requesting another judgment.")
                 else:
                     fields = parse_v2_advice(receipt["advice"])
                 if fields is not None and self.handoff is not None:
@@ -2521,7 +2559,8 @@ def run_consultation(args: argparse.Namespace, packet: str) -> dict:
                 )
         if mode == "counsel":
             instruction = COUNSEL_INSTRUCTION + "\nDecision kind: " + args.route["decision_kind"]
-            if not args.compact_graph:
+            if not args.compact_graph and (critical or scoped or task["phase"].lower() in ("qa", "delivery", "acceptance")
+                                           or args.route["decision_kind"] == "acceptance"):
                 instruction += " Include a typed graph on every decision except NEEDS_EVIDENCE."
             if task["phase"].lower() == "qa" or args.route["decision_kind"] == "acceptance":
                 instruction += " Final QA: select ACCEPT, REWORK or NEEDS_EVIDENCE."
