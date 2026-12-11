@@ -71,7 +71,16 @@ See the [Codex review gate installer and live verification guide](../integration
 
 ## Work while Advisor reviews a plan
 
-With the Codex integration installed, take the current task ID from its prompt and write the usual review packet. From the installed hook directory, submit the question and retain the returned `review_id`:
+For ordinary work with several parts, run this from the installed hook directory using the task ID in the prompt.
+
+```sh
+python async_review.py split TASK_ID --goal "Recover a lost review ID and keep the existing status command" --evidence "Each persisted review has a task ID"
+python async_review.py status REVIEW_ID
+```
+
+Use the returned `review_id` in the second command. Check the decision and split before assigning work. The parent dispatches the workers and checks their combined result. The optional `--evidence` argument carries facts you have already checked.
+
+For a custom question, multiline evidence or explicit acceptance criteria, submit the usual packet file. Use the required decision kind for critical work.
 
 ```sh
 python async_review.py submit TASK_ID --packet-file packet.json --decision-kind planning
@@ -80,7 +89,9 @@ python async_review.py status REVIEW_ID
 
 Between those two calls, do something useful whose inputs are independent of the answer. For example, run the existing installer check while Advisor judges an unrelated change to the ranking rules. Compare the returned revision and packet ID with the decision you still need before applying the reply. If the user has corrected the requirement, send the updated evidence. One plan review can be in flight per gate task. Workers with independent tasks can consult concurrently.
 
-If status is `unknown`, retain the review ID and use `python async_review.py reconcile REVIEW_ID` to check the original local records. An explicit retry is available when the bridge can establish that generation did not occur. Use the existing synchronous review command for final QA.
+Ordinary planning uses readable advice immediately. The caller records a local repair in `advice_fields.format_recovery` when it unwraps fenced JSON, drops an unusable graph or keeps a prose suggestion. Reuse the returned decision and receipt. Spend another call only on a changed question, missing evidence or a new judgment. Final QA still requires evidence for its acceptance criteria.
+
+A `failed` review with `invalid_advice` includes the recorded generation and its usage. Send a corrected question or new evidence to request a distinct decision. If status is `unknown`, retain the review ID and use `python async_review.py reconcile REVIEW_ID` to check the original local records. An explicit retry is available when the bridge can establish that generation did not occur. Use the existing synchronous review command for final QA.
 
 ### Time a work slice
 

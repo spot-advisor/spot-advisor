@@ -1,0 +1,118 @@
+[
+  {
+    "path": "/root/fresh_adaptive",
+    "thread": "01a26263-3c68-7452-b818-f98d496543ec",
+    "contexts": [
+      {
+        "model": "gpt-6-luna",
+        "effort": "max",
+        "service_tier": null
+      }
+    ],
+    "start": "2026-12-10T23:56:40.941Z",
+    "finish": {
+      "event": "turn_aborted",
+      "at": "2026-12-11T00:06:41.415Z"
+    },
+    "native_totals": {
+      "input_tokens": 1531955,
+      "cached_input_tokens": 1417984,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 24228,
+      "reasoning_output_tokens": 17684,
+      "total_tokens": 1556183
+    },
+    "attributed_provider_responses": 33,
+    "unique_response_input_plus_output": 1556183,
+    "response_id_set_sha256": "8efb460bcb956d86edb2eaf05961fbda06b7e3ac8e7f03a0d09c1e4b98a9bf0a",
+    "counter_reconciles_with_responses": true,
+    "elapsed_s": 600.474
+  },
+  {
+    "path": "/root/fresh_adaptive/installer_receipt",
+    "thread": "01a26264-49eb-7611-a03b-4ffcf0aa038f",
+    "contexts": [
+      {
+        "model": "gpt-6-luna",
+        "effort": "high",
+        "service_tier": null
+      }
+    ],
+    "start": "2026-12-10T23:57:49.826Z",
+    "finish": {
+      "event": "task_complete",
+      "at": "2026-12-10T23:59:56.783Z"
+    },
+    "native_totals": {
+      "input_tokens": 474426,
+      "cached_input_tokens": 455168,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 4027,
+      "reasoning_output_tokens": 1682,
+      "total_tokens": 478453
+    },
+    "attributed_provider_responses": 13,
+    "unique_response_input_plus_output": 478453,
+    "response_id_set_sha256": "3025f05e9fa71a7d70fba971d5abd394360dc102ff2bf38f0f557013e98cecc8",
+    "counter_reconciles_with_responses": true,
+    "elapsed_s": 126.957
+  },
+  {
+    "path": "/root/fresh_adaptive/review_lookup",
+    "thread": "01a26264-5f91-7f91-9f86-88994100f5aa",
+    "contexts": [
+      {
+        "model": "gpt-6-luna",
+        "effort": "high",
+        "service_tier": null
+      }
+    ],
+    "start": "2026-12-10T23:57:55.430Z",
+    "finish": {
+      "event": "task_complete",
+      "at": "2026-12-11T00:00:08.258Z"
+    },
+    "native_totals": {
+      "input_tokens": 625381,
+      "cached_input_tokens": 598400,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 4592,
+      "reasoning_output_tokens": 1455,
+      "total_tokens": 629973
+    },
+    "attributed_provider_responses": 14,
+    "unique_response_input_plus_output": 629973,
+    "response_id_set_sha256": "19717e48e00bff0b7b8e9f662e15bb532382b3d51f1da699d9ef5d02af3303af",
+    "counter_reconciles_with_responses": true,
+    "elapsed_s": 132.828
+  },
+  {
+    "path": "/root/fresh_solo",
+    "thread": "01a26263-090b-7c62-b61b-d55e10084411",
+    "contexts": [
+      {
+        "model": "gpt-6-luna",
+        "effort": "max",
+        "service_tier": null
+      }
+    ],
+    "start": "2026-12-10T23:56:27.708Z",
+    "finish": {
+      "event": "turn_aborted",
+      "at": "2026-12-11T00:06:31.369Z"
+    },
+    "native_totals": {
+      "input_tokens": 1855952,
+      "cached_input_tokens": 1727360,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 26432,
+      "reasoning_output_tokens": 19160,
+      "total_tokens": 1882384
+    },
+    "attributed_provider_responses": 31,
+    "unique_response_input_plus_output": 1882384,
+    "response_id_set_sha256": "4e090b62adbfb50b46c412c0f5e0b5ea24024f688e8c1d3f69bcc1db4e5f85b1",
+    "counter_reconciles_with_responses": true,
+    "elapsed_s": 603.661
+  }
+]

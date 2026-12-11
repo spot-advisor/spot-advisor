@@ -319,6 +319,7 @@ def test_counsel_turn_context_preview_and_migration(tmp_path):
                         "fork_turns=none", "their own task and session", "offload is optional"):
         assert instruction in context["notice"]
     key = re.search(r"review ([0-9a-f]{32}) plan", context["notice"])[1]
+    assert f"async_review.py' split {key} --goal" in context["notice"]
     plan = json.loads(consult(gate, key, "plan", "--criterion", "preserve scripts", "--preview").stdout)
     assert "preserve scripts" in plan["packet"]
     assert "Return a checkable next action" not in plan["packet"]
@@ -451,6 +452,7 @@ def test_progress_handoff_notifies_at_safe_hook_and_stop_stays_advisory(tmp_path
     stop = _progress_event(runtime, "Stop", 400)
     assert set(stop) == {"systemMessage"}
     assert "five-minute work slice" in stop["systemMessage"]
+    assert "open the next slice yourself" in stop["systemMessage"]
     assert _progress_event(runtime, "Stop", 401, continued=True) == {}
 
 

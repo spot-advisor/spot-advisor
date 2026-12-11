@@ -1,0 +1,68 @@
+{
+  "attempts": [
+    {
+      "arm": "solo",
+      "generated": true,
+      "model": "gpt-6.2-astra",
+      "status": "invalid_advice",
+      "timestamp_utc": "2026-12-11T00:00:53.567709+00:00",
+      "consultation_id": "4c2e0b6965ae4779ac7adedb997f7005",
+      "usage": {
+        "input_tokens": 1062,
+        "output_tokens": 281,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "arm": "solo",
+      "generated": true,
+      "model": "gpt-6.2-astra",
+      "status": "ok",
+      "timestamp_utc": "2026-12-11T00:03:46.193625+00:00",
+      "consultation_id": "1162ba976e3e4902989d1cb35f999389",
+      "usage": {
+        "input_tokens": 916,
+        "output_tokens": 58,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "arm": "solo",
+      "generated": true,
+      "model": "gpt-6.2-astra",
+      "status": "ok",
+      "timestamp_utc": "2026-12-11T00:06:17.825920+00:00",
+      "consultation_id": "8f9ca125c9d445fd9543ed773ea65236",
+      "usage": {
+        "input_tokens": 1184,
+        "output_tokens": 60,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "arm": "adaptive",
+      "generated": true,
+      "model": "gpt-6.2-astra",
+      "status": "ok",
+      "timestamp_utc": "2026-12-10T23:57:09.798086+00:00",
+      "consultation_id": "46aef0466f73448abf877934dd97134f",
+      "usage": {
+        "input_tokens": 622,
+        "output_tokens": 265,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ],
+  "complete": {
+    "solo": false,
+    "adaptive": false
+  }
+}
