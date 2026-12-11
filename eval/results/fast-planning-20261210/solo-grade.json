@@ -1,0 +1,11 @@
+{
+  "arm": "solo",
+  "changed": [
+    "integrations/codex/async_review.py",
+    "integrations/codex/install.py",
+    "tests/test_async_review.py"
+  ],
+  "independent_grader_exit": 0,
+  "patch_sha256": "54760db5f8c52d12737d366fbac6a86a3413132153a278d57b0c20ada1cf0d82",
+  "observation": "Installer and installed async lookup hard checks passed\n"
+}

@@ -1,0 +1,22 @@
+{
+  "run_id": "fast-planning-20261210",
+  "baseline": "f8c44835711f8df423596027a3a0e402abf86c59",
+  "protocol": "protocol.md",
+  "packet_sha256": "e30cd78d98f129fed59e44d7bdbbad92301d20607d222b7351375f511854877f",
+  "review": "f52bd48c2d9c4acb89c7ea7cc5d8a288",
+  "environment": "Windows, two overlapping native Luna Max assignments on one host; separate clean checkouts. Service tier was not present in native turn context.",
+  "result": "Both eight-minute assignments timed out. The adaptive parent reached its first native High worker after 394.452 seconds. The solo artifact passed the caller checks at inspection. The adaptive artifact lacked the task lookup. The censored usage rows are lower bounds. No positive whole-task inference.",
+  "timing": "Use task_started through task_complete or turn_aborted. Treat workers as concurrent. Short cleanup after the deadline is visible in the raw wall times. No separate timestamp was collected for the first independently passing artifact in each arm.",
+  "usage": "One final native cumulative record per thread, cross-checked against unique thread-attributed response usage. Add each separately metered external Advisor generation once. Child and parent effort are distinct. Exclude out-of-arm study review, preparation, grading and operator costs.",
+  "replay": "python replay.py .",
+  "limits": "Native rollouts and live session files are private. The compact native rows, separate generation receipts, checks and patches are sufficient to recompute the observed totals and grade extant artifacts. Both parents were interrupted, so unreported in-flight usage is unknown.",
+  "kickoff": {
+    "candidate": "f8fcd3bea42528138a8c7014474a098e40afa89a",
+    "source": "kickoff.json",
+    "eligibility": "Count both caller commands with o200k_base. Compare exact pre-dispatch provider packets for equality, then submit via split and replay via the file-based command. This run measured authored CLI tokens only. The actual provider saw the same task text.",
+    "prior_failure": "The first live packet received REWORK on missing checks. Replaying the same inputs initially produced a new bridge ID for the same provider receipt. The final check used revised evidence and verified a single stable ID and one dispatch.",
+    "prior_receipt": "ab52f5b771fe418cacb415e356f862d6"
+  },
+  "native_prefix": "/root/matched_max_",
+  "deadline_s": 480
+}

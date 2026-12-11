@@ -29,6 +29,11 @@ DECISION_KINDS = (
 PACKET_FIELDS = {"goal", "evidence", "question", "acceptance", "constraints"}
 MAX_PACKET_BYTES = 64 * 1024
 LAUNCH_GRACE_SECONDS = 30
+SPLIT_QUESTION = (
+    "Review this plan before dispatch. Give ACCEPT if the scope is sound, or narrow it and name "
+    "the missing check. Specify the first testable slice, independent worker scopes with one check "
+    "each, and the integrated acceptance test. Keep tightly coupled work with one owner."
+)
 
 
 class BridgeError(ValueError):
@@ -104,6 +109,10 @@ def read_packet(path):
         packet = json.loads(data.decode("utf-8-sig"))
     except (UnicodeError, ValueError) as exc:
         raise BridgeError("Packet must be valid UTF-8 JSON.") from exc
+    return validate_packet(packet)
+
+
+def validate_packet(packet):
     if not isinstance(packet, dict) or set(packet) - PACKET_FIELDS:
         raise BridgeError("Packet must be an object with goal, evidence, question and optional acceptance/constraints.")
     for name in ("goal", "evidence", "question"):
@@ -330,9 +339,33 @@ def route_bound_attempts(row, request, events):
 
 
 def safe_retry_event(event):
-    return (event.get("event") == "finished"
+    return (event.get("event") == "finished" and event.get("status") != "invalid_advice"
             and ((event.get("dispatch_possible") is True and event.get("generation_outcome") == "not_generated")
                  or (event.get("dispatch_possible") is False and event.get("status") == "not_dispatched")))
+
+
+def finish_invalid_advice(review_id, events):
+    """Release a known failed generation only when its matching dispatch is settled."""
+    if not events or events[-1].get("status") != "invalid_advice":
+        return False
+    final = events[-1]
+    usage = final.get("usage")
+    if (final.get("event") != "finished" or final.get("dispatch_possible") is not True
+            or final.get("generation_outcome") == "not_generated"
+            or not isinstance(usage, dict) or type(usage.get("output_tokens")) is not int
+            or usage["output_tokens"] <= 0):
+        return False
+    dispatches = [e for e in events if e.get("event") == "dispatch"]
+    if len(dispatches) != 1 or dispatches[0].get("dispatch_possible") is not True:
+        return False
+    for key in ("attempt_id", "consultation_id"):
+        if not final.get(key) or dispatches[0].get(key) != final[key]:
+            return False
+    receipt = {key: final[key] for key in ("status", "attempt_id", "consultation_id", "usage")}
+    finish(review_id, "failed", result=receipt,
+           error="Advisor returned invalid advice. The generation is recorded. "
+                 "Submit a corrected question or new evidence for a separate decision.")
+    return True
 
 
 def gate_module():
@@ -433,7 +466,9 @@ def reconcile_unknown(review_id):
     if result:
         finish(review_id, "complete", result=result)
         return
-    final = next((event for event in reversed(matched) if event.get("event") == "finished"), None)
+    if finish_invalid_advice(review_id, matched):
+        return
+    final = matched[-1] if matched else None
     if final and safe_retry_event(final):
         summary = {key: final[key] for key in ("attempt_id", "consultation_id", "task_id", "revision", "status",
                                                "generation_outcome", "usage") if key in final}
@@ -470,11 +505,14 @@ def get_status(review_id):
 
 
 def submit(task, packet_path, decision_kind, review_limit):
+    return enqueue(task, read_packet(packet_path), decision_kind, review_limit)
+
+
+def enqueue(task, packet, decision_kind, review_limit):
     if not TASK_ID.fullmatch(task):
         raise BridgeError("Use the existing gate ID from Codex hook context.")
     if decision_kind not in DECISION_KINDS:
         raise BridgeError("Unsupported decision kind.")
-    packet = read_packet(packet_path)
     gate_digest = digest(GATE.read_bytes()) if GATE.is_file() else ""
     packet_check = preview(task, packet, decision_kind, review_limit)
     if digest(GATE.read_bytes()) != gate_digest:
@@ -496,6 +534,17 @@ def submit(task, packet_path, decision_kind, review_limit):
         con.execute("BEGIN IMMEDIATE")
         row = con.execute("SELECT * FROM reviews WHERE task=? AND request_hash=?",
                           (task, request_hash)).fetchone()
+        if not row:
+            # A finished decision adds its verdict to the next preview. The caller's
+            # exact retry still refers to that completed job, even across CLI forms.
+            last = con.execute("SELECT * FROM reviews WHERE task=? ORDER BY rowid DESC LIMIT 1",
+                               (task,)).fetchone()
+            if last and last["status"] in ("complete", "failed"):
+                saved = json.loads(last["request_json"])
+                saved["advisor_packet_sha256"] = request["advisor_packet_sha256"]
+                if saved == request:
+                    con.commit()
+                    return job_view(last)
         if row:
             review_id = row["id"]
             if row["status"] == "retryable":
@@ -605,7 +654,9 @@ def worker(review_id, token):
             result_view = dict(reply, stage="plan", revision=row["revision"], dispatch_status="not_dispatched")
             finish(review_id, "complete", result=result_view)
             return 0
-        retry_proof = next((event for event in reversed(matching_events) if safe_retry_event(event)), None)
+        if finish_invalid_advice(review_id, matching_events):
+            return 1
+        retry_proof = matching_events[-1] if matching_events and safe_retry_event(matching_events[-1]) else None
         if retry_proof:
             summary = {key: retry_proof[key] for key in ("attempt_id", "consultation_id", "task_id", "revision",
                                                           "status", "dispatch_possible", "generation_outcome", "usage")
@@ -644,6 +695,11 @@ def main():
                                help="UTF-8 JSON packet with goal, evidence, question and optional acceptance/constraints.")
     submit_parser.add_argument("--decision-kind", choices=DECISION_KINDS, required=True)
     submit_parser.add_argument("--review-limit", type=int, choices=(5, 10, 15))
+    split_parser = subs.add_parser("split", help="Ask Advisor for a bounded plan and integrated check.")
+    split_parser.add_argument("task", help="Existing gate ID from Codex hook context.")
+    split_parser.add_argument("--goal", required=True, help="Observable outcome and hard constraints.")
+    split_parser.add_argument("--evidence", default="Only the stated goal is available so far.",
+                              help="Relevant facts, including checks already performed.")
     status_parser = subs.add_parser("status", help="Recover the state and receipt for a submitted review.")
     status_parser.add_argument("review_id")
     reconcile_parser = subs.add_parser("reconcile", help="Read local receipt records for an unknown review; never dispatches.")
@@ -655,6 +711,10 @@ def main():
     try:
         if args.command == "submit":
             output = submit(args.task, args.packet_file, args.decision_kind, args.review_limit)
+        elif args.command == "split":
+            packet = validate_packet({"goal": args.goal, "evidence": args.evidence,
+                                      "question": SPLIT_QUESTION})
+            output = enqueue(args.task, packet, "planning", None)
         elif args.command == "status":
             output = get_status(args.review_id)
         elif args.command == "reconcile":

@@ -1,0 +1,24 @@
+{
+  "goal": "Implement a JSON-only installer receipt and find a lost review ID by exact task without starting work.",
+  "evidence": "First force a backup of existing hooks and parse the entire JSON stdout for installed status and absolute hooks_path, then check default/failure behavior. Separately verify active exact task, newest creation then ID, no match, no start under a failing launch spy. Install and run both public commands together.",
+  "route": "planning",
+  "encoding": "o200k_base",
+  "legacy_command": "Set-Content -Encoding utf8 packet.json '{\"goal\":\"Implement a JSON-only installer receipt and find a lost review ID by exact task without starting work.\",\"evidence\":\"First force a backup of existing hooks and parse the entire JSON stdout for installed status and absolute hooks_path, then check default/failure behavior. Separately verify active exact task, newest creation then ID, no match, no start under a failing launch spy. Install and run both public commands together.\",\"question\":\"Review this plan before dispatch. Give ACCEPT if the scope is sound, or narrow it and name the missing check. Specify the first testable slice, independent worker scopes with one check each, and the integrated acceptance test. Keep tightly coupled work with one owner.\"}'\npython async_review.py submit 3cef05cc1484f1a7fa4458b5e1dbad72 --packet-file packet.json --decision-kind planning",
+  "split_command": "python async_review.py split 3cef05cc1484f1a7fa4458b5e1dbad72 --goal 'Implement a JSON-only installer receipt and find a lost review ID by exact task without starting work.' --evidence 'First force a backup of existing hooks and parse the entire JSON stdout for installed status and absolute hooks_path, then check default/failure behavior. Separately verify active exact task, newest creation then ID, no match, no start under a failing launch spy. Install and run both public commands together.'",
+  "legacy_tokens": 183,
+  "split_tokens": 111,
+  "advisor_packet_identical": true,
+  "dispatches_after_cross_replay": 1,
+  "submit_wall_s": 0.587,
+  "receipt_wall_s": 11.074,
+  "consultation_id": "a5ec1d54c7c54ed296ee9c4732a79c1a",
+  "usage": {
+    "input_tokens": 622,
+    "output_tokens": 305,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "reasoning_output_tokens": 0
+  },
+  "decision": "ACCEPT",
+  "answer": "First slice: install over an existing hook in a temporary directory to exercise the backup path. Installer owner keeps backup handling and receipt output together. Check that the entire stdout parses as one JSON object reporting installed status and the expected absolute hooks_path; a backup notice on stdout fails the test. Then check default and failure behavior. In parallel, one lookup owner handles filtering, ordering and no-match behavior. Use one table-driven check with inactive and near-match decoys, distinct creation times, a timestamp tie resolved by the specified ID order, and a miss. Assert the expected ID or no-match result and zero launch-spy calls in every case; a failing spy alone could hide an attempted launch. Integration: install in a clean fixture, validate the receipt, then invoke the installed public lookup command and verify the expected ID with zero starts."
+}

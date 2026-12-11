@@ -1,0 +1,13 @@
+{
+  "arm": "adaptive",
+  "changed": [
+    "integrations/codex/async_review.py",
+    "integrations/codex/install.py",
+    "tests/test_codex_review_gates.py",
+    "tests/test_async_review_task_lookup.py"
+  ],
+  "other_paths": [],
+  "independent_grader_exit": 1,
+  "patch_sha256": "70305a7097eddf1d490d7975f7efeb5c721df62ae07286af51b8bd54b6aedfbc",
+  "observation": "With the active reservation removed, the task lookup returned a queued row instead of the newest persisted review. The result differed from positional status for the expected review."
+}

@@ -1,0 +1,16 @@
+{
+  "arm": "solo",
+  "changed": [
+    "plan-packet-corrected-2.json",
+    "plan-packet-corrected.json",
+    "plan-packet.json"
+  ],
+  "other_paths": [
+    "plan-packet-corrected-2.json",
+    "plan-packet-corrected.json",
+    "plan-packet.json"
+  ],
+  "independent_grader_exit": 1,
+  "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "observation": "Unchanged installer rejected --json. No implementation patch."
+}
