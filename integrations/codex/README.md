@@ -44,7 +44,7 @@ For a release, study authorization or irreversible high-impact action, pass the 
 
 Use the installer option `--review-profile balanced` for a three-call pool with the last slot reserved for critical work. A shorter host deadline can be passed on a review with `--remaining-seconds N`. [Study and rollout decision](../../docs/plans/spot-advisor-2.5-balanced-defaults.md)
 
-For fixed Terra advice with Astra for trusted critical decisions, install with `--routing fixed --model gpt-6.1-terra --critical-model gpt-6.2-astra`. The adapter selects the critical model before dispatch for those decisions; critical receipts must match it exactly. Set both flags to the same model to pin all reviews to one model.
+For fixed Terra advice with Astra for trusted critical decisions, install with `--routing fixed --model gpt-6.1-terra --critical-model gpt-6.3-astra`. The adapter selects the critical model before dispatch for those decisions; critical receipts must match it exactly. Set both flags to the same model to pin all reviews to one model.
 
 ## Legacy plan and QA reminders
 

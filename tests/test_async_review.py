@@ -47,7 +47,7 @@ if os.environ.get('FAKE_ADVISOR_MODE') in ('reconcile_crash', 'not_generated', '
         row = con.execute('SELECT request_json FROM reviews WHERE task=? AND status="running" ORDER BY created DESC LIMIT 1',
                           (task,)).fetchone()
     captured = json.loads(row[0])
-    model, kind = 'gpt-6.2-astra', a.decision_kind
+    model, kind = 'gpt-6.3-astra', a.decision_kind
     receipt, attempt_id = 'fixture-' + task[:8], 'attempt-' + task[:8]
     generated = os.environ.get('FAKE_ADVISOR_MODE') == 'reconcile_crash'
     attempt = dict(event='finished', status='ok' if generated else 'not_generated',
@@ -85,7 +85,7 @@ if release:
     if not os.path.exists(release):
         os._exit(38)
 task, revision = state['task_id'], state['revision']
-model = a.model or 'gpt-6.2-astra'
+model = a.model or 'gpt-6.3-astra'
 kind = a.decision_kind or 'ordinary'
 receipt = 'fixture-' + task[:8]
 advice = os.environ.get('FAKE_ADVISOR_ADVICE', 'Use the captured packet.')
