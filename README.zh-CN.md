@@ -1,59 +1,96 @@
-<p align="center">
-  <img src="docs/assets/spot-advisor-hero.zh-CN.webp" alt="Spot Advisor：一份精简的证据材料交给前沿顾问，返回可执行的下一步和验证方法。" width="900">
-</p>
-
 <h1 align="center">Spot Advisor</h1>
 
-<p align="center"><strong>按需调用前沿判断，然后继续手头的工作。</strong></p>
+<p align="center"><strong>把执行留给你的 coding agent。关键分岔上，再请前沿模型给个判断。</strong></p>
 
 <p align="center">
-  <a href="README.md">English</a> · <strong>简体中文</strong><br>
-  <a href="https://spot-advisor.github.io/">官方网站</a> ·
-  <a href="docs/market-position.md">市场定位与成熟度</a> ·
-  <a href="#离线试一试">离线预览</a> ·
-  <a href="demo/README.md">终端演示</a> ·
-  <a href="docs/install.md">安装</a> ·
-  <a href="#研究与论文">研究与论文</a>
+  <a href="README.md">English</a> · <strong>简体中文</strong>
 </p>
 
-Luna 在认定根因、选择重要方案和判断能否交付时，把用户的实际问题带给 Spot Advisor。Advisor 可以给直觉、分步路线或批评，并用一张图说明取舍或依赖。Luna 根据回答执行。
+由 coding agent 选择证据、修改代码并本地验证。Spot Advisor 只在难点上提供一次聚焦判断。
 
-**v2.7.1 正式版。** Spot Advisor 通过 v3 决策图检验失效的假设、提出下一步并核验结果。启用 Skill Memory 后，技能会从已验证的会话锁恢复中学习，并在后续进程中自动复用。[GitHub 发布](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.7.1) · [下载完整技能包](https://github.com/spot-advisor/spot-advisor/releases/download/v2.7.1/advisor.zip) · [运行恢复演示](docs/skill-memory.md)
+**[v2.7.1 正式版](https://github.com/spot-advisor/spot-advisor/releases/tag/v2.7.1)** · v3 决策图 · 可选 Skill Memory。
 
-**2.5.1 研究论文。** 在已观察的 20 对任务中，分档咨询的 API 等价费用低了 80.27%。两组都完成了 17 项任务，但分档组有一次首步动作退化，触发了预先登记的停止条件。[阅读论文（PDF）](https://github.com/spot-advisor/spot-advisor/releases/download/paper-2.5.1-v1/paper.pdf) · [复现两张结果表](paper/manuscript251/README.md)
+<p align="center"><a href="#离线预览"><img src="docs/assets/readme-cta.zh-CN.svg" alt="离线预览一次咨询" width="256" height="48"></a></p>
 
-![Spot Advisor 演示：两次搜索无进展后调整查询，核实关于假值 key 的真实建议，并查看这次修复的费用。](docs/assets/readme-highlights.zh-CN.gif)
+<strong>未来方向，尚未验证：</strong>本地模型承担更多工作，并复用已验证的方法。
 
-新安装默认将局部诊断交给 Sol Medium，重要分析、规划和常规验收交给 Astra Low，重大且难以撤回的决定交给 Astra High。已能核实的日常工作零调用。[调用示例和三档说明](skills/advisor/SKILL.md)
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/assets/readme-case-mobile.zh-CN.svg">
+  <img src="docs/assets/readme-case.zh-CN.svg" alt="一次假值覆盖问题的记录回放：v2 材料预览为 922 字符且未调用模型；一次使用 gpt-6.2-astra 的 Codex 咨询建议检查键是否存在；执行者只改一行，同一组 4 项 fixture 测试全部通过。产品版本、执行模型和独立复核均未记录。这不是基准测试。" width="1200">
+</picture>
 
-### Codex 需要几个 hooks？
+## 离线预览
 
-直接调用 Advisor skill 或 CLI 需要 **0 个**。要让 Luna 在关键节点自动收到提醒，Codex 的新版 counsel 集成使用 **3 个**，每个事件各一个。
+在 v2.7.1 的干净检出目录运行这一行：
 
-| 事件 | 在 Codex 里看到的名称 | 用途 |
-| --- | --- | --- |
-| `UserPromptSubmit` | Spot Advisor consultation context | 收到任务时提醒 Luna 带上实际问题、约束和证据，给出本任务的咨询命令。 |
-| `PreToolUse` | Spot Advisor plan review | 在匹配的工具调用前提供任务标识，并记录与规划、修改有关的调用。 |
-| `Stop` | Spot Advisor final QA | 结束前提示尚待处理的验收。 |
+<p><code>python skills/advisor/scripts/ask_expert.py --preview --protocol v3 --decision-kind single_check --question 'False still falls back. What should I test?'</code></p>
 
-装好 skill 并配置好模型连接后，从仓库根目录运行：
+实际输出：<code>status: preview</code> · <code>live_requests: 0</code> · <code>attempts: []</code>。
+## 一次真实修复
 
-```sh
-python integrations/codex/install.py --advisor-only
-```
+配置明确设成了 <code>False</code>，代码却因真假回退而返回默认值。记录中的 v2 预览包含 922 个字符，未调用模型。一次使用 <code>gpt-6.2-astra</code> 的 Codex 咨询建议检查键是否存在。执行者只改一行，再次运行原来的四项检查，全部通过。
 
-这个命令会先备份有变化的旧配置，再把用户级注册整理为上面三项。打开 Codex 的 `/hooks`，逐项核对命令、启用并信任，然后进入目标项目的新会话复查。项目单独注册的旧 hooks 可在该项目的 `/hooks` 中停用。咨询由 Luna 显式发起，三个 hook 本身只读取或更新本地状态。[安装、验证和恢复备份](integrations/codex/README.md)
+这是一段根据一次本地记录制作的回放，不是屏幕录像，也不是基准测试。回复还提醒不要提前求值可能抛出 <code>KeyError</code> 的默认表达式。记录中没有产品版本、执行模型或独立复核。[记录文本与可重复的演示步骤](demo/README.md)
 
-## 同一个修复任务，六种做法
+## 什么时候值得问
 
-六种方式都通过了相同的 12 项测试。Spot 使用 **483 个 Astra tokens**，总费用 **$0.0086425**；Astra 独立执行使用 **985 个**，费用 **$0.0132560**。Oracle 使用的 Astra tokens 最少（351 个）。
+先确认目标检查确实运行，相关依赖也可用。如果证据仍对应着会导致不同修改的下一步，或同一个针对性检查已经连续失败两次，就可以考虑咨询。如果一个快速的本地检查足以区分方案，先做检查。咨询应该帮助执行者作出新的判断，而不是重复它已经能够验证的工作。
 
-![单次修复对照；下方可展开六行完整数据。](docs/assets/readme-comparison.zh-CN.png)
+1. 复现问题，先完成本地能判断的检查。
+2. 只挑选有用的证据，并在发送前预览材料。
+3. 针对仍未决定的分岔，只问一个聚焦的问题。
+4. 由 coding agent 决定是否修改，再在本地验证结果。
+
+技能不会自行读取仓库。你的 coding agent 选择发送哪些证据，顾问只依据这份材料作答，不会调用仓库工具。真实咨询会把选中的材料发给你配置的服务商；预览可以先查看完整材料。Skill Memory 按工作区显式启用，学习记录保存在本地；遥测也留在本地，只有你明确导出时才会发送。
+
+精简材料默认限制为首轮 4,000 字符、后续轮次 1,000 字符。如果审查需要完整源码或补丁，可在 v2 状态下使用 <code>--extended-evidence</code>，并先用相同命令预览。整个材料上限为 16,000 字符，保留源码文本和换行符，超限时会在发送前拒绝。服务商自身的请求限制仍然适用。
+
+## 今天已交付的能力与长期方向
+
+**今天：**v2.7.1 可以挑战失效假设、建议新路线，并通过 v3 决策图核验结果。启用 Skill Memory 并显式允许恢复试验后，技能可以从一次已验证的会话锁恢复中学习，并在同一工作区的后续调用中复用。演示使用真实的进程间锁和模拟顾问端点；它不能证明技能已经会广泛学习编程方法。[运行恢复演示](docs/skill-memory.md)
+
+**方向：**让有能力的本地模型承担更多日常工作，保留经过验证的方法，只在难题仍有分岔时调用前沿模型。本地模型能否达到与前沿模型相当的质量、能否广泛积累方法，以及全流程能否节省成本，都尚未得到验证。**下一步证据：**对留出任务独立评分并记录完整流程成本，再验证已确认的方法能否迁移到新会话，然后才扩大方法学习的结论。
+
+## 研究结果与限制
+
+公开修复研究比较了 Astra 独立执行与 Luna Max 搭配 Spot Advisor，共 48 项任务。两种流程的独立最终评测均通过 **39 / 48**。在 15 分钟内，Astra 通过 **39** 项，Spot Advisor 方案通过 **31** 项。研究没有证实两种修复质量落在预先设定的等效范围内。
+
+只看用量回执足以估算价格的请求，Astra 独立执行折合 **82.82 美元**，Luna Max 搭配 Spot Advisor 折合 **4.22 美元**。Spot Advisor 方案记录到的前沿模型 Token 更少，但总 Token 更多，因为大部分执行用量来自 Luna Max。
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/assets/readme-study-mobile.zh-CN.svg">
+  <img src="docs/assets/readme-study.zh-CN.svg" alt="48 项任务的六项指标表：可计价请求估算费用、前沿与总 Token、最终通过、15 分钟内通过和回执完整任务数。" width="1200">
+</picture>
 
 <details>
-<summary>展开并复制比较表</summary>
+<summary>查看或复制研究数据</summary>
 
-| 工作流 | 总费用（USD） | 前沿模型 tokens | 通过测试 |
+| 公开修复研究 | Astra 独立执行 | Luna Max + Spot Advisor |
+| --- | ---: | ---: |
+| 可计价请求折合的 API 等价费用（美元） | $82.82 | $4.22 |
+| 已记录的前沿模型用量（百万 Token） | 11.81 | 0.0095 |
+| 已记录的总用量（百万 Token） | 11.81 | 58.14 |
+| 独立评测最终通过 | 39 / 48 | 39 / 48 |
+| 15 分钟内通过评测 | 39 / 48 | 31 / 48 |
+| 用量回执完整的任务 | 44 / 48 | 40 / 48 |
+
+</details>
+
+估算采用研究记录的 2026 年 11 月 20 日 API 费率，分别计算普通输入、缓存读取、缓存写入和输出。Astra 独立执行有 4 个请求、Spot Advisor 方案有 8 个请求无法计价。因此数字只代表可计价请求，无法确定整轮成本或净节省，也未确立两组修复质量相当。[研究费率表](eval/pricing.json) · [请求回执](eval/results/2026-11-20/formal-collection/evidence.jsonl) · [记录指标](eval/results/2026-11-20/formal-collection/metrics.json) · [运行清单](eval/results/2026-11-20/formal-collection/manifest.json) · [用时核查](eval/results/2026-11-20/formal-collection/delivery.json)
+
+## 同一问题的六种修复方式
+
+同一个修复，每种流程只运行一次。六种方式都通过 12/12 项测试；这不是通用排名。
+
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/assets/readme-workflows-mobile.zh-CN.svg">
+  <img src="docs/assets/readme-workflows.zh-CN.svg" alt="六种单次修复流程的文字表，列出 API 等价总费用、前沿模型 tokens 和通过的测试数。" width="1200">
+</picture>
+
+<details>
+<summary>结果、重放命令与研究限制</summary>
+
+| 工作流 | 总费用（美元） | 前沿模型 tokens | 通过测试 |
 | --- | ---: | ---: | ---: |
 | Spot Advisor | $0.0086425 | 483 | 12/12 |
 | Oracle | $0.0092560 | 351 | 12/12 |
@@ -62,119 +99,57 @@ python integrations/codex/install.py --advisor-only
 | Second Opinion（仅审查环节） | $0.1206935 | 13,764 | 12/12 |
 | Astra 独立执行 | $0.0132560 | 985 | 12/12 |
 
+前五次历史运行由 Luna Max 执行并咨询 Astra 6.2 High；之后的 Astra-only 运行由 Astra 完成两次调用。总费用按相同 API 等价费率计算；前沿模型 tokens 统计 Astra 的输入和输出。Second Opinion 只覆盖审查环节。
+
+从 [2.5.1 README 分支](https://github.com/spot-advisor/spot-advisor/tree/release/2.5.1-rc.3)根目录重放：`python -B -m eval.peer251.quick_report --archive eval/results/peer251/continuation-20261130/calibration-astra --view readme`。
+
+若原分组有效，预期确认集身份可能从公开文件中推断出来。正式采集暂停，直至另行登记无法推断的确认集，并设定匹配的质量与成本门槛。[完整性发现](eval/results/peer251/continuation-20261130/holdout-inference/README.md) · [Astra 原始回执](eval/results/peer251/continuation-20261130/astra-only/native-receipts.json) · [独立测试结果](eval/results/peer251/continuation-20261130/astra-only/regrade.json) · [历史证据](eval/results/peer251/continuation-20261130/quick-evidence/README.md)
+
 </details>
-
-每种方式在这项修复上各运行一次。五条历史路径由 Luna Max 执行，均要求咨询 Astra 6.2 High。随后补测的独立执行路径由 Astra 6.2 High 完成两次调用。总费用按同一 API 等价费率计算所有调用；前沿模型 tokens 统计 Astra 的全部输入与输出。Second Opinion 仅覆盖审查环节。 [Astra 原始回执](eval/results/peer251/continuation-20261130/astra-only/native-receipts.json) · [独立测试结果](eval/results/peer251/continuation-20261130/astra-only/regrade.json) · [历史修复记录](eval/results/peer251/continuation-20261130/quick-evidence/README.md)
-
-在 [2.5.1 README 分支](https://github.com/spot-advisor/spot-advisor/tree/release/2.5.1-rc.3)的仓库根目录离线复算六行数据。
-
-```sh
-python -B -m eval.peer251.quick_report --archive eval/results/peer251/continuation-20261130/calibration-astra --view readme
-```
-
-下一步研究需要另行登记无法从公开文件推断的确认集，并完成同任务的质量和成本门槛。若原分组有效，其预期确认集身份可以从公开文件推断，因此正式实验仍暂停。[完整性发现](eval/results/peer251/continuation-20261130/holdout-inference/README.md)
-
-运行 <code>npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.7.1 --skill advisor --global</code> 安装 v2.7.1 正式版。用已安装脚本的 `--doctor` 查看实际版本。[离线预览](#离线试一试) · [终端演示](demo/README.md)
-
-## 什么时候值得问
-
-先确认目标检查确实运行，相关依赖也可用。如果证据仍对应着会导致不同修改的下一步，或同一个针对性检查已经连续失败两次，就可以考虑咨询。如果一个快速的本地检查足以区分方案，先做检查。咨询应该帮助执行者作出新的判断，而不是重复它已经能够验证的工作。
-
-## 工作流程
-
-~~~mermaid
-flowchart TB
-    A["编程智能体复现问题并检查依赖"] --> B{"本地检查能决定下一步吗？"}
-    B -->|能| F["继续本地处理并验证"]
-    B -->|不能| C["预览精简材料，提出一个聚焦问题"]
-    C --> D["前沿顾问返回判断和验证方法"]
-    D --> F
-    classDef executor fill:#e8f1e9,stroke:#35815f,color:#274c3b
-    classDef advisor fill:#e8edfb,stroke:#385bca,color:#20283a
-    class A,B,F executor
-    class C,D advisor
-~~~
-
-这项技能不会自行读取仓库。编程智能体会选择要发送的证据，你可以在发送前预览完整材料。顾问只依据这份材料作答，不会调用仓库工具。
-
-## 离线试一试
-
-给 Codex 或 Claude Code 这个任务：“针对下面 `False` 覆盖值的问题运行 Spot Advisor 预览，返回材料，并确认没有调用模型。”装好 Git 和 Python 后，智能体可运行以下命令；如果已有仓库，在根目录运行最后一行即可。
-
-~~~sh
-git clone --depth 1 --branch v2.7.1 https://github.com/spot-advisor/spot-advisor.git
-cd spot-advisor
-python skills/advisor/scripts/ask_expert.py --preview --protocol v3 --decision-kind single_check --question "配置测试期望得到 False，却读到了默认值。代码使用 overrides.get(name) or defaults[name]。该怎么改，怎么验证？"
-~~~
-
-检查 JSON 中的 `status: preview`、`live_requests: 0` 和空的 `attempts` 列表。`packet` 字段包含问题、约束和验证目标；预览不需要账号或 API 密钥。
-
-## 一次咨询会返回什么
-
-配置明确设成了 <code>False</code>，代码却返回默认值。下面是一次真实咨询的回复摘要。
-
-| 回复字段 | 给编程智能体的建议 |
-| --- | --- |
-| **Verdict（判断）** | 检查键是否存在。假值也可能是明确设置的覆盖值。 |
-| **Do（行动）** | 使用 <code>overrides[name] if name in overrides else defaults[name]</code>。 |
-| **Verify（验证）** | 确认 <code>False</code>、<code>0</code> 和 <code>""</code> 都能保留，缺少键时才取默认值。 |
-| **Risk（风险）** | 显式传入的 <code>None</code> 也会保留。检查调用方如何使用它。 |
-
-执行者拿到的是明确的改法和针对性检查，也能看到关于 <code>None</code> 契约的风险提示。
 
 ## 发起第一次真实咨询
 
-在 Codex、Claude Code 或其他兼容环境中[安装技能](docs/install.md)，再给编程智能体一个具体的决策点：
+先在 [Codex、Claude Code 或其他兼容环境中安装技能](docs/install.md)，再给 agent 这个任务：
 
-> 用 Spot Advisor 看一下这个失败的测试。先确认目标断言确实执行、相关依赖可用。如果本地检查后仍有两个不同的合理下一步，预览包含失败信息和两种方案的精简材料。只问一个会影响下一次修改的问题，然后在本地验证建议。
+> 这个失败的测试有两种合理修复时，用 Spot Advisor 预览两种方案，只问一个会影响修改的问题，然后在本地验证。
 
-可按[示例步骤](demo/README.md)复现完整任务：智能体运行失败的 unittest，调用非交互式 Advisor CLI，应用并检查修改，再运行 `python -m unittest -v`。成功时，Advisor 返回 `ok`，四项示例测试全部通过；路由不可用或模型不匹配时应报告失败，不能当成有效建议。
+[运行 fixture 演示](demo/README.md) · [Codex hooks 配置](integrations/codex/README.md)
 
-- **Codex** 可以使用现有的 Codex 登录发起文本咨询。
-- **Claude Code** 可以通过已登录的本地 CLI 发起文本咨询。
-- **兼容网关**可以处理文本；如果路由支持视觉输入，也可以咨询图片。
+<details>
+<summary>宿主、路由与 fixture 结果</summary>
 
-配置详情见[连接方式与凭据要求](docs/install.md#3-transport-setup---transport)。修改代码和验证仍由执行者负责。
+Codex 可使用现有登录；Claude Code 使用已登录的本地 CLI；兼容网关支持文本，视觉路由还可支持图片。
 
-## 研究：Token、价格估算与验证结果
+fixture 演示的预期结果是 Advisor 返回 `ok`，四项测试通过。路由不可用或不匹配都算失败。
 
-公开修复研究在 48 个任务上比较 Astra 独立执行与 Luna Max 搭配 Spot Advisor。两组都通过了 39 / 48 个独立评测。15 分钟内，Astra 通过 39 个，Spot Advisor 方案通过 31 个。研究尚未证实两组修复质量差异落在预先设定的范围内。
+新安装默认将有限决策交给 Sol Medium，将规划和常规验收交给 Astra Low，将重大判断交给 Astra High。可在本地核验的日常工作不调用模型。直接调用 skill 不需要 hooks；Codex 自动咨询使用 `UserPromptSubmit`、`PreToolUse` 和 `Stop`。
 
-只看用量回执足以估算价格的请求，Astra 独立执行折合 **82.82 美元**，Luna Max 搭配 Spot Advisor 折合 **4.22 美元**。Spot Advisor 方案记录到的前沿模型 Token 少得多，但总 Token 更多，因为大部分执行用量来自 Luna Max。
-
-![图表比较两个公开修复流程的 API 等效价格估算、前沿模型 Token 和总 Token。](docs/assets/token-comparison.zh-CN.png)
-
-| 公开修复研究 | Astra 独立执行 | Luna Max + Spot Advisor |
-| --- | ---: | ---: |
-| 可计价请求折合的 API 成本（美元） | $82.82 | $4.22 |
-| 已记录的前沿模型用量（百万 Token） | 11.81 | 0.0095 |
-| 已记录的总用量（百万 Token） | 11.81 | 58.14 |
-| 通过独立评测 | 39 / 48 | 39 / 48 |
-| 15 分钟内通过评测 | 39 / 48 | 31 / 48 |
-| 用量回执完整的任务 | 44 / 48 | 40 / 48 |
-
-价格估算采用研究记录的 2026 年 11 月 20 日 API 费率，分别计算普通输入、缓存读取、缓存写入和输出。Astra 独立执行有 4 个请求无法计价，Spot Advisor 方案有 8 个，因此这些数字只代表可计价请求，无法确定整轮成本或净节省，也还没有证实两组修复质量相当。[研究费率表](eval/pricing.json) · [请求回执](eval/results/2026-11-20/formal-collection/evidence.jsonl)
-
-两组都通过的 36 个任务中，Astra 均更早完成评测。详细结果见[记录指标](eval/results/2026-11-20/formal-collection/metrics.json)、[运行清单](eval/results/2026-11-20/formal-collection/manifest.json)和[用时核查](eval/results/2026-11-20/formal-collection/delivery.json)。[图表生成脚本](eval/render_readme_charts.py)可以重新生成对比图。
-
-## 产品与研究价值
-
-- **用户掌控：**执行者选择证据、决定是否咨询、应用建议并验证工作。
-- **聚焦干预：**只有本地检查仍留下实际决策分岔时才咨询。
-- **结果可检查：**先预览问题材料，并要求建议附有可执行的验证方法。
-- **证据可复现：**每个量化说法都对应仓库内的评测资料。
-- **限制说清楚：**分别报告任务质量、耗时、前沿模型 Token、总 Token 和可计价成本，并保留缺失回执。
-
-[市场定位与成熟度](docs/market-position.md) · [官方网站](https://spot-advisor.github.io/)
-
-报告问题时，请附上 `--doctor` 显示的版本、使用的宿主、返回状态和最短的脱敏复现步骤。[项目问题反馈](https://github.com/spot-advisor/spot-advisor/issues)
+</details>
 
 ## 研究与论文
 
-2.4 研究在配对任务上比较完整记录、自由摘要和结构化交接包。[2.4 论文源码与复现](paper/compression24/README.md)
+**2.5.1 分档建议**：20 组观察配对的 API 等价费用低 80.27%；一次首步动作回归令研究停止。仅为有限结果，不代表普遍节省。[论文](https://github.com/spot-advisor/spot-advisor/releases/download/paper-2.5.1-v1/paper.pdf) · [复现](paper/manuscript251/README.md)
 
-早期配对修复研究由 **Stan Chen** 撰写，题为 *Frontier Advice or Frontier Execution?*
+<details>
+<summary>其他研究与论文链接</summary>
 
-[阅读 arXiv 论文草稿（PDF）](paper/spot-advisor-preprint.pdf) · [研究与复现](paper/README.md) · [实验方案](docs/research-protocol.md) · [引用软件](CITATION.cff)
+2.5.1 研究停止前，两组均完成了 17 项任务。
 
-上面的 PDF 对应早期修复研究。[2.4 证据包](paper/compression24/README.md)对应本次多模态发布。软件使用 [MIT 许可证](LICENSE)。
+[2.4 上下文压缩](paper/compression24/README.md) · [较早的修复研究预印本](paper/spot-advisor-preprint.pdf) · [研究与复现](paper/README.md) · [研究方案](docs/research-protocol.md) · [引用软件](CITATION.cff) · [MIT 许可证](LICENSE)
+
+</details>
+
+## 安装与反馈
+
+[下载 v2.7.1 稳定版](https://github.com/spot-advisor/spot-advisor/releases/download/v2.7.1/advisor.zip) · [安装指南](docs/install.md) · [Issues](https://github.com/spot-advisor/spot-advisor/issues) · [官方网站](https://spot-advisor.github.io/)
+
+<details>
+<summary>复制安装和诊断命令</summary>
+
+安装：`npx skills add https://github.com/spot-advisor/spot-advisor/tree/v2.7.1 --skill advisor --global`
+
+诊断：`python '<skill-root>/scripts/ask_expert.py' --doctor`
+
+反馈问题时请附上诊断版本、宿主、返回状态和最短脱敏复现步骤。
+
+</details>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="430" viewBox="0 0 360 430" role="img" aria-labelledby="title desc">
+  <title id="title">一次记录回放 · 不是基准测试</title>
+  <desc id="desc">一次 False 覆盖修复：离线预览零次调用；一次 Codex 咨询后，由执行者本地运行四项 fixture 检查并全部通过。产品版本、执行模型与独立复核未记录。</desc>
+  <rect x="1" y="1" width="358" height="430" rx="12" fill="#ffffff" stroke="#d1d9e0"/>
+  <rect x="16" y="12" width="32" height="4" rx="2" fill="#1f883d"/>
+  <text x="16" y="29" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13" font-weight="650" text-anchor="start">一次记录回放 · 不是基准测试</text>
+  <rect x="16" y="38" width="328" height="68" rx="9" fill="#ffffff" stroke="#d1d9e0"/>
+  <text x="29" y="55" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="10.7" font-weight="700" text-anchor="start">01 · 检查失败</text>
+  <text x="29" y="77" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14.5" font-weight="650" text-anchor="start">False → 默认值</text>
+  <text x="29" y="95" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11.3" font-weight="450" text-anchor="start">显式 False 被丢失。</text>
+  <line x1="25" y1="106" x2="25" y2="113" stroke="#8c959f" stroke-width="1.2"/>
+  <path d="M22 111 L25 115 L28 111" fill="none" stroke="#8c959f" stroke-width="1.2"/>
+  <rect x="16" y="118" width="328" height="68" rx="9" fill="#ffffff" stroke="#d1d9e0"/>
+  <text x="29" y="135" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="10.7" font-weight="700" text-anchor="start">02 · 离线预览</text>
+  <text x="29" y="157" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14.5" font-weight="650" text-anchor="start">922 个字符</text>
+  <text x="29" y="175" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11.3" font-weight="450" text-anchor="start">零次服务商调用。</text>
+  <line x1="25" y1="186" x2="25" y2="193" stroke="#8c959f" stroke-width="1.2"/>
+  <path d="M22 191 L25 195 L28 191" fill="none" stroke="#8c959f" stroke-width="1.2"/>
+  <rect x="16" y="198" width="328" height="68" rx="9" fill="#ffffff" stroke="#d1d9e0"/>
+  <text x="29" y="215" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="10.7" font-weight="700" text-anchor="start">03 · 前沿建议</text>
+  <text x="29" y="237" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14.5" font-weight="650" text-anchor="start">检查键是否存在</text>
+  <text x="29" y="255" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11.3" font-weight="450" text-anchor="start">一次 Codex 咨询 · gpt-6.2-astra</text>
+  <line x1="25" y1="266" x2="25" y2="273" stroke="#8c959f" stroke-width="1.2"/>
+  <path d="M22 271 L25 275 L28 271" fill="none" stroke="#8c959f" stroke-width="1.2"/>
+  <rect x="16" y="278" width="328" height="68" rx="9" fill="#dafbe1" stroke="#a6d4ae"/>
+  <text x="29" y="295" fill="#1f883d" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="10.7" font-weight="700" text-anchor="start">04 · 本地复核</text>
+  <text x="29" y="317" fill="#1f883d" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14.5" font-weight="650" text-anchor="start">只改一行</text>
+  <text x="29" y="335" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11.3" font-weight="450" text-anchor="start">四项 fixture 检查在本地通过。</text>
+  <text x="16" y="374" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="10.6" font-weight="450" text-anchor="start">产品版本、执行模型与独立复核未记录。</text>
+</svg>

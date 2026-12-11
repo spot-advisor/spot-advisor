@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="350" viewBox="0 0 1200 350" role="img" aria-labelledby="title desc">
+  <title id="title">One recorded repair · not a benchmark</title>
+  <desc id="desc">One recorded False-override repair: an offline preview made zero provider calls; one Codex advice call using gpt-6.2-astra suggested checking key presence; the executor made a one-line edit and all four fixture checks passed. Product version, executor model and independent review were not recorded. Not a benchmark.</desc>
+  <rect x="1" y="1" width="1198" height="348" rx="14" fill="#ffffff" stroke="#d1d9e0"/>
+  <rect x="24" y="16" width="42" height="4" rx="2" fill="#1f883d"/>
+  <text x="24" y="42" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="15" font-weight="650" text-anchor="start">One recorded repair · not a benchmark</text>
+  <rect x="24" y="62" width="270" height="238" rx="12" fill="#ffffff" stroke="#d1d9e0"/>
+  <text x="42" y="93" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12.5" font-weight="700" text-anchor="start">01 · FAILED CHECK</text>
+  <text x="42" y="142" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="19" font-weight="650" text-anchor="start">False → default</text>
+  <text x="42" y="173" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13.5" font-weight="450" text-anchor="start">Explicit False is lost.</text>
+  <line x1="296" y1="181" x2="308" y2="181" stroke="#8c959f" stroke-width="1.5"/>
+  <path d="M304 177 L310 181 L304 185" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="318" y="62" width="270" height="238" rx="12" fill="#ffffff" stroke="#d1d9e0"/>
+  <text x="336" y="93" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12.5" font-weight="700" text-anchor="start">02 · OFFLINE PREVIEW</text>
+  <text x="336" y="142" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="19" font-weight="650" text-anchor="start">922 characters</text>
+  <text x="336" y="173" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13.5" font-weight="450" text-anchor="start">Zero provider calls.</text>
+  <line x1="590" y1="181" x2="602" y2="181" stroke="#8c959f" stroke-width="1.5"/>
+  <path d="M598 177 L604 181 L598 185" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="612" y="62" width="270" height="238" rx="12" fill="#ffffff" stroke="#d1d9e0"/>
+  <text x="630" y="93" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12.5" font-weight="700" text-anchor="start">03 · FRONTIER ADVICE</text>
+  <text x="630" y="142" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="19" font-weight="650" text-anchor="start">Check key presence</text>
+  <text x="630" y="173" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13.5" font-weight="450" text-anchor="start">One Codex call · gpt-6.2-astra</text>
+  <line x1="884" y1="181" x2="896" y2="181" stroke="#8c959f" stroke-width="1.5"/>
+  <path d="M892 177 L898 181 L892 185" fill="none" stroke="#8c959f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="906" y="62" width="270" height="238" rx="12" fill="#dafbe1" stroke="#a6d4ae"/>
+  <text x="924" y="93" fill="#1f883d" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12.5" font-weight="700" text-anchor="start">04 · LOCAL VERIFY</text>
+  <text x="924" y="142" fill="#1f883d" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="19" font-weight="650" text-anchor="start">One-line edit</text>
+  <text x="924" y="173" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13.5" font-weight="450" text-anchor="start">Four fixture checks passed locally.</text>
+  <text x="24" y="331" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12.5" font-weight="450" text-anchor="start">Product version, executor model and independent review were not recorded.</text>
+</svg>

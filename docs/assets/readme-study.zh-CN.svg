@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="350" viewBox="0 0 1200 350" role="img" aria-labelledby="title desc">
+  <title id="title">48 项任务 · 公开修复研究</title>
+  <desc id="desc">两种公开修复研究流程和六项指标的紧凑表格；费用估算不含无法计价的请求。</desc>
+  <rect x="1" y="1" width="1198" height="348" rx="12" fill="#ffffff" stroke="#d1d9e0"/>
+  <rect x="24" y="15" width="40" height="4" rx="2" fill="#1f883d"/>
+  <text x="24" y="38" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="15.5" font-weight="650" text-anchor="start">48 项任务 · 公开修复研究</text>
+  <rect x="18" y="50" width="1164" height="38" rx="6" fill="#f6f8fa"/>
+  <text x="30" y="75" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14" font-weight="650" text-anchor="start">指标</text>
+  <text x="720" y="75" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14" font-weight="650" text-anchor="middle">Astra 独立执行</text>
+  <text x="1000" y="75" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14" font-weight="650" text-anchor="middle">Luna Max + Spot Advisor</text>
+  <text x="30" y="113" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14.5" font-weight="450" text-anchor="start">可计价请求折合 API 等价费用（美元）</text>
+  <text x="828" y="113" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="15" font-weight="550" text-anchor="end">$82.82</text>
+  <text x="1162" y="113" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="15" font-weight="550" text-anchor="end">$4.22</text>
+  <line x1="24" y1="128" x2="1176" y2="128" stroke="#d1d9e0" stroke-width="1"/>
+  <text x="30" y="153" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14.5" font-weight="450" text-anchor="start">前沿模型 Token（百万）</text>
+  <text x="828" y="153" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="15" font-weight="550" text-anchor="end">11.81</text>
+  <text x="1162" y="153" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="15" font-weight="550" text-anchor="end">0.0095</text>
+  <line x1="24" y1="168" x2="1176" y2="168" stroke="#d1d9e0" stroke-width="1"/>
+  <text x="30" y="193" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14.5" font-weight="450" text-anchor="start">已记录的总 Token（百万）</text>
+  <text x="828" y="193" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="15" font-weight="550" text-anchor="end">11.81</text>
+  <text x="1162" y="193" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="15" font-weight="550" text-anchor="end">58.14</text>
+  <line x1="24" y1="208" x2="1176" y2="208" stroke="#d1d9e0" stroke-width="1"/>
+  <text x="30" y="233" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14.5" font-weight="450" text-anchor="start">独立评测最终通过</text>
+  <text x="828" y="233" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="15" font-weight="550" text-anchor="end">39 / 48</text>
+  <text x="1162" y="233" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="15" font-weight="550" text-anchor="end">39 / 48</text>
+  <line x1="24" y1="248" x2="1176" y2="248" stroke="#d1d9e0" stroke-width="1"/>
+  <text x="30" y="273" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14.5" font-weight="450" text-anchor="start">15 分钟内通过</text>
+  <text x="828" y="273" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="15" font-weight="550" text-anchor="end">39 / 48</text>
+  <text x="1162" y="273" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="15" font-weight="550" text-anchor="end">31 / 48</text>
+  <line x1="24" y1="288" x2="1176" y2="288" stroke="#d1d9e0" stroke-width="1"/>
+  <text x="30" y="313" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14.5" font-weight="450" text-anchor="start">用量回执完整的任务</text>
+  <text x="828" y="313" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="15" font-weight="550" text-anchor="end">44 / 48</text>
+  <text x="1162" y="313" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="15" font-weight="550" text-anchor="end">40 / 48</text>
+</svg>

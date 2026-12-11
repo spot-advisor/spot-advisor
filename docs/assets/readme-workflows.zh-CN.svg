@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="350" viewBox="0 0 1200 350" role="img" aria-labelledby="title desc">
+  <title id="title">各运行一次 · 六种流程均通过相同的 12 项测试</title>
+  <desc id="desc">同一问题的六种单次修复流程，均通过相同的 12 项测试。费用是 API 等价估算；Second Opinion 只统计审查环节。</desc>
+  <rect x="1" y="1" width="1198" height="348" rx="12" fill="#ffffff" stroke="#d1d9e0"/>
+  <rect x="24" y="15" width="40" height="4" rx="2" fill="#1f883d"/>
+  <text x="24" y="38" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="15" font-weight="650" text-anchor="start">各运行一次 · 六种流程均通过相同的 12 项测试</text>
+  <rect x="18" y="50" width="1164" height="38" rx="6" fill="#f6f8fa"/>
+  <text x="30" y="75" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14" font-weight="650" text-anchor="start">工作流</text>
+  <text x="670" y="75" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14" font-weight="650" text-anchor="middle">总费用（美元）</text>
+  <text x="930" y="75" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14" font-weight="650" text-anchor="middle">前沿 Token</text>
+  <text x="1090" y="75" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14" font-weight="650" text-anchor="middle">通过测试</text>
+  <rect x="18" y="88" width="1164" height="40" fill="#dafbe1"/>
+  <rect x="18" y="88" width="4" height="40" fill="#1f883d"/>
+  <text x="30" y="113" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14.5" font-weight="600" text-anchor="start">Spot Advisor</text>
+  <text x="760" y="113" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="15" font-weight="550" text-anchor="end">$0.0086425</text>
+  <text x="1000" y="113" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="15" font-weight="550" text-anchor="end">483</text>
+  <text x="1162" y="113" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14.5" font-weight="550" text-anchor="end">12 / 12</text>
+  <line x1="24" y1="128" x2="1176" y2="128" stroke="#d1d9e0" stroke-width="1"/>
+  <text x="30" y="153" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14.5" font-weight="450" text-anchor="start">Oracle</text>
+  <text x="760" y="153" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="15" font-weight="550" text-anchor="end">$0.0092560</text>
+  <text x="1000" y="153" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="15" font-weight="550" text-anchor="end">351</text>
+  <text x="1162" y="153" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14.5" font-weight="550" text-anchor="end">12 / 12</text>
+  <line x1="24" y1="168" x2="1176" y2="168" stroke="#d1d9e0" stroke-width="1"/>
+  <text x="30" y="193" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14.5" font-weight="450" text-anchor="start">PAL</text>
+  <text x="760" y="193" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="15" font-weight="550" text-anchor="end">$0.0204817</text>
+  <text x="1000" y="193" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="15" font-weight="550" text-anchor="end">1,421</text>
+  <text x="1162" y="193" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14.5" font-weight="550" text-anchor="end">12 / 12</text>
+  <line x1="24" y1="208" x2="1176" y2="208" stroke="#d1d9e0" stroke-width="1"/>
+  <text x="30" y="233" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14.5" font-weight="450" text-anchor="start">完整历史</text>
+  <text x="760" y="233" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="15" font-weight="550" text-anchor="end">$0.0091197</text>
+  <text x="1000" y="233" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="15" font-weight="550" text-anchor="end">512</text>
+  <text x="1162" y="233" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14.5" font-weight="550" text-anchor="end">12 / 12</text>
+  <line x1="24" y1="248" x2="1176" y2="248" stroke="#d1d9e0" stroke-width="1"/>
+  <text x="30" y="273" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14.5" font-weight="450" text-anchor="start">Second Opinion¹</text>
+  <text x="760" y="273" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="15" font-weight="550" text-anchor="end">$0.1206935</text>
+  <text x="1000" y="273" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="15" font-weight="550" text-anchor="end">13,764</text>
+  <text x="1162" y="273" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14.5" font-weight="550" text-anchor="end">12 / 12</text>
+  <line x1="24" y1="288" x2="1176" y2="288" stroke="#d1d9e0" stroke-width="1"/>
+  <text x="30" y="313" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14.5" font-weight="450" text-anchor="start">仅 Astra</text>
+  <text x="760" y="313" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="15" font-weight="550" text-anchor="end">$0.0132560</text>
+  <text x="1000" y="313" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="15" font-weight="550" text-anchor="end">985</text>
+  <text x="1162" y="313" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="14.5" font-weight="550" text-anchor="end">12 / 12</text>
+</svg>
