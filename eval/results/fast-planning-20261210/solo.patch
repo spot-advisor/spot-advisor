@@ -1,0 +1,190 @@
+diff --git a/integrations/codex/async_review.py b/integrations/codex/async_review.py
+index 23368d6..64bb382 100644
+--- a/integrations/codex/async_review.py
++++ b/integrations/codex/async_review.py
+@@ -469,6 +469,20 @@ def get_status(review_id):
+     return job_view(row)
+ 
+ 
++def get_task_status(task):
++    if not TASK_ID.fullmatch(task):
++        raise BridgeError("Use the existing gate ID from Codex hook context.")
++    with database() as con:
++        row = con.execute("SELECT r.id FROM active_reviews a JOIN reviews r ON r.id=a.review_id "
++                          "WHERE a.task=?", (task,)).fetchone()
++        if not row:
++            row = con.execute("SELECT id FROM reviews WHERE task=? ORDER BY created DESC, id DESC LIMIT 1",
++                              (task,)).fetchone()
++    if not row:
++        raise BridgeError("Unknown gate task ID.")
++    return get_status(row["id"])
++
++
+ def submit(task, packet_path, decision_kind, review_limit):
+     if not TASK_ID.fullmatch(task):
+         raise BridgeError("Use the existing gate ID from Codex hook context.")
+@@ -645,7 +659,8 @@ def main():
+     submit_parser.add_argument("--decision-kind", choices=DECISION_KINDS, required=True)
+     submit_parser.add_argument("--review-limit", type=int, choices=(5, 10, 15))
+     status_parser = subs.add_parser("status", help="Recover the state and receipt for a submitted review.")
+-    status_parser.add_argument("review_id")
++    status_parser.add_argument("review_id", nargs="?")
++    status_parser.add_argument("--task", dest="task_id", help="Find the active or newest review for a gate task ID.")
+     reconcile_parser = subs.add_parser("reconcile", help="Read local receipt records for an unknown review; never dispatches.")
+     reconcile_parser.add_argument("review_id")
+     worker_parser = subs.add_parser("_worker", help=argparse.SUPPRESS)
+@@ -656,7 +671,9 @@ def main():
+         if args.command == "submit":
+             output = submit(args.task, args.packet_file, args.decision_kind, args.review_limit)
+         elif args.command == "status":
+-            output = get_status(args.review_id)
++            if bool(args.review_id) == bool(args.task_id):
++                raise BridgeError("Supply exactly one review ID or --task TASK_ID.")
++            output = get_task_status(args.task_id) if args.task_id else get_status(args.review_id)
+         elif args.command == "reconcile":
+             if not re.fullmatch(r"[0-9a-f]{32}", args.review_id):
+                 raise BridgeError("Use the 32-character review ID returned by submit.")
+diff --git a/integrations/codex/install.py b/integrations/codex/install.py
+index d2fc3d8..5a6fe23 100644
+--- a/integrations/codex/install.py
++++ b/integrations/codex/install.py
+@@ -1,5 +1,7 @@
+ """Install the optional Spot Advisor hooks in the selected Codex home."""
+ import argparse
++from contextlib import redirect_stdout
++from io import StringIO
+ import json
+ import os
+ from pathlib import Path
+@@ -140,7 +142,14 @@ if __name__ == "__main__":
+                         help="Replace all user-level hook registrations with the three counsel hooks.")
+     parser.add_argument("--model", help="Exact advisor model for this host.")
+     parser.add_argument("--critical-model", help="Exact model required for critical review receipts.")
++    parser.add_argument("--json", action="store_true", help="Print one JSON installation receipt.")
+     args = parser.parse_args()
+-    print(install(args.codex_home.resolve(), args.advisor, args.review_profile, args.routing,
+-                  args.model, args.critical_model, args.advisor_only))
+-    print("Review the installed script and trust its Spot Advisor registrations in Codex /hooks.")
++    if args.json:
++        with redirect_stdout(StringIO()):
++            path = install(args.codex_home.resolve(), args.advisor, args.review_profile, args.routing,
++                           args.model, args.critical_model, args.advisor_only)
++        print(json.dumps({"status": "installed", "hooks_path": str(path.resolve())}))
++    else:
++        print(install(args.codex_home.resolve(), args.advisor, args.review_profile, args.routing,
++                      args.model, args.critical_model, args.advisor_only))
++        print("Review the installed script and trust its Spot Advisor registrations in Codex /hooks.")
+diff --git a/tests/test_async_review.py b/tests/test_async_review.py
+index 1cb79dd..6abd430 100644
+--- a/tests/test_async_review.py
++++ b/tests/test_async_review.py
+@@ -317,6 +317,64 @@ def test_status_does_not_start_a_queued_job(tmp_path, monkeypatch):
+     assert not log.exists()
+ 
+ 
++def test_status_by_task_prefers_active_then_newest_persisted_without_starting_jobs(tmp_path, monkeypatch):
++    home = tmp_path / "codex"
++    advisor = tmp_path / "provider.py"
++    advisor.write_text(FAKE_ADVISOR, encoding="utf-8")
++    install(home, advisor, "--review-profile", "deep", "--routing", "counsel")
++    bridge = home / "hooks/spot_advisor/async_review.py"
++    spec = importlib.util.spec_from_file_location("task_status_async_review", bridge)
++    module = importlib.util.module_from_spec(spec)
++    sys.modules[spec.name] = module
++    spec.loader.exec_module(module)
++
++    active_task, old_task = "a" * 32, "b" * 32
++    packet = {"goal": "g", "evidence": "e", "question": "q?", "acceptance": [], "constraints": []}
++    request = {"task": active_task, "stage": "plan", "requested_decision_kind": "planning",
++               "decision_kind": "planning", "revision": "plan-0", "advisor_packet_sha256": "f" * 64,
++               "packet": packet, "review_limit": None, "gate_digest": "0" * 64}
++
++    def add_review(review_id, task, status, created):
++        saved_request = dict(request, task=task, test_review_id=review_id)
++        request_json = module.canonical_json(saved_request)
++        with module.database() as con:
++            con.execute("INSERT INTO reviews(id,task,request_hash,request_json,gate_digest,revision,decision_kind,"
++                        "status,created,updated) VALUES (?,?,?,?,?,?,?,?,?,?)",
++                        (review_id, task, module.digest(request_json.encode("utf-8")), request_json, "0" * 64,
++                         "plan-0", "planning", status, created, created))
++
++    add_review("1" * 32, active_task, "complete", 1)
++    add_review("2" * 32, active_task, "queued", 2)
++    add_review("3" * 32, old_task, "complete", 1)
++    add_review("4" * 32, old_task, "complete", 2)
++    add_review("5" * 32, old_task, "complete", 2)
++    with module.database() as con:
++        con.execute("INSERT INTO active_reviews(task,review_id) VALUES (?,?)", (active_task, "2" * 32))
++
++    log = tmp_path / "task-status-provider.jsonl"
++    monkeypatch.setenv("FAKE_ADVISOR_LOG", str(log))
++    active = subprocess.run(command(bridge, "status", "--task", active_task), capture_output=True, text=True,
++                            check=True, timeout=3)
++    active_by_id = subprocess.run(command(bridge, "status", "2" * 32), capture_output=True, text=True,
++                                  check=True, timeout=3)
++    assert json.loads(active.stdout) == json.loads(active_by_id.stdout)
++    assert json.loads(active.stdout)["review_id"] == "2" * 32
++    assert json.loads(active.stdout)["status"] == "queued"
++
++    newest = subprocess.run(command(bridge, "status", "--task", old_task), capture_output=True, text=True,
++                            check=True, timeout=3)
++    newest_by_id = subprocess.run(command(bridge, "status", "5" * 32), capture_output=True, text=True,
++                                  check=True, timeout=3)
++    assert json.loads(newest.stdout) == json.loads(newest_by_id.stdout)
++    assert json.loads(newest.stdout)["review_id"] == "5" * 32
++    assert not log.exists()
++
++    for arguments in (("--task", "malformed"), ("--task", "c" * 32),
++                      ("2" * 32, "--task", active_task), ()):
++        failed = subprocess.run(command(bridge, "status", *arguments), capture_output=True, text=True, timeout=3)
++        assert failed.returncode != 0 and not failed.stdout
++
++
+ def test_malformed_and_qa_requests_do_not_create_jobs(tmp_path, monkeypatch):
+     home = tmp_path / "codex"
+     advisor = tmp_path / "provider.py"
+@@ -368,6 +426,44 @@ def test_installer_backs_up_a_replaced_companion(tmp_path):
+     assert companion.read_bytes() == (ADAPTER / "async_review.py").read_bytes()
+ 
+ 
++def test_installer_json_receipt_is_clean_and_human_output_is_preserved(tmp_path):
++    advisor = tmp_path / "fake advisor.py"
++    advisor.write_text(FAKE_ADVISOR, encoding="utf-8")
++    original = json.dumps({"hooks": {"UserPromptSubmit": [{"hooks": [{"type": "command", "command": "echo prior"}]}]}})
++
++    relative_home = Path("relative-codex")
++    (tmp_path / relative_home).mkdir()
++    (tmp_path / relative_home / "hooks.json").write_text(original, encoding="utf-8")
++    result = subprocess.run([sys.executable, str(INSTALLER), "--codex-home", str(relative_home), "--advisor", str(advisor),
++                             "--advisor-only", "--json"], cwd=tmp_path, capture_output=True, text=True,
++                           timeout=10)
++    assert result.returncode == 0
++    receipt, = [json.loads(result.stdout)]
++    actual_home = (tmp_path / relative_home).resolve()
++    assert receipt == {"status": "installed", "hooks_path": str(actual_home / "hooks.json")}
++    assert "Saved previous configuration to" not in result.stdout
++    assert (actual_home / "hooks.json").is_file()
++    assert (actual_home / "hooks/spot_advisor/hooks.before-install.json").read_text(encoding="utf-8") == original
++    backup, = (actual_home / "hooks/spot_advisor/backups").glob("before-advisor-only-*")
++    assert (backup / "hooks.json").read_text(encoding="utf-8") == original
++
++    human_home = tmp_path / "human-codex"
++    human_home.mkdir()
++    (human_home / "hooks.json").write_text(original, encoding="utf-8")
++    human = subprocess.run([sys.executable, str(INSTALLER), "--codex-home", str(human_home), "--advisor", str(advisor),
++                            "--advisor-only"], cwd=tmp_path, capture_output=True, text=True, timeout=10)
++    assert human.returncode == 0
++    assert "Saved previous configuration to" in human.stdout
++    assert str(human_home / "hooks.json") in human.stdout
++    assert "Review the installed script and trust its Spot Advisor registrations in Codex /hooks." in human.stdout
++
++    failed = subprocess.run([sys.executable, str(INSTALLER), "--codex-home", "failed-codex", "--advisor", str(advisor),
++                             "--advisor-only", "--routing", "fixed", "--json"], cwd=tmp_path,
++                            capture_output=True, text=True, timeout=10)
++    assert failed.returncode != 0
++    assert not failed.stdout
++
++
+ @pytest.mark.skipif(os.name != "nt", reason="Win32 process inspection must be exercised on Windows")
+ def test_repeated_status_polls_do_not_terminate_a_live_windows_worker(tmp_path):
+     home = tmp_path / "codex"

@@ -1800,3 +1800,21 @@ def test_status_recovers_bom_and_reports_corrupt_session_offline(tmp_path, monke
     assert failed_call["attempts"] == [] and failed_call["live_requests"] == 0
     assert "private" not in json.dumps(failed_call)
     assert path.read_text() == '{"private-field":'
+
+
+@pytest.mark.parametrize("reply", [
+    '{"decision":"REWORK","decision":"ACCEPT","answer":"Ship."}',
+    '{"decision":"ACCEPT","answer":"truncated',
+    '{"decision":"ACCEPT","answer":""}',
+    '???',
+    '```json\n{}\n```\n```json\n{}\n```',
+    'x' * 4001,
+])
+def test_recovery_rejects_ambiguous_or_incomplete_structured_replies(reply):
+    assert ask_expert.parse_counsel(reply, "plan", allow_recovery=True) is None
+
+
+def test_recovery_does_not_skip_qa_requirements():
+    reply = json.dumps({"decision": "ACCEPT", "answer": "The checks pass."})
+    assert ask_expert.parse_counsel(reply, "qa", {"check": {}}, allow_recovery=True) is None
+    assert ask_expert.parse_counsel("ACCEPT: Good.", "qa", allow_recovery=True) is None
