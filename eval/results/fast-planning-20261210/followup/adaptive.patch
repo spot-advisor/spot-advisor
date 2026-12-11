@@ -1,0 +1,276 @@
+diff --git a/integrations/codex/async_review.py b/integrations/codex/async_review.py
+index 23368d6..14d70a1 100644
+--- a/integrations/codex/async_review.py
++++ b/integrations/codex/async_review.py
+@@ -469,6 +469,26 @@ def get_status(review_id):
+     return job_view(row)
+ 
+ 
++def get_task_status(task):
++    """Return the newest review for an exact task ID without touching worker state."""
++    if not TASK_ID.fullmatch(task):
++        raise BridgeError("Use the 32-character task ID from Codex hook context.")
++    with database() as con:
++        row = con.execute(
++            "SELECT r.* FROM reviews r WHERE r.task=? "
++            "AND r.status IN ('queued','launching','running','unknown') "
++            "ORDER BY r.created DESC, r.id DESC LIMIT 1", (task,)
++        ).fetchone()
++        if row is None:
++            row = con.execute(
++                "SELECT r.* FROM reviews r WHERE r.task=? "
++                "ORDER BY r.created DESC, r.id DESC LIMIT 1", (task,)
++            ).fetchone()
++    if row is None:
++        raise BridgeError("Unknown task ID.")
++    return job_view(row)
++
++
+ def submit(task, packet_path, decision_kind, review_limit):
+     if not TASK_ID.fullmatch(task):
+         raise BridgeError("Use the existing gate ID from Codex hook context.")
+@@ -645,7 +665,8 @@ def main():
+     submit_parser.add_argument("--decision-kind", choices=DECISION_KINDS, required=True)
+     submit_parser.add_argument("--review-limit", type=int, choices=(5, 10, 15))
+     status_parser = subs.add_parser("status", help="Recover the state and receipt for a submitted review.")
+-    status_parser.add_argument("review_id")
++    status_parser.add_argument("review_id", nargs="?")
++    status_parser.add_argument("--task", help="Look up the newest review for an exact Codex task ID.")
+     reconcile_parser = subs.add_parser("reconcile", help="Read local receipt records for an unknown review; never dispatches.")
+     reconcile_parser.add_argument("review_id")
+     worker_parser = subs.add_parser("_worker", help=argparse.SUPPRESS)
+@@ -656,7 +677,9 @@ def main():
+         if args.command == "submit":
+             output = submit(args.task, args.packet_file, args.decision_kind, args.review_limit)
+         elif args.command == "status":
+-            output = get_status(args.review_id)
++            if bool(args.review_id) == bool(args.task):
++                raise BridgeError("Provide either a review ID or --task TASK_ID.")
++            output = get_task_status(args.task) if args.task else get_status(args.review_id)
+         elif args.command == "reconcile":
+             if not re.fullmatch(r"[0-9a-f]{32}", args.review_id):
+                 raise BridgeError("Use the 32-character review ID returned by submit.")
+diff --git a/integrations/codex/install.py b/integrations/codex/install.py
+index d2fc3d8..bcdf00a 100644
+--- a/integrations/codex/install.py
++++ b/integrations/codex/install.py
+@@ -28,7 +28,8 @@ def atomic_write(path, data):
+         temp.unlink(missing_ok=True)
+ 
+ 
+-def install(home, advisor, review_profile=None, routing=None, model=None, critical_model=None, advisor_only=False):
++def install(home, advisor, review_profile=None, routing=None, model=None, critical_model=None, advisor_only=False,
++            json_output=False):
+     if not advisor.is_file():
+         raise ValueError("Supply the installed ask_expert.py with --advisor.")
+     path = home / "hooks.json"
+@@ -116,7 +117,8 @@ def install(home, advisor, review_profile=None, routing=None, model=None, critic
+         for source in (path, settings_path, script, async_script, root / "run-hook.ps1"):
+             if source.is_file():
+                 shutil.copy2(source, backup / source.name)
+-        print(f"Saved previous configuration to {backup}")
++        print(f"Saved previous configuration to {backup}",
++              file=sys.stderr if json_output else sys.stdout)
+     if before is not None and not (root / "hooks.before-install.json").exists():
+         (root / "hooks.before-install.json").write_bytes(before)
+     atomic_write(script, script_bytes)
+@@ -138,9 +140,15 @@ if __name__ == "__main__":
+     parser.add_argument("--routing", choices=("fixed", "tiered", "counsel"), help="Model policy for profiled reviews.")
+     parser.add_argument("--advisor-only", action="store_true",
+                         help="Replace all user-level hook registrations with the three counsel hooks.")
++    parser.add_argument("--json", action="store_true", help="Print a machine-readable installation receipt.")
+     parser.add_argument("--model", help="Exact advisor model for this host.")
+     parser.add_argument("--critical-model", help="Exact model required for critical review receipts.")
+     args = parser.parse_args()
+-    print(install(args.codex_home.resolve(), args.advisor, args.review_profile, args.routing,
+-                  args.model, args.critical_model, args.advisor_only))
+-    print("Review the installed script and trust its Spot Advisor registrations in Codex /hooks.")
++    hooks_path = install(args.codex_home.resolve(), args.advisor, args.review_profile, args.routing,
++                         args.model, args.critical_model, args.advisor_only, args.json)
++    if args.json:
++        print(json.dumps({"status": "installed", "hooks_path": str(hooks_path.resolve())}))
++        print("Review the installed script and trust its Spot Advisor registrations in Codex /hooks.", file=sys.stderr)
++    else:
++        print(hooks_path)
++        print("Review the installed script and trust its Spot Advisor registrations in Codex /hooks.")
+diff --git a/tests/test_codex_review_gates.py b/tests/test_codex_review_gates.py
+index f47770f..0130883 100644
+--- a/tests/test_codex_review_gates.py
++++ b/tests/test_codex_review_gates.py
+@@ -97,10 +97,13 @@ def test_advisor_only_replaces_every_global_handler_and_backs_up_once(home):
+     config.write_text(json.dumps(original))
+     before = config.read_bytes(), settings.read_bytes()
+     args = [sys.executable, str(ADAPTER / "install.py"), "--codex-home", str(folder),
+-            "--advisor", json.loads(settings.read_bytes())["advisor"], "--advisor-only"]
++            "--advisor", json.loads(settings.read_bytes())["advisor"], "--advisor-only", "--json"]
+     assert subprocess.run([*args, "--routing", "fixed"], capture_output=True).returncode != 0
+     assert (config.read_bytes(), settings.read_bytes()) == before
+-    subprocess.run(args, check=True)
++    installed = subprocess.run(args, check=True, capture_output=True, text=True)
++    receipt = json.loads(installed.stdout)
++    assert receipt == {"status": "installed", "hooks_path": str(config.resolve())}
++    assert installed.stderr.startswith("Saved previous configuration to ")
+     after = config.read_bytes()
+     subprocess.run(args, check=True)
+     assert after == config.read_bytes()
+@@ -118,6 +121,55 @@ def test_advisor_only_replaces_every_global_handler_and_backs_up_once(home):
+         assert ("matcher" in group) == (event_name == "PreToolUse")
+ 
+ 
++def test_installer_emits_one_json_receipt_and_preserves_existing_hooks_backup(tmp_path):
++    folder = Path("clean-codex-home")
++    absolute_folder = tmp_path / folder
++    absolute_folder.mkdir()
++    source = tmp_path / "advisor.py"
++    source.write_text("# installed advisor fixture\n", encoding="utf-8")
++    hooks = absolute_folder / "hooks.json"
++    previous = b'{"hooks":{"Stop":[]},"custom":"preserve"}\n'
++    hooks.write_bytes(previous)
++    command = [sys.executable, str(ADAPTER / "install.py"), "--codex-home", str(folder),
++               "--advisor", str(source), "--json"]
++
++    installed = subprocess.run(command, check=True, capture_output=True, text=True, cwd=tmp_path)
++    assert json.loads(installed.stdout) == {"status": "installed", "hooks_path": str(hooks.resolve())}
++    assert installed.stdout.count("\n") == 1
++    assert (absolute_folder / "hooks/spot_advisor/hooks.before-install.json").read_bytes() == previous
++
++    before_failure = hooks.read_bytes()
++    failed = subprocess.run([*command, "--routing", "counsel", "--model", "invalid"],
++                            capture_output=True, text=True, cwd=tmp_path)
++    assert failed.returncode != 0
++    assert failed.stdout == ""
++    assert hooks.read_bytes() == before_failure
++
++
++def test_installer_keeps_human_default_output_and_backup_notice(tmp_path):
++    home = tmp_path / "human-codex-home"
++    home.mkdir()
++    source = tmp_path / "advisor.py"
++    source.write_text("# installed advisor fixture\n", encoding="utf-8")
++    hooks = home / "hooks.json"
++    previous = b'{"hooks":{"Stop":[]}}\n'
++    hooks.write_bytes(previous)
++
++    installed = subprocess.run(
++        [sys.executable, str(ADAPTER / "install.py"), "--codex-home", str(home),
++         "--advisor", str(source), "--advisor-only"],
++        check=True, capture_output=True, text=True,
++    )
++
++    lines = installed.stdout.splitlines()
++    assert len(lines) == 3
++    assert lines[0].startswith("Saved previous configuration to ")
++    assert lines[1] == str(hooks.resolve())
++    assert lines[2] == "Review the installed script and trust its Spot Advisor registrations in Codex /hooks."
++    assert installed.stderr == ""
++    assert (home / "hooks/spot_advisor/hooks.before-install.json").read_bytes() == previous
++
++
+ def test_review_lifecycle(home):
+     def pre(**kw):
+         return event(home, "PreToolUse", **kw)
+diff --git a/tests/test_async_review_task_lookup.py b/tests/test_async_review_task_lookup.py
+new file mode 100644
+index 0000000..7196ae5
+--- /dev/null
++++ b/tests/test_async_review_task_lookup.py
+@@ -0,0 +1,99 @@
++"""Exact task lookup stays read-only and prioritizes active reviews."""
++import importlib.util
++import json
++from pathlib import Path
++import sys
++
++import pytest
++
++
++ROOT = Path(__file__).resolve().parents[1]
++SCRIPT = ROOT / "integrations/codex/async_review.py"
++
++
++@pytest.fixture
++def bridge(tmp_path, monkeypatch):
++    spec = importlib.util.spec_from_file_location("task_lookup_async_review", SCRIPT)
++    module = importlib.util.module_from_spec(spec)
++    sys.modules[spec.name] = module
++    spec.loader.exec_module(module)
++    monkeypatch.setattr(module, "DATABASE", tmp_path / "async_reviews.sqlite3")
++    return module
++
++
++def add_review(module, review_id, task, status, created):
++    request = {"packet": {"goal": "g", "evidence": "e", "question": "q?"}}
++    with module.database() as con:
++        con.execute(
++            "INSERT INTO reviews(id,task,request_hash,request_json,gate_digest,revision,decision_kind,"
++            "status,created,updated) VALUES (?,?,?,?,?,?,?,?,?,?)",
++            (review_id, task, review_id, module.canonical_json(request), "0" * 64,
++             "plan-0", "planning", status, created, created),
++        )
++
++
++def invoke_status(module, monkeypatch, capsys, task):
++    monkeypatch.setattr(sys, "argv", [str(SCRIPT), "status", "--task", task])
++    assert module.main() == 0
++    return json.loads(capsys.readouterr().out)
++
++
++def test_task_lookup_prefers_newest_active_exact_match_and_never_launches(
++        bridge, monkeypatch, capsys):
++    task = "1" * 32
++    add_review(bridge, "f" * 32, task, "complete", 500)
++    # The older active row has a lexicographically larger ID than the newer rows.
++    add_review(bridge, "z" * 32, task, "running", 100)
++    add_review(bridge, "b" * 32, task, "running", 200)
++    add_review(bridge, "c" * 32, task, "unknown", 200)
++    add_review(bridge, "d" * 32, task[:-1] + "2", "running", 600)
++    launches = []
++
++    def forbidden_launch(*args, **kwargs):
++        launches.append((args, kwargs))
++        raise AssertionError("task lookup attempted to launch a review")
++
++    monkeypatch.setattr(bridge, "ensure_started", forbidden_launch)
++    result = invoke_status(bridge, monkeypatch, capsys, task)
++
++    assert result["review_id"] == "c" * 32
++    assert result["task_id"] == task
++    assert result["status"] == "unknown"
++
++    monkeypatch.setattr(sys, "argv", [str(SCRIPT), "status", result["review_id"]])
++    assert bridge.main() == 0
++    assert json.loads(capsys.readouterr().out) == result
++    assert launches == []
++
++
++def test_task_lookup_reports_absent_task_without_launching(bridge, monkeypatch, capsys):
++    task = "9" * 32
++    add_review(bridge, "a" * 32, "8" * 32, "queued", 100)
++    launches = []
++    monkeypatch.setattr(bridge, "ensure_started", lambda *args, **kwargs: launches.append(args))
++    monkeypatch.setattr(sys, "argv", [str(SCRIPT), "status", "--task", task])
++
++    assert bridge.main() == 2
++    assert json.loads(capsys.readouterr().err)["error"] == "Unknown task ID."
++    assert launches == []
++
++
++@pytest.mark.parametrize(
++    ("arguments", "expected_error"),
++    [
++        (["status", "--task", "not-a-task"],
++         "Use the 32-character task ID from Codex hook context."),
++        (["status", "a" * 32, "--task", "1" * 32],
++         "Provide either a review ID or --task TASK_ID."),
++    ],
++)
++def test_task_lookup_rejects_invalid_task_and_both_ids_without_launching(
++        bridge, monkeypatch, capsys, arguments, expected_error):
++    launches = []
++    monkeypatch.setattr(bridge, "ensure_started",
++                        lambda *args, **kwargs: launches.append((args, kwargs)))
++    monkeypatch.setattr(sys, "argv", [str(SCRIPT), *arguments])
++
++    assert bridge.main() == 2
++    assert json.loads(capsys.readouterr().err)["error"] == expected_error
++    assert launches == []

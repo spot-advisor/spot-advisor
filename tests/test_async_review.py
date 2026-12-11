@@ -27,6 +27,8 @@ a, _ = p.parse_known_args()
 state = json.load(open(a.state_file, encoding='utf-8'))
 if a.preview:
     packet = json.dumps({'state': state, 'decision_kind': a.decision_kind}, sort_keys=True)
+    if os.getenv("FAKE_PRIOR_VERDICT"):
+        packet += " prior decision"
     print(json.dumps({'status': 'preview', 'packet': packet, 'task_id': state['task_id'],
                       'revision': state['revision'], 'routing': {'mode': 'counsel', 'decision_kind': a.decision_kind},
                       'live_requests': 0}))
@@ -37,7 +39,7 @@ with open(log, 'a', encoding='utf-8') as stream:
     stream.flush()
 if os.environ.get('FAKE_ADVISOR_MODE') == 'crash':
     os._exit(37)
-if os.environ.get('FAKE_ADVISOR_MODE') in ('reconcile_crash', 'not_generated'):
+if os.environ.get('FAKE_ADVISOR_MODE') in ('reconcile_crash', 'not_generated', 'invalid_advice', 'mismatched_dispatch'):
     task, revision = state['task_id'], state['revision']
     session_file = Path(a.session_file)
     async_db = session_file.parents[2] / 'async_reviews.sqlite3'
@@ -55,6 +57,16 @@ if os.environ.get('FAKE_ADVISOR_MODE') in ('reconcile_crash', 'not_generated'):
                    routing={'mode':'counsel', 'decision_kind':kind}, consultation_id=receipt,
                    packet_sha256=captured['advisor_packet_sha256'])
     journal = session_file.with_name(session_file.name + '.attempts.jsonl')
+    if os.environ.get('FAKE_ADVISOR_MODE') in ('invalid_advice', 'mismatched_dispatch'):
+        attempt.pop('generation_outcome')
+        dispatch = dict(attempt, event='dispatch', status=None, dispatch_possible=True)
+        if os.environ['FAKE_ADVISOR_MODE'] == 'mismatched_dispatch':
+            dispatch['attempt_id'] = "another-attempt"
+        attempt.update(status="invalid_advice", dispatch_possible=True, usage={"output_tokens": 281})
+        with journal.open('a', encoding='utf-8') as stream:
+            for event in (dispatch, attempt):
+                stream.write(json.dumps(event) + '\n')
+        sys.exit(1)
     with journal.open('a', encoding='utf-8') as stream:
         stream.write(json.dumps(attempt) + '\n')
         stream.flush()
@@ -479,3 +491,72 @@ else:
     assert any("provider.py" in row["argv"][0] for row in records)
     assert all(row["console_window"] == 0 for row in records)
     assert all(not row["console_count"] or row["pid"] in row["console_pids"] for row in records)
+
+@pytest.mark.parametrize("with_evidence", [False, True])
+def test_installed_split_shares_one_planning_receipt_with_submit(tmp_path, monkeypatch, with_evidence):
+    home = tmp_path / "codex home"
+    advisor = tmp_path / "fake advisor.py"
+    advisor.write_text(FAKE_ADVISOR, encoding="utf-8")
+    install(home, advisor, "--review-profile", "deep", "--routing", "counsel")
+    root = home / "hooks/spot_advisor"
+    bridge = root / "async_review.py"
+    task = task_for(root / "review_gate.py", "split-session", "turn-one")
+    log = tmp_path / "provider.jsonl"
+    monkeypatch.setenv("FAKE_ADVISOR_LOG", str(log))
+    goal = "验证既有配置 and report one JSON receipt"
+    evidence = "Backup writes to stdout.\nKeep the backup."
+    args = command(bridge, "split", task, "--goal", goal)
+    if with_evidence:
+        args.extend(["--evidence", evidence])
+    bad = subprocess.run(command(bridge, "split", task, "--goal", "  "), capture_output=True, timeout=5)
+    assert bad.returncode == 2 and not log.exists()
+    started = json.loads(subprocess.check_output(args, timeout=10))
+    assert started["decision_kind"] == "planning"
+    finished = status_until(bridge, started["review_id"], {"complete"})
+    assert finished["result"]["consultation_id"]
+    with sqlite3.connect(root / "async_reviews.sqlite3") as con:
+        stored = con.execute("SELECT request_json FROM reviews WHERE id=?", (started["review_id"],)).fetchone()
+    packet = json.loads(stored[0])["packet"]
+    assert packet["goal"] == goal
+    assert packet["evidence"] == (evidence if with_evidence else "Only the stated goal is available so far.")
+    assert all(term in packet["question"] for term in ("ACCEPT", "first testable slice", "independent worker",
+                                                       "integrated acceptance test"))
+    original = tmp_path / "plan.json"
+    original.write_text(json.dumps(packet), encoding="utf-8")
+    monkeypatch.setenv("FAKE_PRIOR_VERDICT", "1")
+    for replay in (args, command(bridge, "submit", task, "--packet-file", original, "--decision-kind", "planning")):
+        assert json.loads(subprocess.check_output(replay, timeout=10))["review_id"] == started["review_id"]
+    assert len(provider_calls(log)) == 1
+
+
+@pytest.mark.parametrize("mode, expected", [("invalid_advice", "failed"), ("mismatched_dispatch", "unknown")])
+def test_invalid_plan_needs_matched_dispatch_before_a_correction(tmp_path, monkeypatch, mode, expected):
+    home = tmp_path / "codex"
+    advisor = tmp_path / "provider.py"
+    advisor.write_text(FAKE_ADVISOR, encoding="utf-8")
+    install(home, advisor, "--routing", "counsel")
+    root = home / "hooks/spot_advisor"
+    bridge = root / "async_review.py"
+    task = task_for(root / "review_gate.py", "invalid-plan", mode)
+    log = tmp_path / "calls.jsonl"
+    monkeypatch.setenv("FAKE_ADVISOR_LOG", str(log))
+    monkeypatch.setenv("FAKE_ADVISOR_MODE", mode)
+    args = command(bridge, "split", task, "--goal", "Check the installed command")
+    job = json.loads(subprocess.check_output(args, timeout=10))
+    failure = status_until(bridge, job["review_id"], {expected})
+    assert json.loads(subprocess.check_output(args, timeout=10))["review_id"] == job["review_id"]
+    assert len(provider_calls(log)) == 1
+    monkeypatch.delenv("FAKE_ADVISOR_MODE")
+    correction = subprocess.run([*args, "--evidence", "The old output fails the JSON check"],
+                                capture_output=True, timeout=10)
+    if expected == "unknown":
+        assert correction.returncode == 2 and b"active review" in correction.stderr
+        assert len(provider_calls(log)) == 1
+    else:
+        assert failure["result"]["status"] == "invalid_advice"
+        assert failure["result"]["usage"]["output_tokens"] == 281
+        assert correction.returncode == 0
+        new_id = json.loads(correction.stdout)["review_id"]
+        assert new_id != job["review_id"]
+        status_until(bridge, new_id, {"complete"})
+        assert len(provider_calls(log)) == 2

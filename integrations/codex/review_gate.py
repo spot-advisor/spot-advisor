@@ -332,7 +332,7 @@ def progress_notice(con, task, now, boot_marker):
                   if row["last_evidence"] else " No verified result has been recorded in this slice.")
         next_step = f" The recorded next objective is: {row['next_slice']}" if row["next_slice"] else ""
         return ("Spot Advisor progress handoff: this five-minute work slice has reached its safe-boundary limit. "
-                "Pause new work, summarize the verified result, and decide whether to finish or open a new slice."
+                "Record the checked result. If work remains, choose a smaller in-scope check and continue it now. You can open the next slice yourself. Keep any running test on its current handle."
                 + detail + next_step + " The hook does not interrupt an in-flight call.")
     if idle_due and row["idle_notice_at"] is None:
         con.execute("UPDATE progress_handoffs SET idle_notice_at=? WHERE task=?", (now, task))
@@ -509,8 +509,13 @@ def handle(data, now=None, boot_marker=None):
         if event == "UserPromptSubmit":
             context = None
             if profile and config.get("routing") == "counsel":
+                bridge = SCRIPT.with_name("async_review.py").as_posix()
                 context = ("Use Spot Advisor before committing to a material diagnosis, design or plan, and again "
                        "before reporting important work complete. Skip routine verified requests. "
+                       "For substantial ordinary work, ask for a split first: "
+                       f"python '{bridge}' split {task} --goal 'OUTCOME AND CONSTRAINTS' "
+                       "--evidence 'FACTS'. Continue independent checks, then read status REVIEW_ID. "
+                       "Use the first checked slice and integrated test to guide dispatch. "
                        "For substantial independent subtasks, use native subagents first when available. "
                        "Use gpt-6-luna for workers. Choose reasoning_effort=high for bounded work by default, "
                        "or max per subtask for conflicting cross-component requirements or competing explanations "
@@ -531,16 +536,14 @@ def handle(data, now=None, boot_marker=None):
                        "and constraints. This preserves quotes and multiline user text. Invoke "
                        f"python '{SCRIPT.as_posix()}' review {task} plan --packet-file 'ABSOLUTE_PACKET_PATH' "
                        "with the appropriate --decision-kind. Repeat with qa and updated evidence for delivery. "
-                       "For substantial work, ask Advisor for the first slice, independent subtasks and the integrated acceptance check before dispatch. Return the first checked output. "
-                       "If independent work is ready, submit the plan packet with the sibling async_review.py "
-                       f"submit {task} --packet-file PATH --decision-kind KIND, do that work, then read status REVIEW_ID. "
                        "Answer material clarification locally. "
                        "For final QA, preview the revision and pass --criteria-file with checked evidence. "
                        "For a consequential task carry its critical kind into QA. Keep the original question on a "
-                       "clarification and supply the new observations as evidence. Base the choice on the graph. "
+                       "clarification and supply the new observations as evidence. Use the answer and any valid graph. "
+                       "Never request a rewrite for formatting alone. "
                        "A reasoned no-go can settle the recommendation while the action remains held. "
-                       "Full acceptance needs ACCEPT. For ordinary work, finish with the returned verification scope when the 20/80 budget stops. After REWORK or invalid "
-                       "advice, address the finding and review again within the same budget.")
+                       "Full acceptance needs ACCEPT. For ordinary work, finish with the returned verification scope when the 20/80 budget stops. For a substantive gap or REWORK, "
+                       "send only the new evidence that could change the decision.")
             if bounded_progress:
                 handoff = progress_context(task)
                 context = (context + " " + handoff) if context else handoff

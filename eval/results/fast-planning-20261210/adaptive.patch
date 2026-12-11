@@ -1,0 +1,78 @@
+diff --git a/integrations/codex/install.py b/integrations/codex/install.py
+index d2fc3d8..05ccca9 100644
+--- a/integrations/codex/install.py
++++ b/integrations/codex/install.py
+@@ -28,7 +28,8 @@ def atomic_write(path, data):
+         temp.unlink(missing_ok=True)
+ 
+ 
+-def install(home, advisor, review_profile=None, routing=None, model=None, critical_model=None, advisor_only=False):
++def install(home, advisor, review_profile=None, routing=None, model=None, critical_model=None,
++            advisor_only=False, json_output=False):
+     if not advisor.is_file():
+         raise ValueError("Supply the installed ask_expert.py with --advisor.")
+     path = home / "hooks.json"
+@@ -116,7 +117,8 @@ def install(home, advisor, review_profile=None, routing=None, model=None, critic
+         for source in (path, settings_path, script, async_script, root / "run-hook.ps1"):
+             if source.is_file():
+                 shutil.copy2(source, backup / source.name)
+-        print(f"Saved previous configuration to {backup}")
++        if not json_output:
++            print(f"Saved previous configuration to {backup}")
+     if before is not None and not (root / "hooks.before-install.json").exists():
+         (root / "hooks.before-install.json").write_bytes(before)
+     atomic_write(script, script_bytes)
+@@ -140,7 +142,12 @@ if __name__ == "__main__":
+                         help="Replace all user-level hook registrations with the three counsel hooks.")
+     parser.add_argument("--model", help="Exact advisor model for this host.")
+     parser.add_argument("--critical-model", help="Exact model required for critical review receipts.")
++    parser.add_argument("--json", action="store_true", help="Print a machine-readable install receipt.")
+     args = parser.parse_args()
+-    print(install(args.codex_home.resolve(), args.advisor, args.review_profile, args.routing,
+-                  args.model, args.critical_model, args.advisor_only))
+-    print("Review the installed script and trust its Spot Advisor registrations in Codex /hooks.")
++    hooks_path = install(args.codex_home.resolve(), args.advisor, args.review_profile, args.routing,
++                         args.model, args.critical_model, args.advisor_only, args.json)
++    if args.json:
++        print(json.dumps({"status": "installed", "hooks_path": str(hooks_path.resolve())}))
++    else:
++        print(hooks_path)
++        print("Review the installed script and trust its Spot Advisor registrations in Codex /hooks.")
+diff --git a/tests/test_codex_review_gates.py b/tests/test_codex_review_gates.py
+index f47770f..952ddbc 100644
+--- a/tests/test_codex_review_gates.py
++++ b/tests/test_codex_review_gates.py
+@@ -118,6 +118,33 @@ def test_advisor_only_replaces_every_global_handler_and_backs_up_once(home):
+         assert ("matcher" in group) == (event_name == "PreToolUse")
+ 
+ 
++def test_installer_json_receipt_resolves_relative_home_and_hides_backup_notice(tmp_path):
++    advisor = tmp_path / "fake-advisor.py"
++    advisor.write_text("# installed fixture\n", encoding="utf-8")
++    relative_home = "relative codex home"
++
++    fresh = subprocess.run(
++        [sys.executable, str(ADAPTER / "install.py"), "--codex-home", relative_home,
++         "--advisor", str(advisor), "--json"],
++        cwd=tmp_path, text=True, capture_output=True, check=True)
++    expected_path = (tmp_path / relative_home / "hooks.json").resolve()
++    assert fresh.stdout == json.dumps({"status": "installed", "hooks_path": str(expected_path)}) + "\n"
++    assert fresh.stderr == ""
++    assert expected_path.is_file()
++
++    original = json.dumps({"hooks": {"Stop": [{"hooks": [{"type": "command", "command": "old"}]}]}})
++    expected_path.write_text(original, encoding="utf-8")
++    result = subprocess.run(
++        [sys.executable, str(ADAPTER / "install.py"), "--codex-home", relative_home,
++         "--advisor", str(advisor), "--advisor-only", "--json"],
++        cwd=tmp_path, text=True, capture_output=True, check=True)
++    assert result.stdout == json.dumps({"status": "installed", "hooks_path": str(expected_path)}) + "\n"
++    assert result.stderr == ""
++    backups = list((expected_path.parent / "hooks/spot_advisor/backups").iterdir())
++    assert len(backups) == 1
++    assert (backups[0] / "hooks.json").read_text(encoding="utf-8") == original
++
++
+ def test_review_lifecycle(home):
+     def pre(**kw):
+         return event(home, "PreToolUse", **kw)

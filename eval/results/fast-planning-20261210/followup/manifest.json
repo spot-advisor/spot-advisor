@@ -1,0 +1,13 @@
+{
+  "run_id": "fast-planning-20261210-followup",
+  "baseline": "f8c44835711f8df423596027a3a0e402abf86c59",
+  "candidate": "f8fcd3bea42528138a8c7014474a098e40afa89a",
+  "native_prefix": "/root/fresh_",
+  "deadline_s": 600,
+  "packet_sha256": "bfd9d5eea14aae8828ddf82a9bc352f272c275c4b7b2750c8d64cb8f9830a183",
+  "approval": "d2eb53ed48774837a5b665c53e08fddf",
+  "replay": "From parent directory run python replay.py followup. For packet verification copy the shared grade.py and controls.txt from the parent into a disposable copy of followup. The empty solo patch is represented by its SHA-256 only.",
+  "result": "No passing arm. Both Max parents timed out, so all reported usage is a lower bound. The revised entry had a first High worker at 68.885s and the other at 74.489s. This is an operational observation, not proof that one feature caused the difference.",
+  "interventions": "Both arms received scope and workstation policy path reminders. The solo arm had one metered invalid decision and received instructions for a corrected review using the synchronous compact path. The adaptive parent caught a changed default and was reminded to continue its correction. Both arms were interrupted at the deadline. Earlier interim inspection of adaptive saw the missing --json option. The final check found an incorrect task lookup after the default had been corrected.",
+  "recovery": "After the trial a copy of the invalid receipt 4c2e0b6965ae4779ac7adedb997f7005 was reconciled offline, releasing the active reservation without changing the attempt journal. Only usage and the error were retained in the original session. Its discarded answer could not be replayed. The new readable-reply handling was tested with independent local fixtures."
+}
