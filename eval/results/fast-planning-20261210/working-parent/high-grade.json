@@ -1,0 +1,14 @@
+{
+  "arm": "high",
+  "changed": [
+    "integrations/codex/async_review.py",
+    "integrations/codex/install.py",
+    "tests/test_install_receipt.py",
+    "tests/test_task_lookup.py"
+  ],
+  "patch_sha256": "c2dbd616f6da4cc4c64c7e7145623b05fe7c13c642f9d4d786c82e6455f418fb",
+  "cli_exit": 0,
+  "tests_exit": 0,
+  "cli": "Installer and installed async lookup hard checks passed\r\n",
+  "tests": ".....                                                                    [100%]\r\n5 passed in 1.05s\r\n"
+}

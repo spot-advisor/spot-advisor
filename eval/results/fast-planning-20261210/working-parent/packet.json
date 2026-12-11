@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "plan": "protocol.md",
+  "files": {
+    "protocol.md": "f58d025eb36bde4ed36825cfa211f861909a54573b264829ddf01f7a2b7db0eb",
+    "grade.py": "7d4314ef2d9e0e10978d3f4d7b6c1232bd0a333a143c75a80ffcb6e70ce1b4ca",
+    "controls.txt": "28e83886fb7ccf95b39929c8082060cfc258a8371e86c0b964dab79d82860437",
+    "brief.txt": "f553cbaf9147cbfb0df4155be000ba64159d7470ec394bb20f39e529977f7f18",
+    "roster.json": "b6af52c5bb43bf53d565742e9e9a11964439c358dc6144205d0f12d8614c7fa3"
+  },
+  "collection": {
+    "roster": "roster.json",
+    "settings": {
+      "model": "gpt-6-luna",
+      "parent_effort": "max",
+      "worker_effort": "high",
+      "deadline": 600,
+      "fast": false
+    },
+    "effective_model": "gpt-6-luna"
+  }
+}

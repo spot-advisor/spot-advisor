@@ -1,0 +1,46 @@
+{
+  "attempts": [
+    {
+      "arm": "shared",
+      "generated": true,
+      "consultation_id": "dcf450bf0dd8434597f05006e8dd0c08",
+      "usage": {
+        "input_tokens": 917,
+        "output_tokens": 344,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "arm": "high",
+      "generated": true,
+      "consultation_id": "852ddd55538c4c0e8f13623ea6f96e88",
+      "usage": {
+        "input_tokens": 760,
+        "output_tokens": 280,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "reasoning_output_tokens": 0
+      },
+      "status": "invalid_advice"
+    },
+    {
+      "arm": "high",
+      "generated": true,
+      "consultation_id": "37d0402b77dd4da3bac26533fe6310d8",
+      "usage": {
+        "input_tokens": 691,
+        "output_tokens": 369,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "reasoning_output_tokens": 0
+      },
+      "status": "ok"
+    }
+  ],
+  "complete": {
+    "high": true
+  },
+  "plan_seconds": 9.5475
+}
