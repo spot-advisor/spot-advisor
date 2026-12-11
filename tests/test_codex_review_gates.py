@@ -452,6 +452,7 @@ def test_progress_handoff_notifies_at_safe_hook_and_stop_stays_advisory(tmp_path
     stop = _progress_event(runtime, "Stop", 400)
     assert set(stop) == {"systemMessage"}
     assert "five-minute work slice" in stop["systemMessage"]
+    assert "open the next slice yourself" in stop["systemMessage"]
     assert _progress_event(runtime, "Stop", 401, continued=True) == {}
 
 

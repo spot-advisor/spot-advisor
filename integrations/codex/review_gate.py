@@ -332,7 +332,7 @@ def progress_notice(con, task, now, boot_marker):
                   if row["last_evidence"] else " No verified result has been recorded in this slice.")
         next_step = f" The recorded next objective is: {row['next_slice']}" if row["next_slice"] else ""
         return ("Spot Advisor progress handoff: this five-minute work slice has reached its safe-boundary limit. "
-                "Pause new work, summarize the verified result, and decide whether to finish or open a new slice."
+                "Record the checked result. If work remains, choose a smaller in-scope check and continue it now. You can open the next slice yourself. Keep any running test on its current handle."
                 + detail + next_step + " The hook does not interrupt an in-flight call.")
     if idle_due and row["idle_notice_at"] is None:
         con.execute("UPDATE progress_handoffs SET idle_notice_at=? WHERE task=?", (now, task))

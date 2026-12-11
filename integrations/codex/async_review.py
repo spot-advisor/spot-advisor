@@ -339,9 +339,33 @@ def route_bound_attempts(row, request, events):
 
 
 def safe_retry_event(event):
-    return (event.get("event") == "finished"
+    return (event.get("event") == "finished" and event.get("status") != "invalid_advice"
             and ((event.get("dispatch_possible") is True and event.get("generation_outcome") == "not_generated")
                  or (event.get("dispatch_possible") is False and event.get("status") == "not_dispatched")))
+
+
+def finish_invalid_advice(review_id, events):
+    """Release a known failed generation only when its matching dispatch is settled."""
+    if not events or events[-1].get("status") != "invalid_advice":
+        return False
+    final = events[-1]
+    usage = final.get("usage")
+    if (final.get("event") != "finished" or final.get("dispatch_possible") is not True
+            or final.get("generation_outcome") == "not_generated"
+            or not isinstance(usage, dict) or type(usage.get("output_tokens")) is not int
+            or usage["output_tokens"] <= 0):
+        return False
+    dispatches = [e for e in events if e.get("event") == "dispatch"]
+    if len(dispatches) != 1 or dispatches[0].get("dispatch_possible") is not True:
+        return False
+    for key in ("attempt_id", "consultation_id"):
+        if not final.get(key) or dispatches[0].get(key) != final[key]:
+            return False
+    receipt = {key: final[key] for key in ("status", "attempt_id", "consultation_id", "usage")}
+    finish(review_id, "failed", result=receipt,
+           error="Advisor returned invalid advice. The generation is recorded. "
+                 "Submit a corrected question or new evidence for a separate decision.")
+    return True
 
 
 def gate_module():
@@ -442,7 +466,9 @@ def reconcile_unknown(review_id):
     if result:
         finish(review_id, "complete", result=result)
         return
-    final = next((event for event in reversed(matched) if event.get("event") == "finished"), None)
+    if finish_invalid_advice(review_id, matched):
+        return
+    final = matched[-1] if matched else None
     if final and safe_retry_event(final):
         summary = {key: final[key] for key in ("attempt_id", "consultation_id", "task_id", "revision", "status",
                                                "generation_outcome", "usage") if key in final}
@@ -513,7 +539,7 @@ def enqueue(task, packet, decision_kind, review_limit):
             # exact retry still refers to that completed job, even across CLI forms.
             last = con.execute("SELECT * FROM reviews WHERE task=? ORDER BY rowid DESC LIMIT 1",
                                (task,)).fetchone()
-            if last and last["status"] == "complete":
+            if last and last["status"] in ("complete", "failed"):
                 saved = json.loads(last["request_json"])
                 saved["advisor_packet_sha256"] = request["advisor_packet_sha256"]
                 if saved == request:
@@ -628,7 +654,9 @@ def worker(review_id, token):
             result_view = dict(reply, stage="plan", revision=row["revision"], dispatch_status="not_dispatched")
             finish(review_id, "complete", result=result_view)
             return 0
-        retry_proof = next((event for event in reversed(matching_events) if safe_retry_event(event)), None)
+        if finish_invalid_advice(review_id, matching_events):
+            return 1
+        retry_proof = matching_events[-1] if matching_events and safe_retry_event(matching_events[-1]) else None
         if retry_proof:
             summary = {key: retry_proof[key] for key in ("attempt_id", "consultation_id", "task_id", "revision",
                                                           "status", "dispatch_possible", "generation_outcome", "usage")
