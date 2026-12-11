@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="470" viewBox="0 0 360 470" role="img" aria-labelledby="title desc">
+  <title id="title">Six workflows · one run each</title>
+  <desc id="desc">Six one-run workflows on one repair, each with the same 12 passed tests.</desc>
+  <rect x="1" y="1" width="358" height="468" rx="12" fill="#ffffff" stroke="#d1d9e0"/>
+  <rect x="16" y="12" width="32" height="4" rx="2" fill="#1f883d"/>
+  <text x="16" y="29" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13" font-weight="650" text-anchor="start">Six workflows · one run each</text>
+  <rect x="12" y="38" width="336" height="66" rx="8" fill="#dafbe1" stroke="#a6d4ae"/>
+  <rect x="12" y="38" width="4" height="66" rx="2" fill="#1f883d"/>
+  <text x="24" y="60" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12.7" font-weight="650" text-anchor="start">Spot Advisor</text>
+  <text x="336" y="60" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12.2" font-weight="600" text-anchor="end">$0.0086425</text>
+  <text x="24" y="84" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="10.3" font-weight="500" text-anchor="start">Frontier 483 · tests 12/12</text>
+  <rect x="12" y="109" width="336" height="66" rx="8" fill="#ffffff" stroke="#d1d9e0"/>
+  <text x="24" y="131" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12.7" font-weight="550" text-anchor="start">Oracle</text>
+  <text x="336" y="131" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12.2" font-weight="600" text-anchor="end">$0.0092560</text>
+  <text x="24" y="155" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="10.3" font-weight="500" text-anchor="start">Frontier 351 · tests 12/12</text>
+  <rect x="12" y="180" width="336" height="66" rx="8" fill="#ffffff" stroke="#d1d9e0"/>
+  <text x="24" y="202" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12.7" font-weight="550" text-anchor="start">PAL</text>
+  <text x="336" y="202" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12.2" font-weight="600" text-anchor="end">$0.0204817</text>
+  <text x="24" y="226" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="10.3" font-weight="500" text-anchor="start">Frontier 1,421 · tests 12/12</text>
+  <rect x="12" y="251" width="336" height="66" rx="8" fill="#ffffff" stroke="#d1d9e0"/>
+  <text x="24" y="273" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12.7" font-weight="550" text-anchor="start">Full history</text>
+  <text x="336" y="273" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12.2" font-weight="600" text-anchor="end">$0.0091197</text>
+  <text x="24" y="297" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="10.3" font-weight="500" text-anchor="start">Frontier 512 · tests 12/12</text>
+  <rect x="12" y="322" width="336" height="66" rx="8" fill="#ffffff" stroke="#d1d9e0"/>
+  <text x="24" y="344" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12.7" font-weight="550" text-anchor="start">Second Opinion¹</text>
+  <text x="336" y="344" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12.2" font-weight="600" text-anchor="end">$0.1206935</text>
+  <text x="24" y="368" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="10.3" font-weight="500" text-anchor="start">Frontier 13,764 · tests 12/12</text>
+  <rect x="12" y="393" width="336" height="66" rx="8" fill="#ffffff" stroke="#d1d9e0"/>
+  <text x="24" y="415" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12.7" font-weight="550" text-anchor="start">Astra only</text>
+  <text x="336" y="415" fill="#1f2328" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12.2" font-weight="600" text-anchor="end">$0.0132560</text>
+  <text x="24" y="439" fill="#57606a" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="10.3" font-weight="500" text-anchor="start">Frontier 985 · tests 12/12</text>
+</svg>
