@@ -520,7 +520,9 @@ def test_installed_split_shares_one_planning_receipt_with_submit(tmp_path, monke
     assert packet["goal"] == goal
     assert packet["evidence"] == (evidence if with_evidence else "Only the stated goal is available so far.")
     assert all(term in packet["question"] for term in ("ACCEPT", "first testable slice", "independent worker",
-                                                       "integrated acceptance test"))
+                                                       "integrated acceptance test", "parent can do now",
+                                                       "source of truth", "compatibility check",
+                                                       "evidenced dependency"))
     original = tmp_path / "plan.json"
     original.write_text(json.dumps(packet), encoding="utf-8")
     monkeypatch.setenv("FAKE_PRIOR_VERDICT", "1")

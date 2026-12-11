@@ -1,0 +1,19 @@
+{
+  "run_id": "working-parent-20261211",
+  "baseline": "f8c44835711f8df423596027a3a0e402abf86c59",
+  "native_prefix": "/root/contract_",
+  "deadline_s": 600,
+  "authorization": "bb2dc7c3309442599af5c1e7f949364c",
+  "authorization_usage": {
+    "input_tokens": 774,
+    "output_tokens": 402,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "reasoning_output_tokens": 33
+  },
+  "packet_sha256": "ec48f19680c54781754098b664d987854020522cf14eae8a79ef3bef86f5f6a4",
+  "replay": "python replay.py --regrade",
+  "platform": "Native Codex Desktop on Windows. Fast mode not requested. Service tier not independently attested.",
+  "treatment": "Both arms used a common, coordinator-approved contract before dispatch. Working parent implements B and delegates A. The new split prompt is a separate follow-up, not the treatment.",
+  "access": "Sanitized per-thread totals and patch files only. Conversation and provider journals stay private."
+}

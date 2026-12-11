@@ -1,0 +1,2 @@
+Installer and installed async lookup hard checks passed
+known-good passed; wrong newest selection and polluted JSON rejected

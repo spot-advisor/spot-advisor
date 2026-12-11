@@ -1,0 +1,14 @@
+{
+  "run_id": "default-high-20261211",
+  "approval": "de13e500783b4321a1389e781a49f1e5",
+  "usage": {
+    "input_tokens": 1014,
+    "output_tokens": 631,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "reasoning_output_tokens": 45
+  },
+  "baseline": "f8c44835711f8df423596027a3a0e402abf86c59",
+  "deviation": "A progress export overwrote a scratch copy of the prior Max native-usage.json. The pre-score checker rejected the copy. The original in the parent folder and separate saved evidence both matched the approved digest. Restored those bytes and rechecked all ten hashes plus the terminal roster before computing the comparison. No assignment input or control outcome changed. The independent CLI check also ran before this restoration and was repeated on an isolated archive afterward.",
+  "limits": "Study controls were collected earlier. No claim about parallelism alone. Inspect boundary.json before interpreting the frozen comparison."
+}
