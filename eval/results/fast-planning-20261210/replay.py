@@ -5,19 +5,21 @@ from pathlib import Path
 
 KEYS = ("input_tokens", "output_tokens", "cached_input_tokens", "reasoning_output_tokens")
 THRESHOLD = 0.20
-DEADLINE = 480
 
 
 def report(folder):
     def read(file):
         return json.loads((folder / file).read_bytes())
 
+    manifest = read("manifest.json")
+    deadline = manifest["deadline_s"]
+    prefix = manifest["native_prefix"]
     rows = read("native-usage.json")
     advisors = read("advisor-attempts.json")
     summary = {}
     for arm in ("solo", "adaptive"):
-        arm_rows = [r for r in rows if r["path"].startswith(f"/root/matched_max_{arm}")]
-        parent, = [r for r in arm_rows if r["path"] == f"/root/matched_max_{arm}"]
+        arm_rows = [r for r in rows if r["path"].startswith(f"{prefix}{arm}")]
+        parent, = [r for r in arm_rows if r["path"] == f"{prefix}{arm}"]
         calls = [a for a in advisors["attempts"] if a["arm"] == arm and a["generated"]]
         native_known = all(r["counter_reconciles_with_responses"] for r in arm_rows)
         external_known = advisors["complete"][arm] and all(isinstance(a["usage"], dict) for a in calls)
@@ -30,7 +32,7 @@ def report(folder):
                     x["effort"] == ("max" if r is parent else "high") for x in r["contexts"])
                     for r in arm_rows)
         terminal = all(r["finish"] and r["finish"]["event"] == "task_complete" for r in arm_rows)
-        finished = terminal and parent["elapsed_s"] <= DEADLINE
+        finished = terminal and parent["elapsed_s"] <= deadline
         grade = read(f"{arm}-grade.json")["independent_grader_exit"] == 0
         summary[arm] = {"elapsed_s": parent.get("elapsed_s"),
                         "deadline_passed": finished, "native_threads": len(arm_rows),

@@ -16,5 +16,7 @@
     "eligibility": "Count both caller commands with o200k_base. Compare exact pre-dispatch provider packets for equality, then submit via split and replay via the file-based command. This run measured authored CLI tokens only. The actual provider saw the same task text.",
     "prior_failure": "The first live packet received REWORK on missing checks. Replaying the same inputs initially produced a new bridge ID for the same provider receipt. The final check used revised evidence and verified a single stable ID and one dispatch.",
     "prior_receipt": "ab52f5b771fe418cacb415e356f862d6"
-  }
+  },
+  "native_prefix": "/root/matched_max_",
+  "deadline_s": 480
 }

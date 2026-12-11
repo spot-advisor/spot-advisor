@@ -26,3 +26,6 @@
 /eval/results/fast-planning-20261210/grade.py -text whitespace=cr-at-eol,-blank-at-eol,-blank-at-eof
 /eval/results/fast-planning-20261210/controls.txt -text whitespace=cr-at-eol,-blank-at-eol,-blank-at-eof
 /eval/results/fast-planning-20261210/packet.json -text whitespace=cr-at-eol,-blank-at-eol,-blank-at-eof
+/eval/results/fast-planning-20261210/followup/*.patch -text whitespace=cr-at-eol,-blank-at-eol,-blank-at-eof
+/eval/results/fast-planning-20261210/followup/protocol.md -text whitespace=cr-at-eol,-blank-at-eof
+/eval/results/fast-planning-20261210/followup/packet.json -text
