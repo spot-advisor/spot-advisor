@@ -1,0 +1,253 @@
+diff --git a/integrations/codex/async_review.py b/integrations/codex/async_review.py
+index 23368d6..a075331 100644
+--- a/integrations/codex/async_review.py
++++ b/integrations/codex/async_review.py
+@@ -469,6 +469,26 @@ def get_status(review_id):
+     return job_view(row)
+ 
+ 
++def get_task_status(task):
++    if not isinstance(task, str) or not TASK_ID.fullmatch(task):
++        raise BridgeError("Use the existing 32-character gate task ID from Codex hook context.")
++    with database() as con:
++        # The reservation table alone determines whether this task has an active review.
++        active = con.execute("SELECT review_id FROM active_reviews WHERE task=?", (task,)).fetchone()
++        if active:
++            review_id = active["review_id"]
++            reserved = con.execute("SELECT task FROM reviews WHERE id=?", (review_id,)).fetchone()
++            if not reserved or reserved["task"] != task:
++                raise BridgeError("Active review reservation does not match the requested task ID.")
++        else:
++            row = con.execute("SELECT id FROM reviews WHERE task=? ORDER BY created DESC, id DESC LIMIT 1",
++                              (task,)).fetchone()
++            if not row:
++                raise BridgeError("No review found for task ID.")
++            review_id = row["id"]
++    return get_status(review_id)
++
++
+ def submit(task, packet_path, decision_kind, review_limit):
+     if not TASK_ID.fullmatch(task):
+         raise BridgeError("Use the existing gate ID from Codex hook context.")
+@@ -644,8 +664,9 @@ def main():
+                                help="UTF-8 JSON packet with goal, evidence, question and optional acceptance/constraints.")
+     submit_parser.add_argument("--decision-kind", choices=DECISION_KINDS, required=True)
+     submit_parser.add_argument("--review-limit", type=int, choices=(5, 10, 15))
+-    status_parser = subs.add_parser("status", help="Recover the state and receipt for a submitted review.")
+-    status_parser.add_argument("review_id")
++    status_parser = subs.add_parser("status", help="Recover review state by review ID or gate task ID.")
++    status_parser.add_argument("review_id", nargs="?")
++    status_parser.add_argument("--task", dest="task_id", help="Look up the active or newest review for a gate task.")
+     reconcile_parser = subs.add_parser("reconcile", help="Read local receipt records for an unknown review; never dispatches.")
+     reconcile_parser.add_argument("review_id")
+     worker_parser = subs.add_parser("_worker", help=argparse.SUPPRESS)
+@@ -656,7 +677,9 @@ def main():
+         if args.command == "submit":
+             output = submit(args.task, args.packet_file, args.decision_kind, args.review_limit)
+         elif args.command == "status":
+-            output = get_status(args.review_id)
++            if (args.review_id is not None) == (args.task_id is not None):
++                raise BridgeError("Provide exactly one review ID or --task TASK_ID.")
++            output = get_task_status(args.task_id) if args.task_id else get_status(args.review_id)
+         elif args.command == "reconcile":
+             if not re.fullmatch(r"[0-9a-f]{32}", args.review_id):
+                 raise BridgeError("Use the 32-character review ID returned by submit.")
+diff --git a/integrations/codex/install.py b/integrations/codex/install.py
+index d2fc3d8..6442eda 100644
+--- a/integrations/codex/install.py
++++ b/integrations/codex/install.py
+@@ -7,6 +7,7 @@ import shutil
+ import subprocess
+ import sys
+ import tempfile
++from contextlib import redirect_stdout
+ 
+ 
+ MATCHER = ("^(Bash|PowerShell|exec_command|shell_command|apply_patch|Edit|Write|"
+@@ -140,7 +141,16 @@ if __name__ == "__main__":
+                         help="Replace all user-level hook registrations with the three counsel hooks.")
+     parser.add_argument("--model", help="Exact advisor model for this host.")
+     parser.add_argument("--critical-model", help="Exact model required for critical review receipts.")
++    parser.add_argument("--json", action="store_true", help="Print a machine-readable installation receipt.")
+     args = parser.parse_args()
+-    print(install(args.codex_home.resolve(), args.advisor, args.review_profile, args.routing,
+-                  args.model, args.critical_model, args.advisor_only))
+-    print("Review the installed script and trust its Spot Advisor registrations in Codex /hooks.")
++    if args.json:
++        # install() may report an advisor-only backup. Keep all such human notices
++        # off stdout so the receipt remains a single JSON object.
++        with redirect_stdout(sys.stderr):
++            path = install(args.codex_home.resolve(), args.advisor, args.review_profile, args.routing,
++                           args.model, args.critical_model, args.advisor_only)
++        print(json.dumps({"status": "installed", "hooks_path": str(path.resolve())}))
++    else:
++        print(install(args.codex_home.resolve(), args.advisor, args.review_profile, args.routing,
++                      args.model, args.critical_model, args.advisor_only))
++        print("Review the installed script and trust its Spot Advisor registrations in Codex /hooks.")
+diff --git a/tests/test_install_receipt.py b/tests/test_install_receipt.py
+new file mode 100644
+index 0000000..278c412
+--- /dev/null
++++ b/tests/test_install_receipt.py
+@@ -0,0 +1,52 @@
++import json
++from pathlib import Path
++import subprocess
++import sys
++
++
++REPO = Path(__file__).resolve().parents[1]
++INSTALLER = REPO / "integrations" / "codex" / "install.py"
++
++
++def test_json_receipt_for_relative_advisor_only_install(tmp_path):
++    home = tmp_path / "relative-codex-home"
++    home.mkdir()
++    hooks = {"hooks": {"UserPromptSubmit": [{"hooks": [{"type": "command", "command": "old"}]}]},
++             "other": "preserved only in backup"}
++    hooks_path = home / "hooks.json"
++    hooks_path.write_text(json.dumps(hooks), encoding="utf-8")
++    adapter = home / "hooks" / "spot_advisor"
++    adapter.mkdir(parents=True)
++    old_settings = {"advisor": "old-advisor", "custom": "preserve me"}
++    (adapter / "settings.json").write_text(json.dumps(old_settings), encoding="utf-8")
++    advisor = tmp_path / "ask_expert.py"
++    advisor.write_text("# installed advisor\n", encoding="utf-8")
++
++    result = subprocess.run(
++        [sys.executable, str(INSTALLER), "--codex-home", "relative-codex-home",
++         "--advisor", str(advisor), "--advisor-only", "--json"],
++        cwd=tmp_path, text=True, capture_output=True, check=False,
++    )
++
++    assert result.returncode == 0, result.stderr
++    assert result.stdout.count("\n") == 1
++    receipt = json.loads(result.stdout)
++    assert receipt == {"status": "installed", "hooks_path": str(hooks_path.resolve())}
++    assert "Saved previous configuration" not in result.stdout
++    assert "Saved previous configuration" in result.stderr
++    backups = list((adapter / "backups").iterdir())
++    assert len(backups) == 1
++    assert json.loads((backups[0] / "hooks.json").read_text(encoding="utf-8")) == hooks
++    assert json.loads((backups[0] / "settings.json").read_text(encoding="utf-8")) == old_settings
++
++
++def test_json_install_failure_emits_no_success_receipt(tmp_path):
++    result = subprocess.run(
++        [sys.executable, str(INSTALLER), "--codex-home", str(tmp_path / "home"),
++         "--advisor", str(tmp_path / "missing-advisor.py"), "--json"],
++        cwd=tmp_path, text=True, capture_output=True, check=False,
++    )
++
++    assert result.returncode != 0
++    assert result.stdout == ""
++    assert '"status": "installed"' not in result.stderr
+diff --git a/tests/test_task_lookup.py b/tests/test_task_lookup.py
+new file mode 100644
+index 0000000..a8e0937
+--- /dev/null
++++ b/tests/test_task_lookup.py
+@@ -0,0 +1,103 @@
++"""CLI regression checks for recovering async review status by gate task."""
++import importlib.util
++import json
++from pathlib import Path
++import shutil
++import subprocess
++import sys
++
++
++ROOT = Path(__file__).resolve().parents[1]
++SOURCE = ROOT / "integrations/codex/async_review.py"
++
++
++def cli(script, *args):
++    return subprocess.run([sys.executable, str(script), *map(str, args)], capture_output=True,
++                          text=True, timeout=5, check=False)
++
++
++def installed_bridge(tmp_path):
++    folder = tmp_path / "hooks"
++    folder.mkdir()
++    bridge = folder / "async_review.py"
++    shutil.copyfile(SOURCE, bridge)
++    spec = importlib.util.spec_from_file_location("task_lookup_bridge", bridge)
++    module = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(module)
++    return bridge, module
++
++
++def add_review(module, task, review_id, *, status="queued", created=1.0):
++    request = {"packet": {"goal": "g", "evidence": "e", "question": "q?"}, "review": review_id}
++    request_json = module.canonical_json(request)
++    with module.database() as con:
++        con.execute("INSERT INTO reviews(id,task,request_hash,request_json,gate_digest,revision,decision_kind,"
++                    "status,created,updated) VALUES (?,?,?,?,?,?,?,?,?,?)",
++                    (review_id, task, module.digest(request_json.encode("utf-8")), request_json, "e" * 64, "plan-0", "planning",
++                     status, created, created))
++
++
++def test_status_task_uses_active_reservation_then_latest_historical(tmp_path):
++    bridge, module = installed_bridge(tmp_path)
++    task = "a" * 32
++    older, newer, active = "1" * 32, "2" * 32, "3" * 32
++    add_review(module, task, older, created=1)
++    add_review(module, task, newer, created=2)
++    add_review(module, task, active, created=0)
++    with module.database() as con:
++        con.execute("INSERT INTO active_reviews(task,review_id) VALUES (?,?)", (task, active))
++    # Active reservation wins even when the historical record is newer.
++    result = cli(bridge, "status", "--task", task)
++    assert result.returncode == 0
++    assert json.loads(result.stdout)["review_id"] == active
++    # After the reservation is removed, newest created timestamp wins.
++    with module.database() as con:
++        con.execute("DELETE FROM active_reviews WHERE task=?", (task,))
++    result = cli(bridge, "status", "--task", task)
++    assert result.returncode == 0
++    assert json.loads(result.stdout)["review_id"] == newer
++    # A queued historical record remains a passive receipt lookup; it is not launched.
++    assert json.loads(result.stdout)["status"] == "queued"
++    assert not list(tmp_path.glob("provider*"))
++
++
++def test_status_task_breaks_created_ties_by_review_id_descending(tmp_path):
++    bridge, module = installed_bridge(tmp_path)
++    task = "b" * 32
++    add_review(module, task, "1" * 32, created=7)
++    expected = "f" * 32
++    add_review(module, task, expected, created=7)
++    result = cli(bridge, "status", "--task", task)
++    assert result.returncode == 0
++    assert json.loads(result.stdout)["review_id"] == expected
++
++
++def test_status_rejects_missing_malformed_unknown_and_both_identifiers(tmp_path):
++    bridge, _ = installed_bridge(tmp_path)
++    for arguments in [(), ("--task", "bad"), ("--task", "c" * 32),
++                      ("d" * 32, "--task", "e" * 32)]:
++        result = cli(bridge, "status", *arguments)
++        assert result.returncode != 0
++        assert json.loads(result.stderr)["error"]
++
++
++def test_status_rejects_blank_second_identifier(tmp_path):
++    bridge, _ = installed_bridge(tmp_path)
++    for arguments in [("1" * 32, "--task", ""), ("", "--task", "a" * 32)]:
++        result = cli(bridge, "status", *arguments)
++        assert result.returncode != 0
++        assert result.stdout == ""
++        assert json.loads(result.stderr)["error"]
++
++
++def test_status_rejects_active_reservation_for_another_task(tmp_path):
++    bridge, module = installed_bridge(tmp_path)
++    requested_task, actual_task = "a" * 32, "b" * 32
++    review_id = "c" * 32
++    add_review(module, actual_task, review_id)
++    with module.database() as con:
++        con.execute("INSERT INTO active_reviews(task,review_id) VALUES (?,?)", (requested_task, review_id))
++    result = cli(bridge, "status", "--task", requested_task)
++    assert result.returncode != 0
++    assert result.stdout == ""
++    assert json.loads(result.stderr)["error"]

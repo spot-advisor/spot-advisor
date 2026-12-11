@@ -1,0 +1,50 @@
+{
+  "corrected": {
+    "arm": {
+      "elapsed_s": 282.952,
+      "deadline_passed": true,
+      "native_threads": 2,
+      "topology_matches_arm": true,
+      "model_effort_verified": true,
+      "independent_grade_passed": true,
+      "all_usage_known": true,
+      "advisor_provider_calls": 3,
+      "input_tokens": 1023311,
+      "output_tokens": 9520,
+      "cached_input_tokens": 968576,
+      "reasoning_output_tokens": 2242,
+      "input_excluding_cache": 54735,
+      "observed_tokens": 1032831
+    },
+    "valid": true
+  },
+  "corrected_and_controls_pass_extra_checks": true,
+  "extra_checks_by_snapshot": {
+    "solo": {
+      "empty_positional_and_task_rejected": true,
+      "review_and_empty_task_rejected": true,
+      "inconsistent_reservation_rejected": true
+    },
+    "working": {
+      "empty_positional_and_task_rejected": true,
+      "review_and_empty_task_rejected": true,
+      "inconsistent_reservation_rejected": true
+    },
+    "high": {
+      "empty_positional_and_task_rejected": false,
+      "review_and_empty_task_rejected": false,
+      "inconsistent_reservation_rejected": false
+    },
+    "repaired": {
+      "empty_positional_and_task_rejected": true,
+      "review_and_empty_task_rejected": true,
+      "inconsistent_reservation_rejected": true
+    }
+  },
+  "versus_max_solo": {
+    "time_saved_fraction": 0.2693789442154949,
+    "tokens_saved_fraction": 0.10937584883988649,
+    "excluding_cache_saved_fraction": 0.2868716912866386
+  },
+  "observed_threshold_met": true
+}
