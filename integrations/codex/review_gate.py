@@ -835,7 +835,7 @@ def review_packet(args, task_dir, spec=None):
                 return {**reply, "revision": revision, "advisor_exit": result.returncode}
             if not result.returncode and reply.get("disposition") in ("reviewed", "gather_evidence", "rework"):
                 validate_receipt(reply, args.task, revision, task_dir, kind=args.decision_kind,
-                                 critical_model=("gpt-6.2-astra" if counsel else config.get("critical_model")),
+                                 critical_model=("gpt-6.3-astra" if counsel else config.get("critical_model")),
                                  counsel=counsel)
                 disposition = reply["disposition"]
                 if critical and disposition in ("rework", "gather_evidence"):
@@ -944,7 +944,7 @@ def validate_receipt(reply, task, revision, task_dir=None, *, kind=None, critica
     if counsel:
         expected_effort = "high" if kind in CRITICAL else "medium" if kind in (
             "query_rewrite", "source_lookup", "single_check", "screenshot_check", "tool_choice") else "low"
-        expected_model = "gpt-6.2-sol" if expected_effort == "medium" else "gpt-6.2-astra"
+        expected_model = "gpt-6.2-sol" if expected_effort == "medium" else "gpt-6.3-astra"
         if reply.get("model") != expected_model or reply.get("contract") != "grounded-2":
             raise ValueError("Missing validated v3 contract or incorrect advisor model.")
         attempts = [a for a in attempts if isinstance(a, dict) and a.get("reasoning_effort") == expected_effort]

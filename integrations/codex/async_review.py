@@ -439,7 +439,7 @@ def reconciled_result(row, request, attempts):
                 gate["validate_receipt"](
                     reply, row["task"], row["revision"], ROOT / "sessions" / row["task"],
                     kind=row["decision_kind"],
-                    critical_model=("gpt-6.2-astra" if config.get("routing") == "counsel"
+                    critical_model=("gpt-6.3-astra" if config.get("routing") == "counsel"
                                     else config.get("critical_model")),
                     counsel=config.get("routing") == "counsel",
                 )

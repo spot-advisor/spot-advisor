@@ -35,7 +35,7 @@ def gateway(tmp_path):
 
         def do_GET(self):
             self.reply({"data": [{"id": model, "max_output_tokens": 1000, "supported_endpoints": ["responses"]}
-                                 for model in ("gpt-6.2-sol", "gpt-6.2-astra")]})
+                                 for model in ("gpt-6.2-sol", "gpt-6.3-astra")]})
 
         def do_POST(self):
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
