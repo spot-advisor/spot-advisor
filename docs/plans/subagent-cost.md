@@ -22,16 +22,33 @@ Use `python -B -m eval.luna85.roster inventory --source SOURCE` on the pinned [S
 
 Run `python -B -m eval.luna85.study preflight`. This reads the subscription, included windows, credit availability and model catalog without inference. Exit 2 holds collection. Require an enforceable zero-extra-spend route with no credit fallback and both exact models available. Never use paid credits, a paid probe, another runner or a substitute model. Recheck before dispatch and at tool boundaries. Unknown, exhausted or inconsistent state stops the run.
 
-With Docker available, use the independently installed rd-workflow checker. Substitute new run paths and a trusted checker path.
+If several Codex installations exist, verify the exact binary, version and SHA-256 independently. For a Windows desktop install, PowerShell can locate the bundled executable with `Get-Command codex.exe -All` and hash it with `Get-FileHash -Algorithm SHA256 -LiteralPath PATH`. Choose a trusted executable and a new private path for PIN. The pin contains the absolute executable and full launch arguments. Never publish it or use a pin from an untrusted source.
 
 ```text
-python -B -m eval.luna85.study freeze eval/runs/my-pilot --split pilot --checker CHECKER
+python -B -m eval.luna85.runtime pin PIN --executable ABSOLUTE_PATH --sha256 HASH --version VERSION
+python -B -m eval.luna85.study preflight --runtime PIN
+```
+
+Pinning does not launch a process. The pinned check verifies the CLI before launch, confirms all three required model and effort pairs and can open one ephemeral empty Luna High parent. An RPC allowlist prevents starting a turn, sending a prompt or creating a child. The pin changes no account or persistent shell settings. A verified empty parent can still fail budget eligibility. The separate advisor call uses the existing direct Codex transport. Do not infer a no-credit guarantee from a CLI selection.
+
+With Docker available, use the independently installed rd-workflow checker. Substitute new run paths and a trusted checker path. An offline control freeze may omit the runtime, but an unpinned or budget-ineligible freeze cannot be used for collection.
+
+```text
+python -B -m eval.luna85.study freeze eval/runs/my-pilot --split pilot --checker CHECKER --runtime PIN
 python -B -m eval.luna85.study report eval/runs/my-pilot --freeze-sha256 DIGEST
 ```
 
-Freeze checks controls and produces three integrity packets, one per distinct arm setting. Preserve the freeze SHA-256 outside the run. Review each packet, all cohort limits, order and controls together. A real critical `study_authorization` ACCEPT naming that digest is required separately for each split. The operator must verify provenance against the retained Advisor receipt. The JSON check validates content and binding, not a cryptographic signature. Once all gates pass, `python -B -m eval.luna85.study collect eval/runs/my-pilot --checker CHECKER --approval TRUSTED_RECEIPT` resumes verified completed reservations and refuses to redispatch an interrupted cell. Reconcile an interruption independently before proceeding. Never clear reservations or reuse an authorization.
+Freeze checks controls and produces three integrity packets, one per distinct arm setting. Preserve the freeze SHA-256 outside the run. Review each packet, all cohort limits, order and controls together. A real critical `study_authorization` ACCEPT naming that digest is required separately for each split. The operator must verify provenance against the retained Advisor receipt. The JSON check validates content and binding, not a cryptographic signature. Once all gates pass, `python -B -m eval.luna85.study collect eval/runs/my-pilot --checker CHECKER --approval TRUSTED_RECEIPT --runtime PIN` resumes verified completed reservations and refuses to redispatch an interrupted cell. Reconcile an interruption independently before proceeding. Never clear reservations or reuse an authorization.
 
-For development or final preparation also supply `--source SOURCE --roster PRIVATE_ROSTER --prerequisite REVIEW`. The private review contains the prior `run` path and `freeze_sha256`, the current `roster_sha256` and true findings for `eligibility_reviewed`, `labels_reviewed` and `family_reviewed`. Final requires `candidate_reviewed`, the same roster and the next confirmation `--attempt`. Supply the source and roster again on collection. Freeze binds the plan, code, checker, [price card](../../eval/luna85/standard-usd.json), schedule, controls and prior evidence. Keep the tested revision checked out.
+Before preparing the real cohorts, run the private history check. It scans structured records and data archives from linked local worktrees under `eval/runs` and accepts additional private run directories via repeated `--history`. Keep the salt, roster and source identity mapping outside those directories. The command reports only aggregate counts and digests. Use a fresh path for AUDIT.
+
+```text
+python -B -m eval.luna85.exposure --source SOURCE --roster PRIVATE_ROSTER --commitment PUBLIC_COMMITMENT --output AUDIT
+```
+
+The checker distinguishes Git-verified reference inputs, observed history and the documented [preliminary candidate inventory](spot-advisor-2.5.1-fresh-confirmation.md). It compares task IDs, repository commit identities, family fingerprints and instruction-token overlap. A title in an inventory cannot prove prior execution or independence. Exit 2 holds the real cohorts on overlap, unresolved title exposure or missing evidence. Preserve that finding and investigate provenance privately. The scope excludes unavailable archives, personal configuration stores and unobserved participant context. A successful structural check still requires independent review of labels, eligibility and near-duplicates.
+
+For development or final preparation also supply `--source SOURCE --roster PRIVATE_ROSTER --prerequisite REVIEW`. Include the complete aggregate AUDIT object under `exposure`. The private review contains the prior `run` path and `freeze_sha256`, the current `roster_sha256` and true findings for `eligibility_reviewed`, `labels_reviewed` and `family_reviewed`. Final requires `candidate_reviewed`, the same roster and the next confirmation `--attempt`. Supply the source and roster again on collection. Freeze binds the plan, code, checker, [price card](../../eval/luna85/standard-usd.json), schedule, controls and prior evidence. Keep the tested revision checked out.
 
 ## Score every assignment
 

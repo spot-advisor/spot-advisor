@@ -8,7 +8,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from eval.luna85 import charges, child_cases, offline, paired, protocol
+from eval.luna85 import charges, child_cases, exposure, offline, paired, protocol, runtime
 from eval.luna85.episode import preview_expiry, run_cell
 from eval.luna85.protocol import (ASTRA, CHILD, LIMITS, LUNA, ROOT, check_approval, code_hashes,
                                   load, preflight, require_budget, revision, save, schedule, sha, summarize)
@@ -47,6 +47,21 @@ def real_controls(tasks):
     return {"passed": True, "records": rows, "live_requests": 0}
 
 
+def require_history(review, roster_digest):
+    """Bind the private review to the observed corpus. Never infer freshness from absent receipts."""
+    audit = review.get("exposure") or {}
+    history = audit.get("private_history") or {}
+    titles = audit.get("title_inventory") or {}
+    if (audit.get("private_roster_sha256") != roster_digest or audit.get("checked_families") != 156
+            or audit.get("rules_sha256") != exposure.rules_digest()
+            or audit.get("workload_collisions") != {} or history.get("gaps") != {}
+            or not history.get("corpus_sha256") or not history.get("unique_task_count")
+            or not audit.get("public_count") or audit.get("source_revision") != exposure.roster.SOURCE_REVISION):
+        raise ValueError("Missing, changed or overlapping exposure audit")
+    if audit.get("status") != "no_overlap_in_observed_history" or titles.get("possible_exposure_unresolved") is not False:
+        raise ValueError("Unresolved exposure. Retain the existing locked study and resolve provenance separately.")
+
+
 def qualify_next(split, roster, prerequisite):
     """Bind an independently retained review and the previous scored cohort to this freeze."""
     if split == "pilot":
@@ -59,6 +74,7 @@ def qualify_next(split, roster, prerequisite):
     if (previous["roster_sha256"] != sha(roster) or previous.get("eligibility_reviewed") is not True
             or previous.get("family_reviewed") is not True or previous.get("labels_reviewed") is not True):
         raise ValueError("Missing roster review or changed roster")
+    require_history(previous, sha(roster))
     prior = Path(previous["run"]).resolve()
     if prior.parent != (ROOT / "eval/runs").resolve():
         raise ValueError("Invalid prior run")
@@ -80,7 +96,7 @@ def qualify_next(split, roster, prerequisite):
             "previous_split": expected, "previous_totals": earlier["totals"]}
 
 
-def freeze(run, split, checker, roster=None, source=None, attempt=1, prerequisite=None):
+def freeze(run, split, checker, roster=None, source=None, attempt=1, prerequisite=None, runtime_pin=None):
     from eval.luna85 import integrity
     if attempt < 1 or run.exists() or run.resolve().parent != (ROOT / "eval/runs").resolve():
         raise ValueError("Use a fresh eval/runs/<run-id> and a positive attempt number")
@@ -89,6 +105,9 @@ def freeze(run, split, checker, roster=None, source=None, attempt=1, prerequisit
         raise ValueError("Need a pinned source for SWE tasks")
     private = load(roster) if roster else None
     cells = schedule(split, private)
+    startup = runtime.check(runtime_pin) if runtime_pin else None
+    if startup and not startup["empty_parent_verified"]:
+        raise ValueError("Native parent or required model efforts unavailable")
     tasks = tasks_for(split, private, source)
     run.mkdir(parents=True)
     save(run / "schedule.json", cells)
@@ -101,8 +120,11 @@ def freeze(run, split, checker, roster=None, source=None, attempt=1, prerequisit
         controls = real_controls(tasks)
     if not controls["passed"]:
         raise ValueError("Grader or prefix controls failed")
+    controls["runtime"] = startup
     save(run / "controls.json", controls)
-    meta = {"prior_evidence": qualified, "checker_sha256": sha(checker), "revision": revision(), "source": code_hashes(), "split": split, "run_id": run.name,
+    meta = {"prior_evidence": qualified, "checker_sha256": sha(checker),
+            "revision": revision(), "source": code_hashes(), "split": split, "run_id": run.name,
+            "runtime_pin_sha256": startup["runtime_pin_sha256"] if startup else None,
             "scheduled_ids": [c["id"] for c in cells], "max_assignments": LIMITS[split],
             "confirmation_index": attempt, "max_advice": 1, "additional_usd_cap": 0,
             "roster_sha256": sha(roster) if roster else None,
@@ -230,7 +252,7 @@ def report(run, digest):
     return result
 
 
-def collect(run, approval, checker, roster=None, source=None):
+def collect(run, approval, checker, roster=None, source=None, runtime_pin=None):
     from eval.luna85 import integrity
     if approval.resolve().is_relative_to(run.resolve()):
         raise PermissionError("Use independently retained authorization outside the run")
@@ -238,6 +260,17 @@ def collect(run, approval, checker, roster=None, source=None):
     if sha(checker) != manifest["checker_sha256"]:
         raise ValueError("Integrity checker changed")
     integrity.verify(run, packets, checker)
+    controls = load(run / "controls.json")
+    if not runtime_pin or manifest.get("runtime_pin_sha256") != sha(runtime_pin):
+        raise PermissionError("Collection requires the original runtime pin from the freeze")
+    startup = controls.get("runtime") or {}
+    if startup.get("eligible") is not True or startup.get("empty_parent_verified") is not True:
+        raise PermissionError("Runtime was ineligible at freeze. Qualify a fresh study before dispatch.")
+    with runtime.selected(runtime_pin):
+        return _run_approved(run, manifest, controls, roster, source)
+
+
+def _run_approved(run, manifest, controls, roster, source):
     split = manifest["split"]
     if (sha(roster) if roster else None) != manifest["roster_sha256"]:
         raise ValueError("Roster binding differs")
@@ -246,7 +279,6 @@ def collect(run, approval, checker, roster=None, source=None):
     if cells != load(run / "schedule.json"):
         raise ValueError("Frozen cells differ from reconstructed roster")
     tasks = tasks_for(split, private, source)
-    controls = load(run / "controls.json")
     seen = set()
     for cell in cells:
         folder = run / "cells" / cell["id"]
@@ -275,13 +307,14 @@ def collect(run, approval, checker, roster=None, source=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
-    sub.add_parser("preflight")
+    sub.add_parser("preflight").add_argument("--runtime", type=Path)
     for name in ("freeze", "collect", "report"):
         p = sub.add_parser(name)
         p.add_argument("run", type=Path)
         if name == "report":
             p.add_argument("--freeze-sha256", required=True)
             continue
+        p.add_argument("--runtime", type=Path, required=name == "collect")
         p.add_argument("--checker", type=Path, required=True)
         p.add_argument("--roster", type=Path)
         p.add_argument("--source", type=Path)
@@ -294,11 +327,12 @@ def main():
     args = parser.parse_args()
     try:
         if args.action == "preflight":
-            output = preflight()
+            output = runtime.check(args.runtime) if args.runtime else preflight()
         elif args.action == "freeze":
-            output = freeze(args.run.resolve(), args.split, args.checker, args.roster, args.source, args.attempt, args.prerequisite)
+            output = freeze(args.run.resolve(), args.split, args.checker, args.roster, args.source, args.attempt,
+                            args.prerequisite, args.runtime)
         elif args.action == "collect":
-            output = collect(args.run.resolve(), args.approval, args.checker, args.roster, args.source)
+            output = collect(args.run.resolve(), args.approval, args.checker, args.roster, args.source, args.runtime)
         else:
             output = report(args.run.resolve(), args.freeze_sha256)
     except (ValueError, OSError, RuntimeError, KeyError, subprocess.SubprocessError) as exc:

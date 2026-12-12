@@ -84,6 +84,41 @@ def _prompt(brief: str, model: str, effort: str) -> str:
             + brief + "\n</task>")
 
 
+def start_parent(server, cwd, specs, timeout):
+    """Open one empty parent thread. This function never submits a prompt or starts a turn."""
+    parent_model, parent_effort = "gpt-6-luna", "high"
+    parent = server.call("thread/start", {
+        "cwd": str(cwd), "runtimeWorkspaceRoots": [str(cwd)], "ephemeral": True,
+        "model": parent_model, "serviceTier": "default", "dynamicTools": specs,
+        "experimentalRawEvents": True,
+        "developerInstructions": "As parent, call spawnAgent exactly once with the required model and "
+            "effort and the task verbatim, then wait only for that child and return its result. Do no task "
+            "work or coaching. Do not call dynamic tools or any other tools. The child has only the supplied "
+            "dynamic tools; shell, browser, memory, hooks, MCP and other tools are disabled.",
+        "config": {"features": {"multi_agent": True, "multi_agent_v2": False,
+                                  "shell_tool": False, "unified_exec": False, "hooks": False,
+                                  "memories": False, "apps": False, "plugins": False},
+                   "mcp_servers": {}, "web_search": "disabled", "project_doc_max_bytes": 0,
+                   "approval_policy": "never", "sandbox_mode": "read-only",
+                   "model": parent_model, "model_reasoning_effort": parent_effort},
+        "approvalPolicy": "never", "allowProviderModelFallback": False,
+        "sandbox": "read-only",
+    }, timeout=min(timeout, 30))
+    thread = parent.get("thread") or {}
+    parent_id = thread.get("id")
+    if not isinstance(parent_id, str) or not parent_id:
+        raise ValueError("parent thread id missing")
+    if parent.get("serviceTier") not in (None, "default"):
+        raise ValueError("unexpected parent service tier")
+    if thread.get("forkedFromId"):
+        raise ValueError("parent unexpectedly forked")
+    if thread.get("model") != parent_model:
+        raise ValueError("parent model mismatch")
+    if thread.get("reasoningEffort") != parent_effort:
+        raise ValueError("parent effort mismatch")
+    return parent_id
+
+
 def run_native(cwd: Path, brief: str, model: str, effort: str, tools: list[dict], handle,
                before_dispatch: Callable[[], None], timeout: float) -> dict:
     """Run one isolated native parent and accept exactly one delegated child.
@@ -120,36 +155,8 @@ def run_native(cwd: Path, brief: str, model: str, effort: str, tools: list[dict]
             pending = deque()
             server._event = pending.append
             server.subscription()
-            parent = server.call("thread/start", {
-                "cwd": str(cwd), "runtimeWorkspaceRoots": [str(cwd)], "ephemeral": True,
-                "model": parent_model, "serviceTier": "default", "dynamicTools": specs,
-                "experimentalRawEvents": True,
-                "developerInstructions": "As parent, call spawnAgent exactly once with the required model and "
-                    "effort and the task verbatim, then wait only for that child and return its result. Do no task "
-                    "work or coaching. Do not call dynamic tools or any other tools. The child has only the supplied "
-                    "dynamic tools; shell, browser, memory, hooks, MCP and other tools are disabled.",
-                "config": {"features": {"multi_agent": True, "multi_agent_v2": False,
-                                          "shell_tool": False, "unified_exec": False, "hooks": False,
-                                          "memories": False, "apps": False, "plugins": False},
-                           "mcp_servers": {}, "web_search": "disabled", "project_doc_max_bytes": 0,
-                           "approval_policy": "never", "sandbox_mode": "read-only",
-                           "model": parent_model, "model_reasoning_effort": parent_effort},
-                "approvalPolicy": "never", "allowProviderModelFallback": False,
-                "sandbox": "read-only",
-            }, timeout=min(timeout, 30))
-            thread = parent.get("thread") or {}
-            parent_id = thread.get("id")
-            if not isinstance(parent_id, str) or not parent_id:
-                raise ValueError("parent thread id missing")
+            parent_id = start_parent(server, cwd, specs, timeout)
             result["parent_id"] = parent_id
-            if parent.get("serviceTier") not in (None, "default"):
-                raise ValueError("unexpected parent service tier")
-            if thread.get("forkedFromId"):
-                raise ValueError("parent unexpectedly forked")
-            if thread.get("model") != parent_model:
-                raise ValueError("parent model mismatch")
-            if thread.get("reasoningEffort") != parent_effort:
-                raise ValueError("parent effort mismatch")
             before_dispatch()
             server.call("turn/start", {"threadId": parent_id, "cwd": str(cwd), "model": parent_model,
                 "effort": parent_effort, "serviceTierForTurn": "default",
