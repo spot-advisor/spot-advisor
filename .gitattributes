@@ -34,3 +34,7 @@
 /eval/results/fast-planning-20261210/working-parent/grade.py -text whitespace=cr-at-eol,-blank-at-eol,-blank-at-eof
 /eval/results/fast-planning-20261210/working-parent/controls.txt -text whitespace=cr-at-eol
 /eval/results/fast-planning-20261210/working-parent/*-usage.json -text whitespace=cr-at-eol
+/eval/results/subagent-cost-20261212/** text eol=lf
+/eval/results/subagent-cost-20261212/*.gz binary
+/eval/luna85/standard-usd.json text eol=lf
+/docs/plans/subagent-cost.md text eol=lf
