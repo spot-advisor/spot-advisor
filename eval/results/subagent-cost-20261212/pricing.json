@@ -1,0 +1,21 @@
+{
+  "as_of": "2026-11-20",
+  "basis": "OpenAI public Standard API equivalent, USD per million tokens, 30-minute cache writes",
+  "long_input_threshold": 272000,
+  "models": {
+    "gpt-6-luna": {
+      "cache_read": 0.01,
+      "cache_write": 0.125,
+      "input": 0.1,
+      "output": 0.5,
+      "source": "https://developers.openai.com/api/docs/models/gpt-6-luna"
+    },
+    "gpt-6.2-astra": {
+      "cache_read": 0.4,
+      "cache_write": 10,
+      "input": 8,
+      "output": 40,
+      "source": "https://developers.openai.com/api/docs/models/gpt-6.2-astra"
+    }
+  }
+}

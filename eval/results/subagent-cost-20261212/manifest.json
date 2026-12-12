@@ -1,0 +1,117 @@
+{
+  "actual_historical_bill_usd": null,
+  "additional_experiment_spend_usd": 0,
+  "artifacts": {
+    "README.md": "d2fb6c22ba9bc91dcc3bcfe3c6daa83d04164389304a7a00da2a09e3a05edc8a",
+    "archive-manifest.json": "19a58378e69e43b2ee125f6a2aab93b7c42ceef38613020b9f4d441c32a8c29b",
+    "archive22.json": "0301525a3b65414d836e5752f40fe30ff485b5a60d763980aef065280530c717",
+    "assignments.jsonl.gz": "399df631f50b3f24cf112cc825ddea89697e67be88063f0775c5d452cd3871f6",
+    "controls.json": "42d35661ce561e1d757909b0307aa0a671f36f56db81f26d6d782890853f144d",
+    "legacy.json": "6307da8553a9b19669195b6b5612cba079dc46929a78c90f60e4eaf26f4845c8",
+    "pilot-freeze.json": "c948f5249c0f3f6ff6ade8c9736a2e61b68c27c8f82b6ef73cb98e116327659a",
+    "pilot-manifest.json": "fbfa7bfd39301bbd9183a964936f27d980e0a62e2bc6f2b2479275d16013b4ed",
+    "pilot-schedule.json": "ff0a07af5a2d4b32ba72a3ec2acdc917f1686b0cc78aa874bdd7a43a48034c3e",
+    "pricing.json": "af03e24af367410137c4d63a03515312e652397b510a2f32cd80c2ce0994a976",
+    "roster-commitment.json": "42aae9066e039bbf01a48621c9382e01a7f4145a47f41b1a7c5a1ac19acb4e96",
+    "usability.json": "7ae3ffc448e1afdf839426e0bc1b87a76d5f2909c4ce877603cb693931c0a27d"
+  },
+  "cli_version": "0.154.0",
+  "code_revision": "898b39c24a9b9f664b84e17c9b83700d0cde713f",
+  "limitations": [
+    "Earlier four-arm archive has two unfinished assignments, one missing usage and no distinct child or retry role accounting.",
+    "The separate public repair study has partial usage and no solo Luna arm.",
+    "An earlier transport changed since the baseline. The historical replay uses the original rates.",
+    "The roster is provisional. No identical-context native continuations, development iterations or holdout measurements were collected."
+  ],
+  "pilot": {
+    "authorization": "not requested, preflight ineligible",
+    "freeze_sha256": "c948f5249c0f3f6ff6ade8c9736a2e61b68c27c8f82b6ef73cb98e116327659a",
+    "integrity": {
+      "astra_only": {
+        "frozen_artifacts": 19
+      },
+      "luna_only": {
+        "frozen_artifacts": 19
+      },
+      "spot_advisor": {
+        "frozen_artifacts": 19
+      }
+    },
+    "summary": {
+      "assigned": 6,
+      "reconciled": false,
+      "requires_independent_reproduction_and_qa": true,
+      "savings_established": false,
+      "split": "pilot",
+      "statistical_gates_passed": null,
+      "totals": {
+        "astra_only": {
+          "actual_usd": null,
+          "assigned": 2,
+          "cost_by_role_usd": null,
+          "final": 0,
+          "missing_costs": 2,
+          "non_timely_usd": null,
+          "rescued": 0,
+          "timely": 0,
+          "total_api_equivalent_usd": null,
+          "usd_per_timely": null
+        },
+        "luna_only": {
+          "actual_usd": null,
+          "assigned": 2,
+          "cost_by_role_usd": null,
+          "final": 0,
+          "missing_costs": 2,
+          "non_timely_usd": null,
+          "rescued": 0,
+          "timely": 0,
+          "total_api_equivalent_usd": null,
+          "usd_per_timely": null
+        },
+        "spot_advisor": {
+          "actual_usd": null,
+          "assigned": 2,
+          "cost_by_role_usd": null,
+          "final": 0,
+          "missing_costs": 2,
+          "non_timely_usd": null,
+          "rescued": 0,
+          "timely": 0,
+          "total_api_equivalent_usd": null,
+          "usd_per_timely": null
+        }
+      },
+      "ungraded": 6,
+      "usability": {
+        "advice_attempted": 0,
+        "advice_usable": 0,
+        "checked_before_asking": 0,
+        "opened_guide": 0,
+        "post_advice_action": 0,
+        "repeated_failure": 0,
+        "unobserved": 2
+      }
+    }
+  },
+  "preflight": {
+    "allowance": "included_allowance_available",
+    "eligible": false,
+    "models_not_advertised": [
+      "gpt-6-luna",
+      "gpt-6.3-astra"
+    ],
+    "reasons": [
+      "credit_fallback_not_excluded",
+      "native_model_not_advertised"
+    ],
+    "study_dispatches": 0
+  },
+  "prior_data": "Replays the committed November study, previously archived 22-coding-formal receipts and two native usability records independently.",
+  "replay": "python -B -m eval.luna85.evidence",
+  "run_id": "spot-usd-20261212",
+  "savings_established": false,
+  "scope": "Historical replay, two active fixture controls, simulated native boundary. No new native model turns.",
+  "status": "offline_checkpoint_only",
+  "study_dispatches": 0
+}

@@ -1,5 +1,9 @@
 # Paired evaluation
 
+## Subagent usability and cost
+
+Run `python -B -m eval.luna85.evidence` to check the [offline evidence](results/subagent-cost-20261212/README.md) from committed inputs without model calls. The [native comparison protocol](../docs/plans/subagent-cost.md) covers the separate pilot, development and confirmation gates. A prepared schedule has no measured native outcomes.
+
 ## Spot Advisor 2.5 model tiers
 
 The [tier study protocol](tier25/protocol.md) fixes a 60-pair comparison of Terra and Sol against Astra with the same Luna executor. The [registration](tier25/registration.json) binds the runtime, verifier, rate card, task texts and screenshots. Run `python -B eval/tier25/run.py preflight` for matched packet previews and local routing controls. Use `python -B eval/tier25/run.py replay` to reconstruct the measured outcomes and API-equivalent spend from archived receipts using the registered code. Run `python -B eval/tier25/audit.py` for an independent calculation. [Approved plan](../docs/plans/spot-advisor-2.5-model-routing.md) · [Measured results and follow-up](../docs/plans/spot-advisor-2.5-model-routing-results.md)

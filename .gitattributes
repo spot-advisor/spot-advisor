@@ -34,3 +34,20 @@
 /eval/results/fast-planning-20261210/working-parent/grade.py -text whitespace=cr-at-eol,-blank-at-eol,-blank-at-eof
 /eval/results/fast-planning-20261210/working-parent/controls.txt -text whitespace=cr-at-eol
 /eval/results/fast-planning-20261210/working-parent/*-usage.json -text whitespace=cr-at-eol
+/eval/results/subagent-cost-20261212/** text eol=lf
+/eval/results/subagent-cost-20261212/*.gz binary
+/eval/luna85/standard-usd.json text eol=lf
+/docs/plans/subagent-cost.md text eol=lf
+/eval/luna85/archive22.py text eol=lf
+/eval/luna85/charges.py text eol=lf
+/eval/luna85/child_cases.py text eol=lf
+/eval/luna85/episode.py text eol=lf
+/eval/luna85/evidence.py text eol=lf
+/eval/luna85/integrity.py text eol=lf
+/eval/luna85/native.py text eol=lf
+/eval/luna85/offline.py text eol=lf
+/eval/luna85/paired.py text eol=lf
+/eval/luna85/protocol.py text eol=lf
+/eval/luna85/roster.py text eol=lf
+/eval/luna85/study.py text eol=lf
+/eval/luna85/usability.py text eol=lf

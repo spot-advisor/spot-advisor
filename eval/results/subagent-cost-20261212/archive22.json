@@ -1,0 +1,243 @@
+{
+  "all_assigned": {
+    "astra_only": {
+      "advisor_attempts": 0,
+      "advisor_calls_dispatched": 0,
+      "api_equivalent_metered_usd_complete": 25.1974848,
+      "api_equivalent_metered_usd_subtotal_observed": 25.1974848,
+      "assigned": 40,
+      "assignments_with_no_advisor_calls": 40,
+      "assignments_with_no_provider_calls": 0,
+      "executor_calls_with_receipts": 431,
+      "failed_or_not_accepted": 1,
+      "interrupted_or_incomplete_assignments": 0,
+      "late_accepted_after_deadline": 0,
+      "missing_results": 0,
+      "parent_executor_attempts": 431,
+      "priced_complete_cases": 40,
+      "priced_subtotal_note": "Observed priced receipts only; missing or unresolved assignments may add unpriced usage.",
+      "rerouted_assignments": 0,
+      "result_records": 40,
+      "timely_outcomes_known": 40,
+      "timely_successes_observed": 39,
+      "unknown_timing_or_outcome": 0,
+      "unpriced_assignments": 0,
+      "unpriced_terminal_attempts": 0,
+      "unresolved_assignments": 0,
+      "unresolved_dispatch_events": 0
+    },
+    "luna_only": {
+      "advisor_attempts": 0,
+      "advisor_calls_dispatched": 0,
+      "api_equivalent_metered_usd_complete": 1.9267455,
+      "api_equivalent_metered_usd_subtotal_observed": 1.9267455,
+      "assigned": 40,
+      "assignments_with_no_advisor_calls": 40,
+      "assignments_with_no_provider_calls": 0,
+      "executor_calls_with_receipts": 1021,
+      "failed_or_not_accepted": 1,
+      "interrupted_or_incomplete_assignments": 0,
+      "late_accepted_after_deadline": 0,
+      "missing_results": 0,
+      "parent_executor_attempts": 1021,
+      "priced_complete_cases": 40,
+      "priced_subtotal_note": "Observed priced receipts only; missing or unresolved assignments may add unpriced usage.",
+      "rerouted_assignments": 0,
+      "result_records": 40,
+      "timely_outcomes_known": 40,
+      "timely_successes_observed": 39,
+      "unknown_timing_or_outcome": 0,
+      "unpriced_assignments": 0,
+      "unpriced_terminal_attempts": 0,
+      "unresolved_assignments": 0,
+      "unresolved_dispatch_events": 0
+    },
+    "spot_advisor": {
+      "advisor_attempts": 15,
+      "advisor_calls_dispatched": 15,
+      "api_equivalent_metered_usd_complete": null,
+      "api_equivalent_metered_usd_subtotal_observed": 2.11979438,
+      "assigned": 40,
+      "assignments_with_no_advisor_calls": 25,
+      "assignments_with_no_provider_calls": 0,
+      "executor_calls_with_receipts": 1005,
+      "failed_or_not_accepted": 0,
+      "interrupted_or_incomplete_assignments": 1,
+      "late_accepted_after_deadline": 0,
+      "missing_results": 1,
+      "parent_executor_attempts": 1005,
+      "priced_complete_cases": 39,
+      "priced_subtotal_note": "Observed priced receipts only; missing or unresolved assignments may add unpriced usage.",
+      "rerouted_assignments": 0,
+      "result_records": 39,
+      "timely_outcomes_known": 39,
+      "timely_successes_observed": 39,
+      "unknown_timing_or_outcome": 1,
+      "unpriced_assignments": 1,
+      "unpriced_terminal_attempts": 0,
+      "unresolved_assignments": 1,
+      "unresolved_dispatch_events": 1
+    },
+    "spot_advisor_22": {
+      "advisor_attempts": 0,
+      "advisor_calls_dispatched": 0,
+      "api_equivalent_metered_usd_complete": null,
+      "api_equivalent_metered_usd_subtotal_observed": 1.9835125200000001,
+      "assigned": 40,
+      "assignments_with_no_advisor_calls": 39,
+      "assignments_with_no_provider_calls": 0,
+      "executor_calls_with_receipts": 981,
+      "failed_or_not_accepted": 1,
+      "interrupted_or_incomplete_assignments": 2,
+      "late_accepted_after_deadline": 2,
+      "missing_results": 1,
+      "parent_executor_attempts": 981,
+      "priced_complete_cases": 38,
+      "priced_subtotal_note": "Observed priced receipts only; missing or unresolved assignments may add unpriced usage.",
+      "rerouted_assignments": 0,
+      "result_records": 39,
+      "timely_outcomes_known": 39,
+      "timely_successes_observed": 36,
+      "unknown_timing_or_outcome": 1,
+      "unpriced_assignments": 2,
+      "unpriced_terminal_attempts": 1,
+      "unresolved_assignments": 2,
+      "unresolved_dispatch_events": 1
+    }
+  },
+  "assigned_families_per_arm": 40,
+  "call_scope": "Historical source receipts only; exporter and replay made zero provider calls.",
+  "complete_case_exploratory_matched": {
+    "arms": {
+      "astra_only": {
+        "api_equivalent_metered_usd": 21.3518224,
+        "api_equivalent_usd_per_timely_success": 0.5770762810810811,
+        "matched_cases": 37,
+        "timely_successes": 37
+      },
+      "luna_only": {
+        "api_equivalent_metered_usd": 1.67927054,
+        "api_equivalent_usd_per_timely_success": 0.04664640388888889,
+        "matched_cases": 37,
+        "timely_successes": 36
+      },
+      "spot_advisor": {
+        "api_equivalent_metered_usd": 1.92570046,
+        "api_equivalent_usd_per_timely_success": 0.05204595837837838,
+        "matched_cases": 37,
+        "timely_successes": 37
+      },
+      "spot_advisor_22": {
+        "api_equivalent_metered_usd": 1.79642404,
+        "api_equivalent_usd_per_timely_success": 0.05283600117647059,
+        "matched_cases": 37,
+        "timely_successes": 34
+      }
+    },
+    "intersection_case_count": 37,
+    "scope_note": "Exploratory complete-case subset; no extrapolation to unresolved assignments or population claims.",
+    "treatment_comparisons": {
+      "spot_advisor_22_vs_astra_only": {
+        "api_equivalent_per_success_savings": 0.9084419115658525,
+        "control": "astra_only",
+        "treatment": "spot_advisor_22"
+      },
+      "spot_advisor_22_vs_luna_only": {
+        "api_equivalent_per_success_savings": -0.13269184270507184,
+        "control": "luna_only",
+        "treatment": "spot_advisor_22"
+      },
+      "spot_advisor_vs_astra_only": {
+        "api_equivalent_per_success_savings": 0.9098109555276181,
+        "control": "astra_only",
+        "treatment": "spot_advisor"
+      },
+      "spot_advisor_vs_luna_only": {
+        "api_equivalent_per_success_savings": -0.11575500015716456,
+        "control": "luna_only",
+        "treatment": "spot_advisor"
+      }
+    }
+  },
+  "cost_scope": "Public Standard API-equivalent metered model usage only; excludes subscriptions, gateway markups and non-model costs.",
+  "jointly_timely_and_fully_metered": {
+    "arms": {
+      "astra_only": {
+        "api_equivalent_metered_usd": 17.6422976,
+        "api_equivalent_usd_per_timely_success": 0.5188911058823529,
+        "matched_cases": 34,
+        "timely_successes": 34
+      },
+      "luna_only": {
+        "api_equivalent_metered_usd": 1.3145027200000001,
+        "api_equivalent_usd_per_timely_success": 0.03866184470588235,
+        "matched_cases": 34,
+        "timely_successes": 34
+      },
+      "spot_advisor": {
+        "api_equivalent_metered_usd": 1.52735576,
+        "api_equivalent_usd_per_timely_success": 0.04492222823529412,
+        "matched_cases": 34,
+        "timely_successes": 34
+      },
+      "spot_advisor_22": {
+        "api_equivalent_metered_usd": 1.37689594,
+        "api_equivalent_usd_per_timely_success": 0.04049693941176471,
+        "matched_cases": 34,
+        "timely_successes": 34
+      }
+    },
+    "intersection_case_count": 34,
+    "scope_note": "Separate same-case subset where all four arms were timely and every metered receipt reconciled.",
+    "treatment_comparisons": {
+      "spot_advisor_22_vs_astra_only": {
+        "api_equivalent_per_success_savings": 0.921954839941029,
+        "control": "astra_only",
+        "treatment": "spot_advisor_22"
+      },
+      "spot_advisor_22_vs_luna_only": {
+        "api_equivalent_per_success_savings": -0.04746526503954285,
+        "control": "luna_only",
+        "treatment": "spot_advisor_22"
+      },
+      "spot_advisor_vs_astra_only": {
+        "api_equivalent_per_success_savings": 0.9134264825007826,
+        "control": "astra_only",
+        "treatment": "spot_advisor"
+      },
+      "spot_advisor_vs_luna_only": {
+        "api_equivalent_per_success_savings": -0.1619266637957204,
+        "control": "luna_only",
+        "treatment": "spot_advisor"
+      }
+    }
+  },
+  "role_coverage": {
+    "attempts_by_recorded_kind": {
+      "advisor": 15,
+      "executor_parent_proxy": 3438
+    },
+    "explicit_role_fields_present": 0,
+    "not_recorded_by_source": [
+      "child",
+      "retry classification",
+      "verification"
+    ],
+    "note": "Attempt counts include every retained executor/advisor terminal receipt, including retry calls if present; the source contains no retry or child-role flag, so none are inferred.",
+    "parent_executor_coverage_unknown_assignments": 0,
+    "retry_flags_present": 0,
+    "retry_flags_true": 0
+  },
+  "same_family_luna_vs_spot_21_timely": {
+    "assisted_only": 1,
+    "both": 38,
+    "neither": 0,
+    "solo_only": 0,
+    "unknown": 1
+  },
+  "spot_21_observed_use": {
+    "assisted_only_with_advice": 0,
+    "consulted_both_timely": 14,
+    "consulted_tasks": 14
+  }
+}
