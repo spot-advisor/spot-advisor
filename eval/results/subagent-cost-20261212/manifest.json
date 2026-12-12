@@ -12,7 +12,7 @@
     "pilot-manifest.json": "fbfa7bfd39301bbd9183a964936f27d980e0a62e2bc6f2b2479275d16013b4ed",
     "pilot-schedule.json": "ff0a07af5a2d4b32ba72a3ec2acdc917f1686b0cc78aa874bdd7a43a48034c3e",
     "pricing.json": "af03e24af367410137c4d63a03515312e652397b510a2f32cd80c2ce0994a976",
-    "roster-commitment.json": "9aa38a81806d8175af2dd9c8ef1a0317a322e95aa5697e752bc05c94c9bdfb30",
+    "roster-commitment.json": "42aae9066e039bbf01a48621c9382e01a7f4145a47f41b1a7c5a1ac19acb4e96",
     "usability.json": "7ae3ffc448e1afdf839426e0bc1b87a76d5f2909c4ce877603cb693931c0a27d"
   },
   "cli_version": "0.154.0",
