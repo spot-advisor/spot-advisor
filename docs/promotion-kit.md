@@ -16,7 +16,7 @@ The best first audience is developers using Codex, Claude Code, or another codin
 - Do not claim “saves 99%,” lower total tokens, equal quality, best-in-class performance, or published 2.2 results.
 - Do not position image consultation as a finished feature. Keep it experimental until the visual route and blinded evidence are ready.
 
-Primary evidence: [README results](../README.md#research-tokens-price-estimates-and-verification), [metrics](../eval/results/2026-11-20/formal-collection/metrics.json), [manifest](../eval/results/2026-11-20/formal-collection/manifest.json), and [receipts](../eval/results/2026-11-20/formal-collection/evidence.jsonl).
+Primary evidence: [README results](../README.md#research-results-and-limits), [metrics](../eval/results/2026-11-20/formal-collection/metrics.json), [manifest](../eval/results/2026-11-20/formal-collection/manifest.json), and [receipts](../eval/results/2026-11-20/formal-collection/evidence.jsonl).
 
 ## Channel order and readiness
 

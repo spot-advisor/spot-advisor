@@ -1,6 +1,31 @@
 # Spot Advisor roadmap
 
-The [Luna scorecard and acceptance study](docs/plans/spot-advisor-luna-scorecard.md) tracks verified timely repairs, whole-task cost, and the additional value of consulting Spot over Luna working alone.
+[North Star](docs/NORTHSTAR.md) · [Current checkpoint](docs/GOAL.md) · [Luna scorecard and acceptance study](https://github.com/spot-advisor/spot-advisor/blob/f63ce65d4ef4e45849740f7788e31121587815b8/docs/plans/spot-advisor-luna-scorecard.md)
+
+Choose the cheapest way to deliver an independently verified repair on time. The scorecard tests the value of adding Spot to Luna and the cost of replacing full-task Astra. Only the sections through **Completed** track live goals. Earlier protocols and the caller workflow below retain their original scope.
+
+## Now
+
+- [ ] **`SA-COST-01` — Make the price of a judgment measurable.** *Stage · prototype.* Use the [baseline](https://github.com/spot-advisor/spot-advisor/blob/f63ce65d4ef4e45849740f7788e31121587815b8/eval/results/luna85-preflight/baseline.json) to prepare the [offline comparison](docs/GOAL.md) for all development cases. Accept when an independent reader can trace the expiry case through three arms, reject a missing charge or grade and identify where collection must stop. No live run is needed for this check.
+
+## Next
+
+- [ ] **`SA-COST-02` — Find where a single opinion beats continuing alone.** *Stage · prototype.* After the offline check and authorization for a bounded run, compare the same executor with and without advice against Astra. Include easy no-call controls. Accept a candidate for confirmation only with independent grades, full receipts and a cheaper timely repair than Astra and evidence of a timely gain over Luna. If the local probe wins, keep it. [Development protocol](https://github.com/spot-advisor/spot-advisor/blob/f63ce65d4ef4e45849740f7788e31121587815b8/docs/plans/spot-advisor-luna-scorecard.md)
+
+## Later
+
+- [ ] **`SA-COST-03` — Confirm the cheapest qualifying policy on fresh tasks.** *Stage · concept.* Freeze the candidate and comparison first. Require the [registered scorecard](https://github.com/spot-advisor/spot-advisor/blob/f63ce65d4ef4e45849740f7788e31121587815b8/docs/plans/spot-advisor-luna-scorecard.md), a lower cost per timely pass and independent replay. Disclose the cost basis and uncertainty. Retain the current default on a loss or inconclusive comparison.
+- [ ] **`SA-COST-04` — Test transfer to a pinned local executor.** *Stage · concept.* Repeat the [matched comparison](docs/NORTHSTAR.md) including hardware and energy costs. Require independent parity and lower whole-task cost before recommending that configuration.
+
+## Blocked
+
+- [ ] **`SA-LIVE-01` — Start a bounded development run.** *Stage · prototype.* The [preflight record](https://github.com/spot-advisor/spot-advisor/blob/f63ce65d4ef4e45849740f7788e31121587815b8/eval/results/luna85-preflight/manifest.json) reported exhausted allowance at the time. Current capacity is unknown. Resume only after the offline check, a fresh quota pass and an approved limit the collector can enforce. The [collector](https://github.com/spot-advisor/spot-advisor/blob/f63ce65d4ef4e45849740f7788e31121587815b8/eval/luna85/development.py) schedules the full set.
+
+## Completed
+
+- [x] **`SA-BASE-01` — Reproduce the historical two-arm baseline.** *Stage · usable.* Replayed on 2026-12-11 against the [assignment records](eval/results/2026-11-20/formal-collection/evidence.jsonl) and [manifest](eval/results/2026-11-20/formal-collection/manifest.json). The [stored counts](https://github.com/spot-advisor/spot-advisor/blob/f63ce65d4ef4e45849740f7788e31121587815b8/eval/results/luna85-preflight/baseline.json) agree. The incremental value of advice remains open.
+
+---
 
 ## Current caller objective
 
@@ -8,7 +33,7 @@ Reduce elapsed time from the user's request to the first verified working slice 
 
 Each worker owns an observable deliverable, a check and its own Advisor session. Workers can consult concurrently when judgment would change their next action. Bring the first checked result, changed requirements or a failed assumption back for a continue, adjust or stop decision. Keep a shared interface and its acceptance check together. Default to Luna High and select Max for a difficult unresolved decision; an explicit effort choice takes precedence.
 
-Evaluate the whole assignment on time to first verified output, time to final acceptance, correctness, rework and all contributors' tokens. Count timeouts and failed checks. Expand parallelism when independent tasks complete sooner at comparable quality on representative cases. The [four-arm pilot protocol](docs/plans/native-luna-max-install-receipt.md) defines the first controlled comparison.
+Evaluate the whole assignment on time to first verified output, time to final acceptance, correctness, rework and all contributors' tokens. Count timeouts and failed checks. Expand parallelism when independent tasks complete sooner at comparable quality on representative cases. The [four-arm pilot protocol](https://github.com/spot-advisor/spot-advisor/blob/f63ce65d4ef4e45849740f7788e31121587815b8/docs/plans/native-luna-max-install-receipt.md) defines the first controlled comparison.
 
 ## Spot Advisor 2.4 release and paper handoff
 
