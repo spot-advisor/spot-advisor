@@ -6,7 +6,7 @@ Choose the cheapest way to deliver an independently verified repair on time. The
 
 ## Now
 
-- [x] **`SA-COST-01` — Make the price of a judgment measurable.** *Stage · prototype.* Use the [baseline](https://github.com/spot-advisor/spot-advisor/blob/f63ce65d4ef4e45849740f7788e31121587815b8/eval/results/luna85-preflight/baseline.json) to prepare the [offline comparison](docs/GOAL.md) for all development cases. Accept when an independent reader can trace the expiry case through three arms, reject a missing charge or grade and identify where collection must stop. [Replay evidence](eval/results/subagent-cost-20261212/README.md) · [Native study gates](docs/plans/subagent-cost.md). This checkpoint covers offline accounting and controls only.
+- [x] **`SA-COST-01` — Make the price of a judgment measurable.** *Stage · prototype.* Use the [baseline](https://github.com/spot-advisor/spot-advisor/blob/f63ce65d4ef4e45849740f7788e31121587815b8/eval/results/luna85-preflight/baseline.json) to prepare the [offline comparison](docs/GOAL.md) for all development cases. Accept when an independent reader can trace the expiry case through three arms, reject a missing charge or grade and identify where collection must stop. [Replay evidence](eval/results/subagent-cost-20261212/README.md) · [Native study gates](docs/plans/subagent-cost.md). This checkpoint covers offline accounting and controls only. Require a [Second Brain readback](docs/GOAL.md#second-brain-review) that identifies a recurring loss or a missing measurement and the next check.
 
 ## Next
 

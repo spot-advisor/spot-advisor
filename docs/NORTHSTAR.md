@@ -24,6 +24,8 @@ python skills/advisor/scripts/ask_expert.py --preview --protocol v3 --compact-gr
 
 This compact preview makes zero live requests. Only the independent grade on the original assertions and held-out cases earns a pass. See the [roadmap](../ROADMAP.md) and [research protocol](research-protocol.md).
 
+Use [Second Brain](GOAL.md#second-brain-review) to learn which decisions are worth paying for. At each review, compare consultation and no-call cases by failure mode, total cost and time through independent grading. A cheaper answer earns a policy change only if fresh matched repairs still clear the quality and deadline requirements.
+
 ## What earns another experiment
 
 The project owner funds the research. For the separate local-model test, start with one reproducible fork and one easy case where the executor can skip advice. Cap this first comparison at those two cases and a spend limit recorded in the manifest. If delivery or grading fails, repair that path first. If focused advice shows a promising difference, test it on fresh matched tasks before changing defaults. If the executor alone performs as well for fewer dollars, keep the local path. For independent reuse, publish a replayable case with its grader and observe whether another agent can use the skill on a second task unaided. These are proposed investment criteria. The monthly budget, idle spend and sustainable support time are unmeasured.
