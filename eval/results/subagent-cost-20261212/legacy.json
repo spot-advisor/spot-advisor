@@ -1,4 +1,22 @@
 {
+  "accepted_timings": {
+    "late": {
+      "accepted": 8,
+      "advice_seconds": 28.769,
+      "no_call": 3,
+      "other_agent_seconds": 8208.084,
+      "outside_agent_seconds": 745.348,
+      "wall_seconds": 8982.201
+    },
+    "timely": {
+      "accepted": 31,
+      "advice_seconds": 50.376,
+      "no_call": 22,
+      "other_agent_seconds": 11253.043,
+      "outside_agent_seconds": 2409.715,
+      "wall_seconds": 13713.134
+    }
+  },
   "baseline": {
     "accepted_at_85": false,
     "counts": {

@@ -8,6 +8,8 @@ Recompute the tables with `python -B -m eval.luna85.evidence` at the repository 
 
 Of Astra’s 39 timely repairs, Luna Max with Spot finished 30 on time (76.9%). 9 were timely only with Astra, 1 only with Spot and 8 with neither. Equal eventual totals hide this difference. This cohort has no solo Luna arm.
 
+Of 8 late Spot passes, 3 had no consultation. Across those late passes, only 28.769 of 8982.201 seconds were logged in consultations. Other agent work took 8208.084 seconds and 745.348 seconds fell outside the agent clock, including setup and grading. Check repeated work at the same blocker before changing the trigger. These timings cannot reveal whether advice changed the amount of later work.
+
 ## Earlier four-arm experiment
 
 The unit column below is a descriptive, success-selected sensitivity check. Only 34 identical tasks had timely, metered results in every arm. Each unit cost divides that subset’s recorded executor and advice charges by the same task count. It omits failures outside the subset. The source has no separate native child, retry or verification role fields. These figures cannot identify the savings of the current native workflow.
