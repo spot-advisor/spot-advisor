@@ -1,6 +1,7 @@
 """Simulated host boundary with production scheduling, metering, reservation and replay."""
 
 import json
+from contextlib import nullcontext
 from pathlib import Path
 
 import pytest
@@ -50,7 +51,10 @@ def frozen(monkeypatch, tmp_path):
         return synthetic(cell)
 
     monkeypatch.setattr(study, "run_cell", fake)
-    digest = study.freeze(run, "pilot", checker)["freeze_sha256"]
+    monkeypatch.setattr(study.runtime, "check", lambda path: {"runtime_pin_sha256": sha(path),
+                                                             "eligible": True, "empty_parent_verified": True})
+    monkeypatch.setattr(study.runtime, "selected", lambda path: nullcontext())
+    digest = study.freeze(run, "pilot", checker, runtime_pin=checker)["freeze_sha256"]
     approval = tmp_path / "approval.json"
     save(approval, {"status": "ok", "request_id": "fixture", "consultation_id": "a" * 32,
                     "routing": {"decision_kind": "study_authorization", "reasoning_effort": "high"},
@@ -63,8 +67,8 @@ def test_complete_simulation_and_resume(frozen):
     empty = study.report(run, digest)
     assert empty["ungraded"] == 6 and empty["usability"]["unobserved"] == 2
     assert all(t["usd_per_timely"] is None for t in empty["totals"].values())
-    scored = study.collect(run, approval, checker)
-    assert scored == study.collect(run, approval, checker) == study.report(run, digest)
+    scored = study.collect(run, approval, checker, runtime_pin=checker)
+    assert scored == study.collect(run, approval, checker, runtime_pin=checker) == study.report(run, digest)
     assert len(dispatched) == len(set(dispatched)) == 6
     assert scored["reconciled"] and not scored["savings_established"]
     assert scored["totals"]["astra_only"]["timely"] == 2
@@ -79,13 +83,13 @@ def test_reject_planning_and_drift(frozen):
     value["routing"]["decision_kind"] = "planning"
     approval.write_text(json.dumps(value))
     with pytest.raises(PermissionError):
-        study.collect(run, approval, checker)
+        study.collect(run, approval, checker, runtime_pin=checker)
     approval.write_bytes(prior)
     with pytest.raises(ValueError, match="digest"):
         study.report(run, "f" * 64)
     (run / "schedule.json").write_text("[]")
     with pytest.raises(ValueError, match="changed"):
-        study.collect(run, approval, checker)
+        study.collect(run, approval, checker, runtime_pin=checker)
     assert not dispatched
 
 
@@ -99,9 +103,9 @@ def test_interrupted_cell_cannot_be_redispatched(frozen, monkeypatch):
 
     monkeypatch.setattr(study, "run_cell", interrupt)
     with pytest.raises(TimeoutError):
-        study.collect(run, approval, checker)
+        study.collect(run, approval, checker, runtime_pin=checker)
     with pytest.raises(RuntimeError, match="Interrupted"):
-        study.collect(run, approval, checker)
+        study.collect(run, approval, checker, runtime_pin=checker)
     assert calls == [1] and study.report(run, digest)["ungraded"] == 6
 
 
@@ -109,7 +113,7 @@ def test_missing_receipt_stops_new_work(frozen, monkeypatch):
     run, approval, checker, digest, dispatched = frozen
     monkeypatch.setattr(study, "run_cell", lambda cell, *_: {**synthetic(cell), "receipts": []})
     with pytest.raises(RuntimeError, match="Incomplete"):
-        study.collect(run, approval, checker)
+        study.collect(run, approval, checker, runtime_pin=checker)
     assert len(list((run / "cells").iterdir())) == 1
     report = study.report(run, digest)
     assert not report["reconciled"] and report["totals"]["luna_only"]["usd_per_timely"] is None
@@ -166,3 +170,28 @@ def test_archived_denominators_and_distinct_arm_names():
     assert all(r["arm"] != "spot_advisor_22" for r in protocol.schedule("pilot"))
     with pytest.raises(ValueError, match="preceding"):
         study.qualify_next("final", Path("unreviewed"), None)
+
+
+def test_collection_requires_exact_runtime_pin(frozen):
+    run, approval, checker, digest, dispatched = frozen
+    with pytest.raises(PermissionError, match="pin"):
+        study.collect(run, approval, checker)
+    with pytest.raises(PermissionError, match="pin"):
+        study.collect(run, approval, checker, runtime_pin=approval)
+    assert not dispatched
+
+
+def test_unfunded_freeze_stays_ineligible_even_with_approval(frozen, monkeypatch):
+    run, approval, checker, digest, dispatched = frozen
+    controls = load(run / "controls.json")
+    controls["runtime"]["eligible"] = False
+    (run / "controls.json").write_text(json.dumps(controls))
+    lock = load(run / "freeze.json")
+    lock["inputs"]["controls.json"] = sha(run / "controls.json")
+    (run / "freeze.json").write_text(json.dumps(lock))
+    approved = load(approval)
+    approved["advice_fields"]["answer"] = sha(run / "freeze.json")
+    approval.write_text(json.dumps(approved))
+    with pytest.raises(PermissionError, match="ineligible"):
+        study.collect(run, approval, checker, runtime_pin=checker)
+    assert not dispatched
