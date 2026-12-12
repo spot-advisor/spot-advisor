@@ -31,6 +31,29 @@ python -B -m eval.luna85.score baseline
 3. **Make each row auditable.** Bind run, revision, task, model, effort, price version, request IDs, independent grade, time through grade and any rescue. Split executor, consultation, retry and verification costs. Count cache and reasoning once. Sum all attempts, including failures, and divide by on-time unassisted passes. Report actual and API-equivalent dollars separately.
 4. **Check the decision.** An independent reader must recover the table above, all planned identities and the expiry path. Removing a receipt must leave cost unknown. A missing grade, late result or rescue cannot earn a timely pass. A zero-pass arm cannot produce a unit price. Save the sheet, replay command and discrepancies under `eval/runs/<run-id>/`.
 
+## Second Brain review
+
+At each authorized comparison or checked incident, keep the original [receipts](../eval/results/2026-11-20/formal-collection/manifest.json) and independent grades as evidence. Save a short private **Second Brain for Skills** lesson under `cost_review`. Include successes as well as losses. Use the same units and scope in every comparison.
+
+| Record | What to keep |
+| --- | --- |
+| Identity | Opaque source ID, revision, date, workload, route, baseline, checker and deadline. Distinguish real, replayed and simulated cases. |
+| Outcome | Assigned, verified and on-time counts, elapsed seconds, retries, human interventions, failure mode and point of failure. Keep failed attempts in the totals. |
+| Cost | Executor and advisor tokens, consultation count, time waiting for advice and time through grading. Separate billed USD from estimates with a dated rate card. Report receipt coverage. Missing values are unknown. |
+| Follow-up | Proposed change, independent check and stop condition. Preserve the failure. Record recovery separately under the same source only when the failed check passes again. |
+
+Use the installed Second Brain helper. Send one sanitized UTF-8 JSON object on stdin to `record`. Set `trigger` to `cost_review`, `outcome` to `failed` or `verified` and include `source`, `revision`, `observed`, `steps` (a list), `check` and `stop`. Limit each text field to 240 characters and provide one to eight steps. Exclude prompts, raw logs, credentials and private paths.
+
+```sh
+python -B "<second-brain>/scripts/skill_lessons.py" --skill advisor record
+python -B "<second-brain>/scripts/skill_lessons.py" --skill advisor recall cost_review
+python -B "<next>/scripts/project_memory.py" search --project "<project-root>" --query cost
+```
+
+Use the installed skill directories and the absolute project root. When authorized, use the Second Brain CLI configured by Next to save a checked summary in the project’s `next-project-<project_id>` collection. Use Next’s configured database and bundle. Include the source ID, cost, failure mode and the check to run next. Keep both stores outside Git and separate from personal notes. Verify the returned IDs from a fresh process. If unavailable, leave capture pending and reconcile the existing record before retrying.
+
+**Before choosing a change**, read the project summary and recent lessons. Verify each against the source. Deduplicate by source, attempt and route. Recent recall is limited, so compute rates and cost per verified result from the full cohort. Rank comparable failures by frequency and measured cost. When charges are unknown, report the gap and compare like units separately. If coverage is incomplete, fix the measurement first. For late repairs, compare time spent executing, consulting and grading before changing the trigger. Carry one hypothesis into the next matched check and record whether it helped or regressed. Track goal status only on the roadmap.
+
 ## Limits and recovery
 
 This checkpoint allows offline preparation only, with zero model dispatches and zero provider spend. **Do not run `collect` for an expiry-only check.** It iterates over all six fixtures. If the replay differs, preserve the inputs, compare hashes to the manifest and resume only on a reconciled revision. For a later interrupted run, inspect the original assignment and receipts before any retry.
