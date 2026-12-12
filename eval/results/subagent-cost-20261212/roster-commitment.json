@@ -1,0 +1,22 @@
+{
+  "arms": [
+    "luna_only",
+    "spot_advisor",
+    "astra_only"
+  ],
+  "counts": {
+    "development": 12,
+    "final": 144,
+    "per_stratum": {
+      "development": 3,
+      "final": 36,
+      "scorecard_subset": 12
+    },
+    "scorecard_subset": 48
+  },
+  "private_roster_sha256": "da22369cb77cde43c07777b9b0d4dd159a4c4bb54821744737baec06ceb566d2",
+  "review_required": true,
+  "source_revision": "66f92766bba642462d4bbe5479e83f91f9211862",
+  "status": "PROVISIONAL_REQUIRES_PRIVATE_REVIEW",
+  "version": "luna85-roster-v1"
+}

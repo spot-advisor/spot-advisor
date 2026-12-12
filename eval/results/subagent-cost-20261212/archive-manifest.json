@@ -1,0 +1,24 @@
+{
+  "arms": [
+    "luna_only",
+    "spot_advisor",
+    "astra_only",
+    "spot_advisor_22"
+  ],
+  "assignments": 40,
+  "assignments_sha256": "4ff7a20083d095772b8ac138bc7848742416732c44dbad1a255353ffd2a85ab1",
+  "manifest_sha256": "d9863b3fa75b6069ebb50212032275b915a86942c669216db6c02c2b99333be4",
+  "pricing_as_of": "2026-11-20",
+  "pricing_export_sha256": "af03e24af367410137c4d63a03515312e652397b510a2f32cd80c2ce0994a976",
+  "pricing_sha256": "73ab11f1edde4134d25cef756eed84af0abc756682b379666d036358d8f4f161",
+  "privacy": "Task IDs, provider IDs, request IDs, prompts, payloads, patches, errors and source contents are omitted.",
+  "receipt_costs_sha256": "b40fc66c954d6f68acd0ba7f5b3282020d806d28de793d2e8efc5c695638087e",
+  "run_id": "22-coding-formal",
+  "run_source_zip_sha256": "eca6d8a31c1c52d485c81ad6c7c7161dca1fd078817694309a952ab634f79667",
+  "schema": "spot-advisor.archive22.v1",
+  "source_path_recorded": false,
+  "source_revision": "56100c391e1d7244a73293b7ac6cadf699bc74c0",
+  "source_sha256": "e3322715dba011fbc7b4c9e7899f1f4adbc16f690475684aaf86710f9230e660",
+  "stage": "coding",
+  "study": "spot-advisor-2.2"
+}
