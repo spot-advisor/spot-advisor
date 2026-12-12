@@ -65,19 +65,37 @@ def account_status(response, model_ids, now):
             "models_not_advertised": absent, "study_dispatches": 0}
 
 
+def inspect_account(server):
+    """Read advertised efforts as well as model IDs. Discard account and balance details."""
+    server.subscription()
+    response = server.call("account/rateLimits/read")
+    efforts, cursors, cursor = {}, set(), None
+    while True:
+        page = server.call("model/list", {"includeHidden": True, "cursor": cursor})
+        for row in page["data"]:
+            efforts.setdefault(row["model"], set()).update(
+                e.get("reasoningEffort") for e in row.get("supportedReasoningEfforts", []))
+        cursor = page.get("nextCursor")
+        if not cursor:
+            break
+        if cursor in cursors:
+            raise ValueError("Model catalog pagination cycle")
+        cursors.add(cursor)
+    snapshot = account_status(response, efforts, time.time())
+    required = {(LUNA, "high"), (ASTRA, "medium"), (ASTRA, "low")}
+    missing = sorted([m, e] for m, e in required if e not in efforts.get(m, set()))
+    snapshot["missing_routes"] = missing
+    if missing:
+        snapshot["eligible"] = False
+        snapshot["reasons"].append("requested_effort_not_confirmed")
+    return snapshot
+
+
 def preflight():
     """No inference probe. Neither account identifiers nor credit balances leave this function."""
-    with tempfile.TemporaryDirectory() as tmp, CodexServer(Path(tmp)) as server:
-        server.subscription()
-        response = server.call("account/rateLimits/read")
-        ids, cursor = set(), None
-        while True:
-            page = server.call("model/list", {"includeHidden": True, "cursor": cursor})
-            ids.update(row["model"] for row in page["data"])
-            if not page.get("nextCursor"):
-                break
-            cursor = page["nextCursor"]
-        return account_status(response, ids, time.time())
+    from eval.luna85.native import _startup_args
+    with tempfile.TemporaryDirectory() as tmp, CodexServer(Path(tmp), startup_args=_startup_args()) as server:
+        return inspect_account(server)
 
 
 def require_budget():

@@ -51,3 +51,7 @@
 /eval/luna85/roster.py text eol=lf
 /eval/luna85/study.py text eol=lf
 /eval/luna85/usability.py text eol=lf
+/eval/luna85/runtime.py text eol=lf
+/eval/luna85/exposure.py text eol=lf
+/eval/codex_server.py text eol=lf
+/eval/results/subagent-readiness-20261212/** text eol=lf

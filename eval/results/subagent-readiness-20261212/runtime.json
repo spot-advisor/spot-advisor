@@ -1,0 +1,26 @@
+{
+  "allowance": "included_allowance_available",
+  "children_started": 0,
+  "eligible": false,
+  "empty_parent_verified": true,
+  "executable_sha256": "c30054e1e11e6362f1f4f30ae50b0100cfc37fc5c5ff47a81ba541532fbbd8ef",
+  "methods": [
+    "initialize",
+    "initialized",
+    "config/read",
+    "account/read",
+    "account/rateLimits/read",
+    "model/list",
+    "thread/start"
+  ],
+  "missing_routes": [],
+  "models_not_advertised": [],
+  "reasons": [
+    "credit_fallback_not_excluded"
+  ],
+  "runtime_pin_sha256": "87045cbf4ff6b23d7b108c01908b4814f9a3c99e5ff2cd5e2a317d82a7e24ead",
+  "scope": "metadata_only",
+  "study_dispatches": 0,
+  "turns_started": 0,
+  "version": "0.177.1"
+}

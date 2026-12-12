@@ -1,0 +1,37 @@
+{
+  "additional_observed": 0,
+  "checked_families": 156,
+  "private_history": {
+    "corpus_sha256": "68a1d2af122f6c35d700e1e6f08787beafed9ffc94653cb62080e8b4ef0dff9f",
+    "counts": {
+      "files": 22624,
+      "git_matched_reference_files": 12,
+      "roots": 17,
+      "verified_inventory_files": 1,
+      "verified_source_mirrors": 2
+    },
+    "gaps": {},
+    "observed_ids_sha256": "0d7f3289dddb45dfb96a0af6487fed4d29c7f08e47f68c2dc2793f779f863883",
+    "unique_task_count": 191
+  },
+  "private_roster_sha256": "da22369cb77cde43c07777b9b0d4dd159a4c4bb54821744737baec06ceb566d2",
+  "public_count": 191,
+  "public_ids_sha256": "0d7f3289dddb45dfb96a0af6487fed4d29c7f08e47f68c2dc2793f779f863883",
+  "rules_sha256": "cbc6ceba8cc90cfcf8ee0772b00e9464530c840d85096977a3b6b4a4aa83dd71",
+  "scope": "Observed structured history only. No inference about deleted, unmounted or unobserved work.",
+  "semantic_review_pending": true,
+  "source_checksums_sha256": "9d84f8507c89241d42d8b3ef911600a1ec75dbbb32687ce9b45b93318502c0bd",
+  "source_revision": "66f92766bba642462d4bbe5479e83f91f9211862",
+  "status": "inconclusive",
+  "study_authorized": false,
+  "title_inventory": {
+    "matches_by_split": {
+      "development": 12,
+      "final": 143
+    },
+    "possible_exposure_unresolved": true,
+    "rows": 508,
+    "sha256": "ff2e883259911c51d755f6cb0480f06519cd999434d4f7a4af00e2144b2d3724"
+  },
+  "workload_collisions": {}
+}

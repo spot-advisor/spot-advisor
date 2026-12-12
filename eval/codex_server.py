@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import queue
@@ -11,6 +12,8 @@ import subprocess
 import threading
 import time
 import tomllib
+from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
 
 
@@ -18,7 +21,28 @@ class CodexError(RuntimeError):
     pass
 
 
+_RUNTIME = ContextVar("codex_eval_runtime", default=None)
+
+
+@contextmanager
+def pinned_cli(executable: Path, digest: str):
+    """Pin the direct binary for this workflow only. Never change system or process PATH."""
+    token = _RUNTIME.set((executable.resolve(strict=True), digest))
+    try:
+        yield
+    finally:
+        _RUNTIME.reset(token)
+
+
 def cli_command() -> list[str]:
+    pin = _RUNTIME.get()
+    if pin is not None:
+        path, expected = pin
+        with path.open("rb") as stream:
+            measured = hashlib.file_digest(stream, "sha256").hexdigest()
+        if measured != expected:
+            raise CodexError("Pinned executable changed")
+        return [str(path)]
     binary = shutil.which("codex")
     if not binary:
         raise CodexError("codex is required on PATH.")
