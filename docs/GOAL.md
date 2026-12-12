@@ -4,6 +4,10 @@
 
 A coding agent fixing an expiry bug must decide whether to continue locally or ask for help. Prepare one offline comparison sheet that shows what the extra advice buys, what it costs and which missing evidence prevents a decision.
 
+## Offline checkpoint
+
+Run `python -B -m eval.luna85.evidence` from the repository root to reproduce the [comparison sheet](../eval/results/subagent-cost-20261212/README.md). It separates the historical matched tasks, earlier four-arm receipts and native caller observations. The [study protocol](plans/subagent-cost.md) gives the next checks. Live collection is on hold until the exact model route, included-only budget and a separately authorized study packet are available.
+
 ## Evidence to reproduce
 
 At `f63ce65`, [the scorer](https://github.com/spot-advisor/spot-advisor/blob/f63ce65d4ef4e45849740f7788e31121587815b8/eval/luna85/score.py) reproduces the [saved baseline](https://github.com/spot-advisor/spot-advisor/blob/f63ce65d4ef4e45849740f7788e31121587815b8/eval/results/luna85-preflight/baseline.json). Recounting the [original records](../eval/results/2026-11-20/formal-collection/evidence.jsonl) by distinct task and arm gives the following results for `swe-bench-pro-v2`.

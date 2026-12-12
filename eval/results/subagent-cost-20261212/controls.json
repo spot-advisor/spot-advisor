@@ -1,0 +1,93 @@
+{
+  "caller": {
+    "live_requests": 0,
+    "packet_chars": 470,
+    "routing": {
+      "decision_kind": "planning",
+      "error": null,
+      "kind_source": "cli",
+      "mode": "counsel",
+      "override_model": null,
+      "override_source": null,
+      "policy_version": "2.7.4",
+      "reason": "caller decision",
+      "reasoning_effort": "low",
+      "requested_model": "gpt-6.3-astra",
+      "response_version": 3,
+      "tier": "astra"
+    },
+    "status": "preview"
+  },
+  "images": {
+    "expiry-boundary": "sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89",
+    "resume-export": "sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89"
+  },
+  "live_requests": 0,
+  "passed": true,
+  "records": {
+    "expiry-boundary": {
+      "original": {
+        "passed": false,
+        "verdict": "verifier_failed"
+      },
+      "reference": {
+        "passed": true,
+        "verdict": "passed"
+      },
+      "wrong_control": {
+        "passed": false,
+        "verdict": "verifier_failed"
+      }
+    },
+    "invalid_pair_controls": {
+      "extra_advice": {
+        "errors": [
+          "advice_extra_advice_or_rescue"
+        ],
+        "passed": false
+      },
+      "extra_child": {
+        "errors": [
+          "children_must_be_exactly_solo_and_advice"
+        ],
+        "passed": false
+      },
+      "missing_cost": {
+        "errors": [
+          "solo_accrued_cost_usd_missing_or_invalid"
+        ],
+        "passed": false
+      },
+      "no_rescue": {
+        "errors": [
+          "advice_rescue_attempted"
+        ],
+        "passed": false
+      },
+      "reset_clock": {
+        "errors": [
+          "solo_clock_reset"
+        ],
+        "passed": false
+      }
+    },
+    "paired_prefix": {
+      "errors": [],
+      "passed": true
+    },
+    "resume-export": {
+      "original": {
+        "passed": false,
+        "verdict": "verifier_failed"
+      },
+      "reference": {
+        "passed": true,
+        "verdict": "passed"
+      },
+      "wrong_control": {
+        "passed": false,
+        "verdict": "verifier_failed"
+      }
+    }
+  }
+}

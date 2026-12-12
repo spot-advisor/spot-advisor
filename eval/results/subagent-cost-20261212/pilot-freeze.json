@@ -1,0 +1,21 @@
+{
+  "inputs": {
+    "controls.json": "42d35661ce561e1d757909b0307aa0a671f36f56db81f26d6d782890853f144d",
+    "manifest.json": "f229b72ec9d2da5afef5140fbbb4bc26d648650bd0f1a0df85dd66d90cd8bf06",
+    "schedule.json": "ff0a07af5a2d4b32ba72a3ec2acdc917f1686b0cc78aa874bdd7a43a48034c3e"
+  },
+  "packets": {
+    "astra_only": {
+      "packet": "eval/runs/subagent-cost-pilot-20261212/integrity/astra_only/packet.json",
+      "sha256": "5b0d218e2f4802b0620c1cb67392178b41a22960731eefb139af07917dac0f28"
+    },
+    "luna_only": {
+      "packet": "eval/runs/subagent-cost-pilot-20261212/integrity/luna_only/packet.json",
+      "sha256": "1071e4980dca754793db0e7c2bbced1dde1744d0803d77b9c81838a9c35361ca"
+    },
+    "spot_advisor": {
+      "packet": "eval/runs/subagent-cost-pilot-20261212/integrity/spot_advisor/packet.json",
+      "sha256": "812f99420234c03593b808d33d0713bc70363f21b3e72da8c15b80adaf2a5096"
+    }
+  }
+}

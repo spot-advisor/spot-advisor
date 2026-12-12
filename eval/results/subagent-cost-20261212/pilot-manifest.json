@@ -1,0 +1,86 @@
+{
+  "additional_usd_cap": 0,
+  "checker_sha256": "9c2e25d99a027589d2b55dd62115904c4759606853ccb8d34f49801e75cc0fd8",
+  "confirmation_index": 1,
+  "families": {
+    "expiry-boundary": "fixture",
+    "resume-export": "fixture"
+  },
+  "max_advice": 1,
+  "max_assignments": 6,
+  "prior_evidence": null,
+  "revision": "714272fc0a6ef9671a43dce5e02b0cf16e217209",
+  "roster_sha256": null,
+  "run_id": "subagent-cost-pilot-20261212",
+  "scheduled_ids": [
+    "expiry-boundary-luna_only",
+    "expiry-boundary-spot_advisor",
+    "expiry-boundary-astra_only",
+    "resume-export-spot_advisor",
+    "resume-export-astra_only",
+    "resume-export-luna_only"
+  ],
+  "scorecard_families": [],
+  "settings": {
+    "advisor": [
+      "gpt-6.3-astra",
+      "low"
+    ],
+    "child": {
+      "astra_only": [
+        "gpt-6.3-astra",
+        "medium"
+      ],
+      "luna_only": [
+        "gpt-6-luna",
+        "high"
+      ],
+      "spot_advisor": [
+        "gpt-6-luna",
+        "high"
+      ]
+    },
+    "deadline": 1800,
+    "fast": false,
+    "model_fallback": false,
+    "parent": [
+      "gpt-6-luna",
+      "high"
+    ],
+    "service_tier": "default",
+    "timely": 900,
+    "tool_limit": 100,
+    "transport": "codex"
+  },
+  "source": {
+    "docs/plans/subagent-cost.md": "00beb9631d182250d73199c7cd8ba6ba579f7e0b3489feed372c61da6bb3fead",
+    "eval/codex_server.py": "4d1f681761151e9736f43a942bbc891bd6920dd4a7bf719c09b18be02d63df58",
+    "eval/diagnostic_cases.py": "d2e22399ac1d385d6fffd884fbeb8ebf4271cc9678d0496bd657f2ff43a9f1ff",
+    "eval/luna85/adaptive_cases.py": "97a0102d20256df15eb3d9023336327ca6337eddd6df22c9b1aac89b7d2e77c0",
+    "eval/luna85/archive22.py": "1563da09aa89f88556234f5acfb01509098d55de688381629f09759dc071692d",
+    "eval/luna85/charges.py": "ba1d9a5ea57f89c8c1227fb4dc4434d7cb006670b4c513fd413eebe1b92cff59",
+    "eval/luna85/child_cases.py": "96f8a269d6c153234d6992bcefd8fbd6f4b651f0db7fe6b6c986359461c47b36",
+    "eval/luna85/development.py": "23121f5b4d7e9a7512d9ab677a618f58d542cdb020e3492cacacafee4de39987",
+    "eval/luna85/episode.py": "d28841cb5767d70c1a500218e9b50f9301b15fe795bf580dd3f525776f1efb7f",
+    "eval/luna85/evidence.py": "98bf268919614004cc01d97ad02387d2ef79bfec207016e468792617422d67e9",
+    "eval/luna85/integrity.py": "243fc1002234a067f3994582a020a62ae7a03c04a6b11648cb54dd6a229344b0",
+    "eval/luna85/native.py": "c518ae5e63442df265069caf2a72b8538bc2e263dbd15ffef88817c06f58b1fc",
+    "eval/luna85/offline.py": "a276ce8d075d753b743cce854fc6a95a88649676e3a8ca49dac8eaa9d02ad4c9",
+    "eval/luna85/paired.py": "f890ae3a795332e57646b5c016c53b43698d92cfebea72727ed1d5abbc79bc6f",
+    "eval/luna85/protocol.py": "12788e58b61cdbc66fda3f829e5f72a4e07cd409b06e5facc26085a9c3119dfe",
+    "eval/luna85/roster.py": "6cfbeb0655660b417d0645a4a2fbeac3f9f0c7ca2a048cb374f7254e040e6035",
+    "eval/luna85/score.py": "db75d14ad64065ec5d0c09272567a06435071cf5ff4e29f3f416420ad7f76cbc",
+    "eval/luna85/standard-usd.json": "d21e12766ac84f183bd42467126be0c560802ebe648a65fb6f15aa136e2416b8",
+    "eval/luna85/study.py": "3669041ed655cea69f8499c75c7f9281b13a8e68624853a0677ddeaba602063b",
+    "eval/luna85/usability.py": "e1b406ef1cf75386fcb5641e68c914f82a20bbe2b06aff912cd1488c258c5f3d",
+    "eval/peer251/score.py": "013adbebd15600c528811adf57927fcd499526dcf6516142d6c9674c2ae4759e",
+    "eval/run.py": "2526a3948ef134bd31f3b18ebb76cfe1839695d26dde45fee69ed5d69522cb7c",
+    "eval/sandbox.py": "d579a1ef559585ac7eece0093789d39285a31c46505ba9a2082ffe82374aaf1f",
+    "eval/suites.py": "c73d0f9749aa5acb57ff8d7b53f3f1fd35303a163adc44cb127edd972fb73a8b",
+    "scripts/install_skill.py": "104d245dd8dc1a7ed627f8e5602ee150496a6513880e026d295fa1d02b416394",
+    "skills/advisor/SKILL.md": "fb3f90405c457ec185f01cc19d38507298488ac07c24d0ef8aeba9024e10bf3c",
+    "skills/advisor/scripts/ask_expert.py": "2e9c0be6f65f7f6eae09b95aca201f57e6a967d8881f92f9a573e9f48167853b",
+    "skills/advisor/scripts/skill_memory_cli.py": "b3ddf3fd554e4f43a728d6fef1466482a43ac831104445c1b517fed0d9b5ca2e"
+  },
+  "split": "pilot"
+}

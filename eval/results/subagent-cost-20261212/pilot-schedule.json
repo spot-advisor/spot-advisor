@@ -1,0 +1,62 @@
+[
+  {
+    "arm": "luna_only",
+    "effort": "high",
+    "family": "expiry-boundary",
+    "id": "expiry-boundary-luna_only",
+    "model": "gpt-6-luna",
+    "scorecard": false,
+    "split": "pilot",
+    "stratum": "fixture"
+  },
+  {
+    "arm": "spot_advisor",
+    "effort": "high",
+    "family": "expiry-boundary",
+    "id": "expiry-boundary-spot_advisor",
+    "model": "gpt-6-luna",
+    "scorecard": false,
+    "split": "pilot",
+    "stratum": "fixture"
+  },
+  {
+    "arm": "astra_only",
+    "effort": "medium",
+    "family": "expiry-boundary",
+    "id": "expiry-boundary-astra_only",
+    "model": "gpt-6.3-astra",
+    "scorecard": false,
+    "split": "pilot",
+    "stratum": "fixture"
+  },
+  {
+    "arm": "spot_advisor",
+    "effort": "high",
+    "family": "resume-export",
+    "id": "resume-export-spot_advisor",
+    "model": "gpt-6-luna",
+    "scorecard": false,
+    "split": "pilot",
+    "stratum": "fixture"
+  },
+  {
+    "arm": "astra_only",
+    "effort": "medium",
+    "family": "resume-export",
+    "id": "resume-export-astra_only",
+    "model": "gpt-6.3-astra",
+    "scorecard": false,
+    "split": "pilot",
+    "stratum": "fixture"
+  },
+  {
+    "arm": "luna_only",
+    "effort": "high",
+    "family": "resume-export",
+    "id": "resume-export-luna_only",
+    "model": "gpt-6-luna",
+    "scorecard": false,
+    "split": "pilot",
+    "stratum": "fixture"
+  }
+]
