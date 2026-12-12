@@ -44,6 +44,24 @@ def old_harness(folder):
         return stats
 
 
+def accepted_times():
+    """Attribute only the independently observable timing components, retaining residual time."""
+    rows = [r for r in offline.load_rows(offline.HISTORY / "evidence.jsonl")
+            if r["suite"] == "swe-bench-pro-v2" and r["arm"] == "spot_advisor" and r["accepted"]]
+    result = {}
+    for group, late in (("timely", False), ("late", True)):
+        sample = [r for r in rows if (r["wall_seconds"] > 900) == late]
+        advice = sum(c["elapsed_seconds"] for r in sample for c in r["consultations"])
+        agent = sum(r["agent_seconds"] for r in sample)
+        wall = sum(r["wall_seconds"] for r in sample)
+        if not 0 <= advice <= agent <= wall:
+            raise ValueError("Timing scopes do not nest")
+        result[group] = {"accepted": len(sample), "no_call": sum(not r["consultations"] for r in sample),
+                         "advice_seconds": round(advice, 3), "other_agent_seconds": round(agent - advice, 3),
+                         "outside_agent_seconds": round(wall - agent, 3), "wall_seconds": round(wall, 3)}
+    return result
+
+
 def render(legacy, archive, native):
     rows = archive["all_assigned"]
     paired = archive["jointly_timely_and_fully_metered"]
@@ -57,6 +75,7 @@ def render(legacy, archive, native):
     extra = feedback["supplemental_checks"]
     h = legacy["historical"]
     checks = h["next_check_after_usable"]
+    late = legacy["accepted_timings"]["late"]
     lines = [
         "# Does one opinion help a cheap child finish more work?", "",
         "**The current evidence cannot establish that claim or an all-in saving.** "
@@ -70,6 +89,12 @@ def render(legacy, archive, native):
         f"{h['astra_only_timely']} were timely only with Astra, {h['spot_only_timely']} only with Spot "
         f"and {h['neither_timely']} with neither. Equal eventual totals hide this difference. "
         "This cohort has no solo Luna arm.", "",
+        f"Of {late['accepted']} late Spot passes, {late['no_call']} had no consultation. "
+        f"Across those late passes, only {late['advice_seconds']:.3f} of {late['wall_seconds']:.3f} seconds "
+        f"were logged in consultations. Other agent work took {late['other_agent_seconds']:.3f} seconds "
+        f"and {late['outside_agent_seconds']:.3f} seconds fell outside the agent clock, including setup and grading. "
+        "Check repeated work at the same blocker before changing the trigger. These timings cannot reveal "
+        "whether advice changed the amount of later work.", "",
         "## Earlier four-arm experiment", "",
         "The unit column below is a descriptive, success-selected sensitivity check. "
         f"Only {paired['intersection_case_count']} identical tasks had timely, metered results in every arm. "
@@ -120,6 +145,7 @@ def render(legacy, archive, native):
 
 def generate(folder):
     previous = offline.replay()
+    previous["accepted_timings"] = accepted_times()
     older = old_harness(folder)
     native = usability.historical_usability()
     return {"legacy.json": previous, "archive22.json": older, "usability.json": native,
