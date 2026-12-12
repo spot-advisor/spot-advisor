@@ -15,6 +15,12 @@ Keep this repository focused on a single, lean, token-efficient **Spot Advisor**
 - **Host-agnostic:** Keep the skill working cleanly for Codex CLI (`~/.codex/skills/`), Claude Code (`~/.claude/skills/`), and generic `.agents/skills/` hosts without hardcoding vendor-specific paths in primary docs.
 - **Scientific Integrity (Zero Fabrication):** Never fabricate, extrapolate, or hand-edit benchmark metrics in `README.md`, `ROADMAP.md`, or `paper/main.tex`. Every reported number must trace directly to a committed, reproducible `eval/results/` artifact and run manifest.
 
+## Evidence required for every release
+
+Before tagging, packaging for distribution or publishing **any** Spot Advisor version, including patches and prereleases, follow the [release proof checklist](docs/release-proof.md). Require fresh, matched trials on the exact candidate. Luna with Spot must beat Luna alone by at least 5 percentage points on timely delivery with statistical significance, cover at least 90% of Astra’s timely successes and cost at most 20% as much per timely success. Apply the confidence bounds, final quality and scorecard requirements in the checklist.
+
+**HOLD** if any result fails, is missing, inconclusive or belongs to another candidate. Require complete cost receipts, a usability review, independent replay and three independent Advisor QA approvals on the same frozen revision. A passing build, pilot or earlier release cannot waive this rule. Evidence passing does not authorize publication.
+
 ## Verification
 
 - For documentation changes, check that all relative Markdown links resolve and run `git diff --check`.
