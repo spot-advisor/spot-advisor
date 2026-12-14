@@ -37,6 +37,20 @@ PROGRESS_SLICE_SECONDS = 5 * 60
 # A coarse boot-time signature lets persisted monotonic timestamps be reset safely
 # after a host reboot or a wall-clock discontinuity, without using wall time for elapsed durations.
 PROGRESS_BOOT_MARKER = int(round(time.time() - time.monotonic(), -1))
+# Optional read-only view of the external OffloadRecovery worker state.
+# While a dispatched worker is still live it suppresses the ninety-second idle
+# notice; it never moves a clock, changes a recorded result, a review or the fast
+# path, and it never runs a shell.
+OFFLOAD_DIRNAME = "OffloadRecovery"
+OFFLOAD_DATABASE = "recovery.sqlite3"
+OFFLOAD_ROOT_ENV = "OFFLOAD_RECOVERY_HOME"
+OFFLOAD_JOB_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,127}")
+OFFLOAD_ASSIGNMENT_SUFFIX = re.compile(r"\S{1,128}")
+OFFLOAD_MAX_ROWS = 32
+OFFLOAD_MAX_RUNS = 16
+OFFLOAD_MAX_TRANSCRIPTS = 64
+OFFLOAD_TRANSCRIPT_DEPTH = 4
+OFFLOAD_MAX_ENTRIES = 512
 ACCEPT = re.compile(r"^ACCEPT(?:$|[\s:,.—–-])")
 FOLLOWUP = re.compile(r"^(?:REWORK|NEEDS_EVIDENCE)(?:$|[\s:,.—–-])")
 
@@ -323,10 +337,14 @@ def progress_notice(con, task, now, boot_marker):
     row = refresh_progress_clock(con, row, now, boot_marker)
     idle_due = now - row["last_evidence_at"] >= PROGRESS_IDLE_SECONDS
     slice_due = now - row["slice_started_at"] >= PROGRESS_SLICE_SECONDS
+    # A dispatched Offload worker already holds this assignment. While it is live the
+    # idle notice is suppressed and its one-shot timestamp stays free, so the normal
+    # warning still fires once the worker goes stale.
+    live = offload_progress_detail(task, row["cwd"]) if idle_due and row["idle_notice_at"] is None else None
     if slice_due and row["slice_notice_at"] is None:
         con.execute("UPDATE progress_handoffs SET slice_notice_at=? WHERE task=?", (now, task))
         # A slice handoff subsumes an idle handoff due at the same boundary.
-        if idle_due and row["idle_notice_at"] is None:
+        if idle_due and row["idle_notice_at"] is None and not live:
             con.execute("UPDATE progress_handoffs SET idle_notice_at=? WHERE task=?", (now, task))
         detail = (f" The last recorded result was: {row['last_evidence']}"
                   if row["last_evidence"] else " No verified result has been recorded in this slice.")
@@ -335,6 +353,8 @@ def progress_notice(con, task, now, boot_marker):
                 "Record the checked result. If work remains, choose a smaller in-scope check and continue it now. You can open the next slice yourself. Keep any running test on its current handle."
                 + detail + next_step + " The hook does not interrupt an in-flight call.")
     if idle_due and row["idle_notice_at"] is None:
+        if live:
+            return None
         con.execute("UPDATE progress_handoffs SET idle_notice_at=? WHERE task=?", (now, task))
         detail = (f" Last verified result: {row['last_evidence']}"
                   if row["last_evidence"] else " No verified result has been recorded yet.")
@@ -343,6 +363,236 @@ def progress_notice(con, task, now, boot_marker):
                 "continue independent authorized work while it responds. State what is known and the precise blocker."
                 + detail + " The hook does not interrupt an in-flight call.")
     return None
+
+
+def offload_root():
+    """Locate the external OffloadRecovery root from the environment alone."""
+    override = os.environ.get(OFFLOAD_ROOT_ENV, "").strip()
+    if override:
+        return Path(override)
+    base = os.environ.get("LOCALAPPDATA", "").strip() or os.environ.get("XDG_DATA_HOME", "").strip()
+    if base:
+        return Path(base) / OFFLOAD_DIRNAME
+    return Path.home() / ".local" / "share" / OFFLOAD_DIRNAME
+
+
+def canonical_path(value):
+    """Canonical comparison form for a workspace or a recorded project path."""
+    if not isinstance(value, str) or not value.strip():
+        return ""
+    try:
+        return os.path.normcase(os.path.realpath(os.path.abspath(value)))
+    except (OSError, ValueError):
+        return ""
+
+
+def offload_number(value):
+    """Read a numeric column as a float, or None when the column is unusable."""
+    if value is None or isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        return float(value)
+    if isinstance(value, str):
+        try:
+            return float(value.strip())
+        except ValueError:
+            return None
+    return None
+
+
+def offload_cancelled(value):
+    """A cancelled job is never live work."""
+    if value is None:
+        return False
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        return value != 0
+    return str(value).strip().lower() not in ("", "0", "false", "no", "null", "none")
+
+
+def offload_rows(database, prefix):
+    """Read the bounded job rows of one assignment prefix from the recovery database."""
+    try:
+        base = database.absolute().as_uri()
+    except (OSError, ValueError):
+        return []
+    upper = prefix[:-1] + chr(ord(prefix[-1]) + 1)
+    for query in ("?mode=ro", "?mode=ro&readonly_shm=1"):
+        con = None
+        try:
+            con = sqlite3.connect(base + query, uri=True, timeout=1.0)
+            con.row_factory = sqlite3.Row
+            rows = con.execute(
+                "SELECT job_id, assignment_id, project, state, reason, deadline, cancelled, updated "
+                "FROM jobs WHERE assignment_id >= ? AND assignment_id < ? LIMIT ?",
+                (prefix, upper, OFFLOAD_MAX_ROWS)).fetchall()
+            con.close()
+            return rows
+        except sqlite3.Error:
+            if con is not None:
+                con.close()
+            continue
+    return []
+
+
+def offload_jobs(root, task, project, now):
+    """Read the dispatched jobs of one task from the external recovery database."""
+    if not re.fullmatch(KEY, task) or not project:
+        return []
+    database = root / OFFLOAD_DATABASE
+    try:
+        # A link is never followed: only the real local database is read.
+        if database.is_symlink() or not database.is_file():
+            return []
+    except OSError:
+        return []
+    matches = []
+    for row in offload_rows(database, task + "-"):
+        assignment = str(row["assignment_id"] or "")
+        if not re.fullmatch(re.escape(task) + "-" + OFFLOAD_ASSIGNMENT_SUFFIX.pattern, assignment):
+            continue
+        if canonical_path(row["project"]) != project:
+            continue
+        if str(row["state"] or "").strip() != "authorized":
+            continue
+        if str(row["reason"] or "").strip() != "dispatched":
+            continue
+        if offload_cancelled(row["cancelled"]):
+            continue
+        deadline = offload_number(row["deadline"])
+        if deadline is not None and deadline <= now:
+            continue
+        job_id = str(row["job_id"] or "")
+        if not OFFLOAD_JOB_ID.fullmatch(job_id):
+            continue
+        matches.append((job_id, assignment, offload_number(row["updated"])))
+    return matches
+
+
+def offload_long_path(path):
+    """Windows refuses paths past MAX_PATH unless they carry the extended prefix."""
+    text = os.fspath(path)
+    if os.name != "nt" or text.startswith("\\\\"):
+        return text
+    return "\\\\?\\" + os.path.abspath(text)
+
+
+def offload_linked(entry):
+    """Report whether an entry is a link or a junction that must never be followed."""
+    try:
+        if entry.is_symlink():
+            return True
+        is_junction = getattr(entry, "is_junction", None)
+        if is_junction is not None and is_junction():
+            return True
+    except OSError:
+        return True
+    return False
+
+
+def offload_entries(directory, limit=OFFLOAD_MAX_ENTRIES):
+    """List the bounded entries of a directory without following links."""
+    found = []
+    try:
+        with os.scandir(offload_long_path(directory)) as entries:
+            for entry in entries:
+                # The scan is capped before the sort, so a huge folder cannot stall the gate.
+                if len(found) >= limit:
+                    break
+                found.append(entry)
+    except OSError:
+        return []
+    return sorted(found, key=lambda entry: entry.name)
+
+
+def offload_jsonl(directory, depth, limit):
+    """Collect bounded JSONL files below a directory without following links."""
+    found = []
+    if depth < 0 or limit <= 0:
+        return found
+    for entry in offload_entries(directory):
+        if len(found) >= limit:
+            break
+        try:
+            # A symlink or a junction points elsewhere, so it is never the worker's own folder.
+            if offload_linked(entry):
+                continue
+            if entry.is_dir():
+                found.extend(offload_jsonl(entry.path, depth - 1, limit - len(found)))
+            elif entry.is_file() and os.path.splitext(entry.name)[1] == ".jsonl":
+                found.append(entry.path)
+        except OSError:
+            continue
+    return found
+
+
+def offload_codex_sessions(profile):
+    """Return the Codex session folders of one profile, with and without the leading dot."""
+    return [os.path.join(profile, "codex", "sessions"),
+            os.path.join(profile, ".codex", "sessions")]
+
+
+def offload_transcripts(root, job_id):
+    """List the bounded worker transcripts of one job, for Claude and Codex runs."""
+    base = offload_long_path(root / "jobs" / job_id)
+    if os.path.islink(base) or not os.path.isdir(base):
+        return []
+    found = []
+    runs = os.path.join(base, "scratch", "runs")
+    for run in [entry for entry in offload_entries(runs)
+                if entry.is_dir() and not offload_linked(entry)][:OFFLOAD_MAX_RUNS]:
+        profile = os.path.join(run.path, "profile")
+        found.extend(offload_jsonl(os.path.join(profile, "claude", "projects"), OFFLOAD_TRANSCRIPT_DEPTH,
+                                   OFFLOAD_MAX_TRANSCRIPTS - len(found)))
+        for sessions in offload_codex_sessions(profile):
+            found.extend(offload_jsonl(sessions, OFFLOAD_TRANSCRIPT_DEPTH,
+                                       OFFLOAD_MAX_TRANSCRIPTS - len(found)))
+    for sessions in offload_codex_sessions(os.path.join(base, "profile")):
+        found.extend(offload_jsonl(sessions, OFFLOAD_TRANSCRIPT_DEPTH,
+                                   OFFLOAD_MAX_TRANSCRIPTS - len(found)))
+    return found[:OFFLOAD_MAX_TRANSCRIPTS]
+
+
+def offload_activity(root, job_id, updated, now):
+    """Return the age in seconds of the freshest worker activity, or None."""
+    newest = updated
+    for path in offload_transcripts(root, job_id):
+        try:
+            mtime = os.stat(offload_long_path(path)).st_mtime
+        except OSError:
+            continue
+        if newest is None or mtime > newest:
+            newest = mtime
+    if newest is None:
+        return None
+    return now - newest
+
+
+def offload_progress_detail(task, cwd, now=None):
+    """Describe live Offload worker activity for the current task, read-only."""
+    try:
+        now = time.time() if now is None else now
+        root = offload_root()
+        project = canonical_path(cwd)
+        if not project:
+            return None
+        best = None
+        for job_id, assignment, updated in offload_jobs(root, task, project, now):
+            age = offload_activity(root, job_id, updated, now)
+            if age is None or age > PROGRESS_IDLE_SECONDS:
+                continue
+            if best is None or age < best[0]:
+                best = (age, job_id, assignment)
+        if best is None:
+            return None
+    except Exception:
+        # An unreadable external state only removes the annotation, never the notice.
+        return None
+    age, job_id, assignment = best
+    return (f"Live Offload worker progress: job {job_id} (assignment {assignment}) was authorized and dispatched "
+            f"for this project and was active {int(max(0.0, age))} seconds ago. The delegated worker is still "
+            "running; wait for its result instead of repeating the assignment.")
 
 
 def record_progress(task, evidence, verified, new_slice=False, next_slice=None, complete=False,
