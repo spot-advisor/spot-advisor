@@ -1,0 +1,117 @@
+version: 1
+name: advisor
+files:
+  - SKILL.md
+  - knowledge/guide.md
+  - knowledge/plan.md
+  - knowledge/qa.md
+  - knowledge/index.md
+preflight:
+  required_files:
+    - SKILL.md
+  sha256:
+    SKILL.md: bd5c47765a044255ce5a8db81cf6515f3c0a8e3cb415711681846c287133a152
+completion:
+  required_files:
+    - knowledge/guide.md
+    - knowledge/plan.md
+    - knowledge/qa.md
+    - knowledge/index.md
+  sha256:
+    knowledge/guide.md: a825bfbea450ad60215020391037d07a51cca931a9ab7bb555aa1ca42845b131
+    knowledge/plan.md: 17adc8598c9d9ccdb7ef06d91ac080b966cc0c8b2f2d86e3b9720e7667c6cdf6
+    knowledge/qa.md: f611bd9c09d7e63d287eeb4d0b7c1856816efeb71d2e3ca443a70ad365c6fc7c
+    knowledge/index.md: 766cbc19fc2fd7e94368f641e64d752ae3bbf2c5fae9dce896a5130fe2740a88
+evidence:
+  - id: overview
+    path: knowledge/guide.md
+    start_line: 1
+    end_line: 7
+  - id: delegate
+    path: knowledge/guide.md
+    start_line: 9
+    end_line: 13
+  - id: coordination
+    path: knowledge/guide.md
+    start_line: 15
+    end_line: 17
+  - id: stalls
+    path: knowledge/guide.md
+    start_line: 19
+    end_line: 25
+  - id: plan-details
+    path: knowledge/guide.md
+    start_line: 27
+    end_line: 30
+  - id: decision-kind
+    path: knowledge/guide.md
+    start_line: 32
+    end_line: 37
+  - id: planning-example
+    path: knowledge/guide.md
+    start_line: 39
+    end_line: 49
+  - id: verification
+    path: knowledge/guide.md
+    start_line: 51
+    end_line: 55
+  - id: v3-classification
+    path: knowledge/guide.md
+    start_line: 57
+    end_line: 59
+  - id: qa-record
+    path: knowledge/guide.md
+    start_line: 61
+    end_line: 71
+  - id: qa-evidence
+    path: knowledge/guide.md
+    start_line: 73
+    end_line: 75
+  - id: qa-critical
+    path: knowledge/guide.md
+    start_line: 77
+    end_line: 79
+  - id: usage
+    path: knowledge/guide.md
+    start_line: 81
+    end_line: 85
+  - id: gateway-accounting
+    path: knowledge/guide.md
+    start_line: 87
+    end_line: 94
+  - id: skill-memory
+    path: knowledge/guide.md
+    start_line: 96
+    end_line: 98
+  - id: compat-intro
+    path: knowledge/guide.md
+    start_line: 100
+    end_line: 106
+  - id: compat-routing
+    path: knowledge/guide.md
+    start_line: 108
+    end_line: 110
+  - id: recovery
+    path: knowledge/guide.md
+    start_line: 112
+    end_line: 118
+  - id: compat-actions
+    path: knowledge/guide.md
+    start_line: 120
+    end_line: 122
+  - id: compat-media
+    path: knowledge/guide.md
+    start_line: 124
+    end_line: 126
+  - id: plan
+    path: knowledge/plan.md
+    start_line: 1
+    end_line: 11
+  - id: qa
+    path: knowledge/qa.md
+    start_line: 1
+    end_line: 5
+  - id: topics
+    path: knowledge/index.md
+    start_line: 1
+    end_line: 26
