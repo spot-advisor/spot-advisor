@@ -18,7 +18,7 @@ completion:
     - knowledge/qa.md
     - knowledge/index.md
   sha256:
-    knowledge/guide.md: a825bfbea450ad60215020391037d07a51cca931a9ab7bb555aa1ca42845b131
+    knowledge/guide.md: c99cc6555174dae1be3d28810c8e76926568899c7b4fd3267dc36e7ce43ee649
     knowledge/plan.md: 17adc8598c9d9ccdb7ef06d91ac080b966cc0c8b2f2d86e3b9720e7667c6cdf6
     knowledge/qa.md: f611bd9c09d7e63d287eeb4d0b7c1856816efeb71d2e3ca443a70ad365c6fc7c
     knowledge/index.md: 766cbc19fc2fd7e94368f641e64d752ae3bbf2c5fae9dce896a5130fe2740a88
