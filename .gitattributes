@@ -55,3 +55,6 @@
 /eval/luna85/exposure.py text eol=lf
 /eval/codex_server.py text eol=lf
 /eval/results/subagent-readiness-20261212/** text eol=lf
+/skills/advisor/SKILL.md text eol=lf
+/skills/advisor/lite-skill.yaml text eol=lf
+/skills/advisor/knowledge/*.md text eol=lf
