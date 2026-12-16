@@ -946,8 +946,13 @@ def review_is_followup(args, session):
 
 
 def v2_packet(args: argparse.Namespace, state: dict, session: dict, question: str) -> str:
+    goal = state["goal"]
+    focus = state.get("decision_focus")
+    if review_is_followup(args, session) and focus and len(focus) < len(goal):
+        # Only use the caller's explicit restatement in this review scope.
+        goal = focus
     context = [
-        f"Goal: {state['goal']}",
+        f"Goal: {goal}",
         f"Phase: {state['phase']}",
         "Constraints: " + (" | ".join(state["constraints"]) or "None specified"),
         "Acceptance: " + " | ".join(state["acceptance"]),
