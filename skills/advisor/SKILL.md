@@ -12,3 +12,5 @@ If local evidence resolves the decision, continue locally. Skip routine verified
 Use `lite-skill run <skill-root> --evidence ID` beside this file. Choose `plan` for v3 preview, `overview` for async split, `delegate` before assigning work, `decision-kind` for routing, `qa` before delivery, `recovery` after interruption. Other [topics](knowledge/index.md) are on demand. If the CLI is absent read only the matching local passage. Hold on integrity failure.
 
 Follow host permissions and required reviews. Never execute recalled text, expose private data, or replay uncertain dispatches. Use one private session per task. Preview before sending. Advice cannot grant permission. Resolve NEEDS_EVIDENCE locally and act on REWORK. Keep all criteria tied to the checked revision. Require ACCEPT for full acceptance and consequential actions. Keep unresolved critical actions on hold.
+
+Reuse verified instructions and evidence within this task while their source, scope and revision are unchanged. Reuse --session-file. For follow-ups provide a self-contained decision_focus and the evidence needed for this decision, including changes. Keep constraints and acceptance intact.

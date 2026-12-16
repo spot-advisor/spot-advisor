@@ -1826,3 +1826,18 @@ def test_recovery_does_not_skip_qa_requirements():
     variant = '{"decision":" accept ","answer":"Test the CLI."}'
     assert ask_expert.parse_counsel(variant, "qa", allow_recovery=True) is None
     assert ask_expert.parse_counsel(variant, "plan", allow_recovery=False) is None
+
+
+def test_followup_uses_explicit_short_focus_only_in_current_review():
+    args = SimpleNamespace(routing="counsel", extended_evidence=False, evidence_attachments=[])
+    state = dict(goal="Check the entire deployment for version seven", decision_focus="Check v7",
+                 phase="qa", constraints=["local only"], acceptance=["all green"],
+                 evidence=["delta 1", "delta 2"])
+    session = dict(round=1, last_verdict="", review_counts={"one": 1}, review_key="two")
+    first = ask_expert.v2_packet(args, state, session, "Ready?")
+    assert state["goal"] in first
+    session["review_key"] = "one"
+    delta = ask_expert.v2_packet(args, state, session, "Ready?")
+    assert delta == first.replace(state["goal"], state["decision_focus"])
+    del state["decision_focus"]
+    assert ask_expert.v2_packet(args, state, session, "Ready?") == first
