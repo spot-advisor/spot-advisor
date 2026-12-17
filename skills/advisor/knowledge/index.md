@@ -24,3 +24,4 @@ Use one ID with `lite-skill run <skill-root> --evidence ID`. If unavailable use 
 - `recovery` · 112–118
 - `compat-actions` · 120–122
 - `compat-media` · 124–126
+- `student-workflow` · 128–142
