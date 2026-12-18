@@ -58,3 +58,5 @@
 /skills/advisor/SKILL.md text eol=lf
 /skills/advisor/lite-skill.yaml text eol=lf
 /skills/advisor/knowledge/*.md text eol=lf
+/skills/advisor/examples/*.md text eol=lf
+/skills/advisor/references/*.md text eol=lf

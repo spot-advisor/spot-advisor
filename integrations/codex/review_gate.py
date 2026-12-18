@@ -287,12 +287,25 @@ def gate_command(command):
 
 def checkpoint_command(command):
     """Recognize a standalone Second Brain checkpoint without invalidating project QA."""
-    brain = ROOT.parents[1] / "skills/second-brain/scripts/brain_cli.py"
-    paths = {str(brain), brain.as_posix()}
-    names = [re.escape(path) for path in paths]
-    script = "(?:" + "|".join(names) + ")"
+    codex_home = ROOT.parents[1]
+    candidates = (
+        codex_home / "skills/second-brain/scripts/brain_cli.py",
+        codex_home.parent / ".agents/skills/second-brain/scripts/brain_cli.py",
+    )
+    # Resolve only to reject symlinked lookalikes. The recognized spelling remains
+    # the exact configured host path; arbitrary PATH entries are never considered.
+    trusted = []
+    for brain in candidates:
+        try:
+            if brain.is_file() and brain.resolve(strict=True) == brain.absolute():
+                trusted.extend((str(brain), brain.as_posix()))
+        except OSError:
+            continue
+    if not trusted:
+        return None
+    script = "(?:" + "|".join(sorted({re.escape(path) for path in trusted})) + ")"
     token = r"(?:[\w.,:/\\-]+|'[^'\u2018\u2019\u201a\u201b\r\n]*')"
-    return re.fullmatch(rf"python (?:{script}|'{script}') (?:--json )?"
+    return re.fullmatch(rf"python (?:{script}|'(?:{script[3:-1]})') (?:--json )?"
                         rf"(?:search|show|list|add|update)(?: {token})+", command)
 
 

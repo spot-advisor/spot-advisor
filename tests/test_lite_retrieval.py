@@ -11,6 +11,8 @@ def test_advisor_retrieval_is_scoped_and_checked(tmp_path):
     source = Path(__file__).resolve().parents[1] / "skills" / "advisor"
     target = tmp_path / "advisor"
     shutil.copytree(source / "knowledge", target / "knowledge")
+    for directory in ("references", "examples"):
+        shutil.copytree(source / directory, target / directory)
     for name in ("SKILL.md", "lite-skill.yaml"):
         shutil.copyfile(source / name, target / name)
     manifest = (target / "lite-skill.yaml").read_text(encoding="utf-8")
