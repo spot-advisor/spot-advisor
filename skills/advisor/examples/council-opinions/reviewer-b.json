@@ -1,0 +1,14 @@
+{
+  "reviewer": "reviewer-b",
+  "decision": "REWORK",
+  "position": "The parser drops the trailing newline, so the fixture assumption is wrong.",
+  "summary": "The parser loses the trailing newline on the second line.",
+  "revision": "r1",
+  "authority": "none",
+  "holds": [
+    {
+      "reason": "the trailing-newline case has no regression test",
+      "resolved": false
+    }
+  ]
+}

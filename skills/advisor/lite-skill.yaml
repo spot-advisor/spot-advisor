@@ -2,6 +2,7 @@ version: 1
 name: advisor
 files:
   - SKILL.md
+  - knowledge/council.md
   - knowledge/guide.md
   - knowledge/plan.md
   - knowledge/qa.md
@@ -10,18 +11,20 @@ preflight:
   required_files:
     - SKILL.md
   sha256:
-    SKILL.md: 97838eb72df20110156a5ab93c1f45b889ba312820aa53ea144e443d40fcaab0
+    SKILL.md: 3bbaf3e0c1cc587e004c1ed26e408decc359487d829edf647d08dee56211b80e
 completion:
   required_files:
+    - knowledge/council.md
     - knowledge/guide.md
     - knowledge/plan.md
     - knowledge/qa.md
     - knowledge/index.md
   sha256:
+    knowledge/council.md: 35d923b55362cc50ad776488e5dc0eec8f980120a6324028b9ac7effe247d0d4
     knowledge/guide.md: 60771d4cbb42fb04c94d4844849bbec1b5e732dc9c8b25a4472c02936757a4b5
     knowledge/plan.md: 17adc8598c9d9ccdb7ef06d91ac080b966cc0c8b2f2d86e3b9720e7667c6cdf6
     knowledge/qa.md: f611bd9c09d7e63d287eeb4d0b7c1856816efeb71d2e3ca443a70ad365c6fc7c
-    knowledge/index.md: 8ba4b45ac8afae297eb7c04f26273a3d0b0203e54979c77f0b6ab8cfa8cc21bb
+    knowledge/index.md: a411a6df50b98cb1dbd9182ce82ccda3e34760c9a980ea71234bdc48cd7aacee
 evidence:
   - id: overview
     path: knowledge/guide.md
@@ -119,3 +122,11 @@ evidence:
     path: knowledge/guide.md
     start_line: 128
     end_line: 142
+  - id: council
+    path: knowledge/council.md
+    start_line: 15
+    end_line: 23
+  - id: council-setup
+    path: knowledge/council.md
+    start_line: 3
+    end_line: 13
