@@ -124,3 +124,9 @@ python /path/to/review_gate.py reconcile TASK_ID --reconcile-attempt ATTEMPT_ID
 ```
 
 The command uses the advisor recorded for that task and its existing session. Configure the trusted gateway ledger as described in the [Advisor skill](../../skills/advisor/SKILL.md#recover-a-v3-gateway-review-and-read-its-usage). A successful reconciliation sends zero model requests.
+
+## Student workflow delegation
+
+A Codex host that runs the Student workflow delegates instead of reading. The orchestrator is Luna or Terra and it delegates the reading; it does not read the source material itself. Route that reading through the host's Offload CLI: the Luna tier for three slots, then a fresh native Luna high worker only when the user authorized it. A named native Astra teaches and performs the final review. Terra and Sol specialize only where the host allows them. When a role is unavailable or unauthorized, report the gap and hold the step; never substitute another model and never duplicate the work.
+
+The hooks and this integration keep their review and safety gates: the decision-kind routing, the required reviews and the acceptance gates are unchanged by the Student workflow, and a student qualification never replaces a required review. The full rules and the related hosts (`agents-md`, `lite-skill`, Second Brain, Codex Orchestrator, Offload) are in the advisor skill guide under `student-workflow`.

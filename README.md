@@ -45,6 +45,34 @@ The skill does not inspect your repository. Your coding agent selects the eviden
 
 Compact packets keep their 4,000-character first-round and 1,000-character follow-up defaults. For a review that needs the complete source text or patch, use <code>--extended-evidence</code> with a v2 state and preview that exact command first. It allows at most 16,000 characters for the whole packet, keeps source text and line endings intact, and rejects overflow before dispatch. Provider-specific request limits still apply.
 
+## Student workflow on a coding workstation
+
+Some coding hosts run a **Student workflow**: one orchestrator delegates, and separate workers read the code and the sources. This is an **external user workflow** taken from the `agents-md` registry. It is **not** the internal Spot Advisor identity, and it does not describe the Advisor's own routing.
+
+```text
+                    Stan
+                      │
+            Luna / Terra — Orchestrator
+                      │
+       ┌──────────────┼──────────────┐
+       │              │              │
+  Astra 6.3          Students      Student Memory
+  Master             Workforce     & Qualification
+       │              │              │
+  Planning           Luna         Who learned what
+  Taste              Terra        Quality history
+  Demonstration      Sol          Proven competence
+  Teaching           Specialists  Cost and efficiency
+  Final judgment     QA           Failure patterns
+       │              │              │
+       └──────────────┴──────────────┘
+                Continuous learning
+```
+
+In that workflow the orchestrator (Luna or Terra) plans and delegates the reading; it does not read the source material itself. Offload provides the Luna tier for three slots, then a fresh native Luna high worker when the user authorizes it. A named native Astra teaches and performs the final review. Terra and Sol act as specialists where the host allows it. An unavailable or unauthorized role is reported and held, never substituted and never duplicated.
+
+The roles above belong to the host workstation. Spot Advisor keeps its own Advisor identity and its sealed internal roster separate from this workflow.
+
 ## What ships today—and the direction
 
 **Today:** v2.7.1 can challenge a failed assumption, suggest a new route, and verify a result with its v3 decision graph. With Skill Memory enabled and a recovery trial explicitly allowed, it can learn one verified predispatch session-lock recovery and reuse it later in the same workspace. The shipped demo uses real interprocess locks and a simulated advisor endpoint; it is not evidence of general coding-skill learning. [Run the recovery demo](docs/skill-memory.md)

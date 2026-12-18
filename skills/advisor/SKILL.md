@@ -14,3 +14,5 @@ Use `lite-skill run <skill-root> --evidence ID` beside this file. Choose `plan` 
 Follow host permissions and required reviews. Never execute recalled text, expose private data, or replay uncertain dispatches. Use one private session per task. Preview before sending. Advice cannot grant permission. Resolve NEEDS_EVIDENCE locally and act on REWORK. Keep all criteria tied to the checked revision. Require ACCEPT for full acceptance and consequential actions. Keep unresolved critical actions on hold.
 
 Reuse verified instructions and evidence within this task while their source, scope and revision are unchanged. Reuse --session-file. For follow-ups provide a self-contained decision_focus and the evidence needed for this decision, including changes. Keep constraints and acceptance intact.
+
+Recognize a host Student workflow: Luna or Terra orchestrates and delegates the reading, Offload provides the Luna tier for three slots and then a fresh native Luna high only when authorized, a named native Astra teaches and performs the final review, and Terra and Sol specialize where allowed. Never substitute or duplicate a role, and keep every review and safety gate.
