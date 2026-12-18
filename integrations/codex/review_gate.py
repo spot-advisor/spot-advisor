@@ -297,7 +297,7 @@ def checkpoint_command(command):
     trusted = []
     for brain in candidates:
         try:
-            if brain.resolve(strict=True) == brain.absolute():
+            if brain.is_file() and brain.resolve(strict=True) == brain.absolute():
                 trusted.extend((str(brain), brain.as_posix()))
         except OSError:
             continue

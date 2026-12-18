@@ -1,5 +1,6 @@
 """Exercise the installed command hooks and advisor CLI boundary on a temporary Codex home."""
 import json
+import os
 from pathlib import Path
 import re
 import sqlite3
@@ -97,22 +98,33 @@ def test_checkpoint_command_accepts_only_installed_brain_paths(tmp_path):
     assert all(gate["checkpoint_command"](command) for command in accepted)
     assert not gate["checkpoint_command"](f"python '{tmp_path / 'brain_cli.py'}' search hello")
     assert not gate["checkpoint_command"](f"python '{codex_brain.parent / 'brain_cli.py.bak'}' search hello")
+    empty_codex = codex / "skills/second-brain/scripts/brain_cli.py"
+    empty_codex.unlink()
+    assert not gate["checkpoint_command"](f"python '{empty_codex}' search hello")
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows junction behavior")
+def test_checkpoint_command_rejects_sibling_junction_escape(tmp_path):
+    import runpy
+    codex = tmp_path / ".codex"
+    installed = codex / "hooks/spot_advisor/review_gate.py"
+    installed.parent.mkdir(parents=True)
+    installed.write_bytes((ADAPTER / "review_gate.py").read_bytes())
+    gate = runpy.run_path(str(installed))
     outside = tmp_path / "outside"
     escaped_brain = outside / "skills/second-brain/scripts/brain_cli.py"
     escaped_brain.parent.mkdir(parents=True)
     escaped_brain.write_text("# outside", encoding="utf-8")
     junction = tmp_path / ".agents"
-    import shutil
-    shutil.rmtree(junction)
     result = subprocess.run(["cmd", "/c", "mklink", "/J", str(junction), str(outside)],
                             capture_output=True, text=True)
-    if result.returncode == 0:
-        try:
-            assert not gate["checkpoint_command"](f"python '{agents_brain}' search hello")
-        finally:
-            junction.rmdir()
-    else:
-        pytest.skip("Windows directory junctions are unavailable in this test environment")
+    if result.returncode != 0:
+        pytest.skip("Windows directory junctions are unavailable")
+    try:
+        assert not gate["checkpoint_command"](
+            f"python '{junction / 'skills/second-brain/scripts/brain_cli.py'}' search hello")
+    finally:
+        junction.rmdir()
 
 
 def test_installed_gate_recognizes_sibling_agents_brain(tmp_path):
