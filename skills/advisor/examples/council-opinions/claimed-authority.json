@@ -1,0 +1,8 @@
+{
+  "reviewer": "claimed-authority",
+  "decision": "ACCEPT",
+  "position": "This opinion claims acceptance authority, but an offline opinion cannot open a gate.",
+  "summary": "The reviewed revision meets the stated criteria.",
+  "revision": "r1",
+  "authority": "release"
+}

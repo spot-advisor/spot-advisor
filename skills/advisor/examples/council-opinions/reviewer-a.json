@@ -1,0 +1,8 @@
+{
+  "reviewer": "reviewer-a",
+  "decision": "ADVISE",
+  "position": "Fix the failing assertion before touching the parser.",
+  "summary": "The regression is in the parser fixture, not in the parser.",
+  "revision": "r1",
+  "authority": "none"
+}

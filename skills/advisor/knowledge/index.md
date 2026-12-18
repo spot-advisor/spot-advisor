@@ -2,7 +2,7 @@
 
 Use one ID with `lite-skill run <skill-root> --evidence ID`. If unavailable use the indicated lines in [guide.md](guide.md).
 
-[plan](plan.md) · [qa](qa.md)
+[plan](plan.md) · [qa](qa.md) · [council](council.md)
 
 - `overview` · 1–7
 - `delegate` · 9–13
@@ -25,3 +25,5 @@ Use one ID with `lite-skill run <skill-root> --evidence ID`. If unavailable use 
 - `compat-actions` · 120–122
 - `compat-media` · 124–126
 - `student-workflow` · 128–142
+- `council-setup` · 3–13
+- `council` · 15–23

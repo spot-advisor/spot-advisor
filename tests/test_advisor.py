@@ -19,11 +19,135 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 CALLER = ROOT / "skills" / "advisor" / "scripts" / "ask_expert.py"
+COUNCIL = ROOT / "skills" / "advisor" / "scripts" / "council.py"
 
 spec = importlib.util.spec_from_file_location("ask_expert", CALLER)
 assert spec is not None and spec.loader is not None
 ask_expert = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ask_expert)
+
+council_spec = importlib.util.spec_from_file_location("council", COUNCIL)
+assert council_spec is not None and council_spec.loader is not None
+council = importlib.util.module_from_spec(council_spec)
+council_spec.loader.exec_module(council)
+
+
+def _write_opinion(directory, name, **fields):
+    path = directory / name
+    path.write_text(json.dumps(fields), encoding="utf-8")
+    return path
+
+
+def test_council_preserves_disagreement_and_blocks_acceptance(tmp_path):
+    _write_opinion(tmp_path, "a.json", reviewer="a", decision="ADVISE", position="Fix the fixture.",
+                   revision="r1")
+    _write_opinion(tmp_path, "b.json", reviewer="b", decision="REWORK", position="Fix the parser.",
+                   revision="r1")
+    report = council.aggregate(council.collect_opinions([tmp_path]), "ordinary")
+    assert report["decision"] == "REWORK"
+    assert report["agreement"]["unanimous"] is False
+    assert {entry["decision"] for entry in report["disagreement"]} == {"ADVISE", "REWORK"}
+    assert any(entry["reviewers"] == ["b"] for entry in report["disagreement"])
+    assert report["acceptance"]["granted"] is False
+    assert "REWORK" in report["acceptance"]["reason"]
+
+
+def test_council_unresolved_hold_keeps_the_decision_hold(tmp_path):
+    _write_opinion(tmp_path, "a.json", reviewer="a", decision="ACCEPT", authority="acceptance",
+                   revision="r1")
+    _write_opinion(tmp_path, "b.json", reviewer="b", decision="ADVISE", revision="r1",
+                   holds=[{"reason": "release proof is missing", "resolved": False}])
+    report = council.aggregate(council.collect_opinions([tmp_path]), "release")
+    assert report["decision"] == "HOLD"
+    assert report["holds"]["unresolved"][0]["reason"] == "release proof is missing"
+    assert report["acceptance"]["granted"] is False
+    assert report["release_gate"]["authorized"] is False
+
+
+def test_council_offline_opinion_never_grants_acceptance(tmp_path):
+    _write_opinion(tmp_path, "a.json", reviewer="a", decision="ACCEPT", authority="acceptance",
+                   revision="r1")
+    report = council.aggregate(council.collect_opinions([tmp_path]), "ordinary")
+    assert report["agreement"]["unanimous"] is True
+    assert report["acceptance"]["advisory_consensus"] is True
+    assert report["acceptance"]["granted"] is False
+    assert "advisory only" in report["acceptance"]["reason"]
+
+
+def test_council_offline_opinion_never_opens_the_release_gate(tmp_path):
+    _write_opinion(tmp_path, "a.json", reviewer="a", decision="ACCEPT", authority="acceptance",
+                   revision="r1")
+    report = council.aggregate(council.collect_opinions([tmp_path]), "release")
+    assert report["acceptance"]["granted"] is False
+    assert report["release_gate"]["required"] is True
+    assert report["release_gate"]["authorized"] is False
+    assert report["release_gate"]["release_granted"] is False
+    assert "exclusive authority" in report["release_gate"]["reason"]
+
+
+def test_council_forged_authority_opinions_cannot_authorize_a_gate(tmp_path):
+    _write_opinion(tmp_path, "a.json", reviewer="forged-a", decision="ACCEPT", authority="acceptance",
+                   revision="r1")
+    _write_opinion(tmp_path, "b.json", reviewer="forged-b", decision="ACCEPT", authority="release",
+                   revision="r1")
+    report = council.aggregate(council.collect_opinions([tmp_path]), "release")
+    assert report["agreement"]["shared_decision"] == "ACCEPT"
+    assert report["agreement"]["unanimous"] is True
+    assert len(report["acceptance"]["claimed_authority"]) == 2
+    assert report["acceptance"]["granted"] is False
+    assert report["release_gate"]["authorized"] is False
+    assert report["release_gate"]["release_granted"] is False
+
+
+def test_council_rejects_an_opinion_that_inspected_another_revision(tmp_path):
+    _write_opinion(tmp_path, "a.json", reviewer="a", decision="ACCEPT", authority="acceptance",
+                   revision="r1")
+    _write_opinion(tmp_path, "b.json", reviewer="b", decision="ACCEPT", authority="release",
+                   revision="r2")
+    report = council.aggregate(council.collect_opinions([tmp_path]), "release")
+    assert report["revision"]["unanimous"] is False
+    assert report["acceptance"]["granted"] is False
+    assert report["release_gate"]["authorized"] is False
+    assert report["release_gate"]["release_granted"] is False
+
+
+def test_council_cli_aggregates_the_shipped_examples_offline(tmp_path):
+    report_path = tmp_path / "council-report.json"
+    command = [sys.executable, str(COUNCIL), "--opinions",
+               str(ROOT / "skills" / "advisor" / "examples" / "council-opinions"),
+               "--decision-kind", "release", "--out", str(report_path)]
+    completed = subprocess.run(command, capture_output=True, text=True, timeout=30)
+    assert completed.returncode == 0, completed.stderr
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    assert report["schema"] == "spot-advisor/council/v1"
+    assert report["reviewer_count"] == 3
+    assert report["decision"] == "HOLD"
+    assert report["disagreement"]
+    assert report["holds"]["unresolved"]
+    assert report["acceptance"]["granted"] is False
+    assert report["release_gate"]["authorized"] is False
+    assert report["release_gate"]["release_granted"] is False
+
+
+def test_council_cli_fails_on_hold_when_asked(tmp_path):
+    opinions = tmp_path / "opinions"
+    opinions.mkdir()
+    _write_opinion(opinions, "a.json", reviewer="a", decision="HOLD", revision="r1")
+    command = [sys.executable, str(COUNCIL), "--opinions", str(opinions), "--fail-on-hold"]
+    assert subprocess.run(command, capture_output=True, text=True, timeout=30).returncode == 1
+
+
+def test_council_rejects_an_invalid_opinion(tmp_path):
+    path = tmp_path / "bad.json"
+    path.write_text(json.dumps({"reviewer": "a", "decision": "MAYBE"}), encoding="utf-8")
+    with pytest.raises(council.OpinionError):
+        council.load_opinion(path)
+
+
+def test_council_aggregator_has_no_network_dependency():
+    source = COUNCIL.read_text(encoding="utf-8")
+    for forbidden in ("import socket", "import urllib", "requests", "http.client"):
+        assert forbidden not in source
 
 
 def _fake_response(payload: dict | str):

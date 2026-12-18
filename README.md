@@ -26,6 +26,14 @@ From a clean checkout of v2.7.1, run this one-line preview:
 <p><code>python skills/advisor/scripts/ask_expert.py --preview --protocol v3 --decision-kind single_check --question 'False still falls back. What should I test?'</code></p>
 
 Observed output: <code>status: preview</code> · <code>live_requests: 0</code> · <code>attempts: []</code>.
+## Advisor Council mode
+
+Some questions have competing answers and every position matters. Advisor Council mode is an on-demand option in the skill: each reviewer answers independently against the same revision and evidence, writes one JSON opinion, and an offline aggregator reports the shared decision, the dissent, unresolved holds and the acceptance and release-gate state.
+
+<p><code>python skills/advisor/scripts/council.py --opinions skills/advisor/examples/council-opinions --decision-kind release --out council-report.json</code></p>
+
+The aggregator makes no model call, sends nothing and grants no permission. Council opinions are advisory only: an `authority` value in an opinion file is a claim, never a grant, and the existing trusted gate keeps exclusive authority. A disagreement stays visible instead of being averaged away. See [Advisor Council mode](docs/advisor-council.md) for the opinion schema and the decision rules.
+
 ## One worked repair
 
 A configuration explicitly sets <code>False</code>, but a truthiness fallback returns the default. The recorded v2 preview contains 922 characters and makes zero calls. One authenticated Codex consultation using <code>gpt-6.2-astra</code> recommends checking whether the key exists. The executor applies a one-line fix and reruns the same four checks; all pass.
