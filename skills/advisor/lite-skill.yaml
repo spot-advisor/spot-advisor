@@ -7,6 +7,9 @@ files:
   - knowledge/plan.md
   - knowledge/qa.md
   - knowledge/index.md
+  - references/problem-solving.md
+  - examples/search-decision.md
+  - examples/registered-action.md
 preflight:
   required_files:
     - SKILL.md
@@ -19,12 +22,18 @@ completion:
     - knowledge/plan.md
     - knowledge/qa.md
     - knowledge/index.md
+    - references/problem-solving.md
+    - examples/search-decision.md
+    - examples/registered-action.md
   sha256:
     knowledge/council.md: 35d923b55362cc50ad776488e5dc0eec8f980120a6324028b9ac7effe247d0d4
     knowledge/guide.md: 60771d4cbb42fb04c94d4844849bbec1b5e732dc9c8b25a4472c02936757a4b5
     knowledge/plan.md: 17adc8598c9d9ccdb7ef06d91ac080b966cc0c8b2f2d86e3b9720e7667c6cdf6
     knowledge/qa.md: f611bd9c09d7e63d287eeb4d0b7c1856816efeb71d2e3ca443a70ad365c6fc7c
     knowledge/index.md: a411a6df50b98cb1dbd9182ce82ccda3e34760c9a980ea71234bdc48cd7aacee
+    references/problem-solving.md: 3410d591fbb2601b4e744220e4108361f95f9723c90f59bf677821701be5026f
+    examples/search-decision.md: d09be1e807bc2799ec243f2bb89fc1d4b0ce9afff7acf3e30011a0000c418634
+    examples/registered-action.md: 91c4fa5c985a8e955ee2183eb6f2deec5a9ebd9b3890e5615af7b2f04984b880
 evidence:
   - id: overview
     path: knowledge/guide.md
