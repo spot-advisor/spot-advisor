@@ -80,6 +80,54 @@ def event(script, kind, tool="Bash", command="", turn="1", continued=False, cwd=
     return output
 
 
+def test_checkpoint_command_accepts_only_installed_brain_paths(tmp_path):
+    import runpy
+    codex = tmp_path / ".codex"
+    agents = tmp_path / ".agents"
+    installed = codex / "hooks/spot_advisor/review_gate.py"
+    installed.parent.mkdir(parents=True)
+    installed.write_bytes((ADAPTER / "review_gate.py").read_bytes())
+    gate = runpy.run_path(str(installed))
+    codex_brain = codex / "skills/second-brain/scripts/brain_cli.py"
+    agents_brain = agents / "skills/second-brain/scripts/brain_cli.py"
+    for brain in (codex_brain, agents_brain):
+        brain.parent.mkdir(parents=True, exist_ok=True)
+        brain.write_text("# fixture", encoding="utf-8")
+    accepted = [f"python '{brain}' search hello" for brain in (codex_brain, agents_brain)]
+    assert all(gate["checkpoint_command"](command) for command in accepted)
+    assert not gate["checkpoint_command"](f"python '{tmp_path / 'brain_cli.py'}' search hello")
+    assert not gate["checkpoint_command"](f"python '{codex_brain.parent / 'brain_cli.py.bak'}' search hello")
+    outside = tmp_path / "outside"
+    escaped_brain = outside / "skills/second-brain/scripts/brain_cli.py"
+    escaped_brain.parent.mkdir(parents=True)
+    escaped_brain.write_text("# outside", encoding="utf-8")
+    junction = tmp_path / ".agents"
+    import shutil
+    shutil.rmtree(junction)
+    result = subprocess.run(["cmd", "/c", "mklink", "/J", str(junction), str(outside)],
+                            capture_output=True, text=True)
+    if result.returncode == 0:
+        try:
+            assert not gate["checkpoint_command"](f"python '{agents_brain}' search hello")
+        finally:
+            junction.rmdir()
+    else:
+        pytest.skip("Windows directory junctions are unavailable in this test environment")
+
+
+def test_installed_gate_recognizes_sibling_agents_brain(tmp_path):
+    import runpy
+    codex = tmp_path / ".codex"
+    brain = tmp_path / ".agents/skills/second-brain/scripts/brain_cli.py"
+    brain.parent.mkdir(parents=True)
+    brain.write_text("# fixture", encoding="utf-8")
+    installed = codex / "hooks/spot_advisor/review_gate.py"
+    installed.parent.mkdir(parents=True)
+    installed.write_bytes((ADAPTER / "review_gate.py").read_bytes())
+    gate = runpy.run_path(str(installed))
+    assert gate["checkpoint_command"](f"python '{brain}' list recent")
+
+
 def consult(script, key, phase, *extra, question="Check this?"):
     return subprocess.run([sys.executable, str(script), "review", key, phase, "goal",
                            "observed evidence", question, *extra], capture_output=True, text=True, timeout=10)
